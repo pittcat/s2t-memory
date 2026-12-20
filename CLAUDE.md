@@ -1,0 +1,5 @@
+# Repository Guidelines
+
+Follow the project rules in `AGENTS.md`.
+
+- **Keep CLI and skills in sync.** Whenever CLI commands, flags, defaults, JSON fields, errors, exit codes, protocol/schema versions, or policy behavior change, check both `.agents/skills/s2t-memory-setup/` and `.agents/skills/s2t-memory-analyze/`. Update affected `SKILL.md`, `references/`, and `evals/cases.json` in the same change, including examples in CLI help and `s2t-memory setup` where applicable. Verify affected skill workflows against the updated binary with synthetic data in isolated temporary directories. Preserve read-only analysis and existing confirmation requirements for sensitive actions. If no skill changes are needed, record why in the verification summary.
