@@ -60,57 +60,51 @@ LATIN_SYLLABLES = [
 # character with that reading. `NEAR` links z/zh, c/ch and s/sh pairs.
 PINYIN_GROUPS = [
     {"key": "lan2", "chars": ["蓝", "兰", "篮", "拦"], "tones": {"lan3": "懒", "lan4": "烂"}},
-    {"key": "tu2", "chars": ["图", "途", "涂", "徒"], "tones": {"tu3": "土", "tu4": "兔"}},
-    {"key": "mai4", "chars": ["麦", "迈", "卖"], "tones": {"mai3": "买", "mai2": "埋"}},
-    {"key": "ke4", "chars": ["克", "刻", "客", "课"], "tones": {"ke3": "可", "ke1": "科"}},
-    {"key": "wei2", "chars": ["维", "围", "唯"], "tones": {"wei4": "未", "wei3": "伟"}},
-    {"key": "mu3", "chars": ["姆", "母"], "tones": {"mu4": "木"}},
-    {"key": "dai4", "chars": ["代", "带", "戴"], "tones": {"dai1": "呆"}},
+    {"key": "tu2", "chars": ["图", "途", "徒"], "tones": {}},
+    {"key": "mai4", "chars": ["麦", "迈", "卖"], "tones": {"mai3": "买"}},
+    {"key": "ke4", "chars": ["克", "课"], "tones": {}},
+    {"key": "wei2", "chars": ["维", "围"], "tones": {"wei4": "未", "wei3": "伟"}},
+    {"key": "mu3", "chars": ["姆"], "tones": {"mu4": "木"}},
+    {"key": "dai4", "chars": ["代", "带", "戴"], "tones": {}},
     {"key": "ma3", "chars": ["码", "马", "玛"], "tones": {"ma1": "妈", "ma4": "骂"}},
-    {"key": "jin1", "chars": ["金", "今", "斤", "津"], "tones": {"jin4": "近", "jin3": "紧"}},
-    {"key": "bao3", "chars": ["宝", "保", "饱"], "tones": {"bao4": "报", "bao1": "包"}},
-    {"key": "ping2", "chars": ["平", "评", "苹", "凭"], "tones": {"ping1": "乒"}},
-    {"key": "qing1", "chars": ["清", "青", "轻", "倾"], "tones": {"qing2": "情", "qing3": "请", "qing4": "庆"}},
-    {"key": "ming2", "chars": ["明", "名", "鸣", "铭"], "tones": {"ming4": "命"}},
+    {"key": "jin1", "chars": ["今", "斤", "津"], "tones": {"jin4": "近", "jin3": "紧"}},
+    {"key": "bao3", "chars": ["宝", "保", "饱"], "tones": {"bao4": "报"}},
+    {"key": "ping2", "chars": ["评", "凭"], "tones": {"ping1": "乒"}},
+    {"key": "qing1", "chars": ["轻", "倾"], "tones": {"qing2": "情", "qing3": "请", "qing4": "庆"}},
+    {"key": "ming2", "chars": ["鸣", "铭"], "tones": {"ming4": "命"}},
     {"key": "shan1", "chars": ["山", "删", "珊"], "tones": {"shan4": "善", "shan3": "闪"}},
     {"key": "san1", "chars": ["三", "叁"], "tones": {"san3": "伞"}},
-    {"key": "shi4", "chars": ["是", "事", "市", "式"], "tones": {"shi2": "时", "shi1": "诗", "shi3": "使"}},
-    {"key": "si4", "chars": ["四", "寺"], "tones": {"si1": "思"}},
-    {"key": "zhi1", "chars": ["知", "支", "枝", "织"], "tones": {"zhi4": "制", "zhi2": "直", "zhi3": "纸"}},
-    {"key": "zi1", "chars": ["资", "姿", "滋"], "tones": {"zi4": "字", "zi3": "子"}},
-    {"key": "chi4", "chars": ["翅", "赤", "斥"], "tones": {"chi1": "吃", "chi2": "持", "chi3": "尺"}},
-    {"key": "ci4", "chars": ["次", "刺", "赐"], "tones": {"ci2": "词", "ci3": "此"}},
-    {"key": "shi1", "chars": ["诗", "师", "施"], "tones": {"shi4": "是", "shi2": "时", "shi3": "使"}},
-    {"key": "si1", "chars": ["思", "丝", "司"], "tones": {"si4": "四"}},
-    {"key": "zhao3", "chars": ["找", "沼"], "tones": {"zhao1": "招", "zhao4": "照"}},
-    {"key": "zao3", "chars": ["早", "澡"], "tones": {"zao4": "造", "zao1": "遭"}},
-    {"key": "chao3", "chars": ["吵", "炒"], "tones": {"chao1": "超", "chao2": "潮"}},
-    {"key": "cao3", "chars": ["草"], "tones": {"cao1": "操"}},
-    {"key": "cheng2", "chars": ["城", "成", "程", "呈"], "tones": {"cheng1": "称", "cheng3": "逞"}},
+    {"key": "shi4", "chars": [], "tones": {"shi2": "时", "shi1": "诗", "shi3": "使"}},
+    {"key": "si4", "chars": ["四"], "tones": {}},
+    {"key": "zhi1", "chars": ["织"], "tones": {"zhi4": "制", "zhi2": "直", "zhi3": "纸"}},
+    {"key": "zi1", "chars": ["资"], "tones": {"zi4": "字", "zi3": "子"}},
+    {"key": "chi4", "chars": ["翅", "赤"], "tones": {"chi2": "持"}},
+    {"key": "ci4", "chars": ["赐"], "tones": {"ci2": "词", "ci3": "此"}},
+    {"key": "shi1", "chars": ["诗", "师"], "tones": {"shi2": "时", "shi3": "使"}},
+    {"key": "si1", "chars": ["丝"], "tones": {"si4": "四"}},
+    {"key": "zhao3", "chars": ["沼"], "tones": {"zhao4": "照"}},
+    {"key": "zao3", "chars": ["早"], "tones": {"zao1": "遭"}},
+    {"key": "chao3", "chars": ["炒"], "tones": {"chao2": "潮"}},
+    {"key": "cao3", "chars": [], "tones": {"cao1": "操"}},
+    {"key": "cheng2", "chars": ["城", "成", "程"], "tones": {}},
     {"key": "ceng2", "chars": ["层"], "tones": {}},
 ]
 GROUPS_BY_KEY = {group["key"]: group for group in PINYIN_GROUPS}
-NEAR = {
-    "shan1": "san1",
-    "san1": "shan1",
-    "shi4": "si4",
-    "si4": "shi4",
-    "zhi1": "zi1",
-    "zi1": "zhi1",
-    "chi4": "ci4",
-    "ci4": "chi4",
-    "shi1": "si1",
-    "si1": "shi1",
-    "zhao3": "zao3",
-    "zao3": "zhao3",
-    "chao3": "cao3",
-    "cao3": "chao3",
-    "cheng2": "ceng2",
-    "ceng2": "cheng2",
-}
+NEAR_PAIRS = [
+    ("shan1", "san1"),
+    ("zhi1", "zi1"),
+    ("chi4", "ci4"),
+    ("shi1", "si1"),
+    ("zhao3", "zao3"),
+    ("cheng2", "ceng2"),
+]
+NEAR = {}
+for _a, _b in NEAR_PAIRS:
+    NEAR[_a] = _b
+    NEAR[_b] = _a
 TONE_GROUPS = [g for g in PINYIN_GROUPS if g["tones"] and len(g["chars"]) >= 2]
 NEAR_GROUPS = [GROUPS_BY_KEY[key] for key in NEAR]
-assert len(TONE_GROUPS) >= 8 and len(NEAR_GROUPS) == 16
+assert len(TONE_GROUPS) >= 8 and len(NEAR_GROUPS) >= 10
 
 POSITIVE_TEMPLATES = {
     "calibration": [
@@ -220,8 +214,25 @@ def byte_range(text: str, sub: str) -> list[int]:
     return [len(text[:start].encode("utf-8")), len(text[: start + len(sub)].encode("utf-8"))]
 
 
-def bigrams(text: str) -> set[str]:
-    return {text[i : i + 2] for i in range(max(0, len(text) - 1))}
+def bigrams(text: str, width: int = 3) -> set[str]:
+    """All ordered `width`-character subsequences (including non-adjacent).
+
+    For a four-character alias the legacy matcher also tries three- and
+    five-character windows, so a two-character window inside one alias can
+    complete another alias with one insertion. Keeping ordered three-character
+    subsequences disjoint prevents those cross-boundary collisions.
+    """
+    out: set[str] = set()
+
+    def walk(start: int, acc: str) -> None:
+        if len(acc) == width:
+            out.add(acc)
+            return
+        for idx in range(start, len(text)):
+            walk(idx + 1, acc + text[idx])
+
+    walk(0, "")
+    return out
 
 
 def levenshtein(a: str, b: str) -> int:
@@ -270,7 +281,7 @@ class AliasBuilder:
     def build(
         self,
         used: set[str],
-        used_syllables: set[tuple[str, str, str]],
+        used_syllables: set[tuple[str, str, str, str]],
         existing_aliases: list[str],
         existing_variants: list[str],
         existing_alias_bigrams: set[str],
@@ -281,59 +292,54 @@ class AliasBuilder:
             g0 = self._pick_group(TONE_GROUPS, self.counter + attempt)
             g1 = self._pick_group(NEAR_GROUPS, self.counter * 2 + attempt)
             g2 = self._pick_group(TONE_GROUPS, self.counter * 5 + attempt * 3)
+            g3 = self._pick_group(TONE_GROUPS, self.counter * 7 + attempt * 11)
             c0 = g0["chars"][self.counter % len(g0["chars"])]
             c1 = g1["chars"][(self.counter * 2) % len(g1["chars"])]
             c2 = g2["chars"][(self.counter * 3) % len(g2["chars"])]
-            if len({c0, c1, c2}) != 3:
+            c3 = g3["chars"][(self.counter * 4) % len(g3["chars"])]
+            if len({c0, c1, c2, c3}) != 4:
                 continue
-            alias = c0 + c1 + c2
+            alias = c0 + c1 + c2 + c3
             # exact homophone variant: two characters replaced by same-tone
             # homophones (distance 2, so the legacy distance-1 path misses it).
             h0 = next((c for c in g0["chars"] if c != c0), None)
             h2 = next((c for c in g2["chars"] if c != c2 and c != c0), None)
             if not h0 or not h2:
                 continue
-            homophone = h0 + c1 + h2
+            homophone = h0 + c1 + h2 + c3
             # tone-only variant: two characters replaced by same base syllables
             # with a different tone.
-            tone0 = next(
-                ((k, c) for k, c in g0["tones"].items() if c != c0), None
-            )
+            tone0 = next(((k, c) for k, c in g0["tones"].items() if c != c0), None)
             tone2 = next(
-                ((k, c) for k, c in g2["tones"].items() if c != c2 and (not tone0 or c != tone0[1])),
+                (
+                    (k, c)
+                    for k, c in g2["tones"].items()
+                    if c != c2 and (not tone0 or c != tone0[1])
+                ),
                 None,
             )
             if not tone0 or not tone2:
                 continue
-            tone_only = tone0[1] + c1 + tone2[1]
+            tone_only = tone0[1] + c1 + tone2[1] + c3
             # near-initial variant: exactly one z/zh, c/ch, or s/sh difference
             # with the same tone; no tone differences anywhere.
             partner = GROUPS_BY_KEY[NEAR[g1["key"]]]
             near_char = next((c for c in partner["chars"] if c != c1), None)
             if not near_char:
                 continue
-            near = c0 + near_char + c2
+            near = c0 + near_char + c2 + c3
             forms = {alias, homophone, tone_only, near}
             if len(forms) != 4 or any(form in used for form in forms):
                 continue
-            # The near variant must differ from the exact alias in one char only.
             if sum(1 for x, y in zip(alias, near) if x != y) != 1:
                 continue
             syllable_keys = {
-                (g0["key"], g1["key"], g2["key"]),
-                (tone0[0], g1["key"], tone2[0]),
-                (g0["key"], NEAR[g1["key"]], g2["key"]),
+                (g0["key"], g1["key"], g2["key"], g3["key"]),
+                (tone0[0], g1["key"], tone2[0], g3["key"]),
+                (g0["key"], NEAR[g1["key"]], g2["key"], g3["key"]),
             }
             if syllable_keys & used_syllables:
                 continue
-            # Keep each query surface at edit distance >= 2 from every other
-            # family's known/query forms so legacy distance-1 matching cannot
-            # collide with a different target in the same snapshot.
-            # Legacy distance-1 matching slides windows of length 2..4 across
-            # the text. Disallow any shared two-character substring between a
-            # query surface and another family's alias (in either direction)
-            # so a neighboring context character cannot complete an unrelated
-            # alias and produce a cross-boundary false positive.
             form_bigrams = set()
             for form in forms:
                 form_bigrams |= bigrams(form)
@@ -356,8 +362,13 @@ class AliasBuilder:
                 "homophone": homophone,
                 "tone_only": tone_only,
                 "near": near,
-                "syllables": [g0["key"], g1["key"], g2["key"]],
-                "near_syllables": [g0["key"], NEAR[g1["key"]], g2["key"]],
+                "syllables": [g0["key"], g1["key"], g2["key"], g3["key"]],
+                "near_syllables": [
+                    g0["key"],
+                    NEAR[g1["key"]],
+                    g2["key"],
+                    g3["key"],
+                ],
             }
         raise DatasetError("failed to build a unique alias variant")
 
@@ -408,7 +419,7 @@ def build_split(seed: int, split: str, cfg: dict, names: list[str], accented_nam
     rules: list[dict] = []
     cases: list[dict] = []
     used_forms: set[str] = set()
-    used_syllables: set[tuple[str, str, str]] = set()
+    used_syllables: set[tuple[str, str, str, str]] = set()
     existing_aliases: list[str] = []
     existing_variants: list[str] = []
     existing_alias_bigrams: set[str] = set()
@@ -434,74 +445,66 @@ def build_split(seed: int, split: str, cfg: dict, names: list[str], accented_nam
         }
 
     for idx, target in enumerate(names):
-        alias_info = alias_builder.build(
-            used_forms,
-            used_syllables,
-            existing_aliases,
-            existing_variants,
-            existing_alias_bigrams,
-            existing_variant_bigrams,
-        )
-        existing_aliases.append(alias_info["alias"])
-        existing_variants.extend(
-            [
-                alias_info["homophone"],
-                alias_info["tone_only"],
-                alias_info["near"],
-            ]
-        )
-        existing_alias_bigrams |= bigrams(alias_info["alias"])
-        for variant_key in ("homophone", "tone_only", "near"):
-            existing_variant_bigrams |= bigrams(alias_info[variant_key])
+        is_pinyin_family = idx < cfg["pinyin_families"]
+        if is_pinyin_family:
+            alias_info = alias_builder.build(
+                used_forms,
+                used_syllables,
+                existing_aliases,
+                existing_variants,
+                existing_alias_bigrams,
+                existing_variant_bigrams,
+            )
+            existing_aliases.append(alias_info["alias"])
+            existing_variants.extend(
+                [
+                    alias_info["homophone"],
+                    alias_info["tone_only"],
+                    alias_info["near"],
+                ]
+            )
+            existing_alias_bigrams |= bigrams(alias_info["alias"])
+            for variant_key in ("homophone", "tone_only", "near"):
+                existing_variant_bigrams |= bigrams(alias_info[variant_key])
+            alias = alias_info["alias"]
+            pinyin_variants = {
+                "homophone": alias_info["homophone"],
+                "tone_only": alias_info["tone_only"],
+                "near": alias_info["near"],
+            }
+        else:
+            # Non-pinyin families still need positive confirmed evidence for
+            # normalization/spelling targets, but their alias must not act as
+            # a Mandarin pronunciation probe (contains non-Han digits).
+            alias = f"源{SPLIT_ORDER.index(split)}{idx:03d}"
+            pinyin_variants = None
         family = {
             "id": f"{split}-ascii-{idx:03d}",
             "split": split,
             "target": target,
-            "alias": alias_info["alias"],
+            "alias": alias,
             "kind": "ascii",
-            "pinyin_variants": {
-                "homophone": alias_info["homophone"],
-                "tone_only": alias_info["tone_only"],
-                "near": alias_info["near"],
-            },
+            "pinyin_variants": pinyin_variants,
             "spelling_families": idx < cfg["spelling_families"],
-            "pinyin_families": idx < cfg["pinyin_families"],
+            "pinyin_families": is_pinyin_family,
         }
         families.append(family)
-        rules.append(add_rule(alias_info["alias"], target))
+        rules.append(add_rule(alias, target))
 
     for idx, target in enumerate(accented_names):
-        alias_info = alias_builder.build(
-            used_forms,
-            used_syllables,
-            existing_aliases,
-            existing_variants,
-            existing_alias_bigrams,
-            existing_variant_bigrams,
-        )
-        existing_aliases.append(alias_info["alias"])
-        existing_variants.extend(
-            [
-                alias_info["homophone"],
-                alias_info["tone_only"],
-                alias_info["near"],
-            ]
-        )
-        existing_alias_bigrams |= bigrams(alias_info["alias"])
-        for variant_key in ("homophone", "tone_only", "near"):
-            existing_variant_bigrams |= bigrams(alias_info[variant_key])
+        alias = f"源{SPLIT_ORDER.index(split)}9{idx:03d}"
         family = {
             "id": f"{split}-accented-{idx:03d}",
             "split": split,
             "target": target,
-            "alias": alias_info["alias"],
+            "alias": alias,
             "kind": "accented",
             "pinyin_variants": None,
             "spelling_families": False,
             "pinyin_families": False,
         }
         families.append(family)
-        rules.append(add_rule(alias_info["alias"], target))
+        rules.append(add_rule(alias, target))
 
     # Positive cases.
     seq = 0

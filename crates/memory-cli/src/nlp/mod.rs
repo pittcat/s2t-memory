@@ -8,6 +8,7 @@ pub mod interception;
 pub mod model;
 pub mod normalization;
 pub mod personal;
+pub mod phonetic;
 pub mod ranking;
 pub mod segment;
 
