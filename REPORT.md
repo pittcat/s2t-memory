@@ -182,3 +182,78 @@ INTEGRATION_OK
 2. 关闭未解决确认窗口（丢弃内存快照）并停止待处理转写/学习。
 3. 如需更换二进制，先保留当前数据目录副本；只有确认需要旧数据时才从匹配版本备份恢复 `memory.sqlite3`。旧二进制遇到更高 schema 会以 `schema_too_new` 拒绝写入，不覆盖数据库。
 4. 保留 S2T.nvim 原历史与接收端数据；验证原流程与测试套件。完整操作见 `docs/operations.md` §4。
+
+---
+
+## 9. V2 自适应学习交付记录（2026-12-20）
+
+本记录对应 `docs/plans/2026-12-20-1608-feat-adaptive-learning-shadow-evaluation-plan.md`。实现保持 protocol 1，显式升级到 schema 2；旧客户端对 schema 2 的降级与兼容矩阵见 §9.4。
+
+### 9.1 交付物
+
+| 单元 | 交付 | 验证证据 |
+|---|---|---|
+| U1 | `testdata/learning/sequences.json`、`testdata/README.md`、`crates/memory-core/tests/sequences.rs` | 合成序列覆盖 AE1/AE2、同音、受保护、润色推翻、重复、无修改与跨日；v1 `analyze` 分类逐条核对 |
+| U2 | `crates/memory-storage/migrations/0002_learning.sql`、migration/db/repository、`storage.rs` | schema 1→2 备份 `0600`、代次/规则/审批保留、旧 active 不作已确认；删除/清空/暂停清历史；30 天清理；导出不含观察/统计/录音 ID |
+| U3 | `crates/memory-core/src/features.rs`、`tests/features.rs` | 英文近形（等长≥4、距离 1、技术目标资格）、中文同音（自撰无声调表，多音/缺失返回未知）、受保护/润色不进入观察；未新增外部依赖 |
+| U4 | `crates/memory-core/src/policy.rs`、`crates/memory-storage/src/experiment.rs`、`tests/shadow.rs` | 四策略逐事件回放与 U1 对齐；一致/冲突/未知/已应用/保护/推翻分组；重试/陈旧代次/事务回滚不重复统计；跨 UTC 日与窗口 |
+| U5 | repository/u5 逻辑与 `tests/shadow.rs`、`storage.rs` | 仅晋升实验生成 `learned` pending 且需新证据；手动/导入/历史 pending 不晋升；拒绝/禁用/暂停/竞争/人工批准优先；自动遇新竞争暂停清观察；撤销暂停且无反向规则；自动→shadow/legacy 退回 pending；人工确认版本保留 |
+| U6 | `crates/memory-cli/src/commands.rs`、`tests/cli.rs`、`docs/protocol-v1.md` | `stats`/`evaluate`/`observations list`/`explain --source`/`memory policy`；空报告/纯 unknown 拒绝 auto；非法模式不写；只读命令不建库；AE3 解释；完整进程链路与 schema 兼容 |
+| U7 | `.agents/skills/s2t-memory-analyze/{SKILL.md,references/report.md,references/sample-draft.json,evals/cases.json}` | 项目内可发现；触发语/只读命令/输出预期/脚本注入与生成草稿用例；示例草稿通过 core 序列格式测试；隔离 CLI trace 验证只读且 stats 不变 |
+| U8 | `README.md`、`docs/operations.md`、`docs/baseline.md`、`docs/dependencies.md`、`scripts/bench_cli.py`、`tests/cli.rs` | 记录平台、样本、耗时、并发锁、升级/降级/回滚结果；明确隔离验收与真实外部环境未验证边界 |
+
+### 9.2 最终验证命令与结果
+
+```text
+$ cargo fmt --all -- --check
+exit 0
+
+$ cargo clippy --workspace --all-targets --locked -- -D warnings
+exit 0
+
+$ cargo test --workspace --locked
+CLI 9, core 35, storage 26 = 70 tests passed, 0 failed
+
+$ PROPTEST_CASES=4096 cargo test --locked -p memory-core roundtrip
+tests/roundtrip.rs: diff_roundtrip_is_lossless ... ok
+
+$ cargo build --release --locked -p memory-cli --bin s2t-memory
+Finished release profile
+$ ./target/release/s2t-memory --version
+s2t-memory 0.1.0 (protocol 1, schema 2)
+
+$ python3 scripts/bench_cli.py --bin target/release/s2t-memory --iterations 50 --learn-iterations 30 --timeout 0.5 --learn-timeout 2.0
+correct 1000 active: P50 4.891 ms, P95 6.546 ms, max 10.1 ms, timeout 0, errors 0
+learn 1000 active + 5000 observations: P50 134.115 ms, P95 141.556 ms, max 143.239 ms, timeout 0, errors 0
+learn 8 concurrent: elapsed 1056.352 ms, failures 0, lock_errors 0
+```
+
+### 9.3 AE1–AE3 与 Done 对照
+
+- AE1：U1 夹具与 `shadow.rs` 回放验证同录音两次 `Cmax -> Cmux` 得 1 票/2 次出现、零预测；第二次独立录音仅 `fixed-1` 基于历史一致命中，`shadow` 无新增 active。
+- AE2：前三次一致、第四次改为非候选 `CMake` 时四个策略均记冲突；`shadow` 保持 pending 且竞争标记阻止晋升；`auto` 下竞争/同批竞争均阻止晋升并暂停已自动生效规则。
+- AE3：CLI 与 Skill trace 验证 `explain --source` 区分一票不足与 `no_record`，不从全局跳过计数推断；空/纯 unknown 报告拒绝启用 auto。
+- P0/P1：U1、U2、U3、U4、U6、U7 可在空库与合成序列演示；U3–U6 否决、撤销、可选晋升、关闭与版本升级恢复均有端到端测试；U8 给出兼容矩阵与回滚步骤。
+
+### 9.4 兼容矩阵与回滚记录（隔离环境）
+
+| 场景 | 结果 | 证据 |
+|---|---|---|
+| 旧客户端只接受 schema ≤1，面对新 init 返回 `schema_version: 2` | 停止写入/降级原文（按客户端规则） | CLI 兼容测试断言 schema_version=2；文档明确握手边界 |
+| 新二进制对 schema 1 旧库执行只读 `correct` | 返回原文、`applied:[]`、`not_ready:true`，user_version 仍为 1，无备份/隐式迁移 | `policy_version_change_exits_auto_and_v1_database_degrades_without_implicit_migration` |
+| 部署兼容客户端后显式 `memory init` 升级 schema 1→2 | `schema_version:2`、`migrated_from:1`、代次保留、`memory.sqlite3.bak.v1` 为 `0600` | 同一 CLI 测试与 `schema_one_upgrade_backs_up_and_preserves_rules_without_implicit_confirmation` |
+| 升级后兼容客户端 `correct` 应用已有 active 规则 | 原文被替换，`not_ready:false`，命中旧 `rule_id` | CLI 兼容测试 |
+| 缺失、损坏、未来版本库 | `correct` 退出 0、返回原文、`not_ready:true`；损坏库不被覆盖 | 既有 CLI/storage 回归 |
+| 回滚到旧二进制 | 停写、保留新库副本、恢复 `memory.sqlite3.bak.v1` 为 `memory.sqlite3`（`0600`）；升级后新增数据不在备份中 | 已写入 `docs/operations.md` §4；未在真实用户库执行（隔离验证） |
+
+### 9.5 未验证与限制
+
+| 项目 | 状态/原因 |
+|---|---|
+| 真实外部 S2T.nvim 插件与 schema 2 客户端握手、无编辑终态提交、真实 applied 坐标端到端 | 未在本仓库执行；外部插件仓库不在本任务范围。按 U8 仅交付隔离实验版，需兼容客户端先部署并在插件仓库实测后才进入真实部署 |
+| 真实语音/个人样本的准确率、冲突率、漏学与阈值建议 | 未执行；不使用真实个人数据，仅合成夹具与隔离进程验证 |
+| Linux 原生 runner 全量回归 | 未执行（当前 macOS arm64）；需在 Linux 环境按同命令补跑 |
+| 真实环境 `auto` 长期效果与误替换率 | 未执行；默认模式仍为 `legacy`，`shadow` 先行，`auto` 需人工确认版本和同版本可判定样本 |
+| 外部平台 release 打包与发布 | 未生成新发布包；按 Goal Capsule 由维护者决定发布。release 二进制已在本地构建并用于基准与 Skill trace |
+
+已知实验限制（按设计）：中文同音特征使用小型内置保守无声调表，仅覆盖部分常用字，缺失/多音返回未知；它永不自动生效。英文近形/中文到拉丁的自动通道受目标技术特征或人工确认限制；观察仅保存词对、类别、计数、接收时间与录音标识，不保存完整句子、上下文或音频。

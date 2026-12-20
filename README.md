@@ -8,7 +8,7 @@
 
 | 路径 | 职责 |
 |---|---|
-| `crates/memory-core` | 纯函数：UTF-8 字素映射、Myers diff、无损重建、学习判断/保护/歧义、实验特征（英文近形、嵌入式中/无声调同音表）、策略阈值、规则匹配与范围追踪 |
+| `crates/memory-core` | 纯函数：UTF-8 字素映射、Myers diff、无损重建、学习判断/保护/歧义、实验特征（英文近形、内置保守无声调中文同音表）、策略阈值、规则匹配与范围追踪 |
 | `crates/memory-storage` | SQLite（bundled）schema/migration（schema 2）、单事务 learn、观察/影子评估/自动晋升、审核状态机、去重、隐私清理、导出导入 |
 | `crates/memory-cli` | 二进制 `s2t-memory`；stdin/stdout 单 JSON 协议、诊断/策略命令、按需打开数据库 |
 | `testdata/golden/` | 22 条合成金样（无真实语音正文） |

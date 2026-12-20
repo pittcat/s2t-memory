@@ -7,7 +7,7 @@
 | 依赖 | 解析版本 | 许可证 | 使用位置 | 启用特性/用途 |
 |---|---|---|---|---|
 | `serde` | 1.0.230 | MIT OR Apache-2.0 | core / storage / cli | `derive`；请求、响应、规则与导出结构 |
-| `serde_json` | 1.0.157 | MIT OR Apache-2.0 | cli | CLI 单 JSON 协议 |
+| `serde_json` | 1.0.157 | MIT OR Apache-2.0 | cli / dev tests | CLI 单 JSON 协议；存储/CLI 测试与被导入夹具校验 |
 | `similar` | 3.3.0 | Apache-2.0 | core | `capture_diff_slices`、`Algorithm::Myers`（对照示例用 `Patience`） |
 | `unicode-segmentation` | 1.14.0 | MIT OR Apache-2.0 | core | `grapheme_indices(true)` 扩展字素及字节偏移 |
 | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | core / storage | 可匹配错误类型与稳定错误码 |

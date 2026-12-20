@@ -74,3 +74,27 @@ cargo run --release --locked -p memory-core --example compare
 结论：在这组金样上两种算法产生完全相同的原始变化数、候选与歧义跳过，均无重建失败。Patience 分配更多、耗时更高，因此生产路径继续使用 Myers；Patience 只保留为对照能力（`memory_core::learning::analyze_with_algorithm`），不进入 CLI 或发布包的行为选择。
 
 限制：样本规模为 22 条合成句，不代表真实语音回放分布；真实样本上的对齐差异留待有授权的回放数据验证。
+
+## 6. Schema 2 自适应学习基线（2026-12-20）
+
+本阶段在相同工具链（`rustc 1.100.1`，macOS arm64）上交付 schema 2（protocol 1 保持兼容）。验证命令与实测结果：
+
+- `cargo fmt --all -- --check`：通过。
+- `cargo clippy --workspace --all-targets --locked -- -D warnings`：通过。
+- `cargo test --workspace --locked`：通过。CLI 9 项、core 35 项（lib 3 + features 3 + golden 1 + learning 14 + matching 7 + policy 3 + roundtrip 2 + sequences 2）、storage 26 项（storage 17 + shadow 9，含旧 schema 升级/备份、影子序列回放、自动晋升/暂停/版本升级、删除/清空/过期）；合计 70 项测试通过，0 失败。
+- `PROPTEST_CASES=4096 cargo test --locked -p memory-core roundtrip`：通过（`diff_roundtrip_is_lossless`，4096 cases，约 7.54 s）。
+- `cargo build --release --locked -p memory-cli --bin s2t-memory`：通过；`./target/release/s2t-memory --version` 输出 `0.1.0 (protocol 1, schema 2)`。
+- `python3 scripts/bench_cli.py --bin target/release/s2t-memory --iterations 50 --learn-iterations 30 --timeout 0.5 --learn-timeout 2.0`（本机 Apple M1 Pro，release，每项独立进程）：
+
+| 场景 | 首启 ms | P50 ms | P95 ms | 最大 ms | 超时率 | 错误数 |
+|---|---:|---:|---:|---:|---:|---:|
+| correct，0 条 active | 4.263 | 4.516 | 5.812 | 7.628 | 0.0 | 0 |
+| correct，100 条 active | 4.958 | 4.397 | 5.613 | 6.827 | 0.0 | 0 |
+| correct，1000 条 active | 5.034 | 4.891 | 6.546 | 10.1 | 0.0 | 0 |
+| correct，10000 条 active | 9.957 | 9.587 | 11.297 | 13.387 | 0.0 | 0 |
+| learn（shadow，1000 条 active + 5000 条合成观察） | 134.578 | 134.115 | 141.556 | 143.239 | 0.0 | 0 |
+
+- 并发写锁（8 个并行 `learn`，同一库）：总耗时 1056.352 ms，失败 0，锁错误 0。`learn` P95 = 141.556 ms，低于目标 2000 ms；`correct` 1000 active P95 = 6.546 ms，低于目标 50 ms。
+- Skill 只读路径实测：在隔离库用 release CLI 学习一条 `Tmax -> Tmux` 观察后，`explain --source Tmax` 返回 `insufficient`/1 票、`NeverSeenWord` 返回 `no_record`、命令式词形仅作数据且 `stats` 前后完全一致；`observations list` 默认无词形字段。
+
+限制：以上为合成数据与隔离进程测试，不是真实语音样本或真实外部 S2T.nvim 插件握手结果；真实环境准确率、外部插件升级矩阵与 Linux 原生运行需按后续 rollout 步骤单独验证。
