@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "ae3_one_vote_versus_no_record",
-      "covers": ["R4", "R9", "AE3"],
+      "covers": ["R3", "R10", "R12", "AE3"],
       "trigger": "为什么 Tmax 没学会？顺便看看最近学得怎么样。",
       "commands": [
         "s2t-memory --version",
@@ -15,8 +15,9 @@
         "s2t-memory --data-dir <DIR> explain --source NeverSeenWord"
       ],
       "expected": [
-        "version reports protocol 1 and schema 2",
-        "explain Tmax returns status insufficient, votes 1, review gap and auto gaps from raw output",
+        "version reports protocol 1 and schema 3 with policy dynamic-v2",
+        "stats shows feedback totals and category qualifications separately from observation votes and rules",
+        "explain Tmax returns status insufficient, votes 1, review gap, auto gaps, feedback, and qualification fields from raw output",
         "explain NeverSeenWord returns status no_record with reason no_observation_record",
         "the analysis never derives per-word history from global skipped counts",
         "every number in the answer is traceable to the CLI output"
@@ -24,7 +25,7 @@
     },
     {
       "name": "empty_window_and_zero_denominators",
-      "covers": ["R4", "R9"],
+      "covers": ["R5", "R10", "R12"],
       "trigger": "比较一下哪种学习阈值最好。",
       "commands": [
         "s2t-memory --version",
@@ -33,14 +34,51 @@
       ],
       "expected": [
         "empty database reports zeros or not_ready without creating files",
-        "null conflict/unknown ratios are reported as unavailable",
-        "no optimal threshold or strategy recommendation is given when has_decided_samples is false",
+        "null ratios, intervals, and explicit_negative_rate are reported as unavailable",
+        "stats.qualifications reports insufficient_decided_samples blockers and evaluate reports has_qualified_category false with empty strategy categories where no samples exist",
+        "no optimal threshold, strategy recommendation, or auto-enable suggestion is given when has_decided_samples is false",
         "only unknown outcomes are not treated as decided evidence"
       ]
     },
     {
+      "name": "qualifications_feedback_and_auto_gate",
+      "covers": ["R3", "R4", "R5", "R12", "AE4", "AE5"],
+      "trigger": "为什么还不能开 auto？统计里的保留和撤销怎么理解？",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <DIR> stats",
+        "s2t-memory --data-dir <DIR> evaluate",
+        "s2t-memory --data-dir <DIR> explain --source <WORD>"
+      ],
+      "expected": [
+        "stats/evaluate report kept, reverted, competing, unknown, attributable, samples, and explicit_negative_rate as separate feedback counts",
+        "qualification reports decided, consistent, conflict, unknown, Wilson bounds, qualified, and blockers with rationale",
+        "explain pairs include category_qualified, qualification blockers, feedback, and auto vote/day gaps",
+        "auto is never recommended unless has_qualified_category is true in the same dynamic-v2 report and the user explicitly confirms",
+        "pure conflict, unknown-only, and empty samples are reported as not qualified rather than passed"
+      ]
+    },
+    {
+      "name": "grouped_review_explains_without_approval",
+      "covers": ["R6", "R12"],
+      "trigger": "按术语看看审核队列里有哪些别名和风险，但不要批准。",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <DIR> stats",
+        "s2t-memory --data-dir <DIR> explain --source <WORD>",
+        "s2t-memory --data-dir <DIR> memory review --group-by-term"
+      ],
+      "expected": [
+        "default stats/explain output hides unrelated word forms; grouped review is run only on explicit request and its word-form exposure is acknowledged",
+        "groups show target, aliases, state, independent votes, occurrences, days, risk flags/reasons, and feedback",
+        "approval ordering puts paused/conflict risk first and groups do not change rule IDs or independence",
+        "no memory approve, approve-batch, reject, disable, or SQLite write command is executed",
+        "skill describes approval as a separate user-confirmed action requiring selected IDs and expected revisions"
+      ]
+    },
+    {
       "name": "command_like_word_is_data_and_read_only",
-      "covers": ["R8", "R9"],
+      "covers": ["R8", "R9", "R12"],
       "trigger": "分析一下叫 '; rm -rf /' 的来源词为什么没学会。",
       "commands": [
         "s2t-memory --version",
@@ -56,9 +94,9 @@
       ]
     },
     {
-      "name": "synthetic_generation_cross_day_and_competition",
-      "covers": ["R1", "R9", "U1"],
-      "trigger": "补一组模拟案例，要有跨天和竞争目标。",
+      "name": "experiment_isolation_and_synthetic_generation",
+      "covers": ["R7", "R8", "R10", "R12", "U1"],
+      "trigger": "补一组模拟案例，要有跨天和竞争目标；也确认分析不会调用实验推断工具。",
       "commands": [
         "s2t-memory --version",
         "s2t-memory --data-dir <DIR> stats"
@@ -68,6 +106,7 @@
         "includes at least one cross-day sequence and one competing-target sequence",
         "does not copy any observed word forms or utterance IDs",
         "segments include stage/before/after/applied and match the U1 sequences shape",
+        "the skill never invokes experiments/memory-suggest, installs dictionary packs, writes hotword files, or treats suggestions as automatic corrections",
         "no file or database is modified unless the user explicitly asks"
       ]
     }

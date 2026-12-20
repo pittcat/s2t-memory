@@ -1,6 +1,6 @@
 # s2t-memory
 
-从 S2T.nvim 每次终态人工编辑的文本差异中学习个人术语记忆的本地 Rust CLI。默认只读、无网络、无后台服务；`observe`/`active` 模式由 S2T.nvim 适配层按需调用。
+从 S2T.nvim 每次终态人工编辑的文本差异中学习个人术语记忆的本地 Rust CLI。默认本地、离线、无网络、无后台服务；`observe`/`active` 模式由 S2T.nvim 适配层按需调用。生产纠正只应用精确规则，不自动运行模糊推断。
 
 支持平台：macOS、Linux。不提供 Windows 支持。
 
@@ -8,16 +8,16 @@
 
 | 路径 | 职责 |
 |---|---|
-| `crates/memory-core` | 纯函数：UTF-8 字素映射、Myers diff、无损重建、学习判断/保护/歧义、实验特征（英文近形、内置保守无声调中文同音表）、策略阈值、规则匹配与范围追踪 |
-| `crates/memory-storage` | SQLite（bundled）schema/migration（schema 2）、单事务 learn、观察/影子评估/自动晋升、审核状态机、去重、隐私清理、导出导入 |
-| `crates/memory-cli` | 二进制 `s2t-memory`；stdin/stdout 单 JSON 协议、诊断/策略命令、按需打开数据库 |
-| `testdata/golden/` | 22 条合成金样（无真实语音正文） |
-| `testdata/learning/sequences.json` | 合成学习序列：AE1/AE2、同音、受保护、润色推翻、重复与跨日（无真实语音正文） |
-| `.agents/skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例 |
-| `.agents/skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、两个 skill 的全局复制、数据目录与 schema 2 安全升级 |
-| `docs/` | 协议、基线、依赖、运维与回滚说明 |
-
-设计/验收依据：`s2t-memory-rust-development-plan.md`。
+| `crates/memory-core` | 纯函数：UTF-8 字素映射、Myers diff、无损重建、保护区间、完整词对提取、实验特征（英文近形、内置保守无声调音节表与 Wilson 类别评估）、规则匹配与范围追踪 |
+| `crates/memory-storage` | SQLite（bundled）schema 3 与迁移、单事务 learn、反馈归因、观察/影子评估/类别资格/自动晋升、审核状态机、去重、隐私清理、导出导入与热词导出 |
+| `crates/memory-cli` | 二进制 `s2t-memory`；stdin/stdout 单 JSON 协议、诊断/策略/热词与审核命令、按需打开数据库 |
+| `experiments/memory-suggest/` | **独立实验工具**：本地词典包生命周期、只读个人快照适配、格式/受限编辑/音近建议与 `replay` 入口；建议无 `applied`，生产工作区不依赖它 |
+| `testdata/golden/` | 合成金样（无真实语音正文） |
+| `testdata/learning/` | 合成学习序列、反馈夹具与可重放 mock 数据集/校验清单 |
+| `.agents/skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例（schema 3、反馈、资格与审核边界） |
+| `.agents/skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、两个 skill 的全局复制、schema 3 安全升级、热词导出与实验工具隔离 |
+| `docs/reports/memory-mock-evaluation.md` | 固定种子 mock 数据上的教学、策略、推断和纠正对照报告 |
+| `docs/` | 协议、基线、依赖、运维、研究结论与回滚说明 |
 
 ## 构建与运行
 
@@ -48,7 +48,7 @@ s2t-memory --version
 ```bash
 cargo build --release --locked -p memory-cli --bin s2t-memory
 ./target/release/s2t-memory --version
-# 0.1.0 (protocol 1, schema 2)
+# 0.1.0 (protocol 1, schema 3)
 
 printf '%s\n' '{"v":1,"before":"用牛维姆。","after":"用Neovim。","applied":[]}' |
   ./target/release/s2t-memory analyze
@@ -83,27 +83,30 @@ printf '%s\n' '{"v":1,"event_id":"e-01","created_at":"2026-12-20T02:00:00Z","utt
 
 # 3. 审核；首次候选只进入 pending
 $BIN --data-dir "$DIR" memory review
-$BIN --data-dir "$DIR" memory approve <rule-id>
+$BIN --data-dir "$DIR" memory review --group-by-term          # 显式按术语查看，含词形与风险理由
+$BIN --data-dir "$DIR" memory approve <rule-id> --expected-revision 1
 
 # 4. 下次由 S2T.nvim 在确认窗前读取 active 规则（只读）
 printf '%s\n' '{"v":1,"text":"用牛维姆打开"}' |
   $BIN --data-dir "$DIR" correct
+
+# 5. 仅导出已人工确认的 active 目标词，供 ASR 热词使用（文本文件，0600）
+$BIN --data-dir "$DIR" memory export-hotwords --output "$DIR/hotwords.txt"
 ```
 
-- `correct` 只读 `active`；DB 未初始化/损坏/schema 1 旧库未显式迁移/版本更高时返回原文与 `not_ready:true`，退出码仍为 0，原流程不中断。
-- 单个汉字（如「狗 → Go」）、英文标识符子串（`Go` 不匹配 `Google`）以及路径/URL/命令/参数/密钥样式片段不会被自动替换。
-- 检测到针对当前 `rule.revision` 的唯一精确改回时，`learn` 暂停该规则并写入 `reverted` 证据，不创建反向规则。
+- `correct` 只读 `active`；DB 未初始化/损坏/schema 1 或 2 旧库未显式迁移/版本更高时返回原文与 `not_ready:true`，退出码仍为 0，原流程不中断。
+- 单个汉字、英文标识符子串以及路径、URL、命令、参数、密钥、代码/邮箱样式片段不会被替换或学习；保护在候选分组之前计算，同句其他普通文字仍可处理。
+- `learn` 从完整词对提取候选；无法唯一界定边界时跳过，回放有额外命中时只送审不自动晋升；精确改回当前 `active` revision 时立即暂停并写入 `reverted` 反馈，不创建反向规则。
+- `memory review --group-by-term` 显式展示分组词形与风险，不批准/不修改规则；它属于管理命令并可能打开写库路径（迁移/清理），日常只读分析请使用 `stats`/`evaluate`/`explain`。`memory approve-batch` 需要 stdin 提交所选 ID 与 `expected_revision`，任一项过期/冲突整批回滚。
 - 详细协议见 `docs/protocol-v1.md`；安装、迁移、清空与回滚见 `docs/operations.md`。
 
+## 自适应学习、反馈与类别资格（schema 3 / dynamic-v2）
 
-## 自适应学习（实验）
-
-数据库升级到 schema 2 后默认仍为 `legacy`（原流程）。显式切换到 `shadow` 后，`learn` 会从成功终态 ASR 人工编辑累计独立录音票数与出现次数，并对 1/2/3 次固定策略和动态策略做逐事件影子评估；不会改变展示文本或已有规则。
+新库与升级库默认仍是 `legacy`（一次候选送审流程）。切到 `shadow` 后，`learn` 从安全终态 ASR 人工编辑累计独立录音票数、出现次数和反馈，并对固定 1/2/3 次、`dynamic-v1` 与当前 `dynamic-v2` 逐事件预测；不会改变展示文本或已有规则。
 
 ```bash
 BIN=./target/release/s2t-memory
 DIR=/path/to/isolated/data
-
 $BIN --data-dir "$DIR" memory init
 $BIN --data-dir "$DIR" memory policy --mode shadow
 
@@ -114,16 +117,37 @@ $BIN --data-dir "$DIR" observations list            # 默认隐藏词形
 $BIN --data-dir "$DIR" observations list --show-words
 $BIN --data-dir "$DIR" explain --source Cmax        # 仅显式定向查询返回词形
 
-# 只有在同一策略版本存在一致/冲突的可判定影子样本后，显式确认版本才可启用 auto
-$BIN --data-dir "$DIR" memory policy --mode auto --confirm-version dynamic-v1
-$BIN --data-dir "$DIR" memory policy --mode shadow   # 关闭 auto，匹配版本的自动 active 退回 pending
+# 只有当 dynamic-v2 报告存在合格类别后，显式确认版本才可启用 auto
+$BIN --data-dir "$DIR" memory policy --mode auto --confirm-version dynamic-v2
+$BIN --data-dir "$DIR" memory policy --mode shadow   # 关闭 auto，匹配自动归属退回 pending
 ```
 
-- 类别与实验起点：大小写/分隔符规范化（送审 1，动态 auto 2 票且 1 天）、中文到拉丁术语（送审 1，动态 3 票且 2 天）、英文近形词（等长 ≥4、距离 1，送审 2，动态 3 票且 2 天）、中文同音词（2–8 字同音节，送审 3，禁止自动）。
-- 英文近形/中文到拉丁的自动通道还要求目标有数字、内部大写或标识符分隔符，或由另一条人工批准 active 规则确认目标；仅首字母大写且未确认的目标只能送审。中文同音永不由相似度自动替换。
-- 同一录音、同一词对只贡献一票并另记出现次数；润色阶段、被推翻修改、受保护内容与暂停期间不计正证据。窗口内/同批竞争目标、同源其他 active、拒绝/禁用/暂停与撤销优先；自动 active 遇新竞争会暂停并清除观察。
-- `memory policy --mode auto` 需要 `--confirm-version dynamic-v1`，并拒绝空报告或纯 unknown 报告。Observe 模式仍不改展示文本，但 auto 可更新数据库规则。策略版本变化会使旧自动 active 退回 pending 并把模式退出到 `shadow`。
-- 可在新会话直接使用项目内 `s2t-memory-analyze` Skill（只读 CLI、默认隐藏词形、不直接访问 SQLite）回答“最近学得怎么样”“为什么 Tmax 没学会”；生成模拟案例只输出虚构草稿。
+- 反馈来自 `learn` 中校验通过且去重的 `applied` 引用，分为 `kept`（原样保留）、`reverted`（唯一精确改回）、`competing`（改成第三词）、`unknown`；保留只展示，不增加人工票。自动规则遇明确竞争暂停，人工规则保留并提示冲突；删除/clear 级联清理反馈。
+- `stats`/`evaluate` 同时报告一致、冲突、未知、排除（applied/protected/overturned）、覆盖率、显式负反馈率，以及双侧 95% Wilson 区间。类别资格要求可判定数 `n >= 20`、一致率 Wilson 下界 `>= 0.80`、未知率 `<= 0.50`；不足时列出 blockers。
+- `memory policy --mode auto --confirm-version dynamic-v2` 要求同版本报告至少一个合格类别，且用户在类型确认后再明确执行；每次晋升重新检查本类词对条件。`case_separator` 自动需 2 票且 1 天，`term_like` 需 3 票且 2 天，`latin_near` 需 3 票且 2 天并满足目标特征/确认，`cjk_homophone` 始终人工。观察模式不改展示文本，但 auto 仍可能更新存储规则。
+- 策略版本变化会使旧自动 active 退回 pending 并把模式退出到 `shadow`；人工确认规则保留。每个拒绝晋升原因可通过 `explain`/`evaluate` 查询。
+- 可在新会话直接使用项目内 `s2t-memory-analyze` Skill（只读 CLI、默认隐藏词形、不直接访问 SQLite）回答“最近学得怎么样”“为什么 Tmax 没学会”“为什么还不能开 auto”；生成模拟案例只输出虚构草稿。
+
+## 独立实验工具：建议与词典包（不改变生产纠正）
+
+`experiments/memory-suggest` 是独立 Cargo 工作区，不在生产 `Cargo.toml` 依赖中，也没有生产 CLI 命令调用它。它读取本地 JSON 词典包和可选只读个人快照，返回最多 3 个带 UTF-8 范围、来源、理由的**建议**或显式弃答；不写数据库、不自动应用，确认候选仍走生产 `memory add`/`review`/`approve`。
+
+```bash
+cargo build --release --locked --manifest-path experiments/memory-suggest/Cargo.toml
+SUG=experiments/memory-suggest/target/release/memory-suggest
+ROOT=/path/to/isolated/packs
+$SUG --packs-dir "$ROOT" packs install --pack /path/to/local-pack.json
+$SUG --packs-dir "$ROOT" packs list
+$SUG --packs-dir "$ROOT" suggest --data-dir /path/to/isolated/data \
+  --input /path/to/request.json
+$SUG --packs-dir "$ROOT" packs disable synthetic-mock-lexicon
+$SUG --packs-dir "$ROOT" packs remove synthetic-mock-lexicon --yes
+```
+
+- 词典包格式包含名称、版本、来源、许可、术语、别名与保护短语；安装先在独立目录全量验证再原子切换，目录权限 `0700`、文件 `0600`，拒绝越界路径/符号链接，失败不输出条目正文。
+- 个人快照只读提取确认别名、目标、禁用/拒绝词对与暂停来源；不可读快照时拒绝建议以免跳过否决。已有 active 范围由精确引擎独占；保护区间、保护短语、普通词/歧义词无上下文时弃答。
+- `replay` 入口只读取合成输入文件并在临时目录生成汇总。生产 `correct` 永不包含实验结果或依赖。
+- 实验评估方法、逐通道结果、mock 校验值与失败 ID 见 `docs/reports/memory-mock-evaluation.md`。
 
 ## 接入 S2T.nvim
 
@@ -161,8 +185,14 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets --locked -- -D warnings
 cargo test --workspace --locked
 PROPTEST_CASES=4096 cargo test --locked -p memory-core roundtrip
-cargo bench --locked -p memory-core --bench engine
+cargo test --locked --manifest-path experiments/memory-suggest/Cargo.toml
+cargo clippy --locked --manifest-path experiments/memory-suggest/Cargo.toml --all-targets -- -D warnings
 cargo build --release --locked -p memory-cli --bin s2t-memory
+python3 scripts/test_replay_memory.py -v
+python3 scripts/generate_mock.py --check --out testdata/learning/mock
+python3 scripts/replay_memory.py --bin target/release/s2t-memory \
+  --suggest-bin experiments/memory-suggest/target/release/memory-suggest \
+  --suite validation --out /tmp/validation.json
 python3 scripts/bench_cli.py --bin target/release/s2t-memory
 ```
 
@@ -174,47 +204,38 @@ S2T_MEMORY_BIN=/path/to/s2t-memory nvim --headless -u tests/minimal_init.lua -l 
 
 ## 数据位置、效果查看与排查
 
-测试与开发不会触碰默认目录；只有显式把 S2T 配置 `memory.mode` 设为 `observe`/`active` 或手动执行 `memory init` / `:S2TMemory init` 后才会创建本地库。默认位置（macOS，本机实测路径如下）：
+测试与开发不会触碰默认目录；只有显式把 S2T 配置 `memory.mode` 设为 `observe`/`active` 或手动执行 `memory init` / `:S2TMemory init` 后才会创建本地库。默认位置（macOS）：`~/Library/Application Support/s2t-memory/`；Linux 为 `${XDG_DATA_HOME:-~/.local/share}/s2t-memory/`。
 
 | 内容 | 路径 |
 |---|---|
-| 记忆数据库 | `~/Library/Application Support/s2t-memory/memory.sqlite3` |
-| 迁移备份 | `~/Library/Application Support/s2t-memory/memory.sqlite3.bak.v<旧版本>` |
-| 导出文件 | `memory export --output PATH` 指定（`0600`） |
+| 记忆数据库 | `<data>/memory.sqlite3` |
+| 迁移备份 | `<data>/memory.sqlite3.bak.v<旧版本>` |
+| JSON 规则导出 | `memory export --output PATH` 指定（`0600`） |
+| ASR 热词文本导出 | `memory export-hotwords --output PATH` 指定（`0600`） |
 | S2T 配置 | `~/.local/share/nvim/s2t/config.json`（默认 `stdpath("data")/s2t/config.json`） |
 | S2T 日志 | `~/.local/share/nvim/s2t/logs/s2t.log` |
 | S2T 原有历史（独立） | `~/.local/share/nvim/s2t/history.json` |
 
-Linux 默认记忆目录为 `${XDG_DATA_HOME:-~/.local/share}/s2t-memory/`。路径优先级：CLI `--data-dir` > 环境变量 `S2T_MEMORY_DATA_DIR` > 平台默认；插件使用配置 `memory.data_dir` 并以 `--data-dir` 传给 CLI，手动排查请用同一目录（macOS 路径含空格，需加引号）。
-
-查看效果与定位问题：
-
-```vim
-:S2TMemory review
-:S2TMemory list --state active
-```
+路径优先级：CLI `--data-dir` > 环境变量 `S2T_MEMORY_DATA_DIR` > 平台默认；插件使用配置 `memory.data_dir` 并以 `--data-dir` 传给 CLI，手动排查请用同一目录（macOS 路径含空格，需加引号）。
 
 ```bash
 MEM="$HOME/Library/Application Support/s2t-memory"
 s2t-memory --data-dir "$MEM" memory review
 s2t-memory --data-dir "$MEM" memory list --state active
-
 DB="$MEM/memory.sqlite3"
 sqlite3 -readonly "$DB" "PRAGMA user_version;"
 sqlite3 -readonly "$DB" "SELECT * FROM meta;"
 sqlite3 -readonly "$DB" "SELECT id,state,origin,revision,source,target,updated_at FROM rules ORDER BY created_at DESC;"
-sqlite3 -readonly "$DB" "SELECT r.source,r.target,e.utterance_id,e.kind,e.occurrences,e.stage,e.created_at FROM evidence e JOIN rules r ON r.id=e.rule_id ORDER BY e.created_at DESC LIMIT 50;"
 ```
 
-- 手动验证某句话的 `active` 应用/`observe` 只读行为：`printf '%s\n' '{"v":1,"text":"用牛维姆打开"}' | s2t-memory --data-dir "$MEM" correct`；加 `"observe":true` 不改文本。
-- 手动看 `analyze` 的候选与原因：`printf '%s\n' '{"v":1,"before":"用牛维姆。","after":"用Neovim。","applied":[]}' | s2t-memory analyze`（不需要数据库）。
-- 完整表结构、启用顺序、备份/恢复、错误码与日志排查见 `docs/operations.md` §1.3–§1.4 与 §5；协议字段见 `docs/protocol-v1.md`。
+- 手动验证 `active` 应用/`observe` 只读：`printf '%s\n' '{"v":1,"text":"用牛维姆打开"}' | s2t-memory --data-dir "$MEM" correct`；加 `"observe":true` 不改文本。
+- 完整表结构、启用顺序、备份/恢复、错误码与日志排查见 `docs/operations.md`；协议字段见 `docs/protocol-v1.md`。
 - 记忆库不保存完整句子、音频、左右上下文、目标参数或模型提示词；S2T 日志只记录状态/长度/错误码，不记录正文。清空记忆不会删除 S2T 原有 `history.json`。
 
 ## 隐私与限制
 
-- 数据库目录权限 `0700`，数据库/导出/备份权限 `0600`；导出仅含规则与版本，不含证据、观察、统计、竞争记录、录音 ID、历史正文或音频。
-- 不持久化完整句子、左右上下文、音频、目标参数或模型提示词；未审项、相关证据与观察 30 天清理，已批准规则保留至用户删除；事件接收窗口 24 小时，去重记录保留 30 天。删除规则同步清除词对观察历史。
-- 清空记忆不会删除 S2T.nvim 原有 ASR 历史。
-- 运行时不做网络/分词/AI 分类/向量检索/常驻服务；纠正仅做精确 UTF-8 文本规则。中文同音特征使用内置的保守无声调音节表，缺失或多音字返回未知而非猜测；它只影响实验送审，永不授权自动替换。
-- Linux 原生 runner 与部分真实接收端/个人样本验收需在对应环境补跑，详见 `REPORT.md`。
+- 数据库目录权限 `0700`，数据库/导出/备份/热词文件权限 `0600`；JSON 导出仅含规则与版本，不含证据、观察、统计、竞争记录、录音 ID、历史正文或音频；热词文件只含去重目标词。
+- 不持久化完整句子、左右上下文、音频、目标参数或模型提示词；未审项、相关证据、观察、竞争、反馈与过期汇总按 30 天窗口清理，已批准规则保留至用户删除；事件接收窗口 24 小时，去重记录保留 30 天。删除规则同步清除词对观察与反馈历史。
+- 清空记忆不会删除 S2T.nvim 原有 ASR 历史，也不会删除独立实验工具目录中的外部词典包。
+- 运行时不做网络/分词/AI 分类/向量检索/常驻服务；生产纠正只做精确 UTF-8 文本规则。中文近音/评估特征使用内置保守无声调音节表，缺失或多音字返回未知而非猜测；它只影响送审与实验分析，永不单独授权自动替换。
+- 平台与真实样本限制见 `docs/reports/memory-mock-evaluation.md` 与 `REPORT.md`。

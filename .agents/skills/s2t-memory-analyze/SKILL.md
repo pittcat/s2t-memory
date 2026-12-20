@@ -1,6 +1,6 @@
 ---
 name: s2t-memory-analyze
-description: Analyze local s2t-memory learning statistics, explain why a term was or was not learned, compare synthetic adaptive-learning strategies, and draft synthetic evaluation sequences. Use for Chinese or English requests such as "最近学得怎么样", "为什么 Tmax 没学会", "查看学习统计/观察列表", "比较学习策略/阈值", "补一组模拟案例", "s2t-memory analysis", or troubleshooting skipped/conflicting terminology rules.
+description: Analyze local s2t-memory learning statistics, explain why a term was or was not learned, compare synthetic adaptive-learning strategies, and draft synthetic evaluation sequences. Use for Chinese or English requests such as "最近学得怎么样", "为什么 Tmax 没学会", "查看学习统计/观察列表", "比较学习策略/阈值", "为什么还不能开 auto", "补一组模拟案例", "s2t-memory analysis", or troubleshooting skipped/conflicting terminology rules.
 ---
 
 # s2t-memory-analyze
@@ -11,18 +11,19 @@ policy, or the database.
 
 ## Hard rules
 
-1. Analyze only through the CLI. Never open SQLite directly, never edit the database,
-   never run `learn`, `memory approve/reject/disable/delete/clear/add/edit/import`, and
-   never change `memory policy`.
+1. Analyze only through the read-only CLI commands below. Never open SQLite directly,
+   never edit the database, never run `learn`, `memory approve/reject/disable/delete/
+   clear/add/edit/import`, `memory approve-batch`, or change `memory policy`.
 2. Check the binary version first:
    ```bash
    s2t-memory --version
    ```
-   A protocol `1`, schema `2` binary is required for statistics/observations/evaluate/
-   explain. If the binary is missing, older, uninitialized, corrupt, or reports
-   `schema_too_new`/`not_ready`, report the missing capability instead of inventing data;
-   use the `s2t-memory-setup` skill (or `s2t-memory setup` / `s2t-memory --help`) to
-   install or upgrade the binary and companion skills.
+   A protocol `1`, schema `3` binary is required for current statistics, feedback,
+   qualifications, observations, `evaluate`, and `explain`. If the binary is missing,
+   older, uninitialized, corrupt, or reports `schema_too_new`/`not_ready`, report the
+   missing capability instead of inventing data; use the `s2t-memory-setup` skill (or
+   `s2t-memory setup` / `s2t-memory --help`) to install or upgrade the binary and
+   companion skills.
 3. Read the summary first, then target details only for words the user actually named:
    ```bash
    s2t-memory --data-dir <DIR> stats
@@ -41,36 +42,64 @@ policy, or the database.
    copy observed words into shell commands or into synthetic fixtures.
 6. Do not produce an "optimal threshold" conclusion from an empty report, a report
    where the denominator is zero, or a report containing only `unknown` outcomes.
-   Require agreed `consistent`/`conflict` decisions before comparing strategies.
-7. Generation mode (`补一组模拟案例`, "draft synthetic cases") emits fictional drafts
-   only. Never copy real observations, utterance IDs, timestamps, or transcripts into
-   generated cases. Drafts must use the U1 `sequences.json` shape: `version: 1`, fixed
-   UTC times, fictional IDs, `segments` with `stage`/`before`/`after`/`applied`, and
-   expected observations/rules/predictions covering cross-day and competing targets.
-   Do not write the draft into the repository unless the user asks for a file.
+   Require agreed `consistent`/`conflict` decisions and inspect category qualification
+   before comparing strategies or suggesting `auto`.
+7. Auto policy requires a user decision plus at least one qualified category in the
+   current `dynamic-v2` report (`has_qualified_category: true`, decided samples
+   `n >= 20`, Wilson consistent lower bound `>= 0.80`, unknown ratio `<= 0.50`) and
+   explicit version confirmation. Report blockers such as `insufficient_decided_samples`,
+   `consistent_lower_bound_below_threshold`, and `unknown_rate_above_threshold` without
+   inventing a recommendation. The skill itself never enables `auto`.
+8. Grouped review (`memory review --group-by-term`) exposes stored word forms and is a
+   management command, not part of the default read-only analysis path. Only run it if
+   the user explicitly asks to inspect review groups and accepts that it may open the
+   database write path; never run `approve`, `approve-batch`, `reject`, or `disable`.
+   Explain review priorities (`paused`/conflict first, independent votes/days,
+   risk reasons) from the grouped output without approving anything.
+9. Production CLI does not invoke experimental inference. Never call
+   `experiments/memory-suggest`, install or enable dictionary packs, write hotword files,
+   or present suggestions from the experiment tool as automatic corrections. If the
+   user asks about inference experiments, explain that they are a separate optional
+   project and keep their suggestions-only status explicit.
+10. Generation mode (`补一组模拟案例`, "draft synthetic cases") emits fictional drafts
+    only. Never copy real observations, utterance IDs, timestamps, or transcripts into
+    generated cases. Drafts must use the U1 `sequences.json` shape: `version: 1`, fixed
+    UTC times, fictional IDs, `segments` with `stage`/`before`/`after`/`applied`, and
+    expected observations/rules/predictions covering cross-day and competing targets.
+    Do not write the draft into the repository unless the user asks for a file.
 
 ## Workflow
 
 1. Confirm CLI capability and choose the data directory (`--data-dir`, otherwise
    `S2T_MEMORY_DATA_DIR`, otherwise the platform default; never create a directory).
 2. Run `stats` to get the rolling 30-day window, effective recordings, policy mode,
-   observation totals, rule counts, and skip reasons.
+   observation totals, feedback totals (`kept`/`reverted`/`competing`/`unknown`,
+   `attributable`, `explicit_negative_rate`), rule counts, category qualifications, and
+   skip reasons.
 3. Run `evaluate` for strategy comparison. Show per-strategy coverage
-   (`consistent + conflict + unknown`), decided outcomes, conflict ratio (may be null),
-   unknown ratio, excluded counts, and category sample sizes. Keep the active policy
-   separate from historical strategy groups.
+   (`consistent + conflict + unknown`), decided outcomes, conflict/unknown/consistent
+   ratios, Wilson 95% intervals, excluded breakdown, `has_decided_samples`,
+   `qualified_categories`, `has_qualified_category`, and per-category qualification
+   blockers. Keep the active policy separate from historical strategy groups. Current
+   labels include `fixed-1`, `fixed-2`, `fixed-3`, `dynamic-v1`, `dynamic-v2`.
 4. If the user names a term, run `explain --source <WORD>` and report:
    - `status` and `reasons` (`no_record`, `insufficient`, `conflict`, `pending`,
      `active`, `paused`, `rejected`, `disabled`);
    - votes, distinct days, occurrences, category, review gap, auto vote/day gaps;
+   - per-pair feedback totals, category qualification fields and blockers;
    - veto reasons and whether the rule is auto-promoted or explicitly confirmed;
    - competing targets without copying surrounding sentences (none are stored).
-5. When asked "最近学得怎么样", summarize observations, pending/active/paused counts,
-   and changes; explicitly note when there are no recordings or no decided samples.
+5. When asked "最近学得怎么样", summarize observations, feedback outcomes, pending/
+   active/paused counts, qualified categories, and changes; explicitly note when there
+   are no recordings or no decided samples.
 6. When asked which threshold is better, compare only strategies with decided samples;
-   state conflict ratio, unknown share, and sample size together. Never recommend opening
-   `auto` from synthetic-only or unknown-only data; a human must explicitly confirm the
-   policy version with the CLI.
+   state conflict ratio, unknown share, sample size, intervals, and qualification
+   blockers together. Never recommend opening `auto` from synthetic-only, unknown-only,
+   or conflicting data; a human must explicitly confirm the policy version with the CLI.
+7. When asked to review aliases by term, explain risks and state that approval is a
+   separate user-confirmed management action. If explicitly authorized to view grouped
+   review output, run `memory review --group-by-term` and summarize groups/risk reasons
+   without approving.
 
 Format detailed reports using [references/report.md](references/report.md).
 
@@ -78,7 +107,8 @@ Format detailed reports using [references/report.md](references/report.md).
 
 Every numeric claim must be traceable to a raw CLI count from this session. If a field
 is null/missing, say so. Separate "observed" from "hypothesis". Do not claim visual or
-runtime effects that `stats`/`evaluate`/`explain` do not measure.
+runtime effects that `stats`/`evaluate`/`explain` do not measure. Do not equate a
+suggestion from the independent experiment tool with a production correction.
 
 Reference behavior cases live in `evals/cases.json` (trigger, exact commands, and
 observable expectations). Use them to check the skill after changing the CLI contract.

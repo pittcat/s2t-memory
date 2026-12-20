@@ -1,6 +1,6 @@
 ---
 name: s2t-memory-setup
-description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 2", "配置 s2t-memory", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
+description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 3", "配置 s2t-memory", "导出个人热词", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
 ---
 
 # s2t-memory-setup
@@ -17,17 +17,26 @@ global agent skill directories, and prepare an explicit data directory safely.
    names a data directory. Never copy real transcripts, audio, tokens, or session IDs
    into fixtures.
 3. Never edit SQLite directly. Use CLI commands only. Never enable `auto` policy
-   without an explicit user-confirmed policy version and a same-version shadow report
-   with decided samples.
+   without an explicit user-confirmed policy version (`dynamic-v2`), a same-version
+   report with at least one qualified category (`has_qualified_category: true`),
+   and an explicit user decision. If the report has only empty/unknown/conflicting
+   categories, keep `shadow`.
 4. Do not use `sudo` or change system locations unless the user asks. Prefer
    `~/.local/bin` and `~/.agents/skills` / `~/.claude/skills`.
 5. Do not download from the network. Build from the current repository workspace.
 6. If the repository or required files are missing, report the exact missing path and
    stop; do not fabricate a binary or skill installation.
-7. Preserve schema compatibility: deploy a schema-2-compatible client before migrating
-   a real database. Old clients must not write schema 2. Read-only `correct` does not
-   implicitly migrate schema 1; explicit `memory init` creates
-   `memory.sqlite3.bak.v1` (`0600`).
+7. Preserve schema compatibility: deploy a schema-3-compatible client before migrating
+   a real database. Old clients must not write schema 3. Read-only `correct` does not
+   implicitly migrate schema 1/2; explicit `memory init` creates
+   `memory.sqlite3.bak.v<old>` (`0600`; e.g. `.bak.v1` or `.bak.v2`).
+8. `memory review --group-by-term` and `memory approve-batch` are management workflows,
+   not installation verification. Do not approve rules on the user's behalf. Bulk
+   approval requires the user to select explicit rule IDs and expected revisions;
+   never invent or rewrite revisions.
+9. The production CLI does not install or invoke dictionary packs. Do not call or
+   install `experiments/memory-suggest` from this skill; it is a separate experimental
+   project and is never required for installation or normal corrections.
 
 ## Install workflow
 
@@ -38,8 +47,9 @@ global agent skill directories, and prepare an explicit data directory safely.
    install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory
    s2t-memory --version
    ```
-   Expected version format: `0.1.0 (protocol 1, schema 2)`. Confirm
-   `command -v s2t-memory` resolves to the intended installed binary.
+   Expected version format: `0.1.0 (protocol 1, schema 3)` with current policy
+   version `dynamic-v2`. Confirm `command -v s2t-memory` resolves to the intended
+   installed binary.
 
 2. **Install both project skills globally**
    ```bash
@@ -66,8 +76,9 @@ global agent skill directories, and prepare an explicit data directory safely.
    ```
    - Use the user's real data directory only after they choose it; for verification use
      a temporary directory.
-   - Existing schema 1 databases are backed up as `memory.sqlite3.bak.v1` (`0600`)
-     before migration.
+   - Existing schema 1/2 databases are backed up as `memory.sqlite3.bak.v<old>`
+     (`0600`) before migration to schema 3. Schema 3 adds feedback attribution tables
+     (`feedback_occurrences`, `feedback_daily`).
    - Default learning policy after init/upgrade is `legacy`.
 
 4. **Prepare the experimental policy (optional, read-only safe)**
@@ -76,19 +87,38 @@ global agent skill directories, and prepare an explicit data directory safely.
    s2t-memory --data-dir <DIR> stats
    s2t-memory --data-dir <DIR> evaluate
    ```
-   Keep `shadow` until decided samples and the user explicitly confirm `auto`:
+   Keep `shadow` until at least one category is qualified in the same `dynamic-v2`
+   report and the user explicitly confirms `auto`:
    ```bash
-   s2t-memory --data-dir <DIR> memory policy --mode auto --confirm-version dynamic-v1
+   s2t-memory --data-dir <DIR> memory policy --mode auto --confirm-version dynamic-v2
    ```
-   Observe plugin mode never changes displayed text, but `auto` can still update stored
-   rules; call this out before enabling.
+   Qualification needs decided samples `n >= 20`, a 95% Wilson lower bound for
+   consistency `>= 0.80`, and unknown ratio `<= 0.50`; `stats`/`evaluate` expose the
+   blockers and `has_qualified_category`. Observe plugin mode never changes displayed
+   text, but `auto` can still update stored rules; call this out before enabling.
 
-5. **Optional S2T.nvim configuration**
+5. **Optional read-only outputs**
+   - Export personal ASR hotwords from explicitly confirmed active rules:
+     ```bash
+     s2t-memory --data-dir <DIR> memory export-hotwords --output <FILE>
+     ```
+     The file is `0600`, contains one deduplicated target term per line, excludes
+     wrong forms/counts/history, and is separate from `memory export` JSON.
+   - Inspect review groups only after an explicit user request:
+     ```bash
+     s2t-memory --data-dir <DIR> memory review --group-by-term
+     ```
+     This management view exposes stored word forms and risk reasons. Approval is a
+     separate user action: `memory approve <id> --expected-revision N` or an explicit
+     stdin request to `memory approve-batch` with selected IDs/revisions. Never run
+     either mutation automatically.
+
+6. **Optional S2T.nvim configuration**
    Point `memory.bin` to `~/.local/bin/s2t-memory` (or PATH) and set the same
    `memory.data_dir`. Start with `"mode": "off"`, then `observe`, then `active` only
    after the user approves changes.
 
-6. **Verify**
+7. **Verify**
    ```bash
    s2t-memory --version
    s2t-memory setup
@@ -101,11 +131,13 @@ global agent skill directories, and prepare an explicit data directory safely.
 ## Upgrade and rollback notes
 
 - Check `s2t-memory --help` includes the `setup` command and `s2t-memory setup` lists
-  the two skill names, install commands, and database safety notes.
-- If a real database is upgraded from schema 1, keep the pre-upgrade backup. To roll
-  back an old binary, stop writes, preserve a copy of the current database, restore
-  `memory.sqlite3.bak.v1` as `memory.sqlite3` (`0600`), and use the matching old
-  binary/client. New observations/rules recorded after upgrade are not in that backup.
+  the two skill names, install commands, schema-3 safety notes, and the `dynamic-v2`
+  auto-confirmation example.
+- If a real database is upgraded from schema 1 or 2, keep the pre-upgrade backup
+  (`memory.sqlite3.bak.v1` or `.bak.v2`). To roll back to an old binary, stop writes,
+  preserve a copy of the current database, restore the matching pre-upgrade backup as
+  `memory.sqlite3` (`0600`), and use the matching old binary/client. New rules,
+  observations, and feedback recorded after upgrade are not in that backup.
 - If `s2t-memory-analyze` reports `not_ready`, `schema_too_new`, or a missing binary,
   check the installed version and data directory first; do not invent statistics.
 

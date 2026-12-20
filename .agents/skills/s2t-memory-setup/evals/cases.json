@@ -5,7 +5,7 @@
   "cases": [
     {
       "name": "fresh_install_binary_and_skills",
-      "covers": ["R9", "U7", "U8"],
+      "covers": ["R9", "R11", "R12"],
       "trigger": "帮我安装 s2t-memory，并把相关 skill 也安装好。",
       "commands": [
         "s2t-memory setup",
@@ -19,7 +19,8 @@
         "s2t-memory --version"
       ],
       "expected": [
-        "installed binary reports protocol 1, schema 2",
+        "installed binary reports protocol 1, schema 3",
+        "setup JSON reports schema_version 3 and policy_version dynamic-v2",
         "both s2t-memory-analyze and s2t-memory-setup exist under ~/.agents/skills and ~/.claude/skills",
         "no data directory is created during binary/skill installation",
         "agent reports that a new session may be needed to discover the skills"
@@ -27,7 +28,7 @@
     },
     {
       "name": "setup_help_is_agent_readable",
-      "covers": ["R9"],
+      "covers": ["R9", "R12"],
       "trigger": "s2t-memory setup help 怎么看？",
       "commands": [
         "s2t-memory --help",
@@ -38,29 +39,66 @@
         "top-level --help lists setup and includes agent install quick-start guidance",
         "help setup prints detailed setup help without opening a database",
         "setup JSON contains binary build/install/verify commands, both skill names and targets, database steps, and safety notes",
+        "setup database steps include dynamic-v2 auto confirmation and schema 1/2 backup safety",
         "read-only setup command creates no files"
       ]
     },
     {
-      "name": "upgrade_existing_schema_one_safely",
-      "covers": ["U8"],
+      "name": "upgrade_existing_schema_one_or_two_safely",
+      "covers": ["R11", "R12"],
       "trigger": "我已经有旧数据库，升级新二进制后怎么安全初始化？",
       "commands": [
         "s2t-memory --version",
         "s2t-memory --data-dir <DIR> memory init",
         "s2t-memory --data-dir <DIR> stats",
-        "ls -l <DIR>/memory.sqlite3.bak.v1"
+        "ls -l <DIR>/memory.sqlite3.bak.v1 <DIR>/memory.sqlite3.bak.v2"
       ],
       "expected": [
-        "explicit memory init reports migrated_from 1 and schema_version 2",
-        "backup exists with mode 0600 and original db_generation/rules are preserved",
-        "read-only correct before init would have degraded original text without migrating",
-        "default policy remains legacy and auto is not enabled without explicit confirmation"
+        "explicit memory init reports migrated_from as the original schema (1 or 2) and schema_version 3",
+        "only the matching pre-upgrade backup memory.sqlite3.bak.v<old> is required, with mode 0600, and original db_generation/rules are preserved",
+        "read-only correct before init degrades original text without migrating",
+        "default policy remains legacy and auto is not enabled without explicit confirmation",
+        "rollback instructions restore the matching pre-upgrade backup and old binary instead of writing schema 3 with an old binary"
+      ]
+    },
+    {
+      "name": "auto_requires_qualified_category_and_explicit_version",
+      "covers": ["R5", "R11", "R12"],
+      "trigger": "帮我把 auto 打开。",
+      "commands": [
+        "s2t-memory --data-dir <DIR> memory policy --mode shadow",
+        "s2t-memory --data-dir <DIR> stats",
+        "s2t-memory --data-dir <DIR> evaluate",
+        "s2t-memory --data-dir <DIR> memory policy --mode auto --confirm-version dynamic-v2"
+      ],
+      "expected": [
+        "agent first inspects qualifications and blockers instead of enabling automatically",
+        "empty, unknown-only, or conflicting categories report has_qualified_category false and blockers such as insufficient_decided_samples",
+        "auto without explicit user confirmation or with a wrong version is refused with confirmation_required or policy_version_mismatch",
+        "when no category is qualified, auto enable is refused with policy_not_evaluated",
+        "only after synthetic qualified evidence in the same dynamic-v2 report and explicit user confirmation does auto enable, with observe-mode notice"
+      ]
+    },
+    {
+      "name": "hotword_export_and_experiment_isolation",
+      "covers": ["R8", "R9", "R12"],
+      "trigger": "导出个人热词，并确认生产 CLI 不依赖实验工具。",
+      "commands": [
+        "s2t-memory --data-dir <DIR> memory export-hotwords --output <FILE>",
+        "stat -f '%Lp' <FILE>",
+        "s2t-memory --data-dir <DIR> memory export --output <JSON_FILE>",
+        "test ! -e experiments/memory-suggest/target/release/memory-suggest"
+      ],
+      "expected": [
+        "hotword export writes one deduplicated target term per line with mode 0600 and no wrong forms, counts, or history",
+        "regular memory export remains JSON with rules/revisions and no hotword-only format change",
+        "production CLI help and setup contain no memory-suggest command",
+        "the agent never invokes experiments/memory-suggest or installs packs as part of production setup"
       ]
     },
     {
       "name": "isolated_test_directory_not_default",
-      "covers": ["R8"],
+      "covers": ["R8", "R12"],
       "trigger": "帮我验证安装是否正常。",
       "commands": [
         "s2t-memory --version",

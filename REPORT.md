@@ -1,6 +1,63 @@
 # s2t-memory 开发与验收报告
 
-记录日期：2026-12-20（Asia/Shanghai）。实现依据：`s2t-memory-rust-development-plan.md`。本报告区分“已通过”“失败/外部阻塞”“未验证”；所有数值来自实际命令输出。
+## 当前最终验收（2026-12-20，P0/P1 学习、推断与纠正计划 U1–U9）
+
+> 本节为最新状态：**protocol 1、schema 3、当前策略版本 `dynamic-v2`**。下方旧章节保留初始 schema 1 交付的历史记录，其中版本号、测试数和旧策略示例不代表当前状态。
+
+### 交付清单
+
+| 单元 | 交付内容 | 直接证据 |
+|---|---|---|
+| U1 | 固定种子 mock 生成器、校验清单、教学/词典回放与反馈夹具 | `scripts/generate_mock.py`、`testdata/learning/mock/{terms,splits,manifest}.json`、`crates/memory-cli/tests/replay.rs`；生成校验通过 |
+| U2 | 候选分支前保护：代码/命令/URL/路径/参数/密钥/邮箱与混合句 | `crates/memory-core/src/protection.rs` 及 boundary/learning/matching/features 接线；保护切片改/建议 0；Unicode 参数测试通过 |
+| U3 | 完整词对边界、共享前后缀/相邻英文片段、额外命中送审 | `crates/memory-core/src/{learning,matching,model,features}.rs`、`core/tests/{learning,golden,roundtrip,sequences}.rs`；教学回放 test 141/150、错改 0 |
+| U4 | schema 3 事务反馈、保底归因、撤销只暂停、保留与 clear | `0003_feedback.sql`、迁移/仓储/实验模块；`storage.rs` 28 项与 `shadow.rs` 13 项通过；schema 1/2 升级与回滚演练通过 |
+| U5 | `dynamic-v2` 类别资格、Wilson 区间、阻断原因、自动晋升闸门 | `core/src/{features,policy}.rs`、`storage/src/experiment.rs`、CLI 状态命令与测试；空/冲突/未知/边界序列通过 |
+| U6 | 按术语分组审核、显式审核词形与 revision 校验批量批准 | `review_rules_grouped`、`approve-batch`、CLI 测试；过期 revision/未确认冲突整批回滚 |
+| U7 | 确认目标热词导出与独立词典包生命周期 | `memory export-hotwords`、`experiments/memory-suggest/src/packs.rs` 与 `tests/packs.rs`；文件模式 0600、禁用/卸载隔离 |
+| U8 | 建议-only 通道、上下文消歧/弃答、只读快照与 replay | `experiments/memory-suggest/src/{pipeline,lexicon,phones}.rs`、`tests/poc.rs`；AE6/AE7、穷举范围、稳定排序、快照不可读与生产隔离通过 |
+| U9 | 验证/测试双集评估、Python 单测、报告、文档与两套 skill 同步 | `scripts/{replay_memory,test_replay_memory}.py`、`docs/reports/memory-mock-evaluation.md`、`README.md`、`docs/{protocol-v1,operations,dependencies}.md`、两套 `.agents/skills/`；最终评测见下 |
+
+### 最终验证命令与结果（2026-12-20，macOS arm64，rustc/cargo 1.100.1）
+
+- `cargo fmt --all -- --check` 与 `cargo fmt --manifest-path experiments/memory-suggest/Cargo.toml -- --check`：通过。
+- `cargo clippy --workspace --all-targets --locked -- -D warnings` 与实验工程锁定 clippy `--all-targets -- -D warnings`：通过。
+- `cargo test --workspace --locked`：**100 passed, 0 failed**（memory-cli 13 + replay 2；memory-core 3 unit + features 4 + golden 1 + learning 20 + matching 8 + policy 4 + roundtrip 2 + sequences 2；memory-storage storage 28 + shadow 13；doc-test 0）。
+- `PROPTEST_CASES=4096 cargo test --locked -p memory-core roundtrip`：`diff_roundtrip_is_lossless` 通过（4096 cases，9.03 s）。
+- `cargo test --locked --manifest-path experiments/memory-suggest/Cargo.toml`：**7 passed, 0 failed**（packs 2 + poc 5）。
+- `python3 scripts/test_replay_memory.py -v`：4 项通过（泄漏检查、总是弃答分母为 `null`、正例错改/负例误建议/撤销分列、确定性报告形状）；`scripts/generate_mock.py --check` 通过。
+- 最终 mock 评估（release 二进制 + release 实验工具，固定种子 `20261220`；数据校验值与失败 ID 见 `docs/reports/memory-mock-evaluation.md`）：
+  - 教学基线：validation 54/60（90.0%）提取/批准回放、错改 0；test 141/150（94.0%）、错改 0。
+  - 实际精确策略：负例误改与保护违规均为 0；正例错改 validation 1/120（0.83%）、test 2/300（0.67%），均 ≤1%。
+  - 离线影子：`fixed-1/2/3` 与 `dynamic-v1/v2` 一致/冲突/未知分列为 168/112/56/56/56 与 0/0，全部 `auto_enabled=false`；仅 `term_like` 合格，作为机制对照而非真实部署质量。
+  - 推断 `all_channels`：未见 Top-3 召回 validation 47/60（78.3%）、test 124/150（82.7%），均 ≥70%；首选精确率 test 265/266（99.62%）；负例建议 0/120、0/300；保护违规 0/20、0/50；中性弃答 24/24、30/30；上下文首选 16/16、20/20（`no_context` 为 0）。
+  - 撤销探针：`paused=1`、`feedback.reverted=1`、`user_reverted=1`，与正例改错/负例误改分列。
+- 独立工程隔离：`cargo metadata --locked --no-deps` 只包含三个生产 crate；生产 `--help`/`setup` 不含 `memory-suggest` 命令；删除实验目录不影响生产构建路径。
+- Release CLI 基准（`python3 scripts/bench_cli.py --bin target/release/s2t-memory --iterations 50 --timeout 0.5`）：
+  - `correct`：0 条规则 P95 30.991 ms；100 条 28.112 ms；**1000 条 P50 8.020 ms / P95 33.524 ms / max 34.781 ms**；10000 条 P95 33.085 ms；所有组超时率 0、错误 0。目标 1000 条 active P95 ≤50 ms 达标。
+  - 学习：1000 规则/5000 观察 P50 13.618 ms、P95 36.090 ms、max 36.308 ms、错误 0；8 并发 learn 耗时 87.597 ms、failures 0、lock_errors 0。
+- 临时库升级/回滚演练：schema 1 与 schema 2 数据库经 `memory init` 均升级到 schema 3（`migrated_from=1/2`、`policy_version=dynamic-v2`、`db_generation` 保留）；生成 `memory.sqlite3.bak.v1` / `.bak.v2` 模式 `0600`；升级后 active 规则可 `correct`；恢复对应备份后 `PRAGMA user_version` 回到 1/2，当前只读 `correct` 对旧 schema 返回原文与 `not_ready:true`，不隐式迁移。
+- Skill 工作流合成目录验证（`SKILL_WORKFLOW_OK`）：`setup`/`--help` 不创建文件；空库 `stats` 报告 `feedback`、资格 false 与 `insufficient_decided_samples` blocker；`auto` 无确认/错版本/无合格类别分别返回 `confirmation_required`/`policy_version_mismatch`/`policy_not_evaluated`；分组审核后批量批准两条、第三条保持 pending，过期 revision 返回 `revision_mismatch` 且整批不写；`export-hotwords` 输出 0600、仅 `Neovim\n`，常规 `memory export` 仍为规则 JSON；`stats/evaluate/observations/explain` 前后数据库字节一致；learn→approve→explain 资格字段→correct→learn 撤销计 `feedback.reverted=1` 并暂停规则。
+
+### 文档与 Skill 同步记录（R12）
+
+- `README.md`、`docs/protocol-v1.md`、`docs/operations.md`、`docs/dependencies.md` 已更新为 schema 3、`dynamic-v2`、反馈/资格、分组审核/批量批准、热词导出、独立实验工具边界与升级回滚。
+- 两套 skill 均已更新并逐项验证：`s2t-memory-setup` 更新安装/升级/schema 3 备份/auto 合格类别与版本确认/热词与审核权限边界/实验工具隔离及 evals；`s2t-memory-analyze` 更新 schema 3 版本检查、反馈与 Wilson 资格字段、auto 闸门、分组审核只解释不批准、实验工具隔离及 evals/references/report.md。
+- `references/sample-draft.json` 保持既有 U1 序列形状（`version: 1`、固定合成 ID/时间、跨天/竞争、`predicted` 历史策略标签），现有 `sequences.rs` 测试继续验证其结构与分层；无需改动其字段。
+- CLI `--help`、`help setup`、`setup` 的实际输出已在 ABI 验证中核对：报告 schema 3、policy_version `dynamic-v2` 与 `--confirm-version dynamic-v2` 自动步骤，不出现生产 CLI 的实验命令。
+
+### 已知限制与未宣称项
+
+- 评估 mock 在 U9 修正过歧义上下文/未覆盖音节/否定字夹具，并修复 Unicode 参数保护、重叠范围取长与无上下文 fallback 弃答；test 在最终锁定前用于核对缺陷修复，因此不宣称完全未见；后续调参需使用新的独立测试集。详细数字与失败 ID 以 `docs/reports/memory-mock-evaluation.md` 为准。
+- 未见拉丁变体只覆盖单字符增删改与相邻换位，test 召回 51/75（68.0%）；跨语言 fallback 单独使用会产生少量错误建议（test 6 条），因此只作辅助并在无上下文弃答。
+- 影子校准序列为一致反馈，不含冲突/未知噪声；不能由此推断真实用户自动启用收益。默认仍为 `legacy`/`shadow`，开启 auto 需用户确认版本与合格类别。
+- 推断只产生建议，不修改正文；mock 结果不能代替真实 ASR 音频、个人文本、S2T.nvim 现网或 Linux 原生运行验证。旧章节中的 S2T.nvim 外部阻塞与历史 schema 1 数字仍作为历史记录保留。
+
+---
+
+## 历史章节：初始 schema 1 交付记录
+
+记录日期：2026-12-20（Asia/Shanghai）。实现依据：`s2t-memory-rust-development-plan.md`。本报告区分“已通过”“失败/外部阻塞”“未验证”；所有数值来自实际命令输出。以下历史章节保留初始 schema 1 交付记录，版本、策略与测试计数已被上方“当前最终验收”取代。
 
 ## 1. 交付物与当前状态
 

@@ -44,18 +44,19 @@ Dependency direction is one-way: `memory-cli` -> `memory-storage` -> `memory-cor
   - Analyzes all segments, but only `stage == "asr"` human edits generate candidates or suppression. New mappings start as `pending`; rejected/disabled rules suppress re-learning; delete/clear permits learning again.
   - An exact revert of an `applied` reference matching the current active `rule.revision` pauses the rule, increments revision, and writes `reverted` evidence. It never creates a reverse rule.
   - Any failure before commit rolls back the entire transaction.
-- **`memory` management commands**: `init`, `list`, `review`, `approve`, `reject`, `disable`, `delete --yes`, `clear --yes`, `add`, `edit`, `export`, `import`, `cleanup`.
+- **`memory` management commands**: `init`, `list`, `review [--group-by-term]`, `approve [--expected-revision N]`, `approve-batch`, `reject`, `disable`, `delete --yes`, `clear --yes`, `add`, `edit`, `export`, `export-hotwords`, `import`, `cleanup`, `policy`.
   - `init` creates the directory (`0700`) and database (`0600`), runs migrations with backup, and preserves existing `db_generation` on repeat calls.
-  - `clear --yes` deletes rules/evidence/commits and rotates `db_generation` in one transaction.
+  - `clear --yes` deletes rules/evidence/commits/observations/feedback/policy history and rotates `db_generation` in one transaction.
   - `delete`/`clear` require `--yes`, otherwise return `confirmation_required`.
   - `approve`/`edit`/`add` with a conflicting active rule require `--confirm-conflict`; confirmation disables the old active rule and increments its revision in the same transaction.
-  - `export` writes rules/versions only (no IDs/evidence/history) to a `0600` file; `import` validates the whole payload before applying.
+  - `export` writes rules/versions only (no IDs/evidence/history) to a `0600` file; `export-hotwords` writes deduplicated confirmed active target terms only to a `0600` text file; `import` validates the whole payload before applying.
+  - `review --group-by-term` preserves default review output and rule IDs/independence; `approve-batch` validates explicit IDs and expected revisions transactionally (whole batch rolls back on stale revision/conflict).
 
 ### Protocol invariants
 
 - One UTF-8 JSON request on stdin and one JSON response on stdout. Errors use `{"v":1,"error":{"code":"..."}}`, print stable error codes/diagnostics to stderr, and exit `2`; never echo input body text.
 - Byte ranges are zero-based UTF-8 half-open `[start, end)` offsets, serialized as two-element arrays. Never treat grapheme indices as protocol offsets.
-- Compatibility constants: `PROTOCOL_VERSION = 1` (`memory-core/src/model.rs`), `CURRENT_SCHEMA_VERSION = 1` (`memory-storage/src/migration.rs`), `VERSION_STRING = "(protocol 1, schema 1)"` (`memory-cli/src/commands.rs`).
+- Compatibility constants: `PROTOCOL_VERSION = 1` (`memory-core/src/model.rs`), `CURRENT_SCHEMA_VERSION = 3` (`memory-storage/src/migration.rs`), `CURRENT_POLICY_VERSION = "dynamic-v2"` (`memory-core/src/policy.rs`), `VERSION_STRING = "(protocol 1, schema 3)"` (`memory-cli/src/commands.rs`).
 - Additive v1 changes are allowed; changing or removing field meaning requires a protocol version bump, docs updates, client validation updates, and version-string updates.
 - Current schema/state invariants:
   - Rules: `state` in `pending|active|paused|rejected|disabled`, `origin` in `learned|manual|imported`, monotonic `revision` starting at 1, `scope` only `personal`.
@@ -66,18 +67,21 @@ Dependency direction is one-way: `memory-cli` -> `memory-storage` -> `memory-cor
 
 | Path | Purpose |
 |---|---|
-| `crates/memory-core/src/` | Pure analysis and matching modules: `model.rs`, `diff.rs`, `learning.rs`, `matching.rs`, `boundary.rs`, `lib.rs`. |
-| `crates/memory-core/tests/` | Core integration tests: `golden.rs`, `learning.rs`, `matching.rs`, `roundtrip.rs`. |
+| `crates/memory-core/src/` | Pure analysis and matching modules: `model.rs`, `diff.rs`, `boundary.rs`, `protection.rs`, `learning.rs`, `matching.rs`, `features.rs`, `policy.rs`, `lib.rs`. |
+| `crates/memory-core/tests/` | Core integration tests: `golden.rs`, `learning.rs`, `matching.rs`, `roundtrip.rs`, `features.rs`, `policy.rs`, `sequences.rs`. |
 | `crates/memory-core/benches/` | Criterion benchmark `engine.rs`. |
 | `crates/memory-core/examples/` | `compare.rs` Myers vs Patience diagnostic comparison. |
-| `crates/memory-storage/src/` | `db.rs` connection/permissions/lifecycle, `migration.rs`, `repository.rs` transactions/state, `error.rs`. |
-| `crates/memory-storage/migrations/` | Embedded SQL migrations (`0001_init.sql`). |
-| `crates/memory-storage/tests/` | Storage integration tests (`storage.rs`). |
+| `crates/memory-storage/src/` | `db.rs` connection/permissions/lifecycle, `migration.rs`, `repository.rs` transactions/state, `experiment.rs` shadow/qualification/feedback reports, `error.rs`. |
+| `crates/memory-storage/migrations/` | Embedded SQL migrations (`0001_init.sql`, `0002_learning.sql`, `0003_feedback.sql`). |
+| `crates/memory-storage/tests/` | Storage integration tests (`storage.rs`, `shadow.rs`). |
 | `crates/memory-cli/src/` | Binary entry `main.rs`, command dispatch `commands.rs`, protocol DTO/parsing `protocol.rs`. |
-| `crates/memory-cli/tests/` | Process-level CLI tests (`cli.rs`). |
+| `crates/memory-cli/tests/` | Process-level CLI tests (`cli.rs`, `replay.rs`). |
+| `experiments/memory-suggest/` | Independent Cargo workspace for suggestions-only dictionary packs, read-only snapshot adapter, pipeline, and replay; no production dependency. |
 | `testdata/golden/` | Synthetic golden cases (`cases.json`); fixture policy in `testdata/README.md`. |
 | `docs/` | Protocol, operations, dependency, and baseline documentation. |
-| `scripts/` | `package_release.sh` packaging and `bench_cli.py` CLI latency benchmark. |
+| `scripts/` | `package_release.sh`, `bench_cli.py`, deterministic mock generator/replay (`generate_mock.py`, `replay_memory.py`, `test_replay_memory.py`). |
+| `testdata/learning/` | Synthetic sequences/feedback fixtures and deterministic mock dataset (`mock/{terms,splits,manifest}.json`). |
+| `docs/reports/` | Committed mock evaluation report (`memory-mock-evaluation.md`). |
 | `dist/` | Generated release archives/checksums (build output). |
 | `target/` | Cargo output (ignored). |
 
@@ -90,7 +94,7 @@ Run from the workspace root. Always pass `--locked` for builds, tests, and bench
 cargo build --locked -p memory-cli --bin s2t-memory
 cargo build --release --locked -p memory-cli --bin s2t-memory
 ./target/release/s2t-memory --version
-# Expected: 0.1.0 (protocol 1, schema 1)
+# Expected: 0.1.0 (protocol 1, schema 3)
 
 # Stateless analyze; requires no database and works in non-writable directories
 printf '%s\n' '{"v":1,"before":"用牛维姆。","after":"用Neovim。","applied":[]}' |
@@ -111,6 +115,10 @@ cargo test --locked -p memory-core --test matching
 cargo test --locked -p memory-core --test roundtrip
 cargo test --locked -p memory-storage --test storage
 cargo test --locked -p memory-cli --test cli
+cargo test --locked -p memory-cli --test replay
+cargo test --locked --manifest-path experiments/memory-suggest/Cargo.toml
+python3 scripts/test_replay_memory.py -v
+python3 scripts/generate_mock.py --check --out testdata/learning/mock
 
 # Benchmarks and algorithm comparison
 cargo bench --locked -p memory-core --bench engine
