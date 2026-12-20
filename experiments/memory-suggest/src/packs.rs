@@ -342,7 +342,6 @@ fn ensure_store_paths(root: &Path, name: &str) -> Result<PathBuf, PackError> {
     Ok(name_dir)
 }
 
-#[allow(dead_code)]
 fn pack_file_path(root: &Path, name: &str, version: &str) -> PathBuf {
     root.join("store")
         .join(name)
@@ -462,7 +461,6 @@ pub fn remove_pack(root: &Path, name: &str) -> Result<PackMeta, PackError> {
     Ok(meta)
 }
 
-#[allow(dead_code)]
 pub fn load_enabled_packs(root: &Path) -> Result<Vec<(DictionaryPack, PackMeta)>, PackError> {
     if !root.exists() {
         return Ok(Vec::new());

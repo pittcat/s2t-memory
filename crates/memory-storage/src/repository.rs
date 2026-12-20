@@ -112,6 +112,22 @@ pub struct CleanupReport {
     pub removed_commits: usize,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SuggestionAlias {
+    pub source: String,
+    pub target: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SuggestionSnapshot {
+    pub db_generation: String,
+    pub active_rules: Vec<ActiveRule>,
+    pub confirmed_aliases: Vec<SuggestionAlias>,
+    pub personal_targets: Vec<String>,
+    pub banned_pairs: Vec<(String, String)>,
+    pub paused_sources: Vec<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct HotwordExport {
     pub targets: Vec<String>,
@@ -449,6 +465,94 @@ impl ReadOnlyStore {
         let rules = load_active_rules(&tx)?;
         tx.commit().map_err(map_sqlite_error)?;
         Ok((generation, rules))
+    }
+
+    /// One consistent read-only snapshot for the independent suggestion tool.
+    /// Rejected/disabled pairs are banned, paused rules suppress their source,
+    /// and only explicitly confirmed active rules become personal aliases.
+    pub fn suggestion_snapshot(&self) -> Result<SuggestionSnapshot, StorageError> {
+        let tx = self
+            .conn
+            .unchecked_transaction()
+            .map_err(map_sqlite_error)?;
+        let generation: String = tx
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'db_generation'",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(map_sqlite_error)?;
+        let mut stmt = tx
+            .prepare(
+                "SELECT r.id, r.source, r.target, r.state, r.revision, m.confirmed_revision
+                 FROM rules r LEFT JOIN rule_meta m ON m.rule_id = r.id
+                 WHERE r.scope = 'personal'
+                 ORDER BY r.id ASC",
+            )
+            .map_err(map_sqlite_error)?;
+        let rows = stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, String>(3)?,
+                    row.get::<_, i64>(4)? as u64,
+                    row.get::<_, Option<i64>>(5)?.map(|v| v as u64),
+                ))
+            })
+            .map_err(map_sqlite_error)?;
+        let mut active_rules = Vec::new();
+        let mut confirmed_aliases = Vec::new();
+        let mut personal_targets: BTreeSet<String> = BTreeSet::new();
+        let mut banned_pairs = Vec::new();
+        let mut paused_sources: BTreeSet<String> = BTreeSet::new();
+        for row in rows {
+            let (rule_id, source, target, state, revision, confirmed_revision) =
+                row.map_err(map_sqlite_error)?;
+            match state.as_str() {
+                "active" => {
+                    active_rules.push(ActiveRule {
+                        rule_id: rule_id.clone(),
+                        revision,
+                        source: source.clone(),
+                        target: target.clone(),
+                    });
+                    if confirmed_revision == Some(revision) {
+                        confirmed_aliases.push(SuggestionAlias {
+                            source: source.clone(),
+                            target: target.clone(),
+                        });
+                        personal_targets.insert(target.clone());
+                    }
+                }
+                "rejected" | "disabled" => {
+                    banned_pairs.push((source, target));
+                }
+                "paused" => {
+                    paused_sources.insert(source);
+                }
+                _ => {}
+            }
+        }
+        drop(stmt);
+        tx.commit().map_err(map_sqlite_error)?;
+        confirmed_aliases.sort_by(|a, b| {
+            a.source
+                .cmp(&b.source)
+                .then_with(|| a.target.cmp(&b.target))
+        });
+        confirmed_aliases.dedup();
+        banned_pairs.sort();
+        banned_pairs.dedup();
+        Ok(SuggestionSnapshot {
+            db_generation: generation,
+            active_rules,
+            confirmed_aliases,
+            personal_targets: personal_targets.into_iter().collect(),
+            banned_pairs,
+            paused_sources: paused_sources.into_iter().collect(),
+        })
     }
 
     pub fn policy_state(&self) -> Result<PolicyState, StorageError> {

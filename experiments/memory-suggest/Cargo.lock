@@ -279,6 +279,7 @@ name = "memory-suggest"
 version = "0.1.0"
 dependencies = [
  "clap",
+ "memory-core",
  "memory-storage",
  "serde",
  "serde_json",

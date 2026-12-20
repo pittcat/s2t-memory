@@ -320,6 +320,10 @@ fn full_example_workflow_survives_restart_and_revert() {
     // A brand new CLI process applies the rule without extra spacing.
     let applied = ok_json(Some(dir.path()), &["correct"], Some(&correct_input), None);
     assert_eq!(applied["text"], "用Neovim打开");
+    assert!(
+        applied.get("suggestions").is_none(),
+        "production correct must not expose experiment suggestion results"
+    );
     let hits = applied["applied"].as_array().unwrap();
     assert_eq!(hits.len(), 1);
     assert_eq!(hits[0]["rule_id"], rule_id);
