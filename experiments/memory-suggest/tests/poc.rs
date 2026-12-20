@@ -488,6 +488,10 @@ fn exhaustive_reference_ranges_stable_order_and_production_isolation() {
     assert!(!cli_cargo.contains("memory-suggest"));
     let cli_source =
         fs::read_to_string(root_dir.join("crates/memory-cli/src/commands.rs")).unwrap();
+    // The production CLI now has its own built-in read-only suggestions
+    // (integrated from the lightweight NLP experiment); this historical
+    // experiment must remain independent and never be referenced by it.
     assert!(!cli_source.contains("memory-suggest"));
-    assert!(!cli_source.contains("suggestions"));
+    assert!(!cli_cargo.contains("experiments/memory-suggest"));
+    assert!(!root_cargo.contains("experiments/memory-suggest"));
 }

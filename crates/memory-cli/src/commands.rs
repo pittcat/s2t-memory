@@ -645,12 +645,17 @@ fn setup_command() -> Result<Value, CliError> {
                 "lexicon": "embedded (crates/memory-cli/resources/lexicon.json; optional --resources-dir override)",
                 "suggestions_separate_from_applied": true,
                 "enhance_options": Enhancements::compiled_names(),
+                "qualified_options": ["unicode", "pinyin", "spelling"],
+                "experimental_options": ["index"],
                 "enhance_flag": "correct --enhance <comma-list>",
+                "qualified_build_command": "cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling",
+                "experimental_build_command": "cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling,index",
                 "enhance_notes": [
                     "Default is an empty enhancement set (baseline suggestions).",
                     "Only options compiled into this binary are accepted; unknown or uncompiled items return bad_arguments.",
-                    "Duplicate items are deduplicated; mode=off|protect ignores valid enhancement lists.",
-                    "Enhancement switches never change text, applied, learning, undo or database state."
+                    "Duplicate items are deduplicated; empty string is the baseline empty set; mode=off|protect ignores valid enhancement lists.",
+                    "Enhancement switches never change text, applied, learning, undo or database state.",
+                    "unicode, pinyin and spelling passed qualification; index is experimental and excluded from the qualified build (no whole-process P95 gain)."
                 ],
                 "confirm_command": "s2t-memory --data-dir <DIR> memory confirm < request.json",
                 "confirm_requires": ["db_generation", "related_rules revisions"],

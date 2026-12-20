@@ -63,8 +63,14 @@ policy, or the database.
    (read-only suggestions separated from `applied`) and `mode=protect` (only intercepts
    current-revision auto rules); never treat suggestions as approved rules, never
    auto-confirm them, and never enable `protect` without explicit user instruction.
-   Suggestions and `learn` enhanced candidates are read-only; confirmation requires the
-   user's explicit approval via `memory confirm`/`add`/`approve`.
+   Optional `correct --enhance` options (`unicode`, `pinyin`, `spelling`, experimental
+   `index`) only refine read-only suggestions and accept only options compiled into the
+   binary (unknown/uncompiled return `bad_arguments`); reasons are stable enums without
+   pronunciation or context text, and enhancement switches never change text, applied,
+   rules, evidence, commits, generation or analyze statistics. Suggestions and `learn`
+   enhanced candidates are read-only; confirmation requires the user's explicit
+   approval via `memory confirm`/`add`/`approve`. The analysis skill must not run
+   mutations or auto-confirm enhanced suggestions.
 10. Generation mode (`补一组模拟案例`, "draft synthetic cases") emits fictional drafts
     only. Never copy real observations, utterance IDs, timestamps, or transcripts into
     generated cases. Drafts must use the U1 `sequences.json` shape: `version: 1`, fixed
@@ -76,6 +82,9 @@ policy, or the database.
 
 1. Confirm CLI capability and choose the data directory (`--data-dir`, otherwise
    `S2T_MEMORY_DATA_DIR`, otherwise the platform default; never create a directory).
+   If the user asks which suggestion enhancements are available, run read-only
+   `s2t-memory setup` / `s2t-memory --help` and report `enhance_options` as compiled;
+   never edit rules or confirm suggestions while checking capabilities.
 2. Run `stats` to get the rolling 30-day window, effective recordings, policy mode,
    observation totals, feedback totals (`kept`/`reverted`/`competing`/`unknown`,
    `attributable`, `explicit_negative_rate`), rule counts, category qualifications, and

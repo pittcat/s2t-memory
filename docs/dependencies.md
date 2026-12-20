@@ -31,7 +31,7 @@
 
 ## 未引入的候选（按计划留待需要时）
 
-- `aho-corasick`、`rust-pinyin`：当前规则扫描不是瓶颈；不做运行时模糊纠正。实验特征模块 `memory-core/src/features.rs` 与独立 `memory-suggest` 的音素通道使用自撰的保守无声调音节表/技术词发音表（无外部数据许可问题、零新依赖、MSRV 不变）；缺失或多音字返回未知，不猜音，也不进入自动替换。独立工具的真实依赖仅复用上表已锁定 crate。
+- `aho-corasick`、`rust-pinyin`：当前正式 v1 工作区默认不启用；可选术语建议 features（见下节）按需编译，默认构建不链接。实验特征模块 `memory-core/src/features.rs` 与独立 `memory-suggest` 的音素通道使用自撰的保守无声调音节表/技术词发音表（无外部数据许可问题、零新依赖、MSRV 不变）；缺失或多音字返回未知，不猜音，也不进入自动替换。独立工具的真实依赖仅复用上表已锁定 crate。
 - `jieba-rs` 0.12.1（MIT）只进入 `experiments/memory-nlp` 的对照实验包（`memory-nlp-jieba-compact` 使用 `default-features = false` 并在运行时加载同一合成词表；`memory-nlp-jieba-full` 启用 `default-dict` 单独构建）。U5 结果显示轻量最长匹配 C 在完整提取上不劣于 Jieba D/E，生产 CLI 选择 C，**不链接、不打包 `jieba-rs`**；详见 `docs/reports/lightweight-nlp.md`。
 - `imara-diff`：只用 `similar` 的 Myers 与 Patience 做同输入对照；不把第二套引擎带入发布包。
 - `anyhow`：CLI 使用稳定错误码结构，内部错误已由 `CoreError`/`StorageError` 携带，不额外引入。
@@ -39,9 +39,26 @@
 
 ## 许可与安全审查备注
 
-- 直接依赖全部为 MIT 或 Apache-2.0 兼容许可；未拉入 GPL/AGPL 依赖。独立实验工程的 `Cargo.lock` 与生产 lock 分开锁定，删除该工程不影响生产 workspace 构建。
+- 直接依赖全部为 MIT/Apache-2.0/Unlicense 兼容许可（`unicode-normalization` 另附 Unicode-3.0 数据许可）；未拉入 GPL/AGPL 依赖。独立实验工程的 `Cargo.lock` 与生产 lock 分开锁定，删除该工程不影响生产 workspace 构建。
 - 生产依赖不读取网络、不调用模型；`serde_json` 只处理本地 stdin/stdout、导入导出文件与 `setup`/诊断 JSON。
 - 独立 SQLite 探针见 `docs/baseline.md`：`otool -L` 未发现动态 `libsqlite3`。
+
+## 可选术语建议增强 features（`crates/memory-cli`，默认关闭）
+
+四个独立 Cargo features 默认关闭，v1 默认构建不启用；正式发布组合为 `unicode,pinyin,spelling`，`index` 仅为实验项（实测整进程 P95 无 ≥10% 收益，不进入正式构建）：
+
+| 依赖 | 解析版本 | 许可证 | 使用位置/特性 | 说明与数据来源 |
+|---|---|---|---|---|
+| `unicode-normalization` | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | `unicode` feature | NFC 规范化；不含 NFKC/兼容分解 |
+| `pinyin` | 0.11.0 | MIT | `pinyin` feature，`default-features=false`，启用 `plain`/`with_tone`/`with_tone_num_end`/`heteronym` | 多音枚举 `ToPinyinMulti`；内置 `pinyin-data/pinyin.txt` 词音数据（rust-pinyin MIT，随 crate 分发），不下载网络数据 |
+| `rapidfuzz` | 0.5.0 | MIT | `spelling` feature | `distance::levenshtein` 整词距离（无额外依赖） |
+| `aho-corasick` | 1.1.5 | Unlicense OR MIT | `index` feature（实验） | Standard 重叠匹配；仅加速已知词排除区 |
+| `tinyvec`（传递） | 1.13.3 | MIT OR Apache-2.0 | `unicode-normalization` 传递 | 小数组优化 |
+
+- 版本均锁定在根 `Cargo.lock`（features 合并入单一 CLI 后不再有独立 v2 lockfile）；`cargo build --locked` 不复解析。
+- 工具链验证：固定 `rustc 1.100.1`，声明 MSRV `1.89`；四个直接库均兼容。
+- 体积/资源：正式组合相对无 features 基线二进制增量 0.71 MiB（<2 MiB 预算），峰值 RSS 增量 0.73 MiB（<8 MiB 预算）；详见 `docs/reports/term-suggestions.md`。
+- 隐私与数据：所有推断本地完成；不持久化输入句、上下文、拼音序列或比较索引；`unicode`/`pinyin`/`spelling`/`index` 不读取网络或外部资源；合成夹具 `testdata/learning/term-suggestions.json` 由 `scripts/generate_term_cases.py` 自撰生成并随仓库 MIT 分发。
 
 ## 独立 NLP 实验工程（`experiments/memory-nlp`）
 
@@ -58,7 +75,7 @@
 
 ## 主 CLI 轻量 NLP 增强与词表资源
 
-- `crates/memory-cli/src/nlp/` 复用自实验获胜方案 C（字素对齐、轻量最长匹配、个人混淆/语境建议、自动规则风险拦截），只使用已锁定依赖 `unicode-segmentation` 1.14.0（同时被 `memory-core` 使用）与 `memory-core`/`memory-storage` path crate；`memory-cli` 的 `Cargo.toml` 增加该已锁定依赖边，全部为 MIT/Apache-2.0 兼容许可，未新增其他第三方库。
+- `crates/memory-cli/src/nlp/` 复用自实验获胜方案 C（字素对齐、轻量最长匹配、个人混淆/语境建议、自动规则风险拦截）；默认构建只使用已锁定依赖 `unicode-segmentation` 1.14.0 与 `memory-core`/`memory-storage` path crate，术语建议增强的四个依赖为默认关闭的 Cargo features（见上文“可选术语建议增强 features”）。`memory-cli` 的 `Cargo.toml` 增加相应可选依赖与锁定版本；默认构建不链接它们，全部为兼容许可。
 - 词表资源 `crates/memory-cli/resources/lexicon.json`（22,193 字节，SHA-256 `9f9d1a449f2d6e08a8f7f66cfd1727306fce7b62a91561acf9d7cd08d7587d9c`）通过 `include_str!` 嵌入二进制，内容与实验 C 使用的合成词频表一致，来源为仓库自撰脚本 `scripts/generate_nlp.py`/MIT，不含第三方词典或模型数据；运行时可用 `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` 覆盖。
 - dev 测试新增依赖均为既有锁定版本：`rusqlite` 0.44.0（bundled，已有）、`tempfile` 3.27.0（已有）；进程级 E2E 覆盖建议只读、确认事务、回退和失败降级。
 - 生产发布包含单一 `s2t-memory` 二进制，不包含 `jieba-rs`、Jieba 词典/模型资源或独立实验工程；体积与峰值 RSS 记录见 `docs/reports/lightweight-nlp.md`。

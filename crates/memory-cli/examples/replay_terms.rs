@@ -1,4 +1,3 @@
-#[allow(dead_code)]
 #[path = "../src/nlp/mod.rs"]
 mod nlp;
 
@@ -136,5 +135,5 @@ fn run(args: Args) -> Result<serde_json::Value, String> {
     }
 
     let report = evaluate_dataset(&dataset, split, &cfg, args.reverse_rules)?;
-    Ok(serde_json::to_value(report).map_err(|err| format!("report serialize failed: {err}"))?)
+    serde_json::to_value(report).map_err(|err| format!("report serialize failed: {err}"))
 }

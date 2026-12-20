@@ -66,11 +66,11 @@ python3 scripts/bench_term_suggestions.py --offline-only
 
 | 路径 | P50 ms | P95 ms | Max ms | 峰值 RSS MiB |
 |---|---:|---:|---:|---:|
-| 精确 off | 4.98 | 6.14 | 10.32 | 5.13 |
-| 建议基线（无 enhance） | 10.86 | 29.28 | 32.83 | 8.89 |
-| 建议 quality（三库增强） | 12.34 | 30.99 | 35.43 | 9.03 |
+| 精确 off | 4.86 | 6.05 | 15.08 | 5.25 |
+| 建议基线（无 enhance） | 10.91 | 29.33 | 34.68 | 8.53 |
+| 建议 quality（三库增强） | 12.30 | 31.16 | 35.87 | 8.84 |
 
-- 精确 P95 6.14 ms ≤50 ms；建议 P95 30.99 ms ≤50 ms；增强相对关闭建议路径 P95 增量 +1.71 ms ≤5 ms（相对精确路径增量 +24.85 ms，作为参考分列）。
+- 精确 P95 6.05 ms ≤50 ms；建议 P95 31.16 ms ≤50 ms；增强相对关闭建议路径 P95 增量 +1.83 ms ≤5 ms（相对精确路径增量 +25.11 ms，作为参考分列）。
 - 性能修复：U7 为候选扫描移除每个“词形×窗口”的临时 `Vec` 分配（直接以字素跨度做有界距离比较），长文本 338→449 grapheme 场景下 1000 规则建议 P95 由约 62 ms 降到约 31 ms。
 
 ### 4.2 已知词扫描对照（index 实验）
@@ -101,3 +101,11 @@ python3 scripts/bench_term_suggestions.py --offline-only
 - 只读/事务：增强不修改正文、`applied`、规则、证据、提交、generation 或数据库；确认仍走 `memory confirm` 的 generation/related revisions/冲突/抑制事务校验（`tests/enhanced_cli.rs`）。
 - 回退：去掉 `--enhance` 或使用旧二进制即可；无需数据库迁移或清库；schema 3 与已有规则保持不变。
 - 未验证/限制：仅在 macOS（M1 Pro）实测，2 核 4 GiB Linux 平台未运行；拼音数据仅接受带明确声调数字的单音字读音（无调/多音读音按未知弃用），不支持从英文目标推导中文音译；拼写通道仅完整 ASCII 标识符（≥5 字符、距离 ≤2、嵌套标识符拒绝）；本地词典/词表仍为合成数据。
+
+## 6. U8 验证摘要
+
+- `cargo fmt --all -- --check`、默认与全特性 Clippy（`-D warnings`）、`cargo test --workspace --locked`、各单项 feature 测试、qualified 组合测试、`experiments/memory-suggest` 与 `experiments/memory-nlp` 测试全部通过。
+- 真实进程端到端：`scripts/test_term_e2e.py`（qualified 与 baseline release 二进制、隔离临时 HOME/data、合成数据）完成并修正了长度变化精确纠错后的原文切片校验，覆盖 11 项：setup/help 编译能力、技能隔离复制、权限、三个增强行为、模式矩阵与降级 fail-open、未编译参数无副作用、只读/分析、确认事务与确认门槛、导出隐私、生成器确定性、baseline 二进制回退（同一 schema/规则/generation/无增强输出一致）。`scripts/test_nlp_e2e.py` 全部通过。
+- 发布包演练：`scripts/package_release.sh` 以 `unicode,pinyin,spelling` 构建，校验版本、无 Jieba、help 编译选项并打包；解压到临时目录后验证 checksum、文档完整性、`--version`/`--help`/`setup` 与临时安装执行。演练生成的 `dist/` 产物未纳入本次提交。
+- 技能同步检查：两个技能的 `SKILL.md`、`references/report.md` 与 `evals/cases.json` 均包含 `--enhance`、编译能力、只读建议与显式确认约束；`crates/memory-cli/tests/setup.rs` 锁定同步内容。
+- 历史实验隔离修复：`experiments/memory-suggest` 旧隔离断言禁止生产 CLI 出现 “suggestions”，与基线提交已内置只读建议冲突；更新为禁止对 `memory-suggest`/`experiments/memory-suggest` 的依赖或源码引用，保留原有实验隔离测试。

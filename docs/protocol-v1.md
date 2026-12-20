@@ -82,7 +82,7 @@
 - `correct` 只读 `active` 规则，在一个读事务中读取代次与规则快照。在原文上找全部精确匹配；英文/ASCII 标识符边缘要求完整边界；同起点优先最长，交叉冲突跳过；按原始位置一次构造输出，禁止对输出递归匹配。
 - 单字素规则永不自动应用；命中位于路径、URL、命令、参数、密钥、代码/邮箱或保护短语上下文中时跳过；同句其他普通文字仍可处理。
 - 数据库未初始化、损坏、schema 更新或只读打开失败：仍退出 0，返回原文、`applied:[]`、`db_generation:null`、`not_ready:true`，stderr 给稳定错误码（如 `not_ready`、`db_corrupt`、`schema_too_new`）。
-- 生产 `correct` 不返回建议、不调用实验工具，也不依赖 `experiments/memory-suggest`。
+- `correct` 的只读 `suggestions` 由内置 `nlp` 实现产生（`mode=suggest`，可选 `--enhance`），不调用实验工具，也不依赖 `experiments/memory-suggest`。
 
 ## learn
 
@@ -197,9 +197,10 @@
 - `mode="suggest"`：`analyze` 使用字素对齐/轻量最长匹配边界增强（无数据库；`applied` 非空时保持核心 revert-first 语义），`decisions` 额外含 `before_bytes`/`after_bytes`/`protected`/`boundary_confirmed`（核心回退路径字段同旧版）；`correct` 在单次只读 `MemorySnapshot` 上返回 `suggestions`（最多 3 个，字段 `start`/`end`/`source`/`target`/`matched_form`/`matched_kind`/`support`/`reasons`/`score`），**与 `applied` 分离，不修改 `text`/`applied`**；`observe=true` 仍返回原文与空 `applied`，但可返回只读建议；`learn` 在原单事务 learn 之后返回 `enhanced_candidates`（`source`/`target`/`reason`/`occurrences`），不自动创建规则、不参与 auto 晋升，已存在词对/抑制/最终文本不含目标的候选被过滤。
 - `mode="protect"`：`correct` 仅对当前 revision 明确自动生效的 active 规则在生成输出和 `applied` 前拦截高风险短词命中并重算剩余 `display_bytes`（`interceptions`）；人工/来源不明规则保持原输出，仅在 `warnings` 报告风险。`observe=true` 不改文。
 - `correct` 响应新增字段：`mode`、`enhancement`（`off`/`available`/`unavailable`）、`suggestions`、`warnings`、`interceptions`。数据库不可读/未初始化/损坏/较新 schema 仍 fail-open（原文、`applied:[]`、`db_generation:null`、`not_ready:true`、退出 0，stderr 仅错误码）。显式 `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` 指向缺失或无效词表时回退精确路径并返回 `enhancement:"unavailable"`（默认使用嵌入二进制内的词表）。
-- `learn` 响应新增 `mode`、`enhancement`、`enhanced_candidates`；`analyze` 响应新增 `mode`、`enhancement`。`setup` 响应新增 `enhancement`（`modes`、`default_mode:"suggest"`、确认命令与说明）。
+- `learn` 响应新增 `mode`、`enhancement`、`enhanced_candidates`；`analyze` 响应新增 `mode`、`enhancement`。`setup` 响应新增 `enhancement`（`modes`、`default_mode:"suggest"`、`enhance_options` 编译能力、`qualified_options:["unicode","pinyin","spelling"]`、`experimental_options:["index"]`、`enhance_flag`、`qualified_build_command`、`experimental_build_command`、确认命令与说明）。
+- `correct --enhance <LIST>`：可选逗号列表，缺省/空字符串为空集合；重复项去重；仅接受当前二进制编译的 `unicode`/`pinyin`/`spelling`/`index` 子集，未知或未编译项返回 `bad_arguments`（退出码 2，不创建数据目录）。不增加 stdin 字段；`mode=off|protect` 忽略有效列表；`mode=suggest` 只运行点名的增强。正式发布构建只编译 `unicode,pinyin,spelling`；`index` 为实验项。响应字段不变，仍为只读 `suggestions`；新理由使用稳定枚举（如 `unicode_nfc_equivalent`、`unicode_width_fold_equivalent`、`pinyin_homophone`、`pinyin_tone_only`、`pinyin_near_initial`、`spelling_levenshtein_1/2`、`context_strong_target`、`context_technical_template`），不输出拼音或上下文正文。增强开关不改变正文、`applied`、学习、撤销、审批或数据库状态。
 - 新命令 `memory confirm` 从 stdin 读取 `{"v":1,"db_generation":"g-...","action":"add"|"approve","...","related_rules":[{"id":"r-...","revision":N}]}`（`add` 需 `source`/`target`/可选 `state` 默认 `active`；`approve` 需 `rule_id`/`expected_revision`/`expected_source`/`expected_target`，可选 `confirm_conflict` 默认 `false`）。在单个立即写事务中重读并校验 `db_generation`、`related_rules` 版本、规则版本/词形、`rejected|disabled|paused` 词对及暂停来源抑制、同源 active 冲突；任一失败整笔拒绝且零写入，返回稳定错误码：`stale_generation`、`stale_suggestion`、`suppressed`、`revision_mismatch`、`conflict`、`duplicate`、`invalid_rule`。成功返回 `{"v":1,"ok":true,"rule":{...}}`。既有 `memory add`/`approve`/`approve-batch` 参数与行为不变。
-- 回退/关闭：请求 `mode:"off"` 或移除显式 `--resources-dir` 即回退精确路径；数据库 schema 3 与已有规则/代次不变，无需迁移或清空。
+- 回退/关闭：请求 `mode:"off"`、省略/清空 `--enhance`、换回无 features 的基线二进制或移除显式 `--resources-dir` 即回退精确/基线路径；数据库 schema 3 与已有规则/代次不变，无需迁移或清空。
 
 ## 错误码
 

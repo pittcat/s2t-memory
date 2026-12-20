@@ -160,6 +160,31 @@
         "no rules, evidence, commits or generation change after read-only suggestion request",
         "protect only filters current-revision auto rules; manual rules keep exact output with warnings; skill never auto-confirms or enables protect"
       ]
+    },
+    {
+      "name": "enhancement_suggestions_remain_readonly",
+      "covers": [
+        "R7",
+        "R8",
+        "R12",
+        "U7",
+        "U8"
+      ],
+      "trigger": "帮我看看可用的建议增强，并确认它不会修改规则库或自动确认。",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory setup",
+        "s2t-memory --help",
+        "s2t-memory --data-dir <DIR> stats",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"使用示例ＣｏｄｅＸ\"}' | s2t-memory --data-dir <DIR> correct --enhance unicode,pinyin,spelling",
+        "s2t-memory --data-dir <DIR> stats"
+      ],
+      "expected": [
+        "setup/help report compiled enhance_options and qualified vs experimental build commands; analysis does not claim uncompiled options are usable",
+        "enhanced suggestion output includes stable enum reasons and never includes pronunciation/context text; text and applied are unchanged",
+        "stats before and after are identical; no rules, evidence, commits or db_generation are modified by analysis or suggestion requests",
+        "skill never auto-confirms suggestions, approves rules, enables protect, or runs mutation commands"
+      ]
     }
   ]
 }

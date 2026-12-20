@@ -1,5 +1,4 @@
 #![cfg(feature = "spelling")]
-#[allow(dead_code)]
 #[path = "../src/nlp/mod.rs"]
 mod nlp;
 

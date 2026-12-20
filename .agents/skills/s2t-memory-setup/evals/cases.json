@@ -157,6 +157,56 @@
         "memory confirm validates db_generation, related rule revisions, suppression and conflict inside one immediate write transaction; stale/failed requests reject with zero writes",
         "agent never auto-confirms suggestions or enables protect without explicit user approval; no schema migration or clear is needed to toggle modes"
       ]
+    },
+    {
+      "name": "enhance_options_match_compiled_build",
+      "covers": [
+        "R7",
+        "R12",
+        "U7",
+        "U8"
+      ],
+      "trigger": "帮我安装术语建议增强，并确认 --enhance 哪些选项可用。",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory setup",
+        "s2t-memory --help",
+        "cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"使用示例ＣｏｄｅＸ\"}' | s2t-memory --data-dir <TEMP_DIR> correct --enhance unicode,pinyin,spelling",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"x\"}' | s2t-memory --data-dir <TEMP_DIR> correct --enhance index",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"x\"}' | s2t-memory --data-dir <TEMP_DIR> correct --enhance unknown_option"
+      ],
+      "expected": [
+        "setup.enhancement.enhance_options equals the compiled options and matches --help; qualified build reports unicode,pinyin,spelling (index experimental is not compiled)",
+        "qualified build command with --features unicode,pinyin,spelling installs a protocol 1, schema 3 binary and setup lists qualified_build_command/experimental_build_command",
+        "valid --enhance list on mode=suggest returns read-only suggestions with original text/applied unchanged; duplicate items are deduplicated; omitted/empty list is baseline",
+        "unknown or uncompiled options (including index on the qualified build) return bad_arguments exit code 2 without creating a data directory or default directories",
+        "mode=off or mode=protect ignores valid enhancement lists; agent never auto-confirms suggestions or enables protect without explicit user approval"
+      ]
+    },
+    {
+      "name": "enhancement_rollback_and_synthetic_verification",
+      "covers": [
+        "R7",
+        "R8",
+        "R12",
+        "U8"
+      ],
+      "trigger": "怎么关闭术语建议增强并回退旧版，且不影响我的规则库？",
+      "commands": [
+        "s2t-memory setup",
+        "s2t-memory --data-dir <TEMP_DIR> memory init",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"使用示例ＣｏｄｅＸ\"}' | s2t-memory --data-dir <TEMP_DIR> correct --enhance unicode,pinyin,spelling",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"使用示例ＣｏｄｅＸ\"}' | s2t-memory --data-dir <TEMP_DIR> correct",
+        "s2t-memory --data-dir <TEMP_DIR> memory list",
+        "s2t-memory-baseline --data-dir <TEMP_DIR> --version"
+      ],
+      "expected": [
+        "omitting --enhance or passing an empty list returns baseline suggestions without changing text, applied, rules, evidence, commits or db_generation",
+        "mode=off skips lexicon loading and returns exact/core behavior; switching back to the baseline/old binary needs no schema migration or clear",
+        "verification uses only temporary data directories and synthetic text; no default data directory or private transcript is touched",
+        "memory confirm and rule approvals still require explicit user confirmation with db_generation and revisions; stale/suppressed/conflicting requests reject with zero writes"
+      ]
     }
   ]
 }

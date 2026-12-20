@@ -1,3 +1,4 @@
+#![allow(clippy::needless_range_loop)]
 use std::collections::BTreeMap;
 
 use crate::nlp::config::SuggestionConfig;

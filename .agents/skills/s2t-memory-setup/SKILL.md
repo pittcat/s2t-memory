@@ -1,6 +1,6 @@
 ---
 name: s2t-memory-setup
-description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 3", "配置 s2t-memory", "导出个人热词", "建议模式", "protect 模式", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
+description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions, optional compiled term-suggestion enhancements (--enhance), and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 3", "配置 s2t-memory", "导出个人热词", "建议模式", "enhance 选项", "protect 模式", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
 ---
 
 # s2t-memory-setup
@@ -39,24 +39,40 @@ global agent skill directories, and prepare an explicit data directory safely.
    separate experimental projects and are never required for installation or normal
    corrections.
 10. Enhanced modes are built into the single `s2t-memory` binary (embedded self-authored
-    lexicon; no separate resource install is required). Do not enable `protect`, confirm
-    suggestions, or approve rules without explicit user instruction. `mode` defaults to
-    `suggest`: suggestions are read-only and separate from `applied`; `off` disables
-    lexicon loading; missing explicit `--resources-dir` override falls back to exact
-    behavior with `enhancement:"unavailable"`. Keep schema 3 and the same data directory;
-    no migration is needed. Never copy real transcripts into tests/benchmarks.
+    lexicon; no separate resource install is required). Optional term-suggestion
+    enhancements are default-off Cargo features; the qualified release build uses
+    `--features unicode,pinyin,spelling`, while `index` is experimental and excluded
+    from the qualified build. `correct --enhance <LIST>` accepts only options compiled
+    into the installed binary; unknown or uncompiled items return `bad_arguments`
+    without creating a data directory. Omitted/empty lists are the baseline empty set;
+    duplicates are deduplicated; `mode=off|protect` ignore valid enhancement lists.
+    `setup.enhancement.enhance_options` must match `--help` and the actual build. Do not
+    enable `protect`, confirm suggestions, or approve rules without explicit user
+    instruction. `mode` defaults to `suggest`: suggestions are read-only and separate
+    from `applied`; `off` disables lexicon loading; missing explicit `--resources-dir`
+    override falls back to exact behavior with `enhancement:"unavailable"`. Keep schema
+    3 and the same data directory; no migration is needed. Never copy real transcripts
+    into tests/benchmarks.
 ## Install workflow
 
 1. **Install/upgrade the binary from the repository**
    ```bash
-   cargo build --release --locked -p memory-cli --bin s2t-memory
+   # Qualified term-suggestion enhancements (recommended release build)
+   cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling
+   # Baseline build without enhancement features (use only when exact baseline is required)
+   # cargo build --release --locked -p memory-cli --bin s2t-memory
+   # Experimental build with index scan (not part of the qualified release)
+   # cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling,index
    install -d ~/.local/bin
    install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory
    s2t-memory --version
+   s2t-memory setup   # verify enhancement.enhance_options matches the compiled build
    ```
    Expected version format: `0.1.0 (protocol 1, schema 3)` with current policy
    version `dynamic-v2`. Confirm `command -v s2t-memory` resolves to the intended
-   installed binary.
+   installed binary and that help/setup accept only compiled `--enhance` options.
+   A build with `--features unicode,pinyin,spelling` reports `enhance_options`
+   `["unicode","pinyin","spelling"]`; a default build reports `[]`.
 
 2. **Install both project skills globally**
    ```bash
@@ -134,8 +150,11 @@ global agent skill directories, and prepare an explicit data directory safely.
    s2t-memory --data-dir <TEMP_DIR> memory review
    printf '%s\n' '{"v":1,"mode":"off","text":"用牛维姆打开"}' | s2t-memory --data-dir <TEMP_DIR> correct
    printf '%s\n' '{"v":1,"mode":"suggest","text":"配置扭维姆时先检查插件列表"}' | s2t-memory --data-dir <TEMP_DIR> correct
+   printf '%s\n' '{"v":1,"mode":"suggest","text":"使用示例ＣｏｄｅＸ"}' | s2t-memory --data-dir <TEMP_DIR> correct --enhance unicode,pinyin,spelling
    ```
-   Clean up temporary directories after verification.
+   The enhancement verification uses synthetic text only and must keep the temporary
+   data directory; read-only suggestions never write rules. Remove temporary
+   directories after verification.
 
 ## Upgrade and rollback notes
 
@@ -147,12 +166,15 @@ global agent skill directories, and prepare an explicit data directory safely.
   preserve a copy of the current database, restore the matching pre-upgrade backup as
   `memory.sqlite3` (`0600`), and use the matching old binary/client. New rules,
   observations, and feedback recorded after upgrade are not in that backup.
-- Enhancement rollback: send `mode:"off"` per request (skips lexicon loading and
-  uses exact/core behavior) or remove any `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR`
-  override. Schema 3, rules and generation stay unchanged; no backup restore or clear
-  is needed. Confirmations via `memory confirm` require the user's explicit approval
-  and carry `db_generation` plus related rule revisions; stale requests reject with
-  zero writes.
+- Enhancement rollback: omit or clear `correct --enhance` (baseline empty set), send
+  `mode:"off"` per request (skips lexicon loading and uses exact/core behavior),
+  install the baseline/old binary without enhancement features, or remove any
+  `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` override. Schema 3, rules and generation
+  stay unchanged; no backup restore or clear is needed. Experimental `index` is not
+  compiled into the qualified build; `--enhance index` on that build returns
+  `bad_arguments` without side effects. Confirmations via `memory confirm` require the
+  user's explicit approval and carry `db_generation` plus related rule revisions;
+  stale requests reject with zero writes. Never auto-confirm enhanced suggestions.
 - If `s2t-memory-analyze` reports `not_ready`, `schema_too_new`, or a missing binary,
   check the installed version and data directory first; do not invent statistics.
 
