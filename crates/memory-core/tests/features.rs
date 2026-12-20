@@ -89,3 +89,34 @@ fn protected_and_polish_like_changes_never_become_features() {
         );
     }
 }
+
+#[test]
+fn extra_hits_and_safe_phrase_review_candidates_are_reported() {
+    // One edited occurrence out of three bounded occurrences: review-only.
+    let before = "用Cmax打开，Cmax和Cmax";
+    let after_one = "用Cmux打开，Cmax和Cmax";
+    let detailed = analyze_detailed(before, after_one, &[]).unwrap();
+    let extracted = extract_candidates(before, after_one, &detailed).unwrap();
+    assert_eq!(extracted.candidates.len(), 1);
+    assert_eq!(extracted.candidates[0].from, "Cmax");
+    assert_eq!(extracted.candidates[0].to, "Cmux");
+    assert!(extracted.candidates[0].extra_hits);
+
+    // All three occurrences are claimed by human edits: no extra hit remains.
+    let after_all = "用Cmux打开，Cmux和Cmux";
+    let detailed = analyze_detailed(before, after_all, &[]).unwrap();
+    let extracted = extract_candidates(before, after_all, &detailed).unwrap();
+    assert_eq!(extracted.candidates.len(), 3);
+    assert!(extracted.candidates.iter().all(|c| !c.extra_hits));
+
+    // A safe mixed phrase goes to review without entering the four-category
+    // observation table.
+    let before = "用欧朋AI插件";
+    let after = "用Opera浏览器";
+    let detailed = analyze_detailed(before, after, &[]).unwrap();
+    let extracted = extract_candidates(before, after, &detailed).unwrap();
+    assert!(extracted.candidates.is_empty());
+    assert_eq!(extracted.review_candidates.len(), 1);
+    assert_eq!(extracted.review_candidates[0].reason, "term_phrase");
+    assert!(!extracted.review_candidates[0].extra_hits);
+}

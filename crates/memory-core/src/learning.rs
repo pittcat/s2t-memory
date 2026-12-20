@@ -126,7 +126,7 @@ fn analyze_detailed_with_algorithm(
             }
             if j + 1 < raw.len()
                 && !consumed[j + 1]
-                && changes_are_adjacent(before, after, &raw[j], &raw[j + 1])
+                && changes_can_merge(before, after, &raw[j], &raw[j + 1])
             {
                 j += 1;
             } else {
@@ -163,6 +163,7 @@ fn analyze_detailed_with_algorithm(
         let mut before_range = change.before_bytes;
         let mut after_range = change.after_bytes;
         let (wb, wa) = expand_identifier_bounds(before, after, before_range, after_range);
+        let (wb, wa) = extend_aligned_ascii_context(before, after, wb, wa, &raw, idx..=idx);
         before_range = wb;
         after_range = wa;
 
@@ -440,6 +441,7 @@ fn combined_expanded_range(
         return None;
     }
     let (b, a) = expand_identifier_bounds(before, after, raw_b, raw_a);
+    let (b, a) = extend_aligned_ascii_context(before, after, b, a, raw, start_idx..=end_idx);
     if !before.is_char_boundary(b.start)
         || !before.is_char_boundary(b.end)
         || !after.is_char_boundary(a.start)
@@ -468,6 +470,98 @@ fn changes_are_adjacent(before: &str, after: &str, prev: &RawChange, next: &RawC
 fn gap_all_identifier_chars(gap: &str) -> bool {
     gap.chars()
         .all(|c| c.is_ascii() && crate::boundary::is_ascii_term_char(c))
+}
+
+/// Adjacent English fragments in one phrase may be merged when the unchanged
+/// gap between them is identical on both sides and contains at most one ASCII
+/// space/tab run plus identifier characters (e.g. `sublime text -> Sublime
+/// Text`). Punctuation, line breaks and other edits stop the merge.
+fn changes_can_merge(before: &str, after: &str, prev: &RawChange, next: &RawChange) -> bool {
+    if changes_are_adjacent(before, after, prev, next) {
+        return true;
+    }
+    let Some(bgap) = before.get(prev.before_bytes.end..next.before_bytes.start) else {
+        return false;
+    };
+    let Some(agap) = after.get(prev.after_bytes.end..next.after_bytes.start) else {
+        return false;
+    };
+    if bgap != agap || bgap.contains('\n') || bgap.contains('\r') || bgap.is_empty() {
+        return false;
+    }
+    let mut whitespace_runs = 0usize;
+    let mut in_whitespace = false;
+    for c in bgap.chars() {
+        if c == ' ' || c == '\t' {
+            if !in_whitespace {
+                whitespace_runs += 1;
+                in_whitespace = true;
+            }
+            if whitespace_runs > 1 {
+                return false;
+            }
+        } else if c.is_ascii_alphanumeric() || matches!(c, '_' | '-') {
+            in_whitespace = false;
+        } else {
+            // Punctuation (including '.') stops phrase merging.
+            return false;
+        }
+    }
+    whitespace_runs == 1
+}
+
+/// Extend both sides over identical ASCII term characters directly before or
+/// after the change, giving whole mixed terms such as `麦克OS -> macOS`.
+fn extend_aligned_ascii_context(
+    before: &str,
+    after: &str,
+    before_range: ByteRange,
+    after_range: ByteRange,
+    raw: &[RawChange],
+    own_ids: std::ops::RangeInclusive<usize>,
+) -> (ByteRange, ByteRange) {
+    if before_range.is_empty() || after_range.is_empty() {
+        return (before_range, after_range);
+    }
+    let mut b = before_range;
+    let mut a = after_range;
+    // Shared ASCII prefix.
+    loop {
+        if b.start == 0 || a.start == 0 {
+            break;
+        }
+        let Some(bc) = before[..b.start].chars().next_back() else {
+            break;
+        };
+        let Some(ac) = after[..a.start].chars().next_back() else {
+            break;
+        };
+        if bc != ac || !bc.is_ascii() || !crate::boundary::is_ascii_term_char(bc) {
+            break;
+        }
+        b.start -= bc.len_utf8();
+        a.start -= ac.len_utf8();
+    }
+    // Shared ASCII suffix.
+    while let Some(bc) = before[b.end..].chars().next() {
+        let Some(ac) = after[a.end..].chars().next() else {
+            break;
+        };
+        if bc != ac || !bc.is_ascii() || !crate::boundary::is_ascii_term_char(bc) {
+            break;
+        }
+        b.end += bc.len_utf8();
+        a.end += ac.len_utf8();
+    }
+    for (idx, change) in raw.iter().enumerate() {
+        if own_ids.contains(&idx) {
+            continue;
+        }
+        if range_conflicts(b, change.before_bytes) || range_conflicts(a, change.after_bytes) {
+            return (before_range, after_range);
+        }
+    }
+    (b, a)
 }
 
 fn range_conflicts(a: ByteRange, b: ByteRange) -> bool {
@@ -617,6 +711,7 @@ fn classify_change(ctx: ChangeContext<'_>) -> (DecisionKind, &'static str) {
         && !to.contains(' ')
         && has_camel_boundary(to)
         && grapheme_count(from) >= 4
+        && !has_aligned_ascii_affix(from, to)
     {
         return (DecisionKind::Ambiguous, reasons::AMBIGUOUS_SPLIT);
     }
@@ -632,5 +727,63 @@ fn classify_change(ctx: ChangeContext<'_>) -> (DecisionKind, &'static str) {
         return (DecisionKind::Candidate, reasons::TERM_LIKE);
     }
 
+    if is_safe_phrase_replacement(from, to) {
+        return (DecisionKind::Candidate, reasons::TERM_PHRASE);
+    }
+
     (DecisionKind::Skip, reasons::NON_TERM_REPLACEMENT)
+}
+
+/// Shared ASCII prefix/suffix aligned on both sides of a CJK-to-Latin change
+/// (e.g. `麦克OS -> macOS`) is evidence of a complete mixed term, not an
+/// ambiguous split. Only ASCII term characters count as aligned affixes.
+fn has_aligned_ascii_affix(from: &str, to: &str) -> bool {
+    let shared_prefix = from
+        .chars()
+        .zip(to.chars())
+        .take_while(|(a, b)| a == b && a.is_ascii() && crate::boundary::is_ascii_term_char(*a))
+        .count();
+    if shared_prefix > 0 {
+        return true;
+    }
+    let shared_suffix = from
+        .chars()
+        .rev()
+        .zip(to.chars().rev())
+        .take_while(|(a, b)| a == b && a.is_ascii() && crate::boundary::is_ascii_term_char(*a))
+        .count();
+    shared_suffix > 0
+}
+
+/// New phrase-like replacements that do not fit the four observation
+/// categories are sent to manual review (legacy candidate / review-only in
+/// experiment paths), never silently auto-promoted. Pure CJK rewrites retain
+/// the historical non_term_replacement skip; mixed CJK/ASCII phrases or CJK
+/// phrases with spaces qualify.
+fn is_safe_phrase_replacement(from: &str, to: &str) -> bool {
+    let from_has_cjk = contains_cjk(from);
+    let to_has_cjk = contains_cjk(to);
+    let from_ascii = from.chars().any(|c| c.is_ascii());
+    let to_ascii = to.chars().any(|c| c.is_ascii());
+    let mixed =
+        (from_has_cjk && from_ascii) || (to_has_cjk && to_ascii) || (from_has_cjk != to_has_cjk);
+    let spaced_cjk = (from_has_cjk || to_has_cjk) && (from.contains(' ') || to.contains(' '));
+    if !(mixed || spaced_cjk) {
+        return false;
+    }
+    valid_phrase_side(from) && valid_phrase_side(to)
+}
+
+fn valid_phrase_side(text: &str) -> bool {
+    if text.is_empty() || text.trim() != text || text.contains('\n') || text.contains('\t') {
+        return false;
+    }
+    if text.contains("  ") {
+        return false;
+    }
+    text.chars().all(|c| {
+        c.is_ascii_alphanumeric()
+            || crate::boundary::is_ascii_term_char(c)
+            || crate::boundary::is_cjk(c)
+    })
 }

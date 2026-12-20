@@ -27,6 +27,7 @@ pub mod reasons {
     pub const SINGLE_GRAPHEME: &str = "single_grapheme";
     pub const ENGLISH_TO_ENGLISH: &str = "english_to_english";
     pub const NON_TERM_REPLACEMENT: &str = "non_term_replacement";
+    pub const TERM_PHRASE: &str = "term_phrase";
     pub const AMBIGUOUS_SPLIT: &str = "ambiguous_split";
     pub const AMBIGUOUS_ALIGNMENT: &str = "ambiguous_alignment";
     pub const REVERTED: &str = "reverted";

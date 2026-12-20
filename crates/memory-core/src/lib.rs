@@ -9,7 +9,7 @@ pub mod protection;
 
 pub use features::{
     extract_candidates, extract_pair_features, Category, FeatureCandidate, FeatureDetails,
-    FeatureExtraction, FEATURE_VERSION,
+    FeatureExtraction, ReviewCandidate, FEATURE_VERSION,
 };
 pub use learning::{analyze, analyze_detailed};
 pub use matching::{correct, ActiveRule, Corrected};

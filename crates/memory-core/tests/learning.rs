@@ -379,3 +379,98 @@ fn protection_blocks_both_before_and_after_sides() {
         .iter()
         .any(|d| d.reason == reasons::PROTECTED_PATH));
 }
+
+#[test]
+fn whole_mixed_terms_include_aligned_ascii_affixes_and_keep_unrelated_terms() {
+    let analysis = analyze("用麦克OS打开麦克风", "用macOS打开麦克风", &[]).unwrap();
+    let cand: Vec<_> = analysis
+        .decisions
+        .iter()
+        .filter(|d| d.kind == DecisionKind::Candidate)
+        .collect();
+    assert_eq!(cand.len(), 1);
+    assert_eq!(cand[0].from.as_deref(), Some("麦克OS"));
+    assert_eq!(cand[0].to.as_deref(), Some("macOS"));
+    assert_eq!(cand[0].reason, reasons::TERM_LIKE);
+
+    let rules = vec![memory_core::ActiveRule {
+        rule_id: "mic".into(),
+        revision: 1,
+        source: "麦克OS".into(),
+        target: "macOS".into(),
+    }];
+    assert_eq!(
+        memory_core::correct("用麦克OS打开麦克风", &rules).text,
+        "用macOS打开麦克风"
+    );
+
+    // Mixed CJK+ASCII term next to a longer CJK phrase keeps its complete bound.
+    let got = candidates("用欧朋AI和欧朋浏览器", "用Opera和欧朋浏览器");
+    assert_eq!(
+        got,
+        vec![(
+            "欧朋AI".to_string(),
+            "Opera".to_string(),
+            "term_like".to_string()
+        )]
+    );
+    // Shared ASCII prefix is also part of the complete term.
+    let prefixed = analyze("OS麦克", "OSmac", &[]).unwrap();
+    assert_eq!(prefixed.decisions.len(), 1);
+    assert_eq!(prefixed.decisions[0].from.as_deref(), Some("OS麦克"));
+    assert_eq!(prefixed.decisions[0].to.as_deref(), Some("OSmac"));
+}
+
+#[test]
+fn adjacent_english_fragments_merge_only_when_whole_phrase_normalizes() {
+    let got = candidates("sublime text and github", "Sublime Text and GitHub");
+    assert_eq!(
+        got,
+        vec![
+            (
+                "sublime text".to_string(),
+                "Sublime Text".to_string(),
+                "case_normalization".to_string()
+            ),
+            (
+                "github".to_string(),
+                "GitHub".to_string(),
+                "case_normalization".to_string()
+            )
+        ]
+    );
+    // Punctuation and line breaks stop merging, while independent edits stay
+    // separately attributed.
+    let punctuation = candidates("foo, bar", "Foo, Bar");
+    assert_eq!(punctuation.len(), 2);
+    assert!(punctuation.contains(&(
+        "foo".to_string(),
+        "Foo".to_string(),
+        "case_normalization".to_string()
+    )));
+    assert!(punctuation.contains(&(
+        "bar".to_string(),
+        "Bar".to_string(),
+        "case_normalization".to_string()
+    )));
+}
+
+#[test]
+fn phrase_candidates_use_review_reason_and_skip_reasons_stay_explicit() {
+    let got = candidates("用欧朋AI插件", "用Opera浏览器");
+    assert_eq!(
+        got,
+        vec![(
+            "欧朋AI插件".to_string(),
+            "Opera浏览器".to_string(),
+            "term_phrase".to_string()
+        )]
+    );
+    assert!(reasons_set("狗", "Go").contains(&reasons::SINGLE_GRAPHEME.to_string()));
+    assert!(reasons_set("牛维姆牛维姆", "牛维姆")
+        .iter()
+        .any(|r| r == reasons::AMBIGUOUS_ALIGNMENT || r == reasons::PURE_DELETE));
+    let long = "abcdefghijklmnopqrstuvwxy";
+    let long_after = "BCDEFGHIJKLMNOPQRSTUVWXYZa";
+    assert!(reasons_set(long, long_after).contains(&reasons::LONG_REWRITE.to_string()));
+}

@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::boundary::{contains_cjk, has_camel_boundary, is_latin_term};
 use crate::learning::latin_normalization;
+use crate::matching::{correct, ActiveRule};
 use crate::model::{reasons, ByteRange, CoreError, DecisionKind, DetailedAnalysis};
 
 pub const FEATURE_VERSION: i64 = 1;
@@ -103,11 +104,30 @@ pub struct FeatureCandidate {
     pub from: String,
     pub to: String,
     pub details: FeatureDetails,
+    /// True when simulating the single candidate with the exact matcher on the
+    /// original snapshot finds fully bounded occurrences not claimed by this
+    /// utterance's human edits. Such pairs may be reviewed but never promoted
+    /// automatically.
+    pub extra_hits: bool,
+}
+
+/// Safe phrase candidate that does not map to one of the four observation
+/// categories. It goes to manual review on first occurrence.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReviewCandidate {
+    pub decision_index: usize,
+    pub before_range: ByteRange,
+    pub after_range: ByteRange,
+    pub from: String,
+    pub to: String,
+    pub reason: String,
+    pub extra_hits: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct FeatureExtraction {
     pub candidates: Vec<FeatureCandidate>,
+    pub review_candidates: Vec<ReviewCandidate>,
     pub unknown_reasons: Vec<String>,
 }
 
@@ -142,6 +162,15 @@ pub fn extract_candidates(
                 };
                 if let Some(category) = category {
                     if decision.reason == reasons::TERM_LIKE && !contains_cjk(&from) {
+                        out.review_candidates.push(ReviewCandidate {
+                            decision_index: idx,
+                            before_range: range.before,
+                            after_range: range.after,
+                            from,
+                            to,
+                            reason: decision.reason.clone(),
+                            extra_hits: false,
+                        });
                         continue;
                     }
                     out.candidates.push(FeatureCandidate {
@@ -151,6 +180,17 @@ pub fn extract_candidates(
                         from: from.clone(),
                         to: to.clone(),
                         details: FeatureDetails::new(category, &to),
+                        extra_hits: false,
+                    });
+                } else {
+                    out.review_candidates.push(ReviewCandidate {
+                        decision_index: idx,
+                        before_range: range.before,
+                        after_range: range.after,
+                        from,
+                        to,
+                        reason: decision.reason.clone(),
+                        extra_hits: false,
                     });
                 }
             }
@@ -164,6 +204,7 @@ pub fn extract_candidates(
                             from,
                             to,
                             details,
+                            extra_hits: false,
                         });
                     }
                 }
@@ -203,6 +244,7 @@ pub fn extract_candidates(
                             from: b_text,
                             to: a_text,
                             details,
+                            extra_hits: false,
                         }),
                         Err(reason) => out.unknown_reasons.push(reason.to_string()),
                     }
@@ -212,7 +254,61 @@ pub fn extract_candidates(
             _ => {}
         }
     }
+    annotate_extra_hits(before, detailed, &mut out);
     Ok(out)
+}
+
+fn annotate_extra_hits(before: &str, detailed: &DetailedAnalysis, out: &mut FeatureExtraction) {
+    let mut claimed: Vec<(ByteRange, String)> = Vec::new();
+    for (idx, decision) in detailed.analysis.decisions.iter().enumerate() {
+        let Some(range) = detailed.ranges.get(idx) else {
+            continue;
+        };
+        if range.protected {
+            continue;
+        }
+        let Some(to) = decision.to.as_ref() else {
+            continue;
+        };
+        if !to.is_empty() {
+            claimed.push((range.before, to.clone()));
+        }
+    }
+    for candidate in &mut out.candidates {
+        candidate.extra_hits = has_extra_hits(before, &candidate.from, &candidate.to, &claimed);
+    }
+    for review in &mut out.review_candidates {
+        review.extra_hits = has_extra_hits(before, &review.from, &review.to, &claimed);
+    }
+}
+
+/// Run the exact matcher for one candidate source->target pair over the
+/// original snapshot and compare each applied occurrence byte range with the
+/// human edits claimed in this utterance. Independent edits are allowed; any
+/// unclaimed full bounded hit makes the candidate review-only.
+fn has_extra_hits(
+    before: &str,
+    source: &str,
+    target: &str,
+    claimed: &[(ByteRange, String)],
+) -> bool {
+    if source.is_empty() || source == target {
+        return false;
+    }
+    let corrected = correct(
+        before,
+        &[ActiveRule {
+            rule_id: "sim-candidate".to_string(),
+            revision: 1,
+            source: source.to_string(),
+            target: target.to_string(),
+        }],
+    );
+    corrected.applied.iter().any(|applied| {
+        !claimed.iter().any(|(range, to)| {
+            *range == applied.source_bytes && to.as_str() == applied.to && applied.to == target
+        })
+    })
 }
 
 /// Pure feature extraction for a complete pair. Used by explain and tests.

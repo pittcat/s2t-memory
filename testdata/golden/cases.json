@@ -311,6 +311,81 @@
       "reasons_any": [
         "protected_path"
       ]
+    },
+    {
+      "name": "whole_mixed_term_mic_os",
+      "before": "用麦克OS打开麦克风",
+      "after": "用macOS打开麦克风",
+      "candidates": [
+        {
+          "from": "麦克OS",
+          "to": "macOS",
+          "reason": "term_like"
+        }
+      ],
+      "reasons_any": []
+    },
+    {
+      "name": "adjacent_english_phrase_case_merge",
+      "before": "sublime text and github",
+      "after": "Sublime Text and GitHub",
+      "candidates": [
+        {
+          "from": "sublime text",
+          "to": "Sublime Text",
+          "reason": "case_normalization"
+        },
+        {
+          "from": "github",
+          "to": "GitHub",
+          "reason": "case_normalization"
+        }
+      ],
+      "reasons_any": []
+    },
+    {
+      "name": "punctuation_stops_phrase_merge",
+      "before": "foo, bar",
+      "after": "Foo, Bar",
+      "candidates": [
+        {
+          "from": "foo",
+          "to": "Foo",
+          "reason": "case_normalization"
+        },
+        {
+          "from": "bar",
+          "to": "Bar",
+          "reason": "case_normalization"
+        }
+      ],
+      "reasons_any": []
+    },
+    {
+      "name": "mixed_phrase_review_candidate",
+      "before": "用欧朋AI插件",
+      "after": "用Opera浏览器",
+      "candidates": [
+        {
+          "from": "欧朋AI插件",
+          "to": "Opera浏览器",
+          "reason": "term_phrase"
+        }
+      ],
+      "reasons_any": []
+    },
+    {
+      "name": "shared_ascii_prefix_whole_term",
+      "before": "OS麦克",
+      "after": "OSmac",
+      "candidates": [
+        {
+          "from": "OS麦克",
+          "to": "OSmac",
+          "reason": "term_like"
+        }
+      ],
+      "reasons_any": []
     }
   ]
 }
