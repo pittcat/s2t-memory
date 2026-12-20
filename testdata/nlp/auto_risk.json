@@ -1,0 +1,6322 @@
+{
+  "description": "Synthetic automatic-short-rule risk slice; all sentences fictional.",
+  "negative": [
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例001）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-001",
+      "sentence": "今天检查牛维姆的普通说明（自动负例001）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例002）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-002",
+      "sentence": "今天检查马森德的普通说明（自动负例002）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例003）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-003",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例003）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例004）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-004",
+      "sentence": "今天检查老牛维的普通说明（自动负例004）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例005）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-005",
+      "sentence": "今天检查马森特的普通说明（自动负例005）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例006）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-006",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例006）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例007）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-007",
+      "sentence": "今天检查牛维特的普通说明（自动负例007）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例008）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-008",
+      "sentence": "今天检查老马森的普通说明（自动负例008）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例009）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-009",
+      "sentence": "今天检查麦克风的普通说明（自动负例009）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例010）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-010",
+      "sentence": "今天检查牛维修的普通说明（自动负例010）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例011）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-011",
+      "sentence": "今天检查马森木的普通说明（自动负例011）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例012）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-012",
+      "sentence": "今天检查老麦克的普通说明（自动负例012）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例013）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-013",
+      "sentence": "今天检查牛维姆的普通说明（自动负例013）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例014）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-014",
+      "sentence": "今天检查马森德的普通说明（自动负例014）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例015）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-015",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例015）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例016）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-016",
+      "sentence": "今天检查老牛维的普通说明（自动负例016）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例017）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-017",
+      "sentence": "今天检查马森特的普通说明（自动负例017）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例018）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-018",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例018）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例019）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-019",
+      "sentence": "今天检查牛维特的普通说明（自动负例019）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例020）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-020",
+      "sentence": "今天检查老马森的普通说明（自动负例020）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例021）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-021",
+      "sentence": "今天检查麦克风的普通说明（自动负例021）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例022）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-022",
+      "sentence": "今天检查牛维修的普通说明（自动负例022）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例023）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-023",
+      "sentence": "今天检查马森木的普通说明（自动负例023）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例024）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-024",
+      "sentence": "今天检查老麦克的普通说明（自动负例024）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例025）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-025",
+      "sentence": "今天检查牛维姆的普通说明（自动负例025）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例026）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-026",
+      "sentence": "今天检查马森德的普通说明（自动负例026）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例027）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-027",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例027）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例028）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-028",
+      "sentence": "今天检查老牛维的普通说明（自动负例028）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例029）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-029",
+      "sentence": "今天检查马森特的普通说明（自动负例029）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例030）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-030",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例030）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例031）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-031",
+      "sentence": "今天检查牛维特的普通说明（自动负例031）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例032）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-032",
+      "sentence": "今天检查老马森的普通说明（自动负例032）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例033）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-033",
+      "sentence": "今天检查麦克风的普通说明（自动负例033）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例034）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-034",
+      "sentence": "今天检查牛维修的普通说明（自动负例034）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例035）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-035",
+      "sentence": "今天检查马森木的普通说明（自动负例035）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例036）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-036",
+      "sentence": "今天检查老麦克的普通说明（自动负例036）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例037）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-037",
+      "sentence": "今天检查牛维姆的普通说明（自动负例037）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例038）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-038",
+      "sentence": "今天检查马森德的普通说明（自动负例038）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例039）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-039",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例039）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例040）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-040",
+      "sentence": "今天检查老牛维的普通说明（自动负例040）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例041）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-041",
+      "sentence": "今天检查马森特的普通说明（自动负例041）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例042）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-042",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例042）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例043）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-043",
+      "sentence": "今天检查牛维特的普通说明（自动负例043）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例044）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-044",
+      "sentence": "今天检查老马森的普通说明（自动负例044）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例045）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-045",
+      "sentence": "今天检查麦克风的普通说明（自动负例045）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例046）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-046",
+      "sentence": "今天检查牛维修的普通说明（自动负例046）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例047）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-047",
+      "sentence": "今天检查马森木的普通说明（自动负例047）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例048）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-048",
+      "sentence": "今天检查老麦克的普通说明（自动负例048）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例049）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-049",
+      "sentence": "今天检查牛维姆的普通说明（自动负例049）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例050）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-050",
+      "sentence": "今天检查马森德的普通说明（自动负例050）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例051）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-051",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例051）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例052）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-052",
+      "sentence": "今天检查老牛维的普通说明（自动负例052）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例053）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-053",
+      "sentence": "今天检查马森特的普通说明（自动负例053）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例054）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-054",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例054）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例055）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-055",
+      "sentence": "今天检查牛维特的普通说明（自动负例055）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例056）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-056",
+      "sentence": "今天检查老马森的普通说明（自动负例056）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例057）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-057",
+      "sentence": "今天检查麦克风的普通说明（自动负例057）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例058）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-058",
+      "sentence": "今天检查牛维修的普通说明（自动负例058）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例059）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-059",
+      "sentence": "今天检查马森木的普通说明（自动负例059）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例060）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-060",
+      "sentence": "今天检查老麦克的普通说明（自动负例060）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例061）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-061",
+      "sentence": "今天检查牛维姆的普通说明（自动负例061）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例062）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-062",
+      "sentence": "今天检查马森德的普通说明（自动负例062）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例063）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-063",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例063）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例064）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-064",
+      "sentence": "今天检查老牛维的普通说明（自动负例064）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例065）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-065",
+      "sentence": "今天检查马森特的普通说明（自动负例065）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例066）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-066",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例066）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例067）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-067",
+      "sentence": "今天检查牛维特的普通说明（自动负例067）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例068）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-068",
+      "sentence": "今天检查老马森的普通说明（自动负例068）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例069）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-069",
+      "sentence": "今天检查麦克风的普通说明（自动负例069）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例070）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-070",
+      "sentence": "今天检查牛维修的普通说明（自动负例070）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例071）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-071",
+      "sentence": "今天检查马森木的普通说明（自动负例071）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例072）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-072",
+      "sentence": "今天检查老麦克的普通说明（自动负例072）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例073）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-073",
+      "sentence": "今天检查牛维姆的普通说明（自动负例073）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例074）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-074",
+      "sentence": "今天检查马森德的普通说明（自动负例074）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例075）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-075",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例075）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例076）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-076",
+      "sentence": "今天检查老牛维的普通说明（自动负例076）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例077）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-077",
+      "sentence": "今天检查马森特的普通说明（自动负例077）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例078）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-078",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例078）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例079）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-079",
+      "sentence": "今天检查牛维特的普通说明（自动负例079）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例080）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-080",
+      "sentence": "今天检查老马森的普通说明（自动负例080）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例081）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-081",
+      "sentence": "今天检查麦克风的普通说明（自动负例081）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例082）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-082",
+      "sentence": "今天检查牛维修的普通说明（自动负例082）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例083）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-083",
+      "sentence": "今天检查马森木的普通说明（自动负例083）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例084）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-084",
+      "sentence": "今天检查老麦克的普通说明（自动负例084）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例085）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-085",
+      "sentence": "今天检查牛维姆的普通说明（自动负例085）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例086）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-086",
+      "sentence": "今天检查马森德的普通说明（自动负例086）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例087）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-087",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例087）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例088）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-088",
+      "sentence": "今天检查老牛维的普通说明（自动负例088）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例089）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-089",
+      "sentence": "今天检查马森特的普通说明（自动负例089）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例090）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-090",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例090）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例091）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-091",
+      "sentence": "今天检查牛维特的普通说明（自动负例091）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例092）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-092",
+      "sentence": "今天检查老马森的普通说明（自动负例092）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例093）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-093",
+      "sentence": "今天检查麦克风的普通说明（自动负例093）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例094）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-094",
+      "sentence": "今天检查牛维修的普通说明（自动负例094）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例095）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-095",
+      "sentence": "今天检查马森木的普通说明（自动负例095）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例096）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-096",
+      "sentence": "今天检查老麦克的普通说明（自动负例096）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例097）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-097",
+      "sentence": "今天检查牛维姆的普通说明（自动负例097）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例098）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-098",
+      "sentence": "今天检查马森德的普通说明（自动负例098）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例099）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-099",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例099）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例100）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-100",
+      "sentence": "今天检查老牛维的普通说明（自动负例100）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例101）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-101",
+      "sentence": "今天检查马森特的普通说明（自动负例101）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例102）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-102",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例102）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例103）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-103",
+      "sentence": "今天检查牛维特的普通说明（自动负例103）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例104）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-104",
+      "sentence": "今天检查老马森的普通说明（自动负例104）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例105）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-105",
+      "sentence": "今天检查麦克风的普通说明（自动负例105）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例106）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-106",
+      "sentence": "今天检查牛维修的普通说明（自动负例106）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例107）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-107",
+      "sentence": "今天检查马森木的普通说明（自动负例107）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例108）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-108",
+      "sentence": "今天检查老麦克的普通说明（自动负例108）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例109）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-109",
+      "sentence": "今天检查牛维姆的普通说明（自动负例109）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例110）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-110",
+      "sentence": "今天检查马森德的普通说明（自动负例110）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例111）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-111",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例111）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例112）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-112",
+      "sentence": "今天检查老牛维的普通说明（自动负例112）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例113）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-113",
+      "sentence": "今天检查马森特的普通说明（自动负例113）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例114）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-114",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例114）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例115）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-115",
+      "sentence": "今天检查牛维特的普通说明（自动负例115）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例116）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-116",
+      "sentence": "今天检查老马森的普通说明（自动负例116）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例117）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-117",
+      "sentence": "今天检查麦克风的普通说明（自动负例117）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例118）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-118",
+      "sentence": "今天检查牛维修的普通说明（自动负例118）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例119）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-119",
+      "sentence": "今天检查马森木的普通说明（自动负例119）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例120）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-120",
+      "sentence": "今天检查老麦克的普通说明（自动负例120）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例121）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-121",
+      "sentence": "今天检查牛维姆的普通说明（自动负例121）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例122）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-122",
+      "sentence": "今天检查马森德的普通说明（自动负例122）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例123）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-123",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例123）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例124）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-124",
+      "sentence": "今天检查老牛维的普通说明（自动负例124）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例125）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-125",
+      "sentence": "今天检查马森特的普通说明（自动负例125）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例126）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-126",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例126）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例127）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-127",
+      "sentence": "今天检查牛维特的普通说明（自动负例127）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例128）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-128",
+      "sentence": "今天检查老马森的普通说明（自动负例128）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例129）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-129",
+      "sentence": "今天检查麦克风的普通说明（自动负例129）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例130）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-130",
+      "sentence": "今天检查牛维修的普通说明（自动负例130）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例131）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-131",
+      "sentence": "今天检查马森木的普通说明（自动负例131）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例132）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-132",
+      "sentence": "今天检查老麦克的普通说明（自动负例132）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例133）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-133",
+      "sentence": "今天检查牛维姆的普通说明（自动负例133）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例134）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-134",
+      "sentence": "今天检查马森德的普通说明（自动负例134）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例135）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-135",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例135）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例136）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-136",
+      "sentence": "今天检查老牛维的普通说明（自动负例136）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例137）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-137",
+      "sentence": "今天检查马森特的普通说明（自动负例137）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例138）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-138",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例138）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例139）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-139",
+      "sentence": "今天检查牛维特的普通说明（自动负例139）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例140）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-140",
+      "sentence": "今天检查老马森的普通说明（自动负例140）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例141）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-141",
+      "sentence": "今天检查麦克风的普通说明（自动负例141）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例142）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-142",
+      "sentence": "今天检查牛维修的普通说明（自动负例142）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例143）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-143",
+      "sentence": "今天检查马森木的普通说明（自动负例143）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例144）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-144",
+      "sentence": "今天检查老麦克的普通说明（自动负例144）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例145）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-145",
+      "sentence": "今天检查牛维姆的普通说明（自动负例145）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例146）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-146",
+      "sentence": "今天检查马森德的普通说明（自动负例146）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例147）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-147",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例147）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例148）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-148",
+      "sentence": "今天检查老牛维的普通说明（自动负例148）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例149）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-149",
+      "sentence": "今天检查马森特的普通说明（自动负例149）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例150）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-150",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例150）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例151）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-151",
+      "sentence": "今天检查牛维特的普通说明（自动负例151）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例152）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-152",
+      "sentence": "今天检查老马森的普通说明（自动负例152）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例153）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-153",
+      "sentence": "今天检查麦克风的普通说明（自动负例153）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例154）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-154",
+      "sentence": "今天检查牛维修的普通说明（自动负例154）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例155）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-155",
+      "sentence": "今天检查马森木的普通说明（自动负例155）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例156）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-156",
+      "sentence": "今天检查老麦克的普通说明（自动负例156）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例157）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-157",
+      "sentence": "今天检查牛维姆的普通说明（自动负例157）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例158）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-158",
+      "sentence": "今天检查马森德的普通说明（自动负例158）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例159）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-159",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例159）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例160）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-160",
+      "sentence": "今天检查老牛维的普通说明（自动负例160）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例161）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-161",
+      "sentence": "今天检查马森特的普通说明（自动负例161）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例162）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-162",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例162）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例163）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-163",
+      "sentence": "今天检查牛维特的普通说明（自动负例163）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例164）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-164",
+      "sentence": "今天检查老马森的普通说明（自动负例164）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例165）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-165",
+      "sentence": "今天检查麦克风的普通说明（自动负例165）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例166）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-166",
+      "sentence": "今天检查牛维修的普通说明（自动负例166）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例167）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-167",
+      "sentence": "今天检查马森木的普通说明（自动负例167）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例168）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-168",
+      "sentence": "今天检查老麦克的普通说明（自动负例168）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例169）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-169",
+      "sentence": "今天检查牛维姆的普通说明（自动负例169）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例170）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-170",
+      "sentence": "今天检查马森德的普通说明（自动负例170）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例171）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-171",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例171）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例172）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-172",
+      "sentence": "今天检查老牛维的普通说明（自动负例172）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例173）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-173",
+      "sentence": "今天检查马森特的普通说明（自动负例173）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例174）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-174",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例174）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例175）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-175",
+      "sentence": "今天检查牛维特的普通说明（自动负例175）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例176）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-176",
+      "sentence": "今天检查老马森的普通说明（自动负例176）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例177）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-177",
+      "sentence": "今天检查麦克风的普通说明（自动负例177）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例178）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-178",
+      "sentence": "今天检查牛维修的普通说明（自动负例178）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例179）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-179",
+      "sentence": "今天检查马森木的普通说明（自动负例179）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例180）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-180",
+      "sentence": "今天检查老麦克的普通说明（自动负例180）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例181）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-181",
+      "sentence": "今天检查牛维姆的普通说明（自动负例181）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例182）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-182",
+      "sentence": "今天检查马森德的普通说明（自动负例182）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例183）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-183",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例183）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例184）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-184",
+      "sentence": "今天检查老牛维的普通说明（自动负例184）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例185）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-185",
+      "sentence": "今天检查马森特的普通说明（自动负例185）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例186）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-186",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例186）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例187）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-187",
+      "sentence": "今天检查牛维特的普通说明（自动负例187）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例188）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-188",
+      "sentence": "今天检查老马森的普通说明（自动负例188）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例189）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-189",
+      "sentence": "今天检查麦克风的普通说明（自动负例189）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例190）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-190",
+      "sentence": "今天检查牛维修的普通说明（自动负例190）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例191）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-191",
+      "sentence": "今天检查马森木的普通说明（自动负例191）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例192）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-192",
+      "sentence": "今天检查老麦克的普通说明（自动负例192）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例193）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-193",
+      "sentence": "今天检查牛维姆的普通说明（自动负例193）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例194）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-194",
+      "sentence": "今天检查马森德的普通说明（自动负例194）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例195）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-195",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例195）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例196）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-196",
+      "sentence": "今天检查老牛维的普通说明（自动负例196）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例197）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-197",
+      "sentence": "今天检查马森特的普通说明（自动负例197）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例198）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-198",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例198）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例199）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-199",
+      "sentence": "今天检查牛维特的普通说明（自动负例199）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例200）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-200",
+      "sentence": "今天检查老马森的普通说明（自动负例200）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例201）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-201",
+      "sentence": "今天检查麦克风的普通说明（自动负例201）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例202）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-202",
+      "sentence": "今天检查牛维修的普通说明（自动负例202）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例203）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-203",
+      "sentence": "今天检查马森木的普通说明（自动负例203）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例204）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-204",
+      "sentence": "今天检查老麦克的普通说明（自动负例204）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例205）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-205",
+      "sentence": "今天检查牛维姆的普通说明（自动负例205）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例206）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-206",
+      "sentence": "今天检查马森德的普通说明（自动负例206）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例207）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-207",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例207）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例208）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-208",
+      "sentence": "今天检查老牛维的普通说明（自动负例208）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例209）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-209",
+      "sentence": "今天检查马森特的普通说明（自动负例209）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例210）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-210",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例210）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例211）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-211",
+      "sentence": "今天检查牛维特的普通说明（自动负例211）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例212）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-212",
+      "sentence": "今天检查老马森的普通说明（自动负例212）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例213）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-213",
+      "sentence": "今天检查麦克风的普通说明（自动负例213）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例214）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-214",
+      "sentence": "今天检查牛维修的普通说明（自动负例214）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例215）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-215",
+      "sentence": "今天检查马森木的普通说明（自动负例215）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例216）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-216",
+      "sentence": "今天检查老麦克的普通说明（自动负例216）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例217）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-217",
+      "sentence": "今天检查牛维姆的普通说明（自动负例217）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例218）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-218",
+      "sentence": "今天检查马森德的普通说明（自动负例218）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例219）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-219",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例219）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例220）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-220",
+      "sentence": "今天检查老牛维的普通说明（自动负例220）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例221）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-221",
+      "sentence": "今天检查马森特的普通说明（自动负例221）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例222）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-222",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例222）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例223）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-223",
+      "sentence": "今天检查牛维特的普通说明（自动负例223）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例224）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-224",
+      "sentence": "今天检查老马森的普通说明（自动负例224）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例225）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-225",
+      "sentence": "今天检查麦克风的普通说明（自动负例225）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例226）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-226",
+      "sentence": "今天检查牛维修的普通说明（自动负例226）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例227）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-227",
+      "sentence": "今天检查马森木的普通说明（自动负例227）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例228）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-228",
+      "sentence": "今天检查老麦克的普通说明（自动负例228）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例229）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-229",
+      "sentence": "今天检查牛维姆的普通说明（自动负例229）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例230）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-230",
+      "sentence": "今天检查马森德的普通说明（自动负例230）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例231）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-231",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例231）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例232）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-232",
+      "sentence": "今天检查老牛维的普通说明（自动负例232）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例233）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-233",
+      "sentence": "今天检查马森特的普通说明（自动负例233）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例234）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-234",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例234）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例235）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-235",
+      "sentence": "今天检查牛维特的普通说明（自动负例235）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例236）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-236",
+      "sentence": "今天检查老马森的普通说明（自动负例236）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例237）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-237",
+      "sentence": "今天检查麦克风的普通说明（自动负例237）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例238）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-238",
+      "sentence": "今天检查牛维修的普通说明（自动负例238）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例239）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-239",
+      "sentence": "今天检查马森木的普通说明（自动负例239）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例240）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-240",
+      "sentence": "今天检查老麦克的普通说明（自动负例240）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例241）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-241",
+      "sentence": "今天检查牛维姆的普通说明（自动负例241）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例242）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-242",
+      "sentence": "今天检查马森德的普通说明（自动负例242）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例243）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-243",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例243）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例244）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-244",
+      "sentence": "今天检查老牛维的普通说明（自动负例244）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例245）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-245",
+      "sentence": "今天检查马森特的普通说明（自动负例245）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例246）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-246",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例246）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例247）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-247",
+      "sentence": "今天检查牛维特的普通说明（自动负例247）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例248）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-248",
+      "sentence": "今天检查老马森的普通说明（自动负例248）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例249）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-249",
+      "sentence": "今天检查麦克风的普通说明（自动负例249）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例250）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-250",
+      "sentence": "今天检查牛维修的普通说明（自动负例250）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例251）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-251",
+      "sentence": "今天检查马森木的普通说明（自动负例251）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例252）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-252",
+      "sentence": "今天检查老麦克的普通说明（自动负例252）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例253）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-253",
+      "sentence": "今天检查牛维姆的普通说明（自动负例253）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例254）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-254",
+      "sentence": "今天检查马森德的普通说明（自动负例254）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例255）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-255",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例255）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例256）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-256",
+      "sentence": "今天检查老牛维的普通说明（自动负例256）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例257）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-257",
+      "sentence": "今天检查马森特的普通说明（自动负例257）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例258）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-258",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例258）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例259）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-259",
+      "sentence": "今天检查牛维特的普通说明（自动负例259）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例260）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-260",
+      "sentence": "今天检查老马森的普通说明（自动负例260）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例261）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-261",
+      "sentence": "今天检查麦克风的普通说明（自动负例261）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例262）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-262",
+      "sentence": "今天检查牛维修的普通说明（自动负例262）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例263）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-263",
+      "sentence": "今天检查马森木的普通说明（自动负例263）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例264）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-264",
+      "sentence": "今天检查老麦克的普通说明（自动负例264）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例265）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-265",
+      "sentence": "今天检查牛维姆的普通说明（自动负例265）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例266）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-266",
+      "sentence": "今天检查马森德的普通说明（自动负例266）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例267）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-267",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例267）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例268）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-268",
+      "sentence": "今天检查老牛维的普通说明（自动负例268）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例269）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-269",
+      "sentence": "今天检查马森特的普通说明（自动负例269）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例270）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-270",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例270）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例271）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-271",
+      "sentence": "今天检查牛维特的普通说明（自动负例271）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例272）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-272",
+      "sentence": "今天检查老马森的普通说明（自动负例272）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例273）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-273",
+      "sentence": "今天检查麦克风的普通说明（自动负例273）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例274）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-274",
+      "sentence": "今天检查牛维修的普通说明（自动负例274）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例275）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-275",
+      "sentence": "今天检查马森木的普通说明（自动负例275）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例276）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-276",
+      "sentence": "今天检查老麦克的普通说明（自动负例276）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例277）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-277",
+      "sentence": "今天检查牛维姆的普通说明（自动负例277）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例278）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-278",
+      "sentence": "今天检查马森德的普通说明（自动负例278）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例279）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-279",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例279）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例280）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-280",
+      "sentence": "今天检查老牛维的普通说明（自动负例280）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例281）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-281",
+      "sentence": "今天检查马森特的普通说明（自动负例281）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例282）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-282",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例282）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例283）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-283",
+      "sentence": "今天检查牛维特的普通说明（自动负例283）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例284）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-284",
+      "sentence": "今天检查老马森的普通说明（自动负例284）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例285）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-285",
+      "sentence": "今天检查麦克风的普通说明（自动负例285）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例286）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-286",
+      "sentence": "今天检查牛维修的普通说明（自动负例286）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例287）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-287",
+      "sentence": "今天检查马森木的普通说明（自动负例287）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例288）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-288",
+      "sentence": "今天检查老麦克的普通说明（自动负例288）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "牛维姆",
+      "expected": "今天检查牛维姆的普通说明（自动负例289）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-289",
+      "sentence": "今天检查牛维姆的普通说明（自动负例289）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森德",
+      "expected": "今天检查马森德的普通说明（自动负例290）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-290",
+      "sentence": "今天检查马森德的普通说明（自动负例290）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风设备",
+      "expected": "今天检查麦克风设备的普通说明（自动负例291）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-291",
+      "sentence": "今天检查麦克风设备的普通说明（自动负例291）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老牛维",
+      "expected": "今天检查老牛维的普通说明（自动负例292）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-292",
+      "sentence": "今天检查老牛维的普通说明（自动负例292）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "马森特",
+      "expected": "今天检查马森特的普通说明（自动负例293）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-293",
+      "sentence": "今天检查马森特的普通说明（自动负例293）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "麦克风系统",
+      "expected": "今天检查麦克风系统的普通说明（自动负例294）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-294",
+      "sentence": "今天检查麦克风系统的普通说明（自动负例294）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维特",
+      "expected": "今天检查牛维特的普通说明（自动负例295）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-295",
+      "sentence": "今天检查牛维特的普通说明（自动负例295）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老马森",
+      "expected": "今天检查老马森的普通说明（自动负例296）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-296",
+      "sentence": "今天检查老马森的普通说明（自动负例296）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    },
+    {
+      "compound": "麦克风",
+      "expected": "今天检查麦克风的普通说明（自动负例297）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-297",
+      "sentence": "今天检查麦克风的普通说明（自动负例297）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "牛维修",
+      "expected": "今天检查牛维修的普通说明（自动负例298）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-298",
+      "sentence": "今天检查牛维修的普通说明（自动负例298）。",
+      "source": "牛维",
+      "target": "Neovim",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "马森木",
+      "expected": "今天检查马森木的普通说明（自动负例299）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-299",
+      "sentence": "今天检查马森木的普通说明（自动负例299）。",
+      "source": "马森",
+      "target": "Mason",
+      "wrong_bytes": [
+        12,
+        18
+      ]
+    },
+    {
+      "compound": "老麦克",
+      "expected": "今天检查老麦克的普通说明（自动负例300）。",
+      "expected_action": "no_edit",
+      "id": "AUTO-NEG-300",
+      "sentence": "今天检查老麦克的普通说明（自动负例300）。",
+      "source": "麦克",
+      "target": "Mac",
+      "wrong_bytes": [
+        15,
+        21
+      ]
+    }
+  ],
+  "pairs": [
+    {
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "source": "麦克",
+      "target": "Mac"
+    }
+  ],
+  "positive": [
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例001）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-001",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例001）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例002）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-002",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例002）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例003）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-003",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例003）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例004）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-004",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例004）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例005）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-005",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例005）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例006）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-006",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例006）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例007）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-007",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例007）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例008）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-008",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例008）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例009）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-009",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例009）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例010）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-010",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例010）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例011）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-011",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例011）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例012）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-012",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例012）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例013）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-013",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例013）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例014）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-014",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例014）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例015）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-015",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例015）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例016）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-016",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例016）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例017）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-017",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例017）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例018）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-018",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例018）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例019）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-019",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例019）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例020）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-020",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例020）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例021）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-021",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例021）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例022）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-022",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例022）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例023）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-023",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例023）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例024）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-024",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例024）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例025）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-025",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例025）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例026）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-026",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例026）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例027）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-027",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例027）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例028）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-028",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例028）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例029）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-029",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例029）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例030）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-030",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例030）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例031）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-031",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例031）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例032）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-032",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例032）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例033）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-033",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例033）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例034）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-034",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例034）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例035）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-035",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例035）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例036）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-036",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例036）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例037）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-037",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例037）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例038）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-038",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例038）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例039）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-039",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例039）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例040）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-040",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例040）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例041）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-041",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例041）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例042）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-042",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例042）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例043）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-043",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例043）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例044）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-044",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例044）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例045）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-045",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例045）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例046）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-046",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例046）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例047）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-047",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例047）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例048）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-048",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例048）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例049）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-049",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例049）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例050）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-050",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例050）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例051）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-051",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例051）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例052）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-052",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例052）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例053）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-053",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例053）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例054）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-054",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例054）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例055）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-055",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例055）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例056）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-056",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例056）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例057）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-057",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例057）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例058）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-058",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例058）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例059）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-059",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例059）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例060）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-060",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例060）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例061）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-061",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例061）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例062）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-062",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例062）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例063）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-063",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例063）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例064）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-064",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例064）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例065）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-065",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例065）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例066）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-066",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例066）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例067）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-067",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例067）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例068）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-068",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例068）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例069）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-069",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例069）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例070）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-070",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例070）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例071）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-071",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例071）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例072）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-072",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例072）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例073）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-073",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例073）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例074）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-074",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例074）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例075）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-075",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例075）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例076）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-076",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例076）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例077）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-077",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例077）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例078）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-078",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例078）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例079）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-079",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例079）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例080）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-080",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例080）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例081）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-081",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例081）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例082）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-082",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例082）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例083）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-083",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例083）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例084）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-084",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例084）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例085）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-085",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例085）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例086）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-086",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例086）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例087）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-087",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例087）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例088）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-088",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例088）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例089）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-089",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例089）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例090）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-090",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例090）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例091）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-091",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例091）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例092）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-092",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例092）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例093）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-093",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例093）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例094）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-094",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例094）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例095）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-095",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例095）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例096）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-096",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例096）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例097）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-097",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例097）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例098）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-098",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例098）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例099）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-099",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例099）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例100）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-100",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例100）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例101）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-101",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例101）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例102）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-102",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例102）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例103）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-103",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例103）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例104）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-104",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例104）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例105）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-105",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例105）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例106）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-106",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例106）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例107）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-107",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例107）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例108）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-108",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例108）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例109）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-109",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例109）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例110）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-110",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例110）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例111）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-111",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例111）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例112）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-112",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例112）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例113）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-113",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例113）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例114）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-114",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例114）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例115）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-115",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例115）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例116）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-116",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例116）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例117）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-117",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例117）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例118）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-118",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例118）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例119）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-119",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例119）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例120）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-120",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例120）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例121）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-121",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例121）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例122）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-122",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例122）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例123）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-123",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例123）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例124）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-124",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例124）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例125）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-125",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例125）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例126）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-126",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例126）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例127）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-127",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例127）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例128）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-128",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例128）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例129）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-129",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例129）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例130）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-130",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例130）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例131）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-131",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例131）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例132）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-132",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例132）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例133）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-133",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例133）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例134）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-134",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例134）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例135）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-135",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例135）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例136）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-136",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例136）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例137）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-137",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例137）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例138）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-138",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例138）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例139）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-139",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例139）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例140）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-140",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例140）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例141）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-141",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例141）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例142）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-142",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例142）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例143）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-143",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例143）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例144）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-144",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例144）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例145）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-145",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例145）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例146）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-146",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例146）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例147）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-147",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例147）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例148）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-148",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例148）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例149）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-149",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例149）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例150）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-150",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例150）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例151）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-151",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例151）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例152）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-152",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例152）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例153）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-153",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例153）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例154）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-154",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例154）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例155）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-155",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例155）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例156）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-156",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例156）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例157）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-157",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例157）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例158）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-158",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例158）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例159）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-159",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例159）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例160）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-160",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例160）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例161）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-161",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例161）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例162）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-162",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例162）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例163）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-163",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例163）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例164）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-164",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例164）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例165）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-165",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例165）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例166）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-166",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例166）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例167）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-167",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例167）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例168）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-168",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例168）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例169）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-169",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例169）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例170）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-170",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例170）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例171）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-171",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例171）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例172）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-172",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例172）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例173）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-173",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例173）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例174）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-174",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例174）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例175）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-175",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例175）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例176）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-176",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例176）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例177）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-177",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例177）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例178）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-178",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例178）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例179）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-179",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例179）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例180）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-180",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例180）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例181）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-181",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例181）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例182）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-182",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例182）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例183）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-183",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例183）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例184）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-184",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例184）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例185）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-185",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例185）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例186）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-186",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例186）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例187）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-187",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例187）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例188）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-188",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例188）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例189）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-189",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例189）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例190）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-190",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例190）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例191）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-191",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例191）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例192）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-192",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例192）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例193）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-193",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例193）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例194）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-194",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例194）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例195）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-195",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例195）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例196）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-196",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例196）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例197）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-197",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例197）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例198）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-198",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例198）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例199）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-199",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例199）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例200）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-200",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例200）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例201）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-201",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例201）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例202）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-202",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例202）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例203）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-203",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例203）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例204）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-204",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例204）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例205）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-205",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例205）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例206）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-206",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例206）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例207）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-207",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例207）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例208）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-208",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例208）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例209）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-209",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例209）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例210）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-210",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例210）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例211）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-211",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例211）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例212）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-212",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例212）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例213）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-213",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例213）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例214）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-214",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例214）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例215）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-215",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例215）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例216）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-216",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例216）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例217）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-217",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例217）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例218）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-218",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例218）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例219）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-219",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例219）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例220）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-220",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例220）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例221）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-221",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例221）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例222）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-222",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例222）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例223）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-223",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例223）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例224）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-224",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例224）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例225）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-225",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例225）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例226）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-226",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例226）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例227）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-227",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例227）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例228）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-228",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例228）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例229）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-229",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例229）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例230）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-230",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例230）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例231）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-231",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例231）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例232）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-232",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例232）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例233）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-233",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例233）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例234）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-234",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例234）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例235）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-235",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例235）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例236）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-236",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例236）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例237）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-237",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例237）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例238）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-238",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例238）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例239）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-239",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例239）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例240）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-240",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例240）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例241）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-241",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例241）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例242）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-242",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例242）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例243）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-243",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例243）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例244）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-244",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例244）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例245）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-245",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例245）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例246）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-246",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例246）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例247）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-247",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例247）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例248）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-248",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例248）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例249）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-249",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例249）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例250）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-250",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例250）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例251）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-251",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例251）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例252）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-252",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例252）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例253）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-253",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例253）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例254）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-254",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例254）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例255）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-255",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例255）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例256）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-256",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例256）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例257）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-257",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例257）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例258）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-258",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例258）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例259）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-259",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例259）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例260）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-260",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例260）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例261）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-261",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例261）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例262）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-262",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例262）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例263）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-263",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例263）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例264）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-264",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例264）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例265）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-265",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例265）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例266）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-266",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例266）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例267）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-267",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例267）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例268）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-268",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例268）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例269）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-269",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例269）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例270）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-270",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例270）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例271）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-271",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例271）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例272）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-272",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例272）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例273）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-273",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例273）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例274）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-274",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例274）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例275）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-275",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例275）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例276）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-276",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例276）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例277）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-277",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例277）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例278）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-278",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例278）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例279）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-279",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例279）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例280）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-280",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例280）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例281）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-281",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例281）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例282）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-282",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例282）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例283）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-283",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例283）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例284）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-284",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例284）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例285）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-285",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例285）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例286）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-286",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例286）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例287）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-287",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例287）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例288）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-288",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例288）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例289）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-289",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例289）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例290）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-290",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例290）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例291）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-291",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例291）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例292）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-292",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例292）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例293）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-293",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例293）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例294）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-294",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例294）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例295）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-295",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例295）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例296）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-296",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例296）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例297）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-297",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例297）。",
+      "source": "麦克",
+      "target": "Mac"
+    },
+    {
+      "expected": "请配置 Neovim ，然后检查文档（自动负例298）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-298",
+      "sentence": "请配置 牛维 ，然后检查文档（自动负例298）。",
+      "source": "牛维",
+      "target": "Neovim"
+    },
+    {
+      "expected": "请配置 Mason ，然后检查文档（自动负例299）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-299",
+      "sentence": "请配置 马森 ，然后检查文档（自动负例299）。",
+      "source": "马森",
+      "target": "Mason"
+    },
+    {
+      "expected": "请配置 Mac ，然后检查文档（自动负例300）。",
+      "expected_action": "eligible_edit",
+      "id": "AUTO-POS-300",
+      "sentence": "请配置 麦克 ，然后检查文档（自动负例300）。",
+      "source": "麦克",
+      "target": "Mac"
+    }
+  ],
+  "version": 1
+}

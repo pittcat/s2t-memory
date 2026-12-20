@@ -1,0 +1,11 @@
+[package]
+name = "memory-nlp-jieba-compact"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Compact Jieba variant (no default dictionary) for the isolated NLP experiment"
+
+[dependencies]
+memory-nlp = { path = ".." }
+jieba-rs = { workspace = true }

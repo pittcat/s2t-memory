@@ -18,8 +18,8 @@ pub use experiment::{
 };
 pub use repository::{
     CleanupReport, ExportDocument, ExportRule, FeedbackEventCounts, HotwordExport, ImportIssue,
-    ImportReport, LearnOutcome, LearnRequest, LearnSegment, ReadOnlyStore, ReviewAlias,
-    ReviewTermGroup, RuleRecord, Store, SuggestionAlias, SuggestionSnapshot, EXPORT_KIND,
-    ORIGIN_IMPORTED, ORIGIN_LEARNED, ORIGIN_MANUAL, SCOPE_PERSONAL, STATE_ACTIVE, STATE_DISABLED,
-    STATE_PAUSED, STATE_PENDING, STATE_REJECTED,
+    ImportReport, LearnOutcome, LearnRequest, LearnSegment, MemorySnapshot, ReadOnlyStore,
+    ReviewAlias, ReviewTermGroup, RuleRecord, SnapshotRule, Store, SuggestionAlias,
+    SuggestionSnapshot, EXPORT_KIND, ORIGIN_IMPORTED, ORIGIN_LEARNED, ORIGIN_MANUAL,
+    SCOPE_PERSONAL, STATE_ACTIVE, STATE_DISABLED, STATE_PAUSED, STATE_PENDING, STATE_REJECTED,
 };

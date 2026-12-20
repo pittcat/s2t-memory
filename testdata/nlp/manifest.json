@@ -1,0 +1,46 @@
+{
+  "checks": {
+    "duplicate_ids": "pass",
+    "duplicate_sentences": "pass",
+    "lexicon_leakage": "pass",
+    "validation_test_term_family_overlap": "pass",
+    "wrong_byte_ranges": "pass"
+  },
+  "counts": {
+    "test": {
+      "ambiguity_context": 20,
+      "ambiguity_neutral": 30,
+      "mixed": 30,
+      "negative": 300,
+      "protection": 50,
+      "teaching_known": 150,
+      "teaching_unseen": 150
+    },
+    "validation": {
+      "ambiguity_context": 16,
+      "ambiguity_neutral": 24,
+      "mixed": 10,
+      "negative": 120,
+      "protection": 20,
+      "teaching_known": 60,
+      "teaching_unseen": 60
+    }
+  },
+  "description": "Deterministic synthetic lightweight-NLP dataset; no real speech, transcripts, or personal data.",
+  "files": {
+    "auto_risk.json": "95aee08438e44bffd1263629419d741e5d5f0a6a1fc64b34b1ccbd6b6df5ff35",
+    "lexicon.json": "9f9d1a449f2d6e08a8f7f66cfd1727306fce7b62a91561acf9d7cd08d7587d9c",
+    "splits.json": "171facbb6bb4ed7d21ae92ca149d36d2e87e9506ce2752ad4cb6575fcd994975",
+    "terms.json": "e73a198fa89d68f9360c32e572556d09068763b7ffce5f03386ed773e3e2384a"
+  },
+  "generator": "scripts/generate_nlp.py",
+  "notes": "Validation is for tuning windows/frequencies/weights/thresholds only. Test is held out.",
+  "seed": 20261220,
+  "template_family_isolation": "validation and test use disjoint sentence template strings",
+  "term_family_isolation": {
+    "test": "50 disjoint terms used only for final held-out evaluation",
+    "validation": "50 terms reserved for threshold tuning"
+  },
+  "terms": 100,
+  "version": 1
+}

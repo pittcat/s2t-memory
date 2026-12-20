@@ -1,0 +1,1511 @@
+{
+  "provenance": "synthetic word/frequency table; public technical names plus self-authored Chinese words",
+  "seed": 20261220,
+  "version": 1,
+  "words": [
+    {
+      "freq": 1000,
+      "word": ".NET"
+    },
+    {
+      "freq": 1000,
+      "word": "AWS"
+    },
+    {
+      "freq": 1000,
+      "word": "Angular"
+    },
+    {
+      "freq": 1000,
+      "word": "Ansible"
+    },
+    {
+      "freq": 1000,
+      "word": "Anthropic"
+    },
+    {
+      "freq": 1000,
+      "word": "Apache"
+    },
+    {
+      "freq": 1000,
+      "word": "Arch Linux"
+    },
+    {
+      "freq": 1000,
+      "word": "Azure"
+    },
+    {
+      "freq": 1000,
+      "word": "Bash"
+    },
+    {
+      "freq": 1000,
+      "word": "Blender"
+    },
+    {
+      "freq": 1000,
+      "word": "Bun"
+    },
+    {
+      "freq": 1000,
+      "word": "C#"
+    },
+    {
+      "freq": 1000,
+      "word": "C++"
+    },
+    {
+      "freq": 1000,
+      "word": "ChatGPT"
+    },
+    {
+      "freq": 1000,
+      "word": "Claude"
+    },
+    {
+      "freq": 1000,
+      "word": "ClickHouse"
+    },
+    {
+      "freq": 1000,
+      "word": "Cloudflare"
+    },
+    {
+      "freq": 1000,
+      "word": "Confluence"
+    },
+    {
+      "freq": 1000,
+      "word": "Copilot"
+    },
+    {
+      "freq": 1000,
+      "word": "Cursor"
+    },
+    {
+      "freq": 1000,
+      "word": "Datadog"
+    },
+    {
+      "freq": 1000,
+      "word": "Debian"
+    },
+    {
+      "freq": 1000,
+      "word": "Deno"
+    },
+    {
+      "freq": 1000,
+      "word": "Discord"
+    },
+    {
+      "freq": 1000,
+      "word": "Docker"
+    },
+    {
+      "freq": 1000,
+      "word": "DuckDB"
+    },
+    {
+      "freq": 1000,
+      "word": "Elasticsearch"
+    },
+    {
+      "freq": 1000,
+      "word": "Elixir"
+    },
+    {
+      "freq": 1000,
+      "word": "Emacs"
+    },
+    {
+      "freq": 1000,
+      "word": "FFmpeg"
+    },
+    {
+      "freq": 1000,
+      "word": "Fedora"
+    },
+    {
+      "freq": 1000,
+      "word": "Figma"
+    },
+    {
+      "freq": 1000,
+      "word": "GPT"
+    },
+    {
+      "freq": 1000,
+      "word": "Gemini"
+    },
+    {
+      "freq": 1000,
+      "word": "Git"
+    },
+    {
+      "freq": 1000,
+      "word": "GitHub"
+    },
+    {
+      "freq": 1000,
+      "word": "GitLab"
+    },
+    {
+      "freq": 1000,
+      "word": "Go"
+    },
+    {
+      "freq": 1000,
+      "word": "Godot"
+    },
+    {
+      "freq": 1000,
+      "word": "Google Cloud"
+    },
+    {
+      "freq": 800,
+      "word": "Google 克劳德"
+    },
+    {
+      "freq": 1000,
+      "word": "Grafana"
+    },
+    {
+      "freq": 1000,
+      "word": "Java"
+    },
+    {
+      "freq": 1000,
+      "word": "JavaScript"
+    },
+    {
+      "freq": 1000,
+      "word": "Jenkins"
+    },
+    {
+      "freq": 1000,
+      "word": "Jira"
+    },
+    {
+      "freq": 1000,
+      "word": "Jupyter"
+    },
+    {
+      "freq": 1000,
+      "word": "Kafka"
+    },
+    {
+      "freq": 1000,
+      "word": "Kotlin"
+    },
+    {
+      "freq": 1000,
+      "word": "Kubernetes"
+    },
+    {
+      "freq": 1000,
+      "word": "LSP"
+    },
+    {
+      "freq": 1000,
+      "word": "Linux"
+    },
+    {
+      "freq": 1000,
+      "word": "Mason"
+    },
+    {
+      "freq": 1000,
+      "word": "MongoDB"
+    },
+    {
+      "freq": 1000,
+      "word": "MySQL"
+    },
+    {
+      "freq": 1000,
+      "word": "Neovim"
+    },
+    {
+      "freq": 1000,
+      "word": "Netlify"
+    },
+    {
+      "freq": 1000,
+      "word": "Next.js"
+    },
+    {
+      "freq": 1000,
+      "word": "Nginx"
+    },
+    {
+      "freq": 1000,
+      "word": "Node.js"
+    },
+    {
+      "freq": 1000,
+      "word": "Notion"
+    },
+    {
+      "freq": 1000,
+      "word": "OBS Studio"
+    },
+    {
+      "freq": 800,
+      "word": "OBS 斯图迪奥"
+    },
+    {
+      "freq": 1000,
+      "word": "Obsidian"
+    },
+    {
+      "freq": 1000,
+      "word": "OpenAI"
+    },
+    {
+      "freq": 1000,
+      "word": "PHP"
+    },
+    {
+      "freq": 1000,
+      "word": "Pandas"
+    },
+    {
+      "freq": 1000,
+      "word": "Podman"
+    },
+    {
+      "freq": 1000,
+      "word": "PostgreSQL"
+    },
+    {
+      "freq": 1000,
+      "word": "Postman"
+    },
+    {
+      "freq": 1000,
+      "word": "PowerShell"
+    },
+    {
+      "freq": 1000,
+      "word": "Prometheus"
+    },
+    {
+      "freq": 1000,
+      "word": "PyTorch"
+    },
+    {
+      "freq": 1000,
+      "word": "Python"
+    },
+    {
+      "freq": 1000,
+      "word": "RabbitMQ"
+    },
+    {
+      "freq": 1000,
+      "word": "React"
+    },
+    {
+      "freq": 1000,
+      "word": "Redis"
+    },
+    {
+      "freq": 1000,
+      "word": "Ruby"
+    },
+    {
+      "freq": 1000,
+      "word": "Rust"
+    },
+    {
+      "freq": 1000,
+      "word": "SQLite"
+    },
+    {
+      "freq": 1000,
+      "word": "Scala"
+    },
+    {
+      "freq": 1000,
+      "word": "Sentry"
+    },
+    {
+      "freq": 1000,
+      "word": "Slack"
+    },
+    {
+      "freq": 1000,
+      "word": "Sublime Text"
+    },
+    {
+      "freq": 800,
+      "word": "Sublime 泰克斯特"
+    },
+    {
+      "freq": 1000,
+      "word": "Svelte"
+    },
+    {
+      "freq": 1000,
+      "word": "Swift"
+    },
+    {
+      "freq": 1000,
+      "word": "Tailwind"
+    },
+    {
+      "freq": 1000,
+      "word": "TensorFlow"
+    },
+    {
+      "freq": 1000,
+      "word": "Terraform"
+    },
+    {
+      "freq": 1000,
+      "word": "TypeScript"
+    },
+    {
+      "freq": 1000,
+      "word": "Ubuntu"
+    },
+    {
+      "freq": 1000,
+      "word": "Unity"
+    },
+    {
+      "freq": 1000,
+      "word": "Unreal Engine"
+    },
+    {
+      "freq": 1000,
+      "word": "VS Code"
+    },
+    {
+      "freq": 800,
+      "word": "VS 科德"
+    },
+    {
+      "freq": 1000,
+      "word": "Vercel"
+    },
+    {
+      "freq": 1000,
+      "word": "Vim"
+    },
+    {
+      "freq": 1000,
+      "word": "Vite"
+    },
+    {
+      "freq": 1000,
+      "word": "Vue"
+    },
+    {
+      "freq": 1000,
+      "word": "Webpack"
+    },
+    {
+      "freq": 1000,
+      "word": "Windows"
+    },
+    {
+      "freq": 1000,
+      "word": "Zsh"
+    },
+    {
+      "freq": 1000,
+      "word": "macOS"
+    },
+    {
+      "freq": 500,
+      "word": "下载"
+    },
+    {
+      "freq": 800,
+      "word": "个亚次飞"
+    },
+    {
+      "freq": 800,
+      "word": "个基乌飞"
+    },
+    {
+      "freq": 800,
+      "word": "个基图飞"
+    },
+    {
+      "freq": 800,
+      "word": "个夫杜飞"
+    },
+    {
+      "freq": 500,
+      "word": "云主机"
+    },
+    {
+      "freq": 500,
+      "word": "今天"
+    },
+    {
+      "freq": 500,
+      "word": "仓库"
+    },
+    {
+      "freq": 500,
+      "word": "代码"
+    },
+    {
+      "freq": 500,
+      "word": "会议"
+    },
+    {
+      "freq": 800,
+      "word": "低威歌惹"
+    },
+    {
+      "freq": 800,
+      "word": "低挪尤惹"
+    },
+    {
+      "freq": 800,
+      "word": "低挪波惹"
+    },
+    {
+      "freq": 800,
+      "word": "低母死惹"
+    },
+    {
+      "freq": 800,
+      "word": "体突播博"
+    },
+    {
+      "freq": 800,
+      "word": "体突次博"
+    },
+    {
+      "freq": 800,
+      "word": "体记歌博"
+    },
+    {
+      "freq": 800,
+      "word": "体阿布博"
+    },
+    {
+      "freq": 500,
+      "word": "使用"
+    },
+    {
+      "freq": 500,
+      "word": "保存"
+    },
+    {
+      "freq": 500,
+      "word": "公园"
+    },
+    {
+      "freq": 500,
+      "word": "写法"
+    },
+    {
+      "freq": 500,
+      "word": "分支"
+    },
+    {
+      "freq": 500,
+      "word": "判断"
+    },
+    {
+      "freq": 800,
+      "word": "利约科大"
+    },
+    {
+      "freq": 800,
+      "word": "利记奥大"
+    },
+    {
+      "freq": 800,
+      "word": "利记达大"
+    },
+    {
+      "freq": 800,
+      "word": "利里微大"
+    },
+    {
+      "freq": 500,
+      "word": "到家"
+    },
+    {
+      "freq": 800,
+      "word": "力威基迷"
+    },
+    {
+      "freq": 800,
+      "word": "力威格迷"
+    },
+    {
+      "freq": 800,
+      "word": "力毕压迷"
+    },
+    {
+      "freq": 800,
+      "word": "力词笔迷"
+    },
+    {
+      "freq": 800,
+      "word": "北杜义洒"
+    },
+    {
+      "freq": 800,
+      "word": "北杜死洒"
+    },
+    {
+      "freq": 800,
+      "word": "北费哎洒"
+    },
+    {
+      "freq": 800,
+      "word": "北部立洒"
+    },
+    {
+      "freq": 500,
+      "word": "升级"
+    },
+    {
+      "freq": 500,
+      "word": "参数"
+    },
+    {
+      "freq": 800,
+      "word": "发帕哀刻"
+    },
+    {
+      "freq": 800,
+      "word": "发帕特刻"
+    },
+    {
+      "freq": 800,
+      "word": "发播尤刻"
+    },
+    {
+      "freq": 800,
+      "word": "发格哎刻"
+    },
+    {
+      "freq": 800,
+      "word": "古歌云"
+    },
+    {
+      "freq": 500,
+      "word": "吃饭"
+    },
+    {
+      "freq": 800,
+      "word": "各大热杜"
+    },
+    {
+      "freq": 800,
+      "word": "各案维杜"
+    },
+    {
+      "freq": 800,
+      "word": "各记特杜"
+    },
+    {
+      "freq": 800,
+      "word": "各记飞杜"
+    },
+    {
+      "freq": 500,
+      "word": "合并"
+    },
+    {
+      "freq": 500,
+      "word": "含义"
+    },
+    {
+      "freq": 500,
+      "word": "周末"
+    },
+    {
+      "freq": 500,
+      "word": "命令"
+    },
+    {
+      "freq": 500,
+      "word": "地点"
+    },
+    {
+      "freq": 500,
+      "word": "场景"
+    },
+    {
+      "freq": 500,
+      "word": "备份"
+    },
+    {
+      "freq": 500,
+      "word": "天气"
+    },
+    {
+      "freq": 800,
+      "word": "如录苏妹"
+    },
+    {
+      "freq": 800,
+      "word": "如把威妹"
+    },
+    {
+      "freq": 800,
+      "word": "如把微妹"
+    },
+    {
+      "freq": 800,
+      "word": "如末普妹"
+    },
+    {
+      "freq": 800,
+      "word": "妹录体北"
+    },
+    {
+      "freq": 800,
+      "word": "妹暗个北"
+    },
+    {
+      "freq": 800,
+      "word": "妹暗底北"
+    },
+    {
+      "freq": 800,
+      "word": "妹替沃北"
+    },
+    {
+      "freq": 800,
+      "word": "姆哀她里"
+    },
+    {
+      "freq": 800,
+      "word": "姆哀波里"
+    },
+    {
+      "freq": 800,
+      "word": "姆哎威里"
+    },
+    {
+      "freq": 800,
+      "word": "姆弱末里"
+    },
+    {
+      "freq": 500,
+      "word": "存储"
+    },
+    {
+      "freq": 500,
+      "word": "学校"
+    },
+    {
+      "freq": 500,
+      "word": "孩子"
+    },
+    {
+      "freq": 500,
+      "word": "安装"
+    },
+    {
+      "freq": 500,
+      "word": "容器"
+    },
+    {
+      "freq": 800,
+      "word": "密哀词级"
+    },
+    {
+      "freq": 800,
+      "word": "密案北级"
+    },
+    {
+      "freq": 800,
+      "word": "密案艾级"
+    },
+    {
+      "freq": 800,
+      "word": "密每步级"
+    },
+    {
+      "freq": 500,
+      "word": "密钥"
+    },
+    {
+      "freq": 800,
+      "word": "巴付路苏"
+    },
+    {
+      "freq": 800,
+      "word": "巴以力苏"
+    },
+    {
+      "freq": 800,
+      "word": "巴以笔苏"
+    },
+    {
+      "freq": 800,
+      "word": "巴挨澳苏"
+    },
+    {
+      "freq": 800,
+      "word": "帕播词乌"
+    },
+    {
+      "freq": 800,
+      "word": "帕梅特乌"
+    },
+    {
+      "freq": 800,
+      "word": "帕梅部乌"
+    },
+    {
+      "freq": 800,
+      "word": "帕魔澳乌"
+    },
+    {
+      "freq": 800,
+      "word": "弱播伊刻"
+    },
+    {
+      "freq": 800,
+      "word": "弱母各刻"
+    },
+    {
+      "freq": 800,
+      "word": "弱母沃刻"
+    },
+    {
+      "freq": 800,
+      "word": "弱波博刻"
+    },
+    {
+      "freq": 800,
+      "word": "德土尼乳"
+    },
+    {
+      "freq": 800,
+      "word": "德土阿乳"
+    },
+    {
+      "freq": 800,
+      "word": "德播可乳"
+    },
+    {
+      "freq": 800,
+      "word": "德波打乳"
+    },
+    {
+      "freq": 800,
+      "word": "怕你拿费"
+    },
+    {
+      "freq": 800,
+      "word": "怕此压费"
+    },
+    {
+      "freq": 800,
+      "word": "怕此特费"
+    },
+    {
+      "freq": 800,
+      "word": "怕比歌美"
+    },
+    {
+      "freq": 800,
+      "word": "怕特挪美"
+    },
+    {
+      "freq": 800,
+      "word": "怕特立美"
+    },
+    {
+      "freq": 800,
+      "word": "怕突按美"
+    },
+    {
+      "freq": 800,
+      "word": "怕立词费"
+    },
+    {
+      "freq": 800,
+      "word": "思替塔则"
+    },
+    {
+      "freq": 800,
+      "word": "思案义则"
+    },
+    {
+      "freq": 800,
+      "word": "思祖洒哀"
+    },
+    {
+      "freq": 800,
+      "word": "思立米哀"
+    },
+    {
+      "freq": 800,
+      "word": "思速批则"
+    },
+    {
+      "freq": 800,
+      "word": "思速魔则"
+    },
+    {
+      "freq": 800,
+      "word": "思阿末哀"
+    },
+    {
+      "freq": 800,
+      "word": "思阿诺哀"
+    },
+    {
+      "freq": 800,
+      "word": "我博热暗"
+    },
+    {
+      "freq": 800,
+      "word": "我如播暗"
+    },
+    {
+      "freq": 800,
+      "word": "我如法暗"
+    },
+    {
+      "freq": 800,
+      "word": "我泽傲暗"
+    },
+    {
+      "freq": 500,
+      "word": "打开"
+    },
+    {
+      "freq": 500,
+      "word": "指标"
+    },
+    {
+      "freq": 800,
+      "word": "挪乌福姆"
+    },
+    {
+      "freq": 800,
+      "word": "挪乌记姆"
+    },
+    {
+      "freq": 800,
+      "word": "挪萨把姆"
+    },
+    {
+      "freq": 800,
+      "word": "挪路纳姆"
+    },
+    {
+      "freq": 500,
+      "word": "接口"
+    },
+    {
+      "freq": 500,
+      "word": "提交"
+    },
+    {
+      "freq": 500,
+      "word": "提示词"
+    },
+    {
+      "freq": 500,
+      "word": "插件"
+    },
+    {
+      "freq": 500,
+      "word": "故事"
+    },
+    {
+      "freq": 500,
+      "word": "散步"
+    },
+    {
+      "freq": 500,
+      "word": "数据"
+    },
+    {
+      "freq": 500,
+      "word": "文件"
+    },
+    {
+      "freq": 500,
+      "word": "文档"
+    },
+    {
+      "freq": 500,
+      "word": "无法"
+    },
+    {
+      "freq": 800,
+      "word": "日底暗伊"
+    },
+    {
+      "freq": 500,
+      "word": "日志"
+    },
+    {
+      "freq": 800,
+      "word": "日读挪伊"
+    },
+    {
+      "freq": 800,
+      "word": "日部法伊"
+    },
+    {
+      "freq": 800,
+      "word": "日部祖伊"
+    },
+    {
+      "freq": 500,
+      "word": "时间"
+    },
+    {
+      "freq": 500,
+      "word": "普通"
+    },
+    {
+      "freq": 800,
+      "word": "替末围读"
+    },
+    {
+      "freq": 800,
+      "word": "替泥机读"
+    },
+    {
+      "freq": 800,
+      "word": "替澳他读"
+    },
+    {
+      "freq": 800,
+      "word": "替澳突读"
+    },
+    {
+      "freq": 800,
+      "word": "服刻土匹"
+    },
+    {
+      "freq": 500,
+      "word": "服务"
+    },
+    {
+      "freq": 800,
+      "word": "服基拿匹"
+    },
+    {
+      "freq": 800,
+      "word": "服基死匹"
+    },
+    {
+      "freq": 800,
+      "word": "服暗北匹"
+    },
+    {
+      "freq": 800,
+      "word": "杜卢大责"
+    },
+    {
+      "freq": 800,
+      "word": "杜打亚责"
+    },
+    {
+      "freq": 800,
+      "word": "杜挨尤特"
+    },
+    {
+      "freq": 800,
+      "word": "杜末此特"
+    },
+    {
+      "freq": 800,
+      "word": "杜素克特"
+    },
+    {
+      "freq": 800,
+      "word": "杜素次特"
+    },
+    {
+      "freq": 800,
+      "word": "杜纳泥责"
+    },
+    {
+      "freq": 800,
+      "word": "杜纳那责"
+    },
+    {
+      "freq": 500,
+      "word": "查询"
+    },
+    {
+      "freq": 800,
+      "word": "梅生"
+    },
+    {
+      "freq": 500,
+      "word": "检查"
+    },
+    {
+      "freq": 500,
+      "word": "模型"
+    },
+    {
+      "freq": 800,
+      "word": "欧比艾斯工作室"
+    },
+    {
+      "freq": 800,
+      "word": "步发她可"
+    },
+    {
+      "freq": 800,
+      "word": "步发维可"
+    },
+    {
+      "freq": 800,
+      "word": "步拿比可"
+    },
+    {
+      "freq": 800,
+      "word": "步艾美可"
+    },
+    {
+      "freq": 800,
+      "word": "母牙福底"
+    },
+    {
+      "freq": 800,
+      "word": "母速级底"
+    },
+    {
+      "freq": 800,
+      "word": "母魔打底"
+    },
+    {
+      "freq": 800,
+      "word": "母魔达底"
+    },
+    {
+      "freq": 800,
+      "word": "毕图法必"
+    },
+    {
+      "freq": 800,
+      "word": "毕次第必"
+    },
+    {
+      "freq": 800,
+      "word": "毕词挪必"
+    },
+    {
+      "freq": 800,
+      "word": "毕词特必"
+    },
+    {
+      "freq": 500,
+      "word": "测试"
+    },
+    {
+      "freq": 500,
+      "word": "浏览器"
+    },
+    {
+      "freq": 500,
+      "word": "消息"
+    },
+    {
+      "freq": 500,
+      "word": "版本"
+    },
+    {
+      "freq": 800,
+      "word": "牛维姆"
+    },
+    {
+      "freq": 800,
+      "word": "特可题博"
+    },
+    {
+      "freq": 800,
+      "word": "特威泽罚"
+    },
+    {
+      "freq": 800,
+      "word": "特威维罚"
+    },
+    {
+      "freq": 800,
+      "word": "特毕弟罚"
+    },
+    {
+      "freq": 800,
+      "word": "特祖图博"
+    },
+    {
+      "freq": 800,
+      "word": "特祖必博"
+    },
+    {
+      "freq": 800,
+      "word": "特纳笔罚"
+    },
+    {
+      "freq": 800,
+      "word": "特西弟博"
+    },
+    {
+      "freq": 800,
+      "word": "皮基速被"
+    },
+    {
+      "freq": 800,
+      "word": "皮末握被"
+    },
+    {
+      "freq": 800,
+      "word": "皮此入被"
+    },
+    {
+      "freq": 800,
+      "word": "皮此罚被"
+    },
+    {
+      "freq": 500,
+      "word": "监控"
+    },
+    {
+      "freq": 500,
+      "word": "目录"
+    },
+    {
+      "freq": 500,
+      "word": "系统"
+    },
+    {
+      "freq": 800,
+      "word": "约妹克词"
+    },
+    {
+      "freq": 800,
+      "word": "约底路词"
+    },
+    {
+      "freq": 800,
+      "word": "约母塔词"
+    },
+    {
+      "freq": 800,
+      "word": "约母奥词"
+    },
+    {
+      "freq": 800,
+      "word": "级图速立"
+    },
+    {
+      "freq": 800,
+      "word": "级塔围立"
+    },
+    {
+      "freq": 800,
+      "word": "级死义立"
+    },
+    {
+      "freq": 800,
+      "word": "级死科立"
+    },
+    {
+      "freq": 800,
+      "word": "纽威姆"
+    },
+    {
+      "freq": 500,
+      "word": "组件"
+    },
+    {
+      "freq": 500,
+      "word": "终端"
+    },
+    {
+      "freq": 800,
+      "word": "维艾斯代码"
+    },
+    {
+      "freq": 500,
+      "word": "编辑器"
+    },
+    {
+      "freq": 500,
+      "word": "网络"
+    },
+    {
+      "freq": 800,
+      "word": "罚密题围"
+    },
+    {
+      "freq": 800,
+      "word": "罚魔每围"
+    },
+    {
+      "freq": 800,
+      "word": "罚魔苏围"
+    },
+    {
+      "freq": 800,
+      "word": "罚默次围"
+    },
+    {
+      "freq": 500,
+      "word": "脚本"
+    },
+    {
+      "freq": 800,
+      "word": "艾勒艾斯"
+    },
+    {
+      "freq": 800,
+      "word": "艾德必暗"
+    },
+    {
+      "freq": 800,
+      "word": "艾德案暗"
+    },
+    {
+      "freq": 800,
+      "word": "艾笔克暗"
+    },
+    {
+      "freq": 800,
+      "word": "艾费热暗"
+    },
+    {
+      "freq": 800,
+      "word": "莱斯皮"
+    },
+    {
+      "freq": 800,
+      "word": "萨布莱姆文本"
+    },
+    {
+      "freq": 800,
+      "word": "被力案福"
+    },
+    {
+      "freq": 800,
+      "word": "被力立福"
+    },
+    {
+      "freq": 800,
+      "word": "被巴德福"
+    },
+    {
+      "freq": 800,
+      "word": "被握泥威"
+    },
+    {
+      "freq": 800,
+      "word": "被格目福"
+    },
+    {
+      "freq": 800,
+      "word": "被死挨威"
+    },
+    {
+      "freq": 800,
+      "word": "被死案威"
+    },
+    {
+      "freq": 800,
+      "word": "被约日威"
+    },
+    {
+      "freq": 500,
+      "word": "解释器"
+    },
+    {
+      "freq": 500,
+      "word": "训练"
+    },
+    {
+      "freq": 500,
+      "word": "记录"
+    },
+    {
+      "freq": 500,
+      "word": "说明"
+    },
+    {
+      "freq": 500,
+      "word": "调试"
+    },
+    {
+      "freq": 800,
+      "word": "责义压个"
+    },
+    {
+      "freq": 800,
+      "word": "责我苏个"
+    },
+    {
+      "freq": 800,
+      "word": "责里弟个"
+    },
+    {
+      "freq": 800,
+      "word": "责里费个"
+    },
+    {
+      "freq": 800,
+      "word": "足卢密以"
+    },
+    {
+      "freq": 800,
+      "word": "足突思以"
+    },
+    {
+      "freq": 800,
+      "word": "足突母以"
+    },
+    {
+      "freq": 800,
+      "word": "足词末以"
+    },
+    {
+      "freq": 500,
+      "word": "路径"
+    },
+    {
+      "freq": 500,
+      "word": "运行"
+    },
+    {
+      "freq": 800,
+      "word": "部克毕大"
+    },
+    {
+      "freq": 800,
+      "word": "部克科大"
+    },
+    {
+      "freq": 500,
+      "word": "部署"
+    },
+    {
+      "freq": 800,
+      "word": "部读个大"
+    },
+    {
+      "freq": 800,
+      "word": "部铺博大"
+    },
+    {
+      "freq": 500,
+      "word": "配置"
+    },
+    {
+      "freq": 800,
+      "word": "里妹密思"
+    },
+    {
+      "freq": 800,
+      "word": "里妹路思"
+    },
+    {
+      "freq": 800,
+      "word": "里格毕把"
+    },
+    {
+      "freq": 800,
+      "word": "里案祖把"
+    },
+    {
+      "freq": 800,
+      "word": "里沃笔思"
+    },
+    {
+      "freq": 800,
+      "word": "里洒握把"
+    },
+    {
+      "freq": 800,
+      "word": "里洒歌把"
+    },
+    {
+      "freq": 800,
+      "word": "里独词思"
+    },
+    {
+      "freq": 800,
+      "word": "铺哎利威"
+    },
+    {
+      "freq": 800,
+      "word": "铺哎祖威"
+    },
+    {
+      "freq": 800,
+      "word": "铺帕大威"
+    },
+    {
+      "freq": 800,
+      "word": "铺约那威"
+    },
+    {
+      "freq": 500,
+      "word": "镜像"
+    },
+    {
+      "freq": 500,
+      "word": "问题"
+    },
+    {
+      "freq": 500,
+      "word": "队列"
+    },
+    {
+      "freq": 500,
+      "word": "需要"
+    },
+    {
+      "freq": 500,
+      "word": "页面"
+    },
+    {
+      "freq": 500,
+      "word": "项目"
+    },
+    {
+      "freq": 800,
+      "word": "飞亚诺体"
+    },
+    {
+      "freq": 800,
+      "word": "飞安第体"
+    },
+    {
+      "freq": 800,
+      "word": "飞安记体"
+    },
+    {
+      "freq": 800,
+      "word": "飞梅末体"
+    },
+    {
+      "freq": 800,
+      "word": "马森"
+    },
+    {
+      "freq": 800,
+      "word": "麦克OS"
+    },
+    {
+      "freq": 800,
+      "word": "麦金塔"
+    }
+  ]
+}

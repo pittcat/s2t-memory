@@ -1,0 +1,907 @@
+{
+  "provenance": "self-authored synthetic aliases and public technical names; no real speech or personal data",
+  "seed": 20261220,
+  "terms": [
+    {
+      "aliases": [
+        "特威泽罚",
+        "特纳笔罚"
+      ],
+      "domain": "runtime",
+      "family": "test",
+      "term": ".NET"
+    },
+    {
+      "aliases": [
+        "怕突按美",
+        "怕特立美"
+      ],
+      "domain": "cloud",
+      "family": "test",
+      "term": "AWS"
+    },
+    {
+      "aliases": [
+        "力威格迷",
+        "力词笔迷"
+      ],
+      "domain": "web",
+      "family": "validation",
+      "term": "Angular"
+    },
+    {
+      "aliases": [
+        "发格哎刻",
+        "发帕哀刻"
+      ],
+      "domain": "infra",
+      "family": "validation",
+      "term": "Ansible"
+    },
+    {
+      "aliases": [
+        "如末普妹",
+        "如把威妹"
+      ],
+      "domain": "ai",
+      "family": "validation",
+      "term": "Anthropic"
+    },
+    {
+      "aliases": [
+        "母速级底",
+        "母魔达底"
+      ],
+      "domain": "server",
+      "family": "validation",
+      "term": "Apache"
+    },
+    {
+      "aliases": [
+        "艾笔克暗",
+        "艾德必暗"
+      ],
+      "domain": "os",
+      "family": "test",
+      "term": "Arch Linux"
+    },
+    {
+      "aliases": [
+        "杜卢大责",
+        "杜纳那责"
+      ],
+      "domain": "cloud",
+      "family": "validation",
+      "term": "Azure"
+    },
+    {
+      "aliases": [
+        "思速魔则",
+        "思替塔则"
+      ],
+      "domain": "shell",
+      "family": "validation",
+      "term": "Bash"
+    },
+    {
+      "aliases": [
+        "里案祖把",
+        "里洒握把"
+      ],
+      "domain": "graphics",
+      "family": "test",
+      "term": "Blender"
+    },
+    {
+      "aliases": [
+        "力毕压迷",
+        "力威基迷"
+      ],
+      "domain": "runtime",
+      "family": "validation",
+      "term": "Bun"
+    },
+    {
+      "aliases": [
+        "特毕弟罚",
+        "特威维罚"
+      ],
+      "domain": "language",
+      "family": "test",
+      "term": "C#"
+    },
+    {
+      "aliases": [
+        "里妹密思",
+        "里独词思"
+      ],
+      "domain": "language",
+      "family": "test",
+      "term": "C++"
+    },
+    {
+      "aliases": [
+        "被死案威",
+        "被握泥威"
+      ],
+      "domain": "ai",
+      "family": "test",
+      "term": "ChatGPT"
+    },
+    {
+      "aliases": [
+        "被约日威",
+        "被死挨威"
+      ],
+      "domain": "ai",
+      "family": "test",
+      "term": "Claude"
+    },
+    {
+      "aliases": [
+        "特西弟博",
+        "特祖图博"
+      ],
+      "domain": "database",
+      "family": "validation",
+      "term": "ClickHouse"
+    },
+    {
+      "aliases": [
+        "密哀词级",
+        "密案北级"
+      ],
+      "domain": "cloud",
+      "family": "test",
+      "term": "Cloudflare"
+    },
+    {
+      "aliases": [
+        "杜挨尤特",
+        "杜素克特"
+      ],
+      "domain": "notes",
+      "family": "validation",
+      "term": "Confluence"
+    },
+    {
+      "aliases": [
+        "如把微妹",
+        "如录苏妹"
+      ],
+      "domain": "ai",
+      "family": "validation",
+      "term": "Copilot"
+    },
+    {
+      "aliases": [
+        "北杜义洒",
+        "北费哎洒"
+      ],
+      "domain": "editor",
+      "family": "test",
+      "term": "Cursor"
+    },
+    {
+      "aliases": [
+        "责义压个",
+        "责里费个"
+      ],
+      "domain": "observability",
+      "family": "validation",
+      "term": "Datadog"
+    },
+    {
+      "aliases": [
+        "罚魔每围",
+        "罚密题围"
+      ],
+      "domain": "os",
+      "family": "validation",
+      "term": "Debian"
+    },
+    {
+      "aliases": [
+        "弱母各刻",
+        "弱波博刻"
+      ],
+      "domain": "runtime",
+      "family": "validation",
+      "term": "Deno"
+    },
+    {
+      "aliases": [
+        "飞梅末体",
+        "飞安记体"
+      ],
+      "domain": "chat",
+      "family": "validation",
+      "term": "Discord"
+    },
+    {
+      "aliases": [
+        "怕特挪美",
+        "怕比歌美"
+      ],
+      "domain": "infra",
+      "family": "test",
+      "term": "Docker"
+    },
+    {
+      "aliases": [
+        "特祖必博",
+        "特可题博"
+      ],
+      "domain": "database",
+      "family": "validation",
+      "term": "DuckDB"
+    },
+    {
+      "aliases": [
+        "体突播博",
+        "体记歌博"
+      ],
+      "domain": "search",
+      "family": "validation",
+      "term": "Elasticsearch"
+    },
+    {
+      "aliases": [
+        "德土尼乳",
+        "德波打乳"
+      ],
+      "domain": "language",
+      "family": "validation",
+      "term": "Elixir"
+    },
+    {
+      "aliases": [
+        "利约科大",
+        "利记达大"
+      ],
+      "domain": "editor",
+      "family": "validation",
+      "term": "Emacs"
+    },
+    {
+      "aliases": [
+        "约母奥词",
+        "约妹克词"
+      ],
+      "domain": "media",
+      "family": "test",
+      "term": "FFmpeg"
+    },
+    {
+      "aliases": [
+        "思案义则",
+        "思速批则"
+      ],
+      "domain": "os",
+      "family": "validation",
+      "term": "Fedora"
+    },
+    {
+      "aliases": [
+        "妹暗底北",
+        "妹录体北"
+      ],
+      "domain": "design",
+      "family": "test",
+      "term": "Figma"
+    },
+    {
+      "aliases": [
+        "替澳他读",
+        "替泥机读"
+      ],
+      "domain": "ai",
+      "family": "validation",
+      "term": "GPT"
+    },
+    {
+      "aliases": [
+        "怕你拿费",
+        "怕此压费"
+      ],
+      "domain": "ai",
+      "family": "test",
+      "term": "Gemini"
+    },
+    {
+      "aliases": [
+        "个夫杜飞",
+        "个基图飞"
+      ],
+      "domain": "vcs",
+      "family": "test",
+      "term": "Git"
+    },
+    {
+      "aliases": [
+        "个基乌飞",
+        "个亚次飞"
+      ],
+      "domain": "vcs",
+      "family": "test",
+      "term": "GitHub"
+    },
+    {
+      "aliases": [
+        "飞安第体",
+        "飞亚诺体"
+      ],
+      "domain": "vcs",
+      "family": "validation",
+      "term": "GitLab"
+    },
+    {
+      "aliases": [
+        "挪乌福姆",
+        "挪路纳姆"
+      ],
+      "domain": "language",
+      "family": "test",
+      "term": "Go"
+    },
+    {
+      "aliases": [
+        "里沃笔思",
+        "里妹路思"
+      ],
+      "domain": "engine",
+      "family": "test",
+      "term": "Godot"
+    },
+    {
+      "aliases": [
+        "Google 克劳德",
+        "古歌云"
+      ],
+      "domain": "cloud",
+      "family": "test",
+      "term": "Google Cloud"
+    },
+    {
+      "aliases": [
+        "母魔打底",
+        "母牙福底"
+      ],
+      "domain": "observability",
+      "family": "validation",
+      "term": "Grafana"
+    },
+    {
+      "aliases": [
+        "巴挨澳苏",
+        "巴以力苏"
+      ],
+      "domain": "language",
+      "family": "test",
+      "term": "Java"
+    },
+    {
+      "aliases": [
+        "服暗北匹",
+        "服基死匹"
+      ],
+      "domain": "language",
+      "family": "validation",
+      "term": "JavaScript"
+    },
+    {
+      "aliases": [
+        "发帕特刻",
+        "发播尤刻"
+      ],
+      "domain": "infra",
+      "family": "validation",
+      "term": "Jenkins"
+    },
+    {
+      "aliases": [
+        "被力立福",
+        "被格目福"
+      ],
+      "domain": "notes",
+      "family": "validation",
+      "term": "Jira"
+    },
+    {
+      "aliases": [
+        "妹替沃北",
+        "妹暗个北"
+      ],
+      "domain": "ml",
+      "family": "test",
+      "term": "Jupyter"
+    },
+    {
+      "aliases": [
+        "足突母以",
+        "足卢密以"
+      ],
+      "domain": "messaging",
+      "family": "validation",
+      "term": "Kafka"
+    },
+    {
+      "aliases": [
+        "服基拿匹",
+        "服刻土匹"
+      ],
+      "domain": "language",
+      "family": "validation",
+      "term": "Kotlin"
+    },
+    {
+      "aliases": [
+        "帕播词乌",
+        "帕梅部乌"
+      ],
+      "domain": "infra",
+      "family": "test",
+      "term": "Kubernetes"
+    },
+    {
+      "aliases": [
+        "莱斯皮",
+        "艾勒艾斯"
+      ],
+      "domain": "editor",
+      "family": "test",
+      "term": "LSP"
+    },
+    {
+      "aliases": [
+        "步发维可",
+        "步艾美可"
+      ],
+      "domain": "os",
+      "family": "test",
+      "term": "Linux"
+    },
+    {
+      "aliases": [
+        "马森",
+        "梅生"
+      ],
+      "domain": "build",
+      "family": "test",
+      "term": "Mason"
+    },
+    {
+      "aliases": [
+        "足词末以",
+        "足突思以"
+      ],
+      "domain": "database",
+      "family": "validation",
+      "term": "MongoDB"
+    },
+    {
+      "aliases": [
+        "皮此罚被",
+        "皮末握被"
+      ],
+      "domain": "database",
+      "family": "validation",
+      "term": "MySQL"
+    },
+    {
+      "aliases": [
+        "牛维姆",
+        "纽威姆"
+      ],
+      "domain": "editor",
+      "family": "test",
+      "term": "Neovim"
+    },
+    {
+      "aliases": [
+        "杜纳泥责",
+        "杜打亚责"
+      ],
+      "domain": "cloud",
+      "family": "validation",
+      "term": "Netlify"
+    },
+    {
+      "aliases": [
+        "姆哀她里",
+        "姆弱末里"
+      ],
+      "domain": "web",
+      "family": "validation",
+      "term": "Next.js"
+    },
+    {
+      "aliases": [
+        "约底路词",
+        "约母塔词"
+      ],
+      "domain": "server",
+      "family": "test",
+      "term": "Nginx"
+    },
+    {
+      "aliases": [
+        "级图速立",
+        "级死义立"
+      ],
+      "domain": "runtime",
+      "family": "test",
+      "term": "Node.js"
+    },
+    {
+      "aliases": [
+        "被巴德福",
+        "被力案福"
+      ],
+      "domain": "notes",
+      "family": "validation",
+      "term": "Notion"
+    },
+    {
+      "aliases": [
+        "OBS 斯图迪奥",
+        "欧比艾斯工作室"
+      ],
+      "domain": "media",
+      "family": "test",
+      "term": "OBS Studio"
+    },
+    {
+      "aliases": [
+        "利记奥大",
+        "利里微大"
+      ],
+      "domain": "notes",
+      "family": "validation",
+      "term": "Obsidian"
+    },
+    {
+      "aliases": [
+        "怕此特费",
+        "怕立词费"
+      ],
+      "domain": "ai",
+      "family": "test",
+      "term": "OpenAI"
+    },
+    {
+      "aliases": [
+        "德播可乳",
+        "德土阿乳"
+      ],
+      "domain": "language",
+      "family": "validation",
+      "term": "PHP"
+    },
+    {
+      "aliases": [
+        "替末围读",
+        "替澳突读"
+      ],
+      "domain": "ml",
+      "family": "validation",
+      "term": "Pandas"
+    },
+    {
+      "aliases": [
+        "日读挪伊",
+        "日部法伊"
+      ],
+      "domain": "infra",
+      "family": "validation",
+      "term": "Podman"
+    },
+    {
+      "aliases": [
+        "我博热暗",
+        "我如播暗"
+      ],
+      "domain": "database",
+      "family": "test",
+      "term": "PostgreSQL"
+    },
+    {
+      "aliases": [
+        "责里弟个",
+        "责我苏个"
+      ],
+      "domain": "api",
+      "family": "validation",
+      "term": "Postman"
+    },
+    {
+      "aliases": [
+        "毕词挪必",
+        "毕次第必"
+      ],
+      "domain": "shell",
+      "family": "validation",
+      "term": "PowerShell"
+    },
+    {
+      "aliases": [
+        "各案维杜",
+        "各记飞杜"
+      ],
+      "domain": "observability",
+      "family": "test",
+      "term": "Prometheus"
+    },
+    {
+      "aliases": [
+        "铺帕大威",
+        "铺哎祖威"
+      ],
+      "domain": "ml",
+      "family": "test",
+      "term": "PyTorch"
+    },
+    {
+      "aliases": [
+        "挪萨把姆",
+        "挪乌记姆"
+      ],
+      "domain": "language",
+      "family": "test",
+      "term": "Python"
+    },
+    {
+      "aliases": [
+        "体阿布博",
+        "体突次博"
+      ],
+      "domain": "messaging",
+      "family": "validation",
+      "term": "RabbitMQ"
+    },
+    {
+      "aliases": [
+        "级死科立",
+        "级塔围立"
+      ],
+      "domain": "web",
+      "family": "test",
+      "term": "React"
+    },
+    {
+      "aliases": [
+        "我如法暗",
+        "我泽傲暗"
+      ],
+      "domain": "database",
+      "family": "test",
+      "term": "Redis"
+    },
+    {
+      "aliases": [
+        "思阿末哀",
+        "思立米哀"
+      ],
+      "domain": "language",
+      "family": "validation",
+      "term": "Ruby"
+    },
+    {
+      "aliases": [
+        "帕梅特乌",
+        "帕魔澳乌"
+      ],
+      "domain": "language",
+      "family": "test",
+      "term": "Rust"
+    },
+    {
+      "aliases": [
+        "低挪尤惹",
+        "低母死惹"
+      ],
+      "domain": "database",
+      "family": "test",
+      "term": "SQLite"
+    },
+    {
+      "aliases": [
+        "弱播伊刻",
+        "弱母沃刻"
+      ],
+      "domain": "language",
+      "family": "validation",
+      "term": "Scala"
+    },
+    {
+      "aliases": [
+        "各记特杜",
+        "各大热杜"
+      ],
+      "domain": "observability",
+      "family": "test",
+      "term": "Sentry"
+    },
+    {
+      "aliases": [
+        "杜素次特",
+        "杜末此特"
+      ],
+      "domain": "chat",
+      "family": "validation",
+      "term": "Slack"
+    },
+    {
+      "aliases": [
+        "Sublime 泰克斯特",
+        "萨布莱姆文本"
+      ],
+      "domain": "editor",
+      "family": "test",
+      "term": "Sublime Text"
+    },
+    {
+      "aliases": [
+        "姆哎威里",
+        "姆哀波里"
+      ],
+      "domain": "web",
+      "family": "validation",
+      "term": "Svelte"
+    },
+    {
+      "aliases": [
+        "思祖洒哀",
+        "思阿诺哀"
+      ],
+      "domain": "language",
+      "family": "validation",
+      "term": "Swift"
+    },
+    {
+      "aliases": [
+        "皮基速被",
+        "皮此入被"
+      ],
+      "domain": "web",
+      "family": "validation",
+      "term": "Tailwind"
+    },
+    {
+      "aliases": [
+        "铺哎利威",
+        "铺约那威"
+      ],
+      "domain": "ml",
+      "family": "test",
+      "term": "TensorFlow"
+    },
+    {
+      "aliases": [
+        "日部祖伊",
+        "日底暗伊"
+      ],
+      "domain": "infra",
+      "family": "validation",
+      "term": "Terraform"
+    },
+    {
+      "aliases": [
+        "巴以笔苏",
+        "巴付路苏"
+      ],
+      "domain": "language",
+      "family": "test",
+      "term": "TypeScript"
+    },
+    {
+      "aliases": [
+        "罚默次围",
+        "罚魔苏围"
+      ],
+      "domain": "os",
+      "family": "validation",
+      "term": "Ubuntu"
+    },
+    {
+      "aliases": [
+        "里洒歌把",
+        "里格毕把"
+      ],
+      "domain": "engine",
+      "family": "test",
+      "term": "Unity"
+    },
+    {
+      "aliases": [
+        "艾德案暗",
+        "艾费热暗"
+      ],
+      "domain": "engine",
+      "family": "test",
+      "term": "Unreal Engine"
+    },
+    {
+      "aliases": [
+        "VS 科德",
+        "维艾斯代码"
+      ],
+      "domain": "editor",
+      "family": "test",
+      "term": "VS Code"
+    },
+    {
+      "aliases": [
+        "密案艾级",
+        "密每步级"
+      ],
+      "domain": "cloud",
+      "family": "test",
+      "term": "Vercel"
+    },
+    {
+      "aliases": [
+        "步拿比可",
+        "步发她可"
+      ],
+      "domain": "editor",
+      "family": "test",
+      "term": "Vim"
+    },
+    {
+      "aliases": [
+        "部铺博大",
+        "部克毕大"
+      ],
+      "domain": "web",
+      "family": "validation",
+      "term": "Vite"
+    },
+    {
+      "aliases": [
+        "低威歌惹",
+        "低挪波惹"
+      ],
+      "domain": "web",
+      "family": "test",
+      "term": "Vue"
+    },
+    {
+      "aliases": [
+        "部克科大",
+        "部读个大"
+      ],
+      "domain": "web",
+      "family": "validation",
+      "term": "Webpack"
+    },
+    {
+      "aliases": [
+        "北部立洒",
+        "北杜死洒"
+      ],
+      "domain": "os",
+      "family": "test",
+      "term": "Windows"
+    },
+    {
+      "aliases": [
+        "毕图法必",
+        "毕词特必"
+      ],
+      "domain": "shell",
+      "family": "validation",
+      "term": "Zsh"
+    },
+    {
+      "aliases": [
+        "麦克OS",
+        "麦金塔"
+      ],
+      "domain": "os",
+      "family": "test",
+      "term": "macOS"
+    }
+  ],
+  "version": 1
+}

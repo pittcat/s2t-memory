@@ -49,6 +49,53 @@ pub struct RuleRecord {
     pub updated_at: String,
 }
 
+/// One rule in a consistent memory snapshot, including the metadata needed to
+/// tell explicitly confirmed/manual evidence apart from unconfirmed, imported,
+/// or automatically promoted rules.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SnapshotRule {
+    pub id: String,
+    pub scope: String,
+    pub source: String,
+    pub target: String,
+    pub state: String,
+    pub origin: String,
+    pub revision: u64,
+    pub confirmed_revision: Option<u64>,
+    pub experiment_policy_version: Option<String>,
+    pub auto_policy_version: Option<String>,
+    pub auto_revision: Option<u64>,
+}
+
+impl SnapshotRule {
+    pub fn is_confirmed_at_current_revision(&self) -> bool {
+        self.confirmed_revision == Some(self.revision)
+    }
+
+    pub fn is_auto_at_current_revision(&self) -> bool {
+        self.auto_policy_version.is_some() && self.auto_revision == Some(self.revision)
+    }
+
+    /// Positive personal evidence: active, explicitly confirmed at this
+    /// revision, and not an automatic promotion. Rejected/disabled/paused rules
+    /// remain in the snapshot for pair- or source-level suppression.
+    pub fn is_positive_evidence(&self) -> bool {
+        self.scope == SCOPE_PERSONAL
+            && self.state == STATE_ACTIVE
+            && self.is_confirmed_at_current_revision()
+            && !self.is_auto_at_current_revision()
+    }
+}
+
+/// Single-read-transaction snapshot of the database generation and every rule
+/// with its review/auto metadata. Callers must not mix rules from separate
+/// transactions with another generation.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct MemorySnapshot {
+    pub generation: String,
+    pub rules: Vec<SnapshotRule>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LearnSegment {
     pub stage: String,
@@ -555,6 +602,12 @@ impl ReadOnlyStore {
         })
     }
 
+    /// Consistent generation + rule/review metadata snapshot used by personal
+    /// lexicon and confusion experiments (and later read-only suggestions).
+    pub fn memory_snapshot(&self) -> Result<MemorySnapshot, StorageError> {
+        load_memory_snapshot(&self.conn)
+    }
+
     pub fn policy_state(&self) -> Result<PolicyState, StorageError> {
         load_policy_state(&self.conn)
     }
@@ -590,6 +643,37 @@ impl ReadOnlyStore {
     ) -> Result<crate::experiment::ExplainReport, StorageError> {
         crate::experiment::explain_report(&self.conn, now, source)
     }
+}
+
+fn load_memory_snapshot(conn: &Connection) -> Result<MemorySnapshot, StorageError> {
+    let tx = conn.unchecked_transaction().map_err(map_sqlite_error)?;
+    let generation: String = tx
+        .query_row(
+            "SELECT value FROM meta WHERE key = 'db_generation'",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(map_sqlite_error)?;
+    let snapshot = load_rules_snapshot(&tx)?;
+    let rules = snapshot
+        .entries
+        .into_iter()
+        .map(|entry| SnapshotRule {
+            id: entry.id,
+            scope: entry.scope,
+            source: entry.source,
+            target: entry.target,
+            state: entry.state,
+            origin: entry.origin,
+            revision: entry.revision,
+            confirmed_revision: entry.confirmed_revision,
+            experiment_policy_version: entry.experiment_policy_version,
+            auto_policy_version: entry.auto_policy_version,
+            auto_revision: entry.auto_revision,
+        })
+        .collect();
+    tx.commit().map_err(map_sqlite_error)?;
+    Ok(MemorySnapshot { generation, rules })
 }
 
 fn load_active_rules(conn: &Connection) -> Result<Vec<ActiveRule>, StorageError> {
@@ -658,6 +742,10 @@ impl Store {
 
     pub fn active_rules(&self) -> Result<Vec<ActiveRule>, StorageError> {
         load_active_rules(&self.conn)
+    }
+
+    pub fn memory_snapshot(&self) -> Result<MemorySnapshot, StorageError> {
+        load_memory_snapshot(&self.conn)
     }
 
     pub fn policy_state(&self) -> Result<PolicyState, StorageError> {
