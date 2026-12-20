@@ -162,6 +162,75 @@ fn unit_distance_bounded(a: &[&str], b: &[&str], max: usize) -> Option<usize> {
     (dp[n][m] <= max).then_some(dp[n][m])
 }
 
+fn unit_distance_bounded_spans(a: &[&str], b: &[GraphemeSpan<'_>], max: usize) -> Option<usize> {
+    let n = a.len();
+    let m = b.len();
+    if n.abs_diff(m) > max {
+        return None;
+    }
+    let eq = |i: usize, j: usize| a[i] == b[j].text;
+    if n == m {
+        let mut diff = 0usize;
+        for i in 0..n {
+            if !eq(i, i) {
+                diff += 1;
+                if diff > max {
+                    return None;
+                }
+            }
+        }
+        return Some(diff);
+    }
+    if n + 1 == m {
+        let mut i = 0usize;
+        let mut j = 0usize;
+        let mut skipped = false;
+        while i < n && j < m {
+            if eq(i, j) {
+                i += 1;
+                j += 1;
+            } else if !skipped {
+                skipped = true;
+                j += 1;
+            } else {
+                return None;
+            }
+        }
+        return Some(1);
+    }
+    if m + 1 == n {
+        let mut i = 0usize;
+        let mut j = 0usize;
+        let mut skipped = false;
+        while i < n && j < m {
+            if eq(i, j) {
+                i += 1;
+                j += 1;
+            } else if !skipped {
+                skipped = true;
+                i += 1;
+            } else {
+                return None;
+            }
+        }
+        return Some(1);
+    }
+    let mut dp = vec![vec![0usize; m + 1]; n + 1];
+    for i in 0..=n {
+        dp[i][0] = i;
+    }
+    for j in 0..=m {
+        dp[0][j] = j;
+    }
+    for i in 1..=n {
+        for j in 1..=m {
+            let sub = dp[i - 1][j - 1] + usize::from(!eq(i - 1, j - 1));
+            dp[i][j] = sub.min(dp[i - 1][j] + 1).min(dp[i][j - 1] + 1);
+        }
+    }
+    (dp[n][m] <= max).then_some(dp[n][m])
+}
+
 fn lehmer_unit_distance(a: &[&str], b: &[&str]) -> usize {
     let n = a.len();
     let m = b.len();
@@ -416,13 +485,14 @@ impl<'a> RequestContext<'a> {
                     if self.overlaps_zone(span_range) {
                         continue;
                     }
-                    let window_words = self.window_words(start, end);
+                    let window_slice = &self.spans[start..end];
                     let unit_distance = if self.cfg.extended_candidates {
+                        let window_words = self.window_words(start, end);
                         lehmer_unit_distance(&form_chars, &window_words)
                     } else {
-                        match unit_distance_bounded(
+                        match unit_distance_bounded_spans(
                             &form_chars,
-                            &window_words,
+                            window_slice,
                             self.cfg.common_max_distance,
                         ) {
                             Some(d) => d,
@@ -432,6 +502,11 @@ impl<'a> RequestContext<'a> {
                     if unit_distance == 0 {
                         continue;
                     }
+                    let window_words = if self.cfg.extended_candidates {
+                        self.window_words(start, end)
+                    } else {
+                        window_slice.iter().map(|g| g.text).collect()
+                    };
                     let (weighted_cost, substitutions) = weighted_alignment(
                         &form_chars,
                         &window_words,

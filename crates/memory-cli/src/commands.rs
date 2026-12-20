@@ -1,7 +1,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
-use clap::{Parser, Subcommand};
+use clap::{CommandFactory, Parser, Subcommand};
 use serde_json::{json, Value};
 
 use memory_core::model::PROTOCOL_VERSION;
@@ -15,7 +15,7 @@ use memory_storage::{
 };
 
 use crate::nlp::alignment::{analyze_variant, Variant};
-use crate::nlp::config::SuggestionConfig;
+use crate::nlp::config::{Enhancements, SuggestionConfig};
 use crate::nlp::confusion::ConfusionModel;
 use crate::nlp::interception::apply_with_interception;
 use crate::nlp::model::LexiconDoc;
@@ -30,12 +30,26 @@ use crate::protocol::{
 pub const BINARY_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 3)");
 
+pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 3.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).";
+
+pub fn command() -> clap::Command {
+    let compiled = Enhancements::compiled_names();
+    let options = if compiled.is_empty() {
+        "none (rebuild with --features unicode,pinyin,spelling,index as needed)".to_string()
+    } else {
+        compiled.join(",")
+    };
+    let extra = format!(
+        "  6. `correct --enhance <LIST>` enables compiled suggestion enhancements only\n     (compiled: {options}); omitted/empty means baseline suggestions; mode=off|protect\n     ignores valid enhancement lists; unknown/uncompiled items return bad_arguments."
+    );
+    Cli::command().after_help(format!("{BASE_AFTER_HELP}\n{extra}"))
+}
+
 #[derive(Debug, Parser)]
 #[command(
     name = "s2t-memory",
     version = VERSION_STRING,
-    about = "Local personal terminology memory for S2T",
-    after_help = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 3.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits)."
+    about = "Local personal terminology memory for S2T"
 )]
 pub struct Cli {
     /// Explicit data directory (default: platform data dir or S2T_MEMORY_DATA_DIR)
@@ -53,7 +67,11 @@ pub enum Command {
     /// Analyze one before/after pair; never opens a database
     Analyze,
     /// Apply active personal rules once to stdin text (read-only)
-    Correct,
+    Correct {
+        /// Optional comma list of compiled suggestion enhancements
+        #[arg(long, value_name = "LIST")]
+        enhance: Option<String>,
+    },
     /// Commit one terminal utterance learning request (transactional)
     Learn,
     /// Show learning statistics (read-only)
@@ -194,7 +212,7 @@ pub enum MemoryCommand {
 pub fn run(cli: &Cli) -> Result<Value, CliError> {
     match &cli.command {
         Command::Analyze => analyze_command(cli),
-        Command::Correct => correct_command(cli),
+        Command::Correct { enhance } => correct_command(cli, enhance.as_deref()),
         Command::Learn => learn_command(cli),
         Command::Stats => stats_command(cli),
         Command::Evaluate => evaluate_command(cli),
@@ -395,8 +413,14 @@ fn correct_response(
     })
 }
 
-fn correct_command(cli: &Cli) -> Result<Value, CliError> {
+fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> {
     let request: CorrectRequest = parse_protocol_stdin()?;
+    let enhancements = match enhance {
+        Some(list) => {
+            Enhancements::parse_list(list).map_err(|_| CliError::Protocol("bad_arguments"))?
+        }
+        None => Enhancements::default(),
+    };
     let data_dir = resolve_data_dir(cli.data_dir.clone())?;
     let capability_lexicon = if request.mode.enhancement_requested() {
         load_capability_lexicon(cli)
@@ -468,12 +492,10 @@ fn correct_command(cli: &Cli) -> Result<Value, CliError> {
                 match request.mode {
                     Mode::Suggest => {
                         let confusion = ConfusionModel::from_lexicon(&personal);
-                        let outcome = suggest(
-                            &request.text,
-                            &personal,
-                            &confusion,
-                            &SuggestionConfig::final_config(),
-                        );
+                        let suggestions_cfg =
+                            SuggestionConfig::final_config().with_enhancements(enhancements);
+                        let outcome =
+                            suggest(&request.text, &personal, &confusion, &suggestions_cfg);
                         let suggestions = json!(outcome.suggestions);
                         if request.observe {
                             Ok(correct_response(
@@ -622,6 +644,14 @@ fn setup_command() -> Result<Value, CliError> {
                 "request_field": "mode",
                 "lexicon": "embedded (crates/memory-cli/resources/lexicon.json; optional --resources-dir override)",
                 "suggestions_separate_from_applied": true,
+                "enhance_options": Enhancements::compiled_names(),
+                "enhance_flag": "correct --enhance <comma-list>",
+                "enhance_notes": [
+                    "Default is an empty enhancement set (baseline suggestions).",
+                    "Only options compiled into this binary are accepted; unknown or uncompiled items return bad_arguments.",
+                    "Duplicate items are deduplicated; mode=off|protect ignores valid enhancement lists.",
+                    "Enhancement switches never change text, applied, learning, undo or database state."
+                ],
                 "confirm_command": "s2t-memory --data-dir <DIR> memory confirm < request.json",
                 "confirm_requires": ["db_generation", "related_rules revisions"],
                 "notes": [

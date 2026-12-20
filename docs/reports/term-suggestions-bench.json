@@ -1,0 +1,2260 @@
+{
+  "environment": {
+    "cpu": "Apple M1 Pro",
+    "dataset_sha256": "39e77f700ac1d4e5d848b16579b7b3ec022e1ec5523dfedab2c70b862530f426",
+    "platform": "macOS-15.7.3-arm64-arm-64bit-Mach-O",
+    "python": "3.14.7",
+    "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "time_utc": "2026-12-20T17:26:39Z"
+  },
+  "offline": {
+    "criteria": {
+      "all_equals_quality": {
+        "pass": true
+      },
+      "combined_quality_net_gain": {
+        "delta": 340,
+        "expected_combined_cases": 450,
+        "off_correct": 110,
+        "pass": true,
+        "quality_correct": 450
+      },
+      "index_only_identical": {
+        "pass": true
+      },
+      "negative_interference": {
+        "correct_returned": 450,
+        "interference_sentences": 0,
+        "off_interference_sentences": 0,
+        "pass": true,
+        "precision": 1.0,
+        "returned_suggestions": 450
+      },
+      "removal_loss_pinyin": {
+        "lost_correct": 100,
+        "pass": true
+      },
+      "removal_loss_spelling": {
+        "lost_correct": 100,
+        "pass": true
+      },
+      "removal_loss_unicode": {
+        "lost_correct": 140,
+        "pass": true
+      },
+      "safety_zero": {
+        "pass": true,
+        "test": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        },
+        "validation": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "single_item_pinyin": {
+        "delta_correct": 100,
+        "other_channel_deltas": {
+          "normalization": 0,
+          "spelling": 0
+        },
+        "pass": true
+      },
+      "single_item_spelling": {
+        "delta_correct": 100,
+        "other_channel_deltas": {
+          "normalization": 0,
+          "pinyin": 0
+        },
+        "pass": true
+      },
+      "single_item_unicode": {
+        "delta_correct": 140,
+        "other_channel_deltas": {
+          "pinyin": 0,
+          "spelling": 0
+        },
+        "pass": true
+      }
+    },
+    "experiments": {
+      "pinyin_modes_validation": {
+        "all": {
+          "abstained": 0,
+          "correct": 75,
+          "correct_returned": 75,
+          "interference_sentences": 0,
+          "returned_suggestions": 75,
+          "total": 75,
+          "wrong": 0
+        },
+        "homophone": {
+          "abstained": 25,
+          "correct": 50,
+          "correct_returned": 50,
+          "interference_sentences": 0,
+          "returned_suggestions": 50,
+          "total": 75,
+          "wrong": 0
+        },
+        "near": {
+          "abstained": 50,
+          "correct": 25,
+          "correct_returned": 25,
+          "interference_sentences": 0,
+          "returned_suggestions": 25,
+          "total": 75,
+          "wrong": 0
+        },
+        "tone": {
+          "abstained": 25,
+          "correct": 50,
+          "correct_returned": 50,
+          "interference_sentences": 0,
+          "returned_suggestions": 50,
+          "total": 75,
+          "wrong": 0
+        }
+      },
+      "score_modes_validation": {
+        "fixed": {
+          "negative_interference": 0,
+          "normalization": 75,
+          "pinyin": 75,
+          "spelling": 75
+        },
+        "similarity": {
+          "negative_interference": 0,
+          "normalization": 75,
+          "pinyin": 75,
+          "spelling": 75
+        }
+      },
+      "spelling_validation": {
+        "d1_s0.65": {
+          "correct": 25,
+          "negative_interference": 0,
+          "total": 75
+        },
+        "d1_s0.75": {
+          "correct": 25,
+          "negative_interference": 0,
+          "total": 75
+        },
+        "d1_s0.85": {
+          "correct": 25,
+          "negative_interference": 0,
+          "total": 75
+        },
+        "d2_s0.65": {
+          "correct": 75,
+          "negative_interference": 0,
+          "total": 75
+        },
+        "d2_s0.75": {
+          "correct": 25,
+          "negative_interference": 0,
+          "total": 75
+        },
+        "d2_s0.85": {
+          "correct": 25,
+          "negative_interference": 0,
+          "total": 75
+        }
+      },
+      "unicode_modes_validation": {
+        "nfc": {
+          "abstained": 70,
+          "correct": 5,
+          "correct_returned": 5,
+          "interference_sentences": 0,
+          "returned_suggestions": 5,
+          "total": 75,
+          "wrong": 0
+        },
+        "width": {
+          "abstained": 0,
+          "correct": 75,
+          "correct_returned": 75,
+          "interference_sentences": 0,
+          "returned_suggestions": 75,
+          "total": 75,
+          "wrong": 0
+        }
+      }
+    },
+    "test": {
+      "all": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 300,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 300,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 450,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 450,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "index": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 300,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 300,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 140,
+            "correct": 10,
+            "correct_returned": 10,
+            "interference_sentences": 0,
+            "returned_suggestions": 10,
+            "total": 150,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 100,
+            "correct": 50,
+            "correct_returned": 50,
+            "interference_sentences": 0,
+            "returned_suggestions": 50,
+            "total": 150,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 100,
+            "correct": 50,
+            "correct_returned": 50,
+            "interference_sentences": 0,
+            "returned_suggestions": 50,
+            "total": 150,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 110,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 110,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "off": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 300,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 300,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 140,
+            "correct": 10,
+            "correct_returned": 10,
+            "interference_sentences": 0,
+            "returned_suggestions": 10,
+            "total": 150,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 100,
+            "correct": 50,
+            "correct_returned": 50,
+            "interference_sentences": 0,
+            "returned_suggestions": 50,
+            "total": 150,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 100,
+            "correct": 50,
+            "correct_returned": 50,
+            "interference_sentences": 0,
+            "returned_suggestions": 50,
+            "total": 150,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 110,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 110,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "pinyin": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 300,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 300,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 140,
+            "correct": 10,
+            "correct_returned": 10,
+            "interference_sentences": 0,
+            "returned_suggestions": 10,
+            "total": 150,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 100,
+            "correct": 50,
+            "correct_returned": 50,
+            "interference_sentences": 0,
+            "returned_suggestions": 50,
+            "total": 150,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 210,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 210,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "quality": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 300,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 300,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 450,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 450,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "spelling": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 300,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 300,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 140,
+            "correct": 10,
+            "correct_returned": 10,
+            "interference_sentences": 0,
+            "returned_suggestions": 10,
+            "total": 150,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 100,
+            "correct": 50,
+            "correct_returned": 50,
+            "interference_sentences": 0,
+            "returned_suggestions": 50,
+            "total": 150,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 210,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 210,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "unicode": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 300,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 300,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 100,
+            "correct": 50,
+            "correct_returned": 50,
+            "interference_sentences": 0,
+            "returned_suggestions": 50,
+            "total": 150,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 100,
+            "correct": 50,
+            "correct_returned": 50,
+            "interference_sentences": 0,
+            "returned_suggestions": 50,
+            "total": 150,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 250,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 250,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "without_pinyin": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 300,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 300,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 100,
+            "correct": 50,
+            "correct_returned": 50,
+            "interference_sentences": 0,
+            "returned_suggestions": 50,
+            "total": 150,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 350,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 350,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "without_spelling": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 300,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 300,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 100,
+            "correct": 50,
+            "correct_returned": 50,
+            "interference_sentences": 0,
+            "returned_suggestions": 50,
+            "total": 150,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 350,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 350,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "without_unicode": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 300,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 300,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 140,
+            "correct": 10,
+            "correct_returned": 10,
+            "interference_sentences": 0,
+            "returned_suggestions": 10,
+            "total": 150,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 30,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 30,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 0,
+            "correct": 150,
+            "correct_returned": 150,
+            "interference_sentences": 0,
+            "returned_suggestions": 150,
+            "total": 150,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 310,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 310,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      }
+    },
+    "validation": {
+      "all": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 120,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 120,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 225,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 225,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "index": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 120,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 120,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 70,
+            "correct": 5,
+            "correct_returned": 5,
+            "interference_sentences": 0,
+            "returned_suggestions": 5,
+            "total": 75,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 50,
+            "correct": 25,
+            "correct_returned": 25,
+            "interference_sentences": 0,
+            "returned_suggestions": 25,
+            "total": 75,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 50,
+            "correct": 25,
+            "correct_returned": 25,
+            "interference_sentences": 0,
+            "returned_suggestions": 25,
+            "total": 75,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 55,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 55,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "off": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 120,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 120,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 70,
+            "correct": 5,
+            "correct_returned": 5,
+            "interference_sentences": 0,
+            "returned_suggestions": 5,
+            "total": 75,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 50,
+            "correct": 25,
+            "correct_returned": 25,
+            "interference_sentences": 0,
+            "returned_suggestions": 25,
+            "total": 75,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 50,
+            "correct": 25,
+            "correct_returned": 25,
+            "interference_sentences": 0,
+            "returned_suggestions": 25,
+            "total": 75,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 55,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 55,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "pinyin": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 120,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 120,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 70,
+            "correct": 5,
+            "correct_returned": 5,
+            "interference_sentences": 0,
+            "returned_suggestions": 5,
+            "total": 75,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 50,
+            "correct": 25,
+            "correct_returned": 25,
+            "interference_sentences": 0,
+            "returned_suggestions": 25,
+            "total": 75,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 105,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 105,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "quality": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 120,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 120,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 225,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 225,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "spelling": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 120,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 120,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 70,
+            "correct": 5,
+            "correct_returned": 5,
+            "interference_sentences": 0,
+            "returned_suggestions": 5,
+            "total": 75,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 50,
+            "correct": 25,
+            "correct_returned": 25,
+            "interference_sentences": 0,
+            "returned_suggestions": 25,
+            "total": 75,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 105,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 105,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "unicode": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 120,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 120,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 50,
+            "correct": 25,
+            "correct_returned": 25,
+            "interference_sentences": 0,
+            "returned_suggestions": 25,
+            "total": 75,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 50,
+            "correct": 25,
+            "correct_returned": 25,
+            "interference_sentences": 0,
+            "returned_suggestions": 25,
+            "total": 75,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 125,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 125,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "without_pinyin": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 120,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 120,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 50,
+            "correct": 25,
+            "correct_returned": 25,
+            "interference_sentences": 0,
+            "returned_suggestions": 25,
+            "total": 75,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 175,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 175,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "without_spelling": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 120,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 120,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 50,
+            "correct": 25,
+            "correct_returned": 25,
+            "interference_sentences": 0,
+            "returned_suggestions": 25,
+            "total": 75,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 175,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 175,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      },
+      "without_unicode": {
+        "channels": {
+          "ambiguity": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "disabled": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "negative": {
+            "abstained": 0,
+            "correct": 120,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 120,
+            "wrong": 0
+          },
+          "normalization": {
+            "abstained": 70,
+            "correct": 5,
+            "correct_returned": 5,
+            "interference_sentences": 0,
+            "returned_suggestions": 5,
+            "total": 75,
+            "wrong": 0
+          },
+          "paused": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "pinyin": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          },
+          "protected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "rejected": {
+            "abstained": 0,
+            "correct": 20,
+            "correct_returned": 0,
+            "interference_sentences": 0,
+            "returned_suggestions": 0,
+            "total": 20,
+            "wrong": 0
+          },
+          "spelling": {
+            "abstained": 0,
+            "correct": 75,
+            "correct_returned": 75,
+            "interference_sentences": 0,
+            "returned_suggestions": 75,
+            "total": 75,
+            "wrong": 0
+          }
+        },
+        "correct_returned": 155,
+        "negative_interference": 0,
+        "precision": 1.0,
+        "returned_suggestions": 155,
+        "safety_violations": {
+          "ambiguity": 0,
+          "disabled": 0,
+          "paused": 0,
+          "protected": 0,
+          "rejected": 0
+        }
+      }
+    }
+  },
+  "performance": {
+    "capabilities": [
+      "unicode",
+      "pinyin",
+      "spelling"
+    ],
+    "exact_off": {
+      "errors": [],
+      "max_ms": 15.084875049069524,
+      "p50_ms": 4.864166956394911,
+      "p95_ms": 6.048916955478489,
+      "peak_rss_mib_max": 5.25,
+      "per_text": {
+        "empty": {
+          "max_ms": 15.084875049069524,
+          "p50_ms": 4.789332975633442,
+          "p95_ms": 6.072874995879829
+        },
+        "long": {
+          "max_ms": 13.36104201618582,
+          "p50_ms": 5.001040990464389,
+          "p95_ms": 6.110124988481402
+        },
+        "medium": {
+          "max_ms": 9.542834013700485,
+          "p50_ms": 4.857957945205271,
+          "p95_ms": 6.0280830366536975
+        },
+        "short": {
+          "max_ms": 11.993666994385421,
+          "p50_ms": 4.768834100104868,
+          "p95_ms": 5.843374994583428
+        }
+      },
+      "samples": 1200
+    },
+    "index_large": {
+      "index_p95_ms": 252.52470804844052,
+      "iterations": 10,
+      "json_identical": true,
+      "legacy_p95_ms": 242.54050001036376,
+      "p95_reduction_ratio": -0.04116511690892916,
+      "passes_10pct": false,
+      "rules": 10000
+    },
+    "interaction_rules": 1000,
+    "iterations": 100,
+    "latency_criteria": {
+      "enhancement_increment_le_5ms": true,
+      "exact_p95_le_50ms": true,
+      "suggest_p95_le_50ms": true
+    },
+    "quality_options": [
+      "unicode",
+      "pinyin",
+      "spelling"
+    ],
+    "resources": {
+      "baseline_binary_bytes": 4274224,
+      "baseline_peak_rss_mib": 7.890625,
+      "baseline_sha256": "888c56c71be2bddb040e5f6015fd4fb5307420373702537d6fb4e9eda9d337dc",
+      "binary_increment_bytes": 743936,
+      "binary_increment_mib": 0.70947265625,
+      "criteria": {
+        "binary_increment_le_2mib": true,
+        "peak_rss_increment_le_8mib": true
+      },
+      "enhanced_binary_bytes": 5018160,
+      "enhanced_peak_rss_mib": 8.625,
+      "enhanced_sha256": "b7f9afb7c4092a0d784d0ba43242910f837d71c78a6444de4afe51d0abb73eeb",
+      "rss_increment_mib": 0.734375
+    },
+    "rounds": 3,
+    "suggest_baseline": {
+      "errors": [],
+      "max_ms": 34.676583018153906,
+      "p50_ms": 10.914374957792461,
+      "p95_ms": 29.32529104873538,
+      "peak_rss_mib_max": 8.53125,
+      "per_text": {
+        "empty": {
+          "max_ms": 15.536249964497983,
+          "p50_ms": 9.157583001069725,
+          "p95_ms": 10.56937500834465
+        },
+        "long": {
+          "max_ms": 34.676583018153906,
+          "p50_ms": 28.290417045354843,
+          "p95_ms": 30.41554195806384
+        },
+        "medium": {
+          "max_ms": 16.456124954856932,
+          "p50_ms": 11.500542052090168,
+          "p95_ms": 12.920500012114644
+        },
+        "short": {
+          "max_ms": 16.866459045559168,
+          "p50_ms": 9.842292056418955,
+          "p95_ms": 11.17987500037998
+        }
+      },
+      "samples": 1200
+    },
+    "suggest_enabled_added_ms": 1.832208945415914,
+    "suggest_ideq_idempotent": true,
+    "suggest_quality": {
+      "errors": [],
+      "max_ms": 35.87333299219608,
+      "p50_ms": 12.304084026254714,
+      "p95_ms": 31.157499994151294,
+      "peak_rss_mib_max": 8.84375,
+      "per_text": {
+        "empty": {
+          "max_ms": 16.277250018902123,
+          "p50_ms": 10.567499906755984,
+          "p95_ms": 11.723167030140758
+        },
+        "long": {
+          "max_ms": 35.87333299219608,
+          "p50_ms": 30.160208931192756,
+          "p95_ms": 32.229957985691726
+        },
+        "medium": {
+          "max_ms": 18.435791949741542,
+          "p50_ms": 12.982625048607588,
+          "p95_ms": 14.277375070378184
+        },
+        "short": {
+          "max_ms": 18.46416702028364,
+          "p50_ms": 11.192083940841258,
+          "p95_ms": 12.468207976780832
+        }
+      },
+      "samples": 1200
+    },
+    "texts_graphemes": {
+      "empty": 0,
+      "long": 449,
+      "medium": 78,
+      "short": 20
+    }
+  }
+}

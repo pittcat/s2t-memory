@@ -2,7 +2,7 @@ mod commands;
 mod nlp;
 mod protocol;
 
-use clap::Parser;
+use clap::FromArgMatches;
 use serde_json::json;
 
 use memory_core::model::PROTOCOL_VERSION;
@@ -24,8 +24,8 @@ fn emit_error(code: &str) {
 }
 
 fn main() {
-    let cli = match Cli::try_parse() {
-        Ok(cli) => cli,
+    let matches = match commands::command().try_get_matches() {
+        Ok(matches) => matches,
         Err(err) => {
             use clap::error::ErrorKind;
             match err.kind() {
@@ -38,6 +38,13 @@ fn main() {
                     std::process::exit(2);
                 }
             }
+        }
+    };
+    let cli = match Cli::from_arg_matches(&matches) {
+        Ok(cli) => cli,
+        Err(_) => {
+            emit_error("bad_arguments");
+            std::process::exit(2);
         }
     };
 

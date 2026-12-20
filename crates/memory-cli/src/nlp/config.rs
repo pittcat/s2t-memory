@@ -80,7 +80,7 @@ impl Enhancements {
     /// or not-compiled item is rejected.
     pub fn parse_list(input: &str) -> Result<Self, String> {
         if input.trim().is_empty() {
-            return Err("empty enhancement list".to_string());
+            return Ok(Self::default());
         }
         let compiled = Self::compiled();
         let mut set = Self::default();
