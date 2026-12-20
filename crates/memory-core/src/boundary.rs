@@ -143,11 +143,20 @@ fn contains_ascii_word(haystack: &str, word: &str) -> bool {
 }
 
 pub fn looks_like_parameter(text: &str) -> bool {
-    let bytes = text.as_bytes();
-    // Long options: --flag
-    for i in 0..bytes.len().saturating_sub(2) {
-        if bytes[i] == b'-' && bytes[i + 1] == b'-' && bytes[i + 2].is_ascii_alphanumeric() {
-            return true;
+    // Long options: --flag or --unicode-key=value. Accept any non-whitespace
+    // key character so localized parameter names stay protected.
+    for (idx, c) in text.char_indices() {
+        if c == '-' {
+            if let Some(after) = text[idx..].strip_prefix("--") {
+                if after
+                    .chars()
+                    .next()
+                    .map(|n| !n.is_whitespace() && !matches!(n, '-' | '='))
+                    .unwrap_or(false)
+                {
+                    return true;
+                }
+            }
         }
     }
     // Short options at token start: -x
@@ -169,13 +178,13 @@ pub fn looks_like_parameter(text: &str) -> bool {
             }
         }
     }
-    // key=value assignments
+    // key=value assignments, including Unicode keys.
     for (idx, c) in text.char_indices() {
         if c == '=' {
             let left = text[..idx].chars().next_back();
             let right = text[idx + 1..].chars().next();
             if left
-                .map(|l| l.is_ascii_alphanumeric() || l == '_')
+                .map(|l| l.is_alphanumeric() || l == '_')
                 .unwrap_or(false)
                 && right.map(|r| !r.is_whitespace()).unwrap_or(false)
             {

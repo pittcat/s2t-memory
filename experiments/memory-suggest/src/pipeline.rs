@@ -347,7 +347,7 @@ fn restricted_edit_distance(a: &str, b: &str) -> Option<usize> {
     }
     let la: Vec<char> = a.chars().collect();
     let lb: Vec<char> = b.chars().collect();
-    if la.len().abs_diff(lb.len()) > 1 || la.len().min(lb.len()) < 4 {
+    if la.len().abs_diff(lb.len()) > 1 || la.len().min(lb.len()) < 3 {
         return None;
     }
     // Adjacent transposition counts as one restricted edit.

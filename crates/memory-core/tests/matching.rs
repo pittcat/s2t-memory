@@ -74,6 +74,8 @@ fn protected_paths_urls_commands_parameters_and_secrets_are_not_replaced() {
         "cat 牛维姆.txt",
         "git 牛维姆",
         "--name 牛维姆",
+        "--牛维姆=on",
+        "--name=牛维姆",
         "token=牛维姆",
         "用牛维姆打开", // ordinary prose still applies
     ];

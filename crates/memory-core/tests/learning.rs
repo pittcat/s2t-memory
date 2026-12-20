@@ -133,6 +133,7 @@ fn protected_and_unwanted_changes_are_skipped() {
         ("不需要", "需要", reasons::PROTECTED_NEGATION),
         ("100", "1000", reasons::PROTECTED_NUMBER),
         ("--port", "--host", reasons::PROTECTED_PARAMETER),
+        ("--端口=开", "--主机=开", reasons::PROTECTED_PARAMETER),
         ("/tmp/a.txt", "/tmp/b.txt", reasons::PROTECTED_PATH),
         (
             "https://a.example",

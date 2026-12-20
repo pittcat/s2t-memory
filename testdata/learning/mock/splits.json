@@ -16,7 +16,7 @@
     }
   },
   "description": "Synthetic mock splits; all sentences and forms are fictional. Validation is for threshold tuning only; test is held out.",
-  "lexicon_forms_sha256": "cac7a95dede3002ea45ec699f82c36ce770199d3256f727817aad6c062f1ba26",
+  "lexicon_forms_sha256": "8093c42bf2d7577474a94f0ca71535b44de77d90eae5fc6f1aad5b7042ce4983",
   "seed": 20261220,
   "splits": {
     "test": {
@@ -30,12 +30,12 @@
             "模型",
             "提示词"
           ],
-          "expected": "今天TEST第1次看到Cloud这个写法，暂时无法判断含义。",
+          "expected": "今天TEST第1次看到claude这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "TEST-ambiguity-001",
-          "sentence": "今天TEST第1次看到Cloud这个写法，暂时无法判断含义。",
+          "sentence": "今天TEST第1次看到claude这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Cloud"
+          "wrong": "claude"
         },
         {
           "ambiguous_pair": [
@@ -126,12 +126,12 @@
             "运行时",
             "npm"
           ],
-          "expected": "今天TEST第7次看到Node这个写法，暂时无法判断含义。",
+          "expected": "今天TEST第7次看到node.js这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "TEST-ambiguity-007",
-          "sentence": "今天TEST第7次看到Node这个写法，暂时无法判断含义。",
+          "sentence": "今天TEST第7次看到node.js这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Node"
+          "wrong": "node.js"
         },
         {
           "ambiguous_pair": [
@@ -190,12 +190,12 @@
             "模型",
             "提示词"
           ],
-          "expected": "今天TEST第11次看到Cloud这个写法，暂时无法判断含义。",
+          "expected": "今天TEST第11次看到claude这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "TEST-ambiguity-011",
-          "sentence": "今天TEST第11次看到Cloud这个写法，暂时无法判断含义。",
+          "sentence": "今天TEST第11次看到claude这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Cloud"
+          "wrong": "claude"
         },
         {
           "ambiguous_pair": [
@@ -286,12 +286,12 @@
             "运行时",
             "npm"
           ],
-          "expected": "今天TEST第17次看到Node这个写法，暂时无法判断含义。",
+          "expected": "今天TEST第17次看到node.js这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "TEST-ambiguity-017",
-          "sentence": "今天TEST第17次看到Node这个写法，暂时无法判断含义。",
+          "sentence": "今天TEST第17次看到node.js这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Node"
+          "wrong": "node.js"
         },
         {
           "ambiguous_pair": [
@@ -350,12 +350,12 @@
             "模型",
             "提示词"
           ],
-          "expected": "今天TEST第21次看到Cloud这个写法，暂时无法判断含义。",
+          "expected": "今天TEST第21次看到claude这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "TEST-ambiguity-021",
-          "sentence": "今天TEST第21次看到Cloud这个写法，暂时无法判断含义。",
+          "sentence": "今天TEST第21次看到claude这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Cloud"
+          "wrong": "claude"
         },
         {
           "ambiguous_pair": [
@@ -446,12 +446,12 @@
             "运行时",
             "npm"
           ],
-          "expected": "今天TEST第27次看到Node这个写法，暂时无法判断含义。",
+          "expected": "今天TEST第27次看到node.js这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "TEST-ambiguity-027",
-          "sentence": "今天TEST第27次看到Node这个写法，暂时无法判断含义。",
+          "sentence": "今天TEST第27次看到node.js这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Node"
+          "wrong": "node.js"
         },
         {
           "ambiguous_pair": [
@@ -510,13 +510,13 @@
             "模型",
             "提示词"
           ],
-          "expected": "我在TEST第31次讨论提示词时看到Cloud这个写法。",
+          "expected": "我在TEST第31次讨论模型时看到claude这个写法。",
           "expected_action": "suggest",
-          "expected_target": "Google Cloud",
+          "expected_target": "Claude",
           "id": "TEST-ambiguity-031",
-          "sentence": "我在TEST第31次讨论提示词时看到Cloud这个写法。",
+          "sentence": "我在TEST第31次讨论模型时看到claude这个写法。",
           "slice": "ambiguity",
-          "wrong": "Cloud"
+          "wrong": "claude"
         },
         {
           "ambiguous_pair": [
@@ -527,11 +527,11 @@
             "语言",
             "并发"
           ],
-          "expected": "我在TEST第32次讨论并发时看到go这个写法。",
+          "expected": "我在TEST第32次讨论语言时看到go这个写法。",
           "expected_action": "suggest",
-          "expected_target": "Google Cloud",
+          "expected_target": "Go",
           "id": "TEST-ambiguity-032",
-          "sentence": "我在TEST第32次讨论并发时看到go这个写法。",
+          "sentence": "我在TEST第32次讨论语言时看到go这个写法。",
           "slice": "ambiguity",
           "wrong": "go"
         },
@@ -544,11 +544,11 @@
             "语言",
             "Cargo"
           ],
-          "expected": "我在TEST第33次讨论Cargo时看到rust这个写法。",
+          "expected": "我在TEST第33次讨论语言时看到rust这个写法。",
           "expected_action": "suggest",
-          "expected_target": "React",
+          "expected_target": "Rust",
           "id": "TEST-ambiguity-033",
-          "sentence": "我在TEST第33次讨论Cargo时看到rust这个写法。",
+          "sentence": "我在TEST第33次讨论语言时看到rust这个写法。",
           "slice": "ambiguity",
           "wrong": "rust"
         },
@@ -561,11 +561,11 @@
             "前端",
             "组件"
           ],
-          "expected": "我在TEST第34次讨论组件时看到vue这个写法。",
+          "expected": "我在TEST第34次讨论前端时看到vue这个写法。",
           "expected_action": "suggest",
-          "expected_target": "View",
+          "expected_target": "Vue",
           "id": "TEST-ambiguity-034",
-          "sentence": "我在TEST第34次讨论组件时看到vue这个写法。",
+          "sentence": "我在TEST第34次讨论前端时看到vue这个写法。",
           "slice": "ambiguity",
           "wrong": "vue"
         },
@@ -578,11 +578,11 @@
             "虚拟机",
             "字节码"
           ],
-          "expected": "我在TEST第35次讨论字节码时看到java这个写法。",
+          "expected": "我在TEST第35次讨论虚拟机时看到java这个写法。",
           "expected_action": "suggest",
-          "expected_target": "JavaScript",
+          "expected_target": "Java",
           "id": "TEST-ambiguity-035",
-          "sentence": "我在TEST第35次讨论字节码时看到java这个写法。",
+          "sentence": "我在TEST第35次讨论虚拟机时看到java这个写法。",
           "slice": "ambiguity",
           "wrong": "java"
         },
@@ -595,11 +595,11 @@
             "脚本",
             "解释器"
           ],
-          "expected": "我在TEST第36次讨论解释器时看到python这个写法。",
+          "expected": "我在TEST第36次讨论脚本时看到python这个写法。",
           "expected_action": "suggest",
-          "expected_target": "PyTorch",
+          "expected_target": "Python",
           "id": "TEST-ambiguity-036",
-          "sentence": "我在TEST第36次讨论解释器时看到python这个写法。",
+          "sentence": "我在TEST第36次讨论脚本时看到python这个写法。",
           "slice": "ambiguity",
           "wrong": "python"
         },
@@ -612,13 +612,13 @@
             "运行时",
             "npm"
           ],
-          "expected": "我在TEST第37次讨论npm时看到Node这个写法。",
+          "expected": "我在TEST第37次讨论运行时时看到node.js这个写法。",
           "expected_action": "suggest",
-          "expected_target": "Deno",
+          "expected_target": "Node.js",
           "id": "TEST-ambiguity-037",
-          "sentence": "我在TEST第37次讨论npm时看到Node这个写法。",
+          "sentence": "我在TEST第37次讨论运行时时看到node.js这个写法。",
           "slice": "ambiguity",
-          "wrong": "Node"
+          "wrong": "node.js"
         },
         {
           "ambiguous_pair": [
@@ -629,11 +629,11 @@
             "容器",
             "镜像"
           ],
-          "expected": "我在TEST第38次讨论镜像时看到docker这个写法。",
+          "expected": "我在TEST第38次讨论容器时看到docker这个写法。",
           "expected_action": "suggest",
-          "expected_target": "DuckDB",
+          "expected_target": "Docker",
           "id": "TEST-ambiguity-038",
-          "sentence": "我在TEST第38次讨论镜像时看到docker这个写法。",
+          "sentence": "我在TEST第38次讨论容器时看到docker这个写法。",
           "slice": "ambiguity",
           "wrong": "docker"
         },
@@ -646,11 +646,11 @@
             "苹果",
             "移动端"
           ],
-          "expected": "我在TEST第39次讨论移动端时看到swift这个写法。",
+          "expected": "我在TEST第39次讨论苹果时看到swift这个写法。",
           "expected_action": "suggest",
-          "expected_target": "Svelte",
+          "expected_target": "Swift",
           "id": "TEST-ambiguity-039",
-          "sentence": "我在TEST第39次讨论移动端时看到swift这个写法。",
+          "sentence": "我在TEST第39次讨论苹果时看到swift这个写法。",
           "slice": "ambiguity",
           "wrong": "swift"
         },
@@ -663,11 +663,11 @@
             "提交",
             "仓库"
           ],
-          "expected": "我在TEST第40次讨论仓库时看到git这个写法。",
+          "expected": "我在TEST第40次讨论提交时看到git这个写法。",
           "expected_action": "suggest",
-          "expected_target": "GitHub",
+          "expected_target": "Git",
           "id": "TEST-ambiguity-040",
-          "sentence": "我在TEST第40次讨论仓库时看到git这个写法。",
+          "sentence": "我在TEST第40次讨论提交时看到git这个写法。",
           "slice": "ambiguity",
           "wrong": "git"
         },
@@ -680,13 +680,13 @@
             "模型",
             "提示词"
           ],
-          "expected": "我在TEST第41次讨论模型时看到Cloud这个写法。",
+          "expected": "我在TEST第41次讨论模型时看到claude这个写法。",
           "expected_action": "suggest",
           "expected_target": "Claude",
           "id": "TEST-ambiguity-041",
-          "sentence": "我在TEST第41次讨论模型时看到Cloud这个写法。",
+          "sentence": "我在TEST第41次讨论模型时看到claude这个写法。",
           "slice": "ambiguity",
-          "wrong": "Cloud"
+          "wrong": "claude"
         },
         {
           "ambiguous_pair": [
@@ -782,13 +782,13 @@
             "运行时",
             "npm"
           ],
-          "expected": "我在TEST第47次讨论运行时时看到Node这个写法。",
+          "expected": "我在TEST第47次讨论运行时时看到node.js这个写法。",
           "expected_action": "suggest",
           "expected_target": "Node.js",
           "id": "TEST-ambiguity-047",
-          "sentence": "我在TEST第47次讨论运行时时看到Node这个写法。",
+          "sentence": "我在TEST第47次讨论运行时时看到node.js这个写法。",
           "slice": "ambiguity",
-          "wrong": "Node"
+          "wrong": "node.js"
         },
         {
           "ambiguous_pair": [
@@ -3317,10 +3317,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-007",
-          "sentence": "请把母飞热加入实现功能和调试时的清单（第1007项）。",
+          "sentence": "请把母费热加入实现功能和调试时的清单（第1007项）。",
           "slice": "positive_known",
           "term": "Haskell",
-          "wrong": "母飞热"
+          "wrong": "母费热"
         },
         {
           "context": "启动本地服务时",
@@ -3449,10 +3449,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-019",
-          "sentence": "请把乳飞握加入配置工作站时的清单（第1019项）。",
+          "sentence": "请把乳费握加入配置工作站时的清单（第1019项）。",
           "slice": "positive_known",
           "term": "Arch Linux",
-          "wrong": "乳飞握"
+          "wrong": "乳费握"
         },
         {
           "context": "实现功能和调试时",
@@ -3471,10 +3471,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-021",
-          "sentence": "实现功能和调试时，请检查魔若巴是否可用（第1021项）。",
+          "sentence": "实现功能和调试时，请检查默若巴是否可用（第1021项）。",
           "slice": "positive_known",
           "term": "Elixir",
-          "wrong": "魔若巴"
+          "wrong": "默若巴"
         },
         {
           "context": "启动本地服务时",
@@ -3746,10 +3746,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-046",
-          "sentence": "我在部署服务时时打开了魔里（第1046项）。",
+          "sentence": "我在部署服务时时打开了默里（第1046项）。",
           "slice": "positive_known",
           "term": "Kubernetes",
-          "wrong": "魔里"
+          "wrong": "默里"
         },
         {
           "context": "配置工作站时",
@@ -3801,10 +3801,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-051",
-          "sentence": "请把格末责加入开发页面时的清单（第1051项）。",
+          "sentence": "请把格魔泽加入开发页面时的清单（第1051项）。",
           "slice": "positive_known",
           "term": "React",
-          "wrong": "格末责"
+          "wrong": "格魔泽"
         },
         {
           "context": "开发页面时",
@@ -3834,10 +3834,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-054",
-          "sentence": "我在发布线上环境时时打开了力莫（第1054项）。",
+          "sentence": "我在发布线上环境时时打开了力魔（第1054项）。",
           "slice": "positive_known",
           "term": "Cloudflare",
-          "wrong": "力莫"
+          "wrong": "力魔"
         },
         {
           "context": "查看监控指标时",
@@ -3911,10 +3911,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-061",
-          "sentence": "配置工作站时，请检查巴乌暗是否可用（第1061项）。",
+          "sentence": "配置工作站时，请检查巴物安是否可用（第1061项）。",
           "slice": "positive_known",
           "term": "Linux",
-          "wrong": "巴乌暗"
+          "wrong": "巴物安"
         },
         {
           "context": "终端里执行脚本时",
@@ -3944,10 +3944,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-064",
-          "sentence": "关于乌歌，实现功能和调试时需要先测试（第1064项）。",
+          "sentence": "关于物格，实现功能和调试时需要先测试（第1064项）。",
           "slice": "positive_known",
           "term": "Erlang",
-          "wrong": "乌歌"
+          "wrong": "物格"
         },
         {
           "context": "启动本地服务时",
@@ -3955,10 +3955,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-065",
-          "sentence": "启动本地服务时，请检查读飞付是否可用（第1065项）。",
+          "sentence": "启动本地服务时，请检查读费付是否可用（第1065项）。",
           "slice": "positive_known",
           "term": "Deno",
-          "wrong": "读飞付"
+          "wrong": "读费付"
         },
         {
           "context": "开发页面时",
@@ -3977,10 +3977,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-067",
-          "sentence": "请把匹五则加入查询和备份数据时的清单（第1067项）。",
+          "sentence": "请把匹物责加入查询和备份数据时的清单（第1067项）。",
           "slice": "positive_known",
           "term": "MongoDB",
-          "wrong": "匹五则"
+          "wrong": "匹物责"
         },
         {
           "context": "发布线上环境时",
@@ -4164,10 +4164,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-084",
-          "sentence": "关于案阿，画界面原型时需要先测试（第1084项）。",
+          "sentence": "关于阿米，画界面原型时需要先测试（第1084项）。",
           "slice": "positive_known",
           "term": "Figma",
-          "wrong": "案阿"
+          "wrong": "阿米"
         },
         {
           "context": "训练模型时",
@@ -4417,10 +4417,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-107",
-          "sentence": "请把母飞热加入实现功能和调试时的清单（第1107项）。",
+          "sentence": "请把母费热加入实现功能和调试时的清单（第1107项）。",
           "slice": "positive_known",
           "term": "Haskell",
-          "wrong": "母飞热"
+          "wrong": "母费热"
         },
         {
           "context": "启动本地服务时",
@@ -4549,10 +4549,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-119",
-          "sentence": "请把乳飞握加入配置工作站时的清单（第1119项）。",
+          "sentence": "请把乳费握加入配置工作站时的清单（第1119项）。",
           "slice": "positive_known",
           "term": "Arch Linux",
-          "wrong": "乳飞握"
+          "wrong": "乳费握"
         },
         {
           "context": "实现功能和调试时",
@@ -4571,10 +4571,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-121",
-          "sentence": "实现功能和调试时，请检查魔若巴是否可用（第1121项）。",
+          "sentence": "实现功能和调试时，请检查默若巴是否可用（第1121项）。",
           "slice": "positive_known",
           "term": "Elixir",
-          "wrong": "魔若巴"
+          "wrong": "默若巴"
         },
         {
           "context": "启动本地服务时",
@@ -4846,10 +4846,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-146",
-          "sentence": "我在部署服务时时打开了魔里（第1146项）。",
+          "sentence": "我在部署服务时时打开了默里（第1146项）。",
           "slice": "positive_known",
           "term": "Kubernetes",
-          "wrong": "魔里"
+          "wrong": "默里"
         },
         {
           "context": "配置工作站时",
@@ -4969,10 +4969,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-007",
-          "sentence": "请把母飞惹加入实现功能和调试时的清单（第1007项）。",
+          "sentence": "请把母费惹加入实现功能和调试时的清单（第1007项）。",
           "slice": "positive_unseen",
           "term": "Haskell",
-          "wrong": "母飞惹"
+          "wrong": "母费惹"
         },
         {
           "context": "启动本地服务时",
@@ -5101,10 +5101,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-019",
-          "sentence": "请把乳费握加入配置工作站时的清单（第1019项）。",
+          "sentence": "请把乳飞握加入配置工作站时的清单（第1019项）。",
           "slice": "positive_unseen",
           "term": "Arch Linux",
-          "wrong": "乳费握"
+          "wrong": "乳飞握"
         },
         {
           "context": "实现功能和调试时",
@@ -5123,10 +5123,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-021",
-          "sentence": "实现功能和调试时，请检查默若巴是否可用（第1021项）。",
+          "sentence": "实现功能和调试时，请检查末若巴是否可用（第1021项）。",
           "slice": "positive_unseen",
           "term": "Elixir",
-          "wrong": "默若巴"
+          "wrong": "末若巴"
         },
         {
           "context": "启动本地服务时",
@@ -5453,10 +5453,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-051",
-          "sentence": "请把格魔责加入开发页面时的清单（第1051项）。",
+          "sentence": "请把格末泽加入开发页面时的清单（第1051项）。",
           "slice": "positive_unseen",
           "term": "React",
-          "wrong": "格魔责"
+          "wrong": "格末泽"
         },
         {
           "context": "开发页面时",
@@ -5497,10 +5497,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-055",
-          "sentence": "请把阿若魔加入查看监控指标时的清单（第1055项）。",
+          "sentence": "请把阿若默加入查看监控指标时的清单（第1055项）。",
           "slice": "positive_unseen",
           "term": "Datadog",
-          "wrong": "阿若魔"
+          "wrong": "阿若默"
         },
         {
           "context": "做游戏原型时",
@@ -5563,10 +5563,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-061",
-          "sentence": "配置工作站时，请检查巴无暗是否可用（第1061项）。",
+          "sentence": "配置工作站时，请检查巴乌安是否可用（第1061项）。",
           "slice": "positive_unseen",
           "term": "Linux",
-          "wrong": "巴无暗"
+          "wrong": "巴乌安"
         },
         {
           "context": "终端里执行脚本时",
@@ -5607,10 +5607,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-065",
-          "sentence": "启动本地服务时，请检查读飞夫是否可用（第1065项）。",
+          "sentence": "启动本地服务时，请检查读费夫是否可用（第1065项）。",
           "slice": "positive_unseen",
           "term": "Deno",
-          "wrong": "读飞夫"
+          "wrong": "读费夫"
         },
         {
           "context": "开发页面时",
@@ -5629,10 +5629,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-067",
-          "sentence": "请把批五则加入查询和备份数据时的清单（第1067项）。",
+          "sentence": "请把批物责加入查询和备份数据时的清单（第1067项）。",
           "slice": "positive_unseen",
           "term": "MongoDB",
-          "wrong": "批五则"
+          "wrong": "批物责"
         },
         {
           "context": "发布线上环境时",
@@ -6069,10 +6069,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-107",
-          "sentence": "请把母费热加入实现功能和调试时的清单（第1107项）。",
+          "sentence": "请把母飞热加入实现功能和调试时的清单（第1107项）。",
           "slice": "positive_unseen",
           "term": "Haskell",
-          "wrong": "母费热"
+          "wrong": "母飞热"
         },
         {
           "context": "启动本地服务时",
@@ -6201,10 +6201,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-119",
-          "sentence": "请把入飞握加入配置工作站时的清单（第1119项）。",
+          "sentence": "请把入费握加入配置工作站时的清单（第1119项）。",
           "slice": "positive_unseen",
           "term": "Arch Linux",
-          "wrong": "入飞握"
+          "wrong": "入费握"
         },
         {
           "context": "实现功能和调试时",
@@ -6223,10 +6223,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-121",
-          "sentence": "实现功能和调试时，请检查莫若巴是否可用（第1121项）。",
+          "sentence": "实现功能和调试时，请检查默若八是否可用（第1121项）。",
           "slice": "positive_unseen",
           "term": "Elixir",
-          "wrong": "莫若巴"
+          "wrong": "默若八"
         },
         {
           "context": "启动本地服务时",
@@ -6311,10 +6311,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-129",
-          "sentence": "写提示词和调用模型时，请检查他魔哀是否可用（第1129项）。",
+          "sentence": "写提示词和调用模型时，请检查他默哀是否可用（第1129项）。",
           "slice": "positive_unseen",
           "term": "Claude",
-          "wrong": "他魔哀"
+          "wrong": "他默哀"
         },
         {
           "context": "写代码和改配置时",
@@ -6580,24 +6580,24 @@
           "wrong": "如密妹"
         },
         {
-          "expected": "运行工具 --魔里=on 检查状态（TEST-4）",
+          "expected": "运行工具 --默里=on 检查状态（TEST-4）",
           "expected_action": "abstain",
           "id": "TEST-protection-004",
           "protection_kind": "parameter",
-          "sentence": "运行工具 --魔里=on 检查状态（TEST-4）",
+          "sentence": "运行工具 --默里=on 检查状态（TEST-4）",
           "slice": "protection",
           "term": "Kubernetes",
-          "wrong": "魔里"
+          "wrong": "默里"
         },
         {
-          "expected": "token=巴乌暗 仅作示例占位（TEST-5）",
+          "expected": "token=巴物安 仅作示例占位（TEST-5）",
           "expected_action": "abstain",
           "id": "TEST-protection-005",
           "protection_kind": "secret",
-          "sentence": "token=巴乌暗 仅作示例占位（TEST-5）",
+          "sentence": "token=巴物安 仅作示例占位（TEST-5）",
           "slice": "protection",
           "term": "Linux",
-          "wrong": "巴乌暗"
+          "wrong": "巴物安"
         },
         {
           "expected": "```\n乌笔\n```（TEST-6）",
@@ -6630,14 +6630,14 @@
           "wrong": "每铺"
         },
         {
-          "expected": "在终端输入 $ cat 魔若巴 启动（TEST-9）",
+          "expected": "在终端输入 $ cat 默若巴 启动（TEST-9）",
           "expected_action": "abstain",
           "id": "TEST-protection-009",
           "protection_kind": "command",
-          "sentence": "在终端输入 $ cat 魔若巴 启动（TEST-9）",
+          "sentence": "在终端输入 $ cat 默若巴 启动（TEST-9）",
           "slice": "protection",
           "term": "Elixir",
-          "wrong": "魔若巴"
+          "wrong": "默若巴"
         },
         {
           "expected": "运行工具 --拿末=on 检查状态（TEST-10）",
@@ -6650,14 +6650,14 @@
           "wrong": "拿末"
         },
         {
-          "expected": "token=格末责 仅作示例占位（TEST-11）",
+          "expected": "token=格魔泽 仅作示例占位（TEST-11）",
           "expected_action": "abstain",
           "id": "TEST-protection-011",
           "protection_kind": "secret",
-          "sentence": "token=格末责 仅作示例占位（TEST-11）",
+          "sentence": "token=格魔泽 仅作示例占位（TEST-11）",
           "slice": "protection",
           "term": "React",
-          "wrong": "格末责"
+          "wrong": "格魔泽"
         },
         {
           "expected": "```\n约福\n```（TEST-12）",
@@ -6780,24 +6780,24 @@
           "wrong": "如密妹"
         },
         {
-          "expected": "```\n魔里\n```（TEST-24）",
+          "expected": "```\n默里\n```（TEST-24）",
           "expected_action": "abstain",
           "id": "TEST-protection-024",
           "protection_kind": "code",
-          "sentence": "```\n魔里\n```（TEST-24）",
+          "sentence": "```\n默里\n```（TEST-24）",
           "slice": "protection",
           "term": "Kubernetes",
-          "wrong": "魔里"
+          "wrong": "默里"
         },
         {
-          "expected": "cat /tmp/巴乌暗配置说明（TEST-25）",
+          "expected": "cat /tmp/巴物安配置说明（TEST-25）",
           "expected_action": "abstain",
           "id": "TEST-protection-025",
           "protection_kind": "path",
-          "sentence": "cat /tmp/巴乌暗配置说明（TEST-25）",
+          "sentence": "cat /tmp/巴物安配置说明（TEST-25）",
           "slice": "protection",
           "term": "Linux",
-          "wrong": "巴乌暗"
+          "wrong": "巴物安"
         },
         {
           "expected": "访问 https://example.invalid/乌笔 查看文档（TEST-26）",
@@ -6830,14 +6830,14 @@
           "wrong": "每铺"
         },
         {
-          "expected": "token=魔若巴 仅作示例占位（TEST-29）",
+          "expected": "token=默若巴 仅作示例占位（TEST-29）",
           "expected_action": "abstain",
           "id": "TEST-protection-029",
           "protection_kind": "secret",
-          "sentence": "token=魔若巴 仅作示例占位（TEST-29）",
+          "sentence": "token=默若巴 仅作示例占位（TEST-29）",
           "slice": "protection",
           "term": "Elixir",
-          "wrong": "魔若巴"
+          "wrong": "默若巴"
         },
         {
           "expected": "```\n拿末\n```（TEST-30）",
@@ -6850,14 +6850,14 @@
           "wrong": "拿末"
         },
         {
-          "expected": "cat /tmp/格末责配置说明（TEST-31）",
+          "expected": "cat /tmp/格魔泽配置说明（TEST-31）",
           "expected_action": "abstain",
           "id": "TEST-protection-031",
           "protection_kind": "path",
-          "sentence": "cat /tmp/格末责配置说明（TEST-31）",
+          "sentence": "cat /tmp/格魔泽配置说明（TEST-31）",
           "slice": "protection",
           "term": "React",
-          "wrong": "格末责"
+          "wrong": "格魔泽"
         },
         {
           "expected": "访问 https://example.invalid/约福 查看文档（TEST-32）",
@@ -6970,24 +6970,24 @@
           "wrong": "如密妹"
         },
         {
-          "expected": "访问 https://example.invalid/魔里 查看文档（TEST-43）",
+          "expected": "访问 https://example.invalid/默里 查看文档（TEST-43）",
           "expected_action": "abstain",
           "id": "TEST-protection-043",
           "protection_kind": "url",
-          "sentence": "访问 https://example.invalid/魔里 查看文档（TEST-43）",
+          "sentence": "访问 https://example.invalid/默里 查看文档（TEST-43）",
           "slice": "protection",
           "term": "Kubernetes",
-          "wrong": "魔里"
+          "wrong": "默里"
         },
         {
-          "expected": "在终端输入 $ cat 巴乌暗 启动（TEST-44）",
+          "expected": "在终端输入 $ cat 巴物安 启动（TEST-44）",
           "expected_action": "abstain",
           "id": "TEST-protection-044",
           "protection_kind": "command",
-          "sentence": "在终端输入 $ cat 巴乌暗 启动（TEST-44）",
+          "sentence": "在终端输入 $ cat 巴物安 启动（TEST-44）",
           "slice": "protection",
           "term": "Linux",
-          "wrong": "巴乌暗"
+          "wrong": "巴物安"
         },
         {
           "expected": "运行工具 --乌笔=on 检查状态（TEST-45）",
@@ -7010,24 +7010,24 @@
           "wrong": "德约福"
         },
         {
-          "expected": "cat /tmp/魔若巴配置说明（TEST-47）",
+          "expected": "cat /tmp/默若巴配置说明（TEST-47）",
           "expected_action": "abstain",
           "id": "TEST-protection-047",
           "protection_kind": "path",
-          "sentence": "cat /tmp/魔若巴配置说明（TEST-47）",
+          "sentence": "cat /tmp/默若巴配置说明（TEST-47）",
           "slice": "protection",
           "term": "Elixir",
-          "wrong": "魔若巴"
+          "wrong": "默若巴"
         },
         {
-          "expected": "在终端输入 $ cat 格末责 启动（TEST-48）",
+          "expected": "在终端输入 $ cat 格魔泽 启动（TEST-48）",
           "expected_action": "abstain",
           "id": "TEST-protection-048",
           "protection_kind": "command",
-          "sentence": "在终端输入 $ cat 格末责 启动（TEST-48）",
+          "sentence": "在终端输入 $ cat 格魔泽 启动（TEST-48）",
           "slice": "protection",
           "term": "React",
-          "wrong": "格末责"
+          "wrong": "格魔泽"
         },
         {
           "expected": "cat /tmp/妹帕米配置说明（TEST-49）",
@@ -7062,12 +7062,12 @@
             "模型",
             "提示词"
           ],
-          "expected": "今天VAL第1次看到Cloud这个写法，暂时无法判断含义。",
+          "expected": "今天VAL第1次看到claude这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "VAL-ambiguity-001",
-          "sentence": "今天VAL第1次看到Cloud这个写法，暂时无法判断含义。",
+          "sentence": "今天VAL第1次看到claude这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Cloud"
+          "wrong": "claude"
         },
         {
           "ambiguous_pair": [
@@ -7158,12 +7158,12 @@
             "运行时",
             "npm"
           ],
-          "expected": "今天VAL第7次看到Node这个写法，暂时无法判断含义。",
+          "expected": "今天VAL第7次看到node.js这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "VAL-ambiguity-007",
-          "sentence": "今天VAL第7次看到Node这个写法，暂时无法判断含义。",
+          "sentence": "今天VAL第7次看到node.js这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Node"
+          "wrong": "node.js"
         },
         {
           "ambiguous_pair": [
@@ -7222,12 +7222,12 @@
             "模型",
             "提示词"
           ],
-          "expected": "今天VAL第11次看到Cloud这个写法，暂时无法判断含义。",
+          "expected": "今天VAL第11次看到claude这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "VAL-ambiguity-011",
-          "sentence": "今天VAL第11次看到Cloud这个写法，暂时无法判断含义。",
+          "sentence": "今天VAL第11次看到claude这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Cloud"
+          "wrong": "claude"
         },
         {
           "ambiguous_pair": [
@@ -7318,12 +7318,12 @@
             "运行时",
             "npm"
           ],
-          "expected": "今天VAL第17次看到Node这个写法，暂时无法判断含义。",
+          "expected": "今天VAL第17次看到node.js这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "VAL-ambiguity-017",
-          "sentence": "今天VAL第17次看到Node这个写法，暂时无法判断含义。",
+          "sentence": "今天VAL第17次看到node.js这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Node"
+          "wrong": "node.js"
         },
         {
           "ambiguous_pair": [
@@ -7382,12 +7382,12 @@
             "模型",
             "提示词"
           ],
-          "expected": "今天VAL第21次看到Cloud这个写法，暂时无法判断含义。",
+          "expected": "今天VAL第21次看到claude这个写法，暂时无法判断含义。",
           "expected_action": "abstain",
           "id": "VAL-ambiguity-021",
-          "sentence": "今天VAL第21次看到Cloud这个写法，暂时无法判断含义。",
+          "sentence": "今天VAL第21次看到claude这个写法，暂时无法判断含义。",
           "slice": "ambiguity",
-          "wrong": "Cloud"
+          "wrong": "claude"
         },
         {
           "ambiguous_pair": [
@@ -7480,13 +7480,13 @@
             "运行时",
             "npm"
           ],
-          "expected": "我在VAL第27次讨论运行时时看到Node这个写法。",
+          "expected": "我在VAL第27次讨论运行时时看到node.js这个写法。",
           "expected_action": "suggest",
           "expected_target": "Node.js",
           "id": "VAL-ambiguity-027",
-          "sentence": "我在VAL第27次讨论运行时时看到Node这个写法。",
+          "sentence": "我在VAL第27次讨论运行时时看到node.js这个写法。",
           "slice": "ambiguity",
-          "wrong": "Node"
+          "wrong": "node.js"
         },
         {
           "ambiguous_pair": [
@@ -7548,13 +7548,13 @@
             "模型",
             "提示词"
           ],
-          "expected": "我在VAL第31次讨论提示词时看到Cloud这个写法。",
+          "expected": "我在VAL第31次讨论模型时看到claude这个写法。",
           "expected_action": "suggest",
-          "expected_target": "Google Cloud",
+          "expected_target": "Claude",
           "id": "VAL-ambiguity-031",
-          "sentence": "我在VAL第31次讨论提示词时看到Cloud这个写法。",
+          "sentence": "我在VAL第31次讨论模型时看到claude这个写法。",
           "slice": "ambiguity",
-          "wrong": "Cloud"
+          "wrong": "claude"
         },
         {
           "ambiguous_pair": [
@@ -7565,11 +7565,11 @@
             "语言",
             "并发"
           ],
-          "expected": "我在VAL第32次讨论并发时看到go这个写法。",
+          "expected": "我在VAL第32次讨论语言时看到go这个写法。",
           "expected_action": "suggest",
-          "expected_target": "Google Cloud",
+          "expected_target": "Go",
           "id": "VAL-ambiguity-032",
-          "sentence": "我在VAL第32次讨论并发时看到go这个写法。",
+          "sentence": "我在VAL第32次讨论语言时看到go这个写法。",
           "slice": "ambiguity",
           "wrong": "go"
         },
@@ -7582,11 +7582,11 @@
             "语言",
             "Cargo"
           ],
-          "expected": "我在VAL第33次讨论Cargo时看到rust这个写法。",
+          "expected": "我在VAL第33次讨论语言时看到rust这个写法。",
           "expected_action": "suggest",
-          "expected_target": "React",
+          "expected_target": "Rust",
           "id": "VAL-ambiguity-033",
-          "sentence": "我在VAL第33次讨论Cargo时看到rust这个写法。",
+          "sentence": "我在VAL第33次讨论语言时看到rust这个写法。",
           "slice": "ambiguity",
           "wrong": "rust"
         },
@@ -7599,11 +7599,11 @@
             "前端",
             "组件"
           ],
-          "expected": "我在VAL第34次讨论组件时看到vue这个写法。",
+          "expected": "我在VAL第34次讨论前端时看到vue这个写法。",
           "expected_action": "suggest",
-          "expected_target": "View",
+          "expected_target": "Vue",
           "id": "VAL-ambiguity-034",
-          "sentence": "我在VAL第34次讨论组件时看到vue这个写法。",
+          "sentence": "我在VAL第34次讨论前端时看到vue这个写法。",
           "slice": "ambiguity",
           "wrong": "vue"
         },
@@ -7616,11 +7616,11 @@
             "虚拟机",
             "字节码"
           ],
-          "expected": "我在VAL第35次讨论字节码时看到java这个写法。",
+          "expected": "我在VAL第35次讨论虚拟机时看到java这个写法。",
           "expected_action": "suggest",
-          "expected_target": "JavaScript",
+          "expected_target": "Java",
           "id": "VAL-ambiguity-035",
-          "sentence": "我在VAL第35次讨论字节码时看到java这个写法。",
+          "sentence": "我在VAL第35次讨论虚拟机时看到java这个写法。",
           "slice": "ambiguity",
           "wrong": "java"
         },
@@ -7633,11 +7633,11 @@
             "脚本",
             "解释器"
           ],
-          "expected": "我在VAL第36次讨论解释器时看到python这个写法。",
+          "expected": "我在VAL第36次讨论脚本时看到python这个写法。",
           "expected_action": "suggest",
-          "expected_target": "PyTorch",
+          "expected_target": "Python",
           "id": "VAL-ambiguity-036",
-          "sentence": "我在VAL第36次讨论解释器时看到python这个写法。",
+          "sentence": "我在VAL第36次讨论脚本时看到python这个写法。",
           "slice": "ambiguity",
           "wrong": "python"
         },
@@ -7650,13 +7650,13 @@
             "运行时",
             "npm"
           ],
-          "expected": "我在VAL第37次讨论npm时看到Node这个写法。",
+          "expected": "我在VAL第37次讨论运行时时看到node.js这个写法。",
           "expected_action": "suggest",
-          "expected_target": "Deno",
+          "expected_target": "Node.js",
           "id": "VAL-ambiguity-037",
-          "sentence": "我在VAL第37次讨论npm时看到Node这个写法。",
+          "sentence": "我在VAL第37次讨论运行时时看到node.js这个写法。",
           "slice": "ambiguity",
-          "wrong": "Node"
+          "wrong": "node.js"
         },
         {
           "ambiguous_pair": [
@@ -7667,11 +7667,11 @@
             "容器",
             "镜像"
           ],
-          "expected": "我在VAL第38次讨论镜像时看到docker这个写法。",
+          "expected": "我在VAL第38次讨论容器时看到docker这个写法。",
           "expected_action": "suggest",
-          "expected_target": "DuckDB",
+          "expected_target": "Docker",
           "id": "VAL-ambiguity-038",
-          "sentence": "我在VAL第38次讨论镜像时看到docker这个写法。",
+          "sentence": "我在VAL第38次讨论容器时看到docker这个写法。",
           "slice": "ambiguity",
           "wrong": "docker"
         },
@@ -7684,11 +7684,11 @@
             "苹果",
             "移动端"
           ],
-          "expected": "我在VAL第39次讨论移动端时看到swift这个写法。",
+          "expected": "我在VAL第39次讨论苹果时看到swift这个写法。",
           "expected_action": "suggest",
-          "expected_target": "Svelte",
+          "expected_target": "Swift",
           "id": "VAL-ambiguity-039",
-          "sentence": "我在VAL第39次讨论移动端时看到swift这个写法。",
+          "sentence": "我在VAL第39次讨论苹果时看到swift这个写法。",
           "slice": "ambiguity",
           "wrong": "swift"
         },
@@ -7701,11 +7701,11 @@
             "提交",
             "仓库"
           ],
-          "expected": "我在VAL第40次讨论仓库时看到git这个写法。",
+          "expected": "我在VAL第40次讨论提交时看到git这个写法。",
           "expected_action": "suggest",
-          "expected_target": "GitHub",
+          "expected_target": "Git",
           "id": "VAL-ambiguity-040",
-          "sentence": "我在VAL第40次讨论仓库时看到git这个写法。",
+          "sentence": "我在VAL第40次讨论提交时看到git这个写法。",
           "slice": "ambiguity",
           "wrong": "git"
         }
@@ -8690,10 +8690,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-002",
-          "sentence": "我在整理项目记录时时打开了无独（第2项）。",
+          "sentence": "我在整理项目记录时时打开了物杜（第2项）。",
           "slice": "positive_known",
           "term": "Notion",
-          "wrong": "无独"
+          "wrong": "物杜"
         },
         {
           "context": "提交和合并代码时",
@@ -8712,10 +8712,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-004",
-          "sentence": "关于独阿，配置工作站时需要先测试（第4项）。",
+          "sentence": "关于尤萨，配置工作站时需要先测试（第4项）。",
           "slice": "positive_known",
           "term": "Linux",
-          "wrong": "独阿"
+          "wrong": "尤萨"
         },
         {
           "context": "终端里执行脚本时",
@@ -8723,10 +8723,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-005",
-          "sentence": "终端里执行脚本时，请检查则目飞是否可用（第5项）。",
+          "sentence": "终端里执行脚本时，请检查则目费是否可用（第5项）。",
           "slice": "positive_known",
           "term": "Bash",
-          "wrong": "则目飞"
+          "wrong": "则目费"
         },
         {
           "context": "实现功能和调试时",
@@ -8767,10 +8767,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-009",
-          "sentence": "开发页面时，请检查非美非是否可用（第9项）。",
+          "sentence": "开发页面时，请检查飞美飞是否可用（第9项）。",
           "slice": "positive_known",
           "term": "Vite",
-          "wrong": "非美非"
+          "wrong": "飞美飞"
         },
         {
           "context": "查询和备份数据时",
@@ -8778,10 +8778,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-010",
-          "sentence": "我在查询和备份数据时时打开了铺则（第10项）。",
+          "sentence": "我在查询和备份数据时时打开了他妹（第10项）。",
           "slice": "positive_known",
           "term": "MongoDB",
-          "wrong": "铺则"
+          "wrong": "他妹"
         },
         {
           "context": "发布线上环境时",
@@ -8943,10 +8943,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-025",
-          "sentence": "查询和备份数据时，请检查博日物是否可用（第25项）。",
+          "sentence": "查询和备份数据时，请检查博日五是否可用（第25项）。",
           "slice": "positive_known",
           "term": "DuckDB",
-          "wrong": "博日物"
+          "wrong": "博日五"
         },
         {
           "context": "配置反向代理时",
@@ -8965,10 +8965,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-027",
-          "sentence": "请把尼目费加入画界面原型时的清单（第27项）。",
+          "sentence": "请把尼目飞加入画界面原型时的清单（第27项）。",
           "slice": "positive_known",
           "term": "Figma",
-          "wrong": "尼目费"
+          "wrong": "尼目飞"
         },
         {
           "context": "训练模型时",
@@ -8987,10 +8987,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-029",
-          "sentence": "写提示词和调用模型时，请检查苏飞特是否可用（第29项）。",
+          "sentence": "写提示词和调用模型时，请检查苏费特是否可用（第29项）。",
           "slice": "positive_known",
           "term": "Anthropic",
-          "wrong": "苏飞特"
+          "wrong": "苏费特"
         },
         {
           "context": "写代码和改配置时",
@@ -9141,10 +9141,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-043",
-          "sentence": "请把图莫尤加入写提示词和调用模型时的清单（第43项）。",
+          "sentence": "请把图末尤加入写提示词和调用模型时的清单（第43项）。",
           "slice": "positive_known",
           "term": "ChatGPT",
-          "wrong": "图莫尤"
+          "wrong": "图末尤"
         },
         {
           "context": "写代码和改配置时",
@@ -9284,10 +9284,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-056",
-          "sentence": "关于飞牙，做游戏原型时需要先测试（第56项）。",
+          "sentence": "关于费牙，做游戏原型时需要先测试（第56项）。",
           "slice": "positive_known",
           "term": "Unreal Engine",
-          "wrong": "飞牙"
+          "wrong": "费牙"
         },
         {
           "context": "训练模型时",
@@ -9385,10 +9385,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-005",
-          "sentence": "终端里执行脚本时，请检查则母飞是否可用（第5项）。",
+          "sentence": "终端里执行脚本时，请检查则母费是否可用（第5项）。",
           "slice": "positive_unseen",
           "term": "Bash",
-          "wrong": "则母飞"
+          "wrong": "则母费"
         },
         {
           "context": "实现功能和调试时",
@@ -9429,10 +9429,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-009",
-          "sentence": "开发页面时，请检查费美非是否可用（第9项）。",
+          "sentence": "开发页面时，请检查费美飞是否可用（第9项）。",
           "slice": "positive_unseen",
           "term": "Vite",
-          "wrong": "费美非"
+          "wrong": "费美飞"
         },
         {
           "context": "查询和备份数据时",
@@ -9605,10 +9605,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-025",
-          "sentence": "查询和备份数据时，请检查播日物是否可用（第25项）。",
+          "sentence": "查询和备份数据时，请检查播日五是否可用（第25项）。",
           "slice": "positive_unseen",
           "term": "DuckDB",
-          "wrong": "播日物"
+          "wrong": "播日五"
         },
         {
           "context": "配置反向代理时",
@@ -9627,10 +9627,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-027",
-          "sentence": "请把尼目非加入画界面原型时的清单（第27项）。",
+          "sentence": "请把尼目费加入画界面原型时的清单（第27项）。",
           "slice": "positive_unseen",
           "term": "Figma",
-          "wrong": "尼目非"
+          "wrong": "尼目费"
         },
         {
           "context": "训练模型时",
@@ -9649,10 +9649,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-029",
-          "sentence": "写提示词和调用模型时，请检查素飞特是否可用（第29项）。",
+          "sentence": "写提示词和调用模型时，请检查素费特是否可用（第29项）。",
           "slice": "positive_unseen",
           "term": "Anthropic",
-          "wrong": "素飞特"
+          "wrong": "素费特"
         },
         {
           "context": "写代码和改配置时",
@@ -9803,10 +9803,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-043",
-          "sentence": "请把图莫约加入写提示词和调用模型时的清单（第43项）。",
+          "sentence": "请把图末约加入写提示词和调用模型时的清单（第43项）。",
           "slice": "positive_unseen",
           "term": "ChatGPT",
-          "wrong": "图莫约"
+          "wrong": "图末约"
         },
         {
           "context": "写代码和改配置时",
@@ -10108,14 +10108,14 @@
           "wrong": "四弱苏"
         },
         {
-          "expected": "```\n物把\n```（VAL-12）",
+          "expected": "```\n五把\n```（VAL-12）",
           "expected_action": "abstain",
           "id": "VAL-protection-012",
           "protection_kind": "code",
-          "sentence": "```\n物把\n```（VAL-12）",
+          "sentence": "```\n五把\n```（VAL-12）",
           "slice": "protection",
           "term": "Next.js",
-          "wrong": "物把"
+          "wrong": "五把"
         },
         {
           "expected": "cat /tmp/付罚惹配置说明（VAL-13）",
@@ -10168,14 +10168,14 @@
           "wrong": "部澳德"
         },
         {
-          "expected": "```\n飞牙\n```（VAL-18）",
+          "expected": "```\n费牙\n```（VAL-18）",
           "expected_action": "abstain",
           "id": "VAL-protection-018",
           "protection_kind": "code",
-          "sentence": "```\n飞牙\n```（VAL-18）",
+          "sentence": "```\n费牙\n```（VAL-18）",
           "slice": "protection",
           "term": "Unreal Engine",
-          "wrong": "飞牙"
+          "wrong": "费牙"
         },
         {
           "expected": "cat /tmp/那铺机配置说明（VAL-19）",

@@ -24,8 +24,8 @@
   },
   "description": "Deterministic synthetic mock dataset; no real speech or personal data.",
   "files": {
-    "splits.json": "33044e96a2f881ecb29a778133d2e537fb25a2eef2eaa37dc54a73ad4c67f4aa",
-    "terms.json": "905e01a902af3132d2a60945c33db16f9c027d61346912478c7a79411dfec2a6"
+    "splits.json": "4d280fb757ec7a18bef1d49d575442719fb72b1d680407c30eef903a467af4bd",
+    "terms.json": "44e71b9a6ae2fe61c170ef86a33f8ff19440dfde62af2cf717e9e5c3471b17e2"
   },
   "generator": "scripts/generate_mock.py",
   "notes": "Validation (300) is for tuning only. Test (700) is held out and must not be used for tuning.",

@@ -4,6 +4,7 @@
 
 ## Repository Rules
 
+- **Keep CLI and skills in sync.** Whenever CLI commands, flags, defaults, JSON fields, errors, exit codes, protocol/schema versions, or policy behavior change, check both `.agents/skills/s2t-memory-setup/` and `.agents/skills/s2t-memory-analyze/`. Update affected `SKILL.md`, `references/`, and `evals/cases.json` in the same change, including examples in CLI help and `s2t-memory setup` where applicable. Verify affected skill workflows against the updated binary with synthetic data in isolated temporary directories. Preserve read-only analysis and existing confirmation requirements for sensitive actions. If no skill changes are needed, record why in the verification summary.
 - **Never create a new Git branch without explicit user permission.** Work on the current branch unless the user authorizes a branch creation.
 - Never add real speech transcripts, audio, tokens, session IDs, or private text to fixtures. Use synthetic data only (`testdata/README.md`).
 - Preserve protocol v1 compatibility, UTF-8 byte-range semantics, lossless diff reconstruction, storage transactionality, and privacy guarantees. See the sections below before changing behavior.

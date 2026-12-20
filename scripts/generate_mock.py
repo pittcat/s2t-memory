@@ -128,6 +128,15 @@ def dump_json(data: object) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
 
 
+
+FORBIDDEN_ALIAS_CHARS = set("不没别勿未非无莫")
+
+
+def safe_group_chars(chars: list[str]) -> list[str]:
+    safe = [c for c in chars if c not in FORBIDDEN_ALIAS_CHARS]
+    return safe if safe else list(chars)
+
+
 def make_aliases(rng: random.Random, term: str, count: int = 2) -> list[str]:
     aliases: list[str] = []
     # Use a stable term-derived seed so terms.json itself is deterministic even
@@ -138,7 +147,7 @@ def make_aliases(rng: random.Random, term: str, count: int = 2) -> list[str]:
         for attempt in range(200):
             length = lengths[(idx + attempt) % len(lengths)]
             picks = [local.choice(SYLLABLE_GROUPS) for _ in range(length)]
-            alias = "".join(local.choice(chars) for _, chars in picks)
+            alias = "".join(local.choice(safe_group_chars(chars)) for _, chars in picks)
             if alias not in aliases and len(alias) >= 2:
                 aliases.append(alias)
                 break
@@ -156,7 +165,7 @@ def homophone_variant(local: random.Random, alias: str) -> str:
         groups = [g for g in SYLLABLE_GROUPS if original in g[1]]
         if not groups:
             continue
-        alternatives = [c for c in groups[0][1] if c != original]
+        alternatives = [c for c in safe_group_chars(groups[0][1]) if c != original]
         if alternatives:
             chars[pos] = local.choice(alternatives)
             variant = "".join(chars)
@@ -358,16 +367,16 @@ def build_splits(terms_doc: dict) -> dict:
             }))
         # Ambiguity: 10 pairs x (neutral/context) counts.
         ambiguous_pairs = [
-            ("Claude", "Google Cloud", "Cloud", "模型", "提示词"),
-            ("Go", "Google Cloud", "Go", "语言", "并发"),
-            ("Rust", "React", "Rust", "语言", "Cargo"),
-            ("Vue", "View", "Vue", "前端", "组件"),
-            ("Java", "JavaScript", "Java", "虚拟机", "字节码"),
-            ("Python", "PyTorch", "Python", "脚本", "解释器"),
-            ("Node.js", "Deno", "Node", "运行时", "npm"),
-            ("Docker", "DuckDB", "Docker", "容器", "镜像"),
-            ("Swift", "Svelte", "Swift", "苹果", "移动端"),
-            ("Git", "GitHub", "Git", "提交", "仓库"),
+            ("Claude", "Google Cloud", "claude", "模型", "提示词"),
+            ("Go", "Google Cloud", "go", "语言", "并发"),
+            ("Rust", "React", "rust", "语言", "Cargo"),
+            ("Vue", "View", "vue", "前端", "组件"),
+            ("Java", "JavaScript", "java", "虚拟机", "字节码"),
+            ("Python", "PyTorch", "python", "脚本", "解释器"),
+            ("Node.js", "Deno", "node.js", "运行时", "npm"),
+            ("Docker", "DuckDB", "docker", "容器", "镜像"),
+            ("Swift", "Svelte", "swift", "苹果", "移动端"),
+            ("Git", "GitHub", "git", "提交", "仓库"),
         ]
         amb_n = counts["ambiguity"]
         neutral_total = amb_n * 3 // 5
@@ -375,18 +384,18 @@ def build_splits(terms_doc: dict) -> dict:
         for i in range(amb_n):
             left, right, wrong, kw1, kw2 = ambiguous_pairs[i % len(ambiguous_pairs)]
             is_context = i >= neutral_total
-            target = left if (i // len(ambiguous_pairs)) % 2 == 0 else right
+            # Context always disambiguates toward the left term; the right term
+            # is the contrast label in the pair, not an alternate target row.
+            target = left
             if is_context:
-                kw = kw1 if target == left else kw2
-                sentence = f"我在{prefix}第{i + 1}次讨论{kw}时看到{wrong}这个写法。"
+                sentence = f"我在{prefix}第{i + 1}次讨论{kw1}时看到{wrong}这个写法。"
                 expected_action = "suggest"
                 expected_target = target
             else:
                 sentence = f"今天{prefix}第{i + 1}次看到{wrong}这个写法，暂时无法判断含义。"
                 expected_action = "abstain"
                 expected_target = None
-            # Ensure ambiguity wrong form is not accidentally a lexicon alias/term
-            # unless it is deliberately an ordinary-looking string not in lexicon.
+            # Unseen/ambiguity forms must stay outside the lexicon side.
             if wrong in lexicon_forms:
                 wrong = wrong.lower() if wrong.lower() not in lexicon_forms else f"x{wrong}"
                 sentence = sentence.replace(ambiguous_pairs[i % len(ambiguous_pairs)][2], wrong)

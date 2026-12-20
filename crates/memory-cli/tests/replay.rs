@@ -55,8 +55,12 @@ fn mock_generator_is_deterministic_and_leakage_checked() {
     for name in ["terms.json", "splits.json", "manifest.json"] {
         let left = std::fs::read(a.join(name)).unwrap();
         let right = std::fs::read(b.join(name)).unwrap();
-        assert_eq!(left, right, "{name} must be byte-identical for a fixed seed");
-        let repo = std::fs::read(workspace_root().join("testdata/learning/mock").join(name)).unwrap();
+        assert_eq!(
+            left, right,
+            "{name} must be byte-identical for a fixed seed"
+        );
+        let repo =
+            std::fs::read(workspace_root().join("testdata/learning/mock").join(name)).unwrap();
         assert_eq!(left, repo, "committed {name} must match generator output");
     }
     let manifest: serde_json::Value =
@@ -82,7 +86,10 @@ fn mock_generator_is_deterministic_and_leakage_checked() {
             forms.insert(alias.as_str().unwrap().to_string());
         }
     }
-    for item in splits["splits"]["test"]["positive_unseen"].as_array().unwrap() {
+    for item in splits["splits"]["test"]["positive_unseen"]
+        .as_array()
+        .unwrap()
+    {
         assert!(
             !forms.contains(item["wrong"].as_str().unwrap()),
             "unseen form leaked into lexicon: {}",
@@ -109,7 +116,14 @@ fn replay_stops_on_missing_dataset_and_reports_deterministically() {
     let first = run_replay(
         &dataset,
         &out_a,
-        &["--suite", "validation", "--limit", "1", "--lexicon-limit", "2"],
+        &[
+            "--suite",
+            "validation",
+            "--limit",
+            "1",
+            "--lexicon-limit",
+            "2",
+        ],
     );
     assert!(
         first.status.success(),
@@ -119,7 +133,14 @@ fn replay_stops_on_missing_dataset_and_reports_deterministically() {
     let second = run_replay(
         &dataset,
         &out_b,
-        &["--suite", "validation", "--limit", "1", "--lexicon-limit", "2"],
+        &[
+            "--suite",
+            "validation",
+            "--limit",
+            "1",
+            "--lexicon-limit",
+            "2",
+        ],
     );
     assert!(
         second.status.success(),

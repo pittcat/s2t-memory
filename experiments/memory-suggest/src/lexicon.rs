@@ -57,6 +57,16 @@ fn builtin_context(term: &str) -> Vec<String> {
         "python" => &["解释器", "脚本", "pip"],
         "cursor" => &["编辑器", "补全"],
         "docker" => &["容器", "镜像"],
+        "vue" => &["前端", "组件"],
+        "java" => &["虚拟机", "字节码", "jvm"],
+        "javascript" => &["前端", "脚本", "node", "浏览器"],
+        "node.js" | "node" => &["运行时", "npm", "脚本"],
+        "deno" => &["运行时", "typescript"],
+        "swift" => &["苹果", "移动端", "ios", "macos"],
+        "svelte" => &["前端", "组件"],
+        "git" => &["提交", "仓库", "分支", "commit"],
+        "github" => &["提交", "仓库", "pr", "issue"],
+        "pytorch" => &["脚本", "解释器", "训练", "模型"],
         _ => &[],
     };
     words.iter().map(|word| word.to_string()).collect()
