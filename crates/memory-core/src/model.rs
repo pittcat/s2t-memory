@@ -290,3 +290,18 @@ impl CoreError {
         }
     }
 }
+
+/// Byte ranges and protection state for one decision in a detailed analysis.
+/// `ranges[i]` corresponds to `decisions[i]`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DecisionRange {
+    pub before: ByteRange,
+    pub after: ByteRange,
+    pub protected: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DetailedAnalysis {
+    pub analysis: Analysis,
+    pub ranges: Vec<DecisionRange>,
+}

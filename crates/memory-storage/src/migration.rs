@@ -3,9 +3,12 @@ use rusqlite::Connection;
 use crate::db::map_sqlite_error;
 use crate::error::StorageError;
 
-pub const CURRENT_SCHEMA_VERSION: i64 = 1;
+pub const CURRENT_SCHEMA_VERSION: i64 = 2;
 
-const MIGRATIONS: &[(i64, &str)] = &[(1, include_str!("../migrations/0001_init.sql"))];
+const MIGRATIONS: &[(i64, &str)] = &[
+    (1, include_str!("../migrations/0001_init.sql")),
+    (2, include_str!("../migrations/0002_learning.sql")),
+];
 
 /// Apply each pending migration inside its own transaction. On failure the
 /// failing migration is rolled back and the original schema version remains.

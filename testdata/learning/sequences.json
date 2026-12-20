@@ -1,0 +1,596 @@
+{
+  "version": 1,
+  "description": "Synthetic adaptive-learning sequences. All utterance IDs, times, and texts are fictional and contain no real speech data.",
+  "sequences": [
+    {
+      "name": "ae1_one_vote_two_occurrences",
+      "policy_mode": "shadow",
+      "manual_rules": [
+        {
+          "source": "Kmax",
+          "target": "Cmux",
+          "state": "active"
+        }
+      ],
+      "events": [
+        {
+          "label": "first-utterance",
+          "event_id": "ae1-e1",
+          "utterance_id": "ae1-u1",
+          "created_at": "2026-12-20T02:00:00Z",
+          "received_at": "2026-12-20T02:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用Cmax和Cmax打开",
+              "after": "用Cmux和Cmux打开",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [
+            {
+              "source": "Cmax",
+              "target": "Cmux",
+              "category": "latin_near",
+              "votes": 1,
+              "occurrences": 2,
+              "days": 1
+            }
+          ],
+          "rules": [],
+          "predictions": {
+            "fixed-1": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "fixed-2": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "fixed-3": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "dynamic-v1": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            }
+          }
+        },
+        {
+          "label": "second-utterance",
+          "event_id": "ae1-e2",
+          "utterance_id": "ae1-u2",
+          "created_at": "2026-12-20T02:02:00Z",
+          "received_at": "2026-12-20T02:03:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用Cmax打开",
+              "after": "用Cmux打开",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [
+            {
+              "source": "Cmax",
+              "target": "Cmux",
+              "category": "latin_near",
+              "votes": 2,
+              "occurrences": 3,
+              "days": 1
+            }
+          ],
+          "rules": [
+            {
+              "source": "Cmax",
+              "target": "Cmux",
+              "state": "pending"
+            }
+          ],
+          "predictions": {
+            "fixed-1": {
+              "consistent": 1,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "fixed-2": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "fixed-3": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "dynamic-v1": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ae2_conflict_vetoes_promotion",
+      "policy_mode": "shadow",
+      "manual_rules": [
+        {
+          "source": "Kmax",
+          "target": "Cmux",
+          "state": "active"
+        }
+      ],
+      "events": [
+        {
+          "label": "consistent-1",
+          "event_id": "ae2-e1",
+          "utterance_id": "ae2-u1",
+          "created_at": "2026-12-20T02:00:00Z",
+          "received_at": "2026-12-20T02:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用Cmax打开",
+              "after": "用Cmux打开",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [
+            {
+              "source": "Cmax",
+              "target": "Cmux",
+              "category": "latin_near",
+              "votes": 1,
+              "occurrences": 1,
+              "days": 1
+            }
+          ],
+          "rules": [],
+          "predictions": {
+            "fixed-1": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "fixed-2": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "fixed-3": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "dynamic-v1": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            }
+          }
+        },
+        {
+          "label": "consistent-2",
+          "event_id": "ae2-e2",
+          "utterance_id": "ae2-u2",
+          "created_at": "2026-12-21T02:00:00Z",
+          "received_at": "2026-12-21T02:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用Cmax打开",
+              "after": "用Cmux打开",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [
+            {
+              "source": "Cmax",
+              "target": "Cmux",
+              "category": "latin_near",
+              "votes": 2,
+              "occurrences": 2,
+              "days": 2
+            }
+          ],
+          "rules": [
+            {
+              "source": "Cmax",
+              "target": "Cmux",
+              "state": "pending"
+            }
+          ],
+          "predictions": {
+            "fixed-1": {
+              "consistent": 1,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "fixed-2": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "fixed-3": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "dynamic-v1": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            }
+          }
+        },
+        {
+          "label": "consistent-3",
+          "event_id": "ae2-e3",
+          "utterance_id": "ae2-u3",
+          "created_at": "2026-12-22T02:00:00Z",
+          "received_at": "2026-12-22T02:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用Cmax打开",
+              "after": "用Cmux打开",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [
+            {
+              "source": "Cmax",
+              "target": "Cmux",
+              "category": "latin_near",
+              "votes": 3,
+              "occurrences": 3,
+              "days": 3
+            }
+          ],
+          "rules": [
+            {
+              "source": "Cmax",
+              "target": "Cmux",
+              "state": "pending"
+            }
+          ],
+          "predictions": {
+            "fixed-1": {
+              "consistent": 1,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "fixed-2": {
+              "consistent": 1,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "fixed-3": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            },
+            "dynamic-v1": {
+              "consistent": 0,
+              "conflict": 0,
+              "unknown": 0
+            }
+          }
+        },
+        {
+          "label": "conflicting-4",
+          "event_id": "ae2-e4",
+          "utterance_id": "ae2-u4",
+          "created_at": "2026-12-23T02:00:00Z",
+          "received_at": "2026-12-23T02:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用Cmax打开",
+              "after": "用CMake打开",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [
+            {
+              "source": "Cmax",
+              "target": "Cmux",
+              "category": "latin_near",
+              "votes": 3,
+              "occurrences": 3,
+              "days": 3
+            }
+          ],
+          "rules": [
+            {
+              "source": "Cmax",
+              "target": "Cmux",
+              "state": "pending"
+            }
+          ],
+          "predictions": {
+            "fixed-1": {
+              "conflict": 1,
+              "consistent": 0,
+              "unknown": 0
+            },
+            "fixed-2": {
+              "conflict": 1,
+              "consistent": 0,
+              "unknown": 0
+            },
+            "fixed-3": {
+              "conflict": 1,
+              "consistent": 0,
+              "unknown": 0
+            },
+            "dynamic-v1": {
+              "conflict": 1,
+              "consistent": 0,
+              "unknown": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "cjk_homophone_review_only",
+      "policy_mode": "shadow",
+      "manual_rules": [],
+      "events": [
+        {
+          "label": "homophone-1",
+          "event_id": "homo-e1",
+          "utterance_id": "homo-u1",
+          "created_at": "2026-12-20T03:00:00Z",
+          "received_at": "2026-12-20T03:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用牛维姆打开",
+              "after": "用牛威姆打开",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [
+            {
+              "source": "牛维姆",
+              "target": "牛威姆",
+              "category": "cjk_homophone",
+              "votes": 1,
+              "occurrences": 1,
+              "days": 1
+            }
+          ],
+          "rules": [],
+          "predictions": {}
+        },
+        {
+          "label": "homophone-2",
+          "event_id": "homo-e2",
+          "utterance_id": "homo-u2",
+          "created_at": "2026-12-21T03:01:00Z",
+          "received_at": "2026-12-21T03:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用牛维姆打开",
+              "after": "用牛威姆打开",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [
+            {
+              "source": "牛维姆",
+              "target": "牛威姆",
+              "category": "cjk_homophone",
+              "votes": 2,
+              "occurrences": 2,
+              "days": 2
+            }
+          ],
+          "rules": [],
+          "predictions": {}
+        },
+        {
+          "label": "homophone-3",
+          "event_id": "homo-e3",
+          "utterance_id": "homo-u3",
+          "created_at": "2026-12-22T03:01:00Z",
+          "received_at": "2026-12-22T03:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用牛维姆打开",
+              "after": "用牛威姆打开",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [
+            {
+              "source": "牛维姆",
+              "target": "牛威姆",
+              "category": "cjk_homophone",
+              "votes": 3,
+              "occurrences": 3,
+              "days": 3
+            }
+          ],
+          "rules": [
+            {
+              "source": "牛维姆",
+              "target": "牛威姆",
+              "state": "pending"
+            }
+          ],
+          "predictions": {}
+        }
+      ]
+    },
+    {
+      "name": "protected_polish_and_duplicate",
+      "policy_mode": "shadow",
+      "manual_rules": [],
+      "events": [
+        {
+          "label": "protected-and-polish",
+          "event_id": "pp-e1",
+          "utterance_id": "pp-u1",
+          "created_at": "2026-12-20T04:00:00Z",
+          "received_at": "2026-12-20T04:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "不需要",
+              "after": "需要",
+              "applied": [],
+              "expected_candidates": []
+            },
+            {
+              "stage": "asr",
+              "before": "/tmp/Cmax",
+              "after": "/tmp/Cmux",
+              "applied": [],
+              "expected_candidates": []
+            },
+            {
+              "stage": "asr",
+              "before": "token=Cmax",
+              "after": "token=Cmux",
+              "applied": [],
+              "expected_candidates": []
+            },
+            {
+              "stage": "asr",
+              "before": "Cmax1",
+              "after": "Cmux2",
+              "applied": [],
+              "expected_candidates": []
+            },
+            {
+              "stage": "polish_1",
+              "before": "用牛维姆。",
+              "after": "用Neovim。",
+              "applied": [],
+              "expected_candidates": [
+                {
+                  "from": "牛维姆",
+                  "to": "Neovim",
+                  "reason": "term_like"
+                }
+              ]
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [],
+          "rules": [],
+          "predictions": {}
+        },
+        {
+          "label": "overturned-candidate",
+          "event_id": "pp-e2",
+          "utterance_id": "pp-u2",
+          "created_at": "2026-12-20T04:02:00Z",
+          "received_at": "2026-12-20T04:03:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用牛维姆。",
+              "after": "用Neovim。",
+              "applied": [],
+              "expected_candidates": [
+                {
+                  "from": "牛维姆",
+                  "to": "Neovim",
+                  "reason": "term_like"
+                }
+              ]
+            },
+            {
+              "stage": "polish_1",
+              "before": "用Neovim。",
+              "after": "用 neo vim。",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [],
+          "rules": [],
+          "predictions": {}
+        },
+        {
+          "label": "duplicate-replay",
+          "event_id": "pp-e2",
+          "utterance_id": "pp-u2",
+          "created_at": "2026-12-20T04:02:00Z",
+          "received_at": "2026-12-20T04:04:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用牛维姆。",
+              "after": "用Neovim。",
+              "applied": [],
+              "expected_candidates": [
+                {
+                  "from": "牛维姆",
+                  "to": "Neovim",
+                  "reason": "term_like"
+                }
+              ]
+            }
+          ],
+          "expect_duplicate": true,
+          "observations": [],
+          "rules": [],
+          "predictions": {}
+        },
+        {
+          "label": "no-edit",
+          "event_id": "pp-e3",
+          "utterance_id": "pp-u3",
+          "created_at": "2026-12-20T04:05:00Z",
+          "received_at": "2026-12-20T04:06:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "完全一样。",
+              "after": "完全一样。",
+              "applied": [],
+              "expected_candidates": []
+            }
+          ],
+          "expect_duplicate": false,
+          "observations": [],
+          "rules": [],
+          "predictions": {}
+        }
+      ]
+    }
+  ]
+}

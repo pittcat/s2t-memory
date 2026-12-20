@@ -225,6 +225,8 @@ pub fn init(
             generation
         }
     };
+    let now = env_clock().unwrap_or_else(|_| OffsetDateTime::now_utc());
+    crate::experiment::reconcile_policy_version(&prepared.conn, &format_time(now))?;
     set_private_file(&prepared.db_path)?;
 
     Ok(InitResult {
@@ -256,6 +258,7 @@ pub fn open_store(data_dir: &Path, now: OffsetDateTime) -> Result<Store, Storage
     let Some(generation) = generation.filter(|value| !value.is_empty()) else {
         return Err(StorageError::NotInitialized);
     };
+    crate::experiment::reconcile_policy_version(&prepared.conn, &format_time(now))?;
     crate::repository::run_cleanup_on_connection(&prepared.conn, now)?;
     Ok(Store::new(
         prepared.conn,
@@ -341,6 +344,16 @@ pub fn new_rule_id() -> String {
 
 pub fn cutoff_time(now: OffsetDateTime, days: i64) -> String {
     format_time(now - Duration::days(days))
+}
+
+/// UTC calendar date (`YYYY-MM-DD`) for daily aggregation and windows.
+pub fn format_date(value: OffsetDateTime) -> String {
+    let text = format_time(value);
+    text.get(..10).unwrap_or("1970-01-01").to_string()
+}
+
+pub fn date_cutoff(now: OffsetDateTime, days: i64) -> String {
+    format_date(now - Duration::days(days))
 }
 
 pub fn accept_cutoff(now: OffsetDateTime) -> OffsetDateTime {

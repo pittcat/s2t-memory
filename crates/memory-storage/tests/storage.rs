@@ -74,7 +74,7 @@ fn init_is_idempotent_private_and_readonly_snapshot_works() {
     let dir = TempDir::new().unwrap();
     let first = init(dir.path(), Some("g-test")).unwrap();
     assert!(first.created);
-    assert_eq!(first.schema_version, 1);
+    assert_eq!(first.schema_version, 2);
     assert_eq!(first.db_generation, "g-test");
     assert_eq!(first.migrated_from, None);
     assert_eq!(mode(dir.path()), 0o700);
@@ -161,7 +161,7 @@ fn old_schema_backup_is_created_before_migration() {
             .unwrap();
     }
     let result = init(dir.path(), Some("g-migrated")).unwrap();
-    assert_eq!(result.schema_version, 1);
+    assert_eq!(result.schema_version, 2);
     assert_eq!(result.db_generation, "g-migrated");
     let backup = db_path.with_file_name("memory.sqlite3.bak.v0");
     assert!(backup.exists());
@@ -761,4 +761,260 @@ fn import_previews_conflict_for_existing_source_multiple_targets() {
     assert_eq!(preview.conflicts[0].reason, "active_conflict");
     assert_eq!(preview.imported, 0);
     assert_eq!(store.list_rules(None).unwrap().len(), 1);
+}
+
+#[test]
+fn schema_one_upgrade_backs_up_and_preserves_rules_without_implicit_confirmation() {
+    let dir = TempDir::new().unwrap();
+    let db_path = db_path_in(dir.path());
+    {
+        let conn = Connection::open(&db_path).unwrap();
+        conn.execute_batch(include_str!("../migrations/0001_init.sql"))
+            .unwrap();
+        conn.pragma_update(None, "user_version", 1).unwrap();
+        conn.execute(
+            "INSERT INTO meta(key, value) VALUES ('db_generation', 'g-v1')",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
+             VALUES ('r-old', 'personal', '旧词', 'OldTerm', 'active', 'manual', 2, '2026-12-19T00:00:00Z', '2026-12-19T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
+             VALUES ('r-pending', 'personal', '牛维姆', 'Neovim', 'pending', 'learned', 1, '2026-12-19T00:00:00Z', '2026-12-19T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+    }
+    let result = init(dir.path(), Some("ignored")).unwrap();
+    assert_eq!(result.schema_version, 2);
+    assert_eq!(result.migrated_from, Some(1));
+    assert_eq!(result.db_generation, "g-v1");
+    assert_eq!(
+        mode(&db_path.with_file_name("memory.sqlite3.bak.v1")),
+        0o600
+    );
+    let ro = open_readonly(dir.path()).unwrap().unwrap();
+    let policy = ro.policy_state().unwrap();
+    assert_eq!(policy.mode, "legacy");
+    assert_eq!(policy.version, memory_core::policy::CURRENT_POLICY_VERSION);
+    let rules = ro.active_snapshot().unwrap().1;
+    assert_eq!(rules.len(), 1);
+    let explain = ro
+        .explain(parse_time("2026-12-20T02:01:00Z").unwrap(), "旧词")
+        .unwrap();
+    assert_eq!(explain.status, "active");
+    assert_eq!(explain.rules.len(), 1);
+    assert!(
+        !explain.rules[0].confirmed,
+        "migrated active rules cannot be treated as explicitly confirmed"
+    );
+    let store = open_store(dir.path(), fixed_now()).unwrap();
+    assert_eq!(store.list_rules(None).unwrap().len(), 2);
+}
+
+#[test]
+fn shadow_delete_and_clear_remove_pair_history_and_reset_policy() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    store
+        .set_policy_mode(memory_storage::MODE_SHADOW, None)
+        .unwrap();
+    store.add_rule("Kmax", "Cmux", STATE_ACTIVE, true).unwrap();
+    let generation = store.db_generation().to_string();
+    for (event, utterance) in [("e1", "u1"), ("e2", "u2")] {
+        store
+            .learn(&request(
+                event,
+                utterance,
+                &generation,
+                vec![segment("asr", "用Cmax打开", "用Cmux打开")],
+            ))
+            .unwrap();
+    }
+    let observations = store.observations(fixed_now(), true, None, None).unwrap();
+    assert_eq!(observations.observations.len(), 1);
+    assert_eq!(observations.observations[0].votes, 2);
+    let rule = store
+        .list_rules(None)
+        .unwrap()
+        .into_iter()
+        .find(|r| r.source == "Cmax" && r.target == "Cmux")
+        .unwrap();
+    assert_eq!(rule.state, STATE_PENDING);
+
+    // Export still contains only rules; observations and recording IDs stay out.
+    let export = store.export_document().unwrap();
+    let export_json = serde_json::to_string(&export).unwrap();
+    assert!(!export_json.contains("observations"));
+    assert!(!export_json.contains("utterance_id"));
+    assert!(!export_json.contains("\"stats\""));
+    assert!(!export_json.contains("e1"));
+
+    store.delete_rule(&rule.id, true).unwrap();
+    let observations = store.observations(fixed_now(), true, None, None).unwrap();
+    assert!(
+        observations.observations.is_empty(),
+        "deleting a rule clears that pair's observation history"
+    );
+
+    // Add a fresh observation, then clear everything and reset policy state.
+    store
+        .learn(&request(
+            "e3",
+            "u3",
+            &generation,
+            vec![segment("asr", "用牛维姆打开", "用牛威姆打开")],
+        ))
+        .unwrap();
+    assert!(!store
+        .observations(fixed_now(), true, None, None)
+        .unwrap()
+        .observations
+        .is_empty());
+    let new_generation = store.clear(true).unwrap();
+    assert_ne!(new_generation, generation);
+    let policy = store.policy_state().unwrap();
+    assert_eq!(policy.mode, "legacy");
+    assert_eq!(policy.version, memory_core::policy::CURRENT_POLICY_VERSION);
+    assert_eq!(policy.auto_confirmed_version, None);
+    assert!(store
+        .observations(fixed_now(), true, None, None)
+        .unwrap()
+        .observations
+        .is_empty());
+    let stats = store.stats(fixed_now()).unwrap();
+    assert_eq!(stats.recordings, 0);
+    assert_eq!(stats.observations.votes, 0);
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM observations"), 0);
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM daily_stats"), 0);
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM skip_daily"), 0);
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM competitions"), 0);
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM rule_meta"), 0);
+
+    let late = request(
+        "e-late",
+        "u-late",
+        &generation,
+        vec![segment("asr", "用牛维姆打开", "用牛威姆打开")],
+    );
+    let outcome = store.learn(&late).unwrap();
+    assert!(outcome.stale_generation);
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM observations"), 0);
+}
+
+#[test]
+fn paused_expiry_clears_votes_and_relearning_starts_at_zero() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    store
+        .set_policy_mode(memory_storage::MODE_SHADOW, None)
+        .unwrap();
+    let generation = store.db_generation().to_string();
+    for i in 1..=3 {
+        let req = request(
+            &format!("h-e{i}"),
+            &format!("h-u{i}"),
+            &generation,
+            vec![segment("asr", "用牛维姆打开", "用Neovim打开")],
+        );
+        store.learn(&req).unwrap();
+    }
+    let rule = store
+        .list_rules(None)
+        .unwrap()
+        .into_iter()
+        .find(|r| r.source == "牛维姆" && r.target == "Neovim")
+        .unwrap();
+    assert_eq!(rule.state, STATE_PENDING);
+    let active = store.approve_rule(&rule.id, false).unwrap();
+    assert_eq!(active.state, STATE_ACTIVE);
+    let body_text = "用Neovim打开";
+    let display_start = body_text.find("Neovim").unwrap();
+    let revert = LearnRequest {
+        event_id: "revert-1".into(),
+        created_at: "2026-12-20T02:00:00Z".into(),
+        utterance_id: "revert-u1".into(),
+        db_generation: generation.clone(),
+        segments: vec![LearnSegment {
+            stage: "asr".into(),
+            before: body_text.into(),
+            after: "用牛维姆打开".into(),
+            applied: vec![AppliedRef {
+                occurrence_id: "occ-revert".into(),
+                rule_id: rule.id.clone(),
+                revision: active.revision,
+                from: "牛维姆".into(),
+                to: "Neovim".into(),
+                source_bytes: ByteRange::new(display_start, display_start + "Neovim".len()),
+                display_bytes: ByteRange::new(display_start, display_start + "Neovim".len()),
+            }],
+        }],
+    };
+    let outcome = store.learn(&revert).unwrap();
+    assert_eq!(outcome.paused, 1);
+    assert!(store
+        .observations(fixed_now(), true, None, None)
+        .unwrap()
+        .observations
+        .is_empty());
+
+    // Paused rules suppress new votes and do not accumulate observations.
+    let during_pause = request(
+        "pause-e",
+        "pause-u",
+        &generation,
+        vec![segment("asr", "用牛维姆打开", "用Neovim打开")],
+    );
+    let outcome = store.learn(&during_pause).unwrap();
+    assert!(!outcome.duplicate);
+    assert!(
+        outcome
+            .skipped
+            .get("paused_suppressed")
+            .copied()
+            .unwrap_or(0)
+            >= 1
+    );
+    assert!(store
+        .observations(fixed_now(), true, None, None)
+        .unwrap()
+        .observations
+        .is_empty());
+
+    // Age everything past retention so the paused rule is deleted.
+    drop(store);
+    {
+        let conn = Connection::open(db_path_in(dir.path())).unwrap();
+        conn.execute_batch(
+            "UPDATE rules SET updated_at = '2026-10-01T00:00:00Z';
+             UPDATE evidence SET created_at = '2026-10-01T00:00:00Z';
+             UPDATE commits SET committed_at = '2026-10-01T00:00:00Z';",
+        )
+        .unwrap();
+    }
+    let reopened = open_store(dir.path(), fixed_now()).unwrap();
+    assert!(reopened.list_rules(None).unwrap().is_empty());
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM commits"), 0);
+
+    // Relearning a different homophone pair after paused expiry starts at one
+    // vote, not from the old source's history.
+    let relearn = request(
+        "relearn-e",
+        "relearn-u",
+        &generation,
+        vec![segment("asr", "用牛维姆打开", "用牛威姆打开")],
+    );
+    reopened.learn(&relearn).unwrap();
+    let observations = reopened
+        .observations(fixed_now(), true, None, None)
+        .unwrap();
+    assert_eq!(observations.observations.len(), 1);
+    assert_eq!(observations.observations[0].votes, 1);
+    assert_eq!(observations.observations[0].occurrences, 1);
+    assert!(reopened.list_rules(None).unwrap().is_empty());
 }

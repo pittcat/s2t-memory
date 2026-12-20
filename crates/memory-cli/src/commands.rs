@@ -4,11 +4,12 @@ use clap::{Parser, Subcommand};
 use serde_json::{json, Value};
 
 use memory_core::model::PROTOCOL_VERSION;
+use memory_core::policy::CURRENT_POLICY_VERSION;
 use memory_core::{analyze, correct};
 use memory_storage::{
     env_clock, env_generation_override, init, open_readonly, open_store, resolve_data_dir,
-    write_private_file, ExportDocument, LearnRequest, RuleRecord, Store, SCOPE_PERSONAL,
-    STATE_ACTIVE, STATE_PENDING,
+    write_private_file, ExportDocument, LearnRequest, ReadOnlyStore, RuleRecord, Store,
+    SCOPE_PERSONAL, STATE_ACTIVE, STATE_PENDING,
 };
 
 use crate::protocol::{
@@ -16,7 +17,7 @@ use crate::protocol::{
 };
 
 pub const BINARY_VERSION: &str = env!("CARGO_PKG_VERSION");
-pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 1)");
+pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 2)");
 
 #[derive(Debug, Parser)]
 #[command(
@@ -40,10 +41,37 @@ pub enum Command {
     Correct,
     /// Commit one terminal utterance learning request (transactional)
     Learn,
+    /// Show learning statistics (read-only)
+    Stats,
+    /// Compare fixed and dynamic learning strategies (read-only)
+    Evaluate,
+    /// Explain why one source word did or did not become a rule (read-only)
+    Explain {
+        #[arg(long)]
+        source: String,
+    },
+    /// Inspect experimental observations (read-only)
+    Observations {
+        #[command(subcommand)]
+        command: ObservationsCommand,
+    },
     /// Manage personal terminology memory
     Memory {
         #[command(subcommand)]
         command: MemoryCommand,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum ObservationsCommand {
+    /// List aggregated observations; word forms are hidden unless --show-words
+    List {
+        #[arg(long)]
+        show_words: bool,
+        #[arg(long)]
+        category: Option<String>,
+        #[arg(long)]
+        limit: Option<u32>,
     },
 }
 
@@ -114,8 +142,15 @@ pub enum MemoryCommand {
         #[arg(long)]
         apply: bool,
     },
-    /// Remove expired pending rules/evidence and old deduplication records
+    /// Remove expired pending rules/evidence, observations, and old deduplication records
     Cleanup,
+    /// Read or change the database learning policy (legacy, shadow, auto)
+    Policy {
+        #[arg(long)]
+        mode: Option<String>,
+        #[arg(long)]
+        confirm_version: Option<String>,
+    },
 }
 
 pub fn run(cli: &Cli) -> Result<Value, CliError> {
@@ -123,7 +158,63 @@ pub fn run(cli: &Cli) -> Result<Value, CliError> {
         Command::Analyze => analyze_command(),
         Command::Correct => correct_command(cli),
         Command::Learn => learn_command(cli),
+        Command::Stats => stats_command(cli),
+        Command::Evaluate => evaluate_command(cli),
+        Command::Explain { source } => explain_command(cli, source),
+        Command::Observations { command } => observations_command(cli, command),
         Command::Memory { command } => memory_command(cli, command),
+    }
+}
+
+fn with_ok<T: serde::Serialize>(value: T) -> Result<Value, CliError> {
+    let mut value =
+        serde_json::to_value(value).map_err(|_| CliError::Protocol("internal_error"))?;
+    if let Value::Object(map) = &mut value {
+        map.insert("v".to_string(), json!(PROTOCOL_VERSION));
+        map.insert("ok".to_string(), json!(true));
+    }
+    Ok(value)
+}
+
+fn open_readonly_command(cli: &Cli) -> Result<ReadOnlyStore, CliError> {
+    let data_dir = resolve_data_dir(cli.data_dir.clone())?;
+    match open_readonly(&data_dir)? {
+        Some(store) => Ok(store),
+        None => Err(CliError::Storage(
+            memory_storage::StorageError::NotInitialized,
+        )),
+    }
+}
+
+fn stats_command(cli: &Cli) -> Result<Value, CliError> {
+    let now = env_clock()?;
+    let store = open_readonly_command(cli)?;
+    with_ok(store.stats(now)?)
+}
+
+fn evaluate_command(cli: &Cli) -> Result<Value, CliError> {
+    let now = env_clock()?;
+    let store = open_readonly_command(cli)?;
+    with_ok(store.evaluate(now)?)
+}
+
+fn explain_command(cli: &Cli, source: &str) -> Result<Value, CliError> {
+    let now = env_clock()?;
+    let store = open_readonly_command(cli)?;
+    with_ok(store.explain(now, source)?)
+}
+
+fn observations_command(cli: &Cli, command: &ObservationsCommand) -> Result<Value, CliError> {
+    match command {
+        ObservationsCommand::List {
+            show_words,
+            category,
+            limit,
+        } => {
+            let now = env_clock()?;
+            let store = open_readonly_command(cli)?;
+            with_ok(store.observations(now, *show_words, category.as_deref(), *limit)?)
+        }
     }
 }
 
@@ -228,6 +319,7 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 "binary_version": BINARY_VERSION,
                 "protocol_version": PROTOCOL_VERSION,
                 "schema_version": result.schema_version,
+                "policy_version": CURRENT_POLICY_VERSION,
                 "data_dir": result.data_dir.to_string_lossy(),
                 "db_path": result.db_path.to_string_lossy(),
                 "db_generation": result.db_generation,
@@ -372,8 +464,37 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 "ok": true,
                 "removed_pending": report.removed_pending,
                 "removed_evidence": report.removed_evidence,
+                "removed_observations": report.removed_observations,
+                "removed_competitions": report.removed_competitions,
                 "removed_commits": report.removed_commits,
             }))
         }
+        MemoryCommand::Policy {
+            mode,
+            confirm_version,
+        } => match mode {
+            None => {
+                let store = open_readonly_command(cli)?;
+                Ok(json!({
+                    "v": PROTOCOL_VERSION,
+                    "ok": true,
+                    "policy": store.policy_state()?,
+                }))
+            }
+            Some(mode) => {
+                let store = open_write_store(cli)?;
+                let change = store.set_policy_mode(mode, confirm_version.as_deref())?;
+                let mut response = json!({
+                    "v": PROTOCOL_VERSION,
+                    "ok": true,
+                    "policy": change.state,
+                    "demoted": change.demoted,
+                });
+                if let Some(notice) = change.notice {
+                    response["notice"] = json!(notice);
+                }
+                Ok(response)
+            }
+        },
     }
 }

@@ -17,12 +17,22 @@ fn run_cli(
     input: Option<&str>,
     generation: Option<&str>,
 ) -> Output {
+    run_cli_at(data_dir, args, input, generation, NOW)
+}
+
+fn run_cli_at(
+    data_dir: Option<&Path>,
+    args: &[&str],
+    input: Option<&str>,
+    generation: Option<&str>,
+    now: &str,
+) -> Output {
     let mut command = Command::new(BIN);
     if let Some(dir) = data_dir {
         command.arg("--data-dir").arg(dir);
     }
     command.args(args);
-    command.env("S2T_MEMORY_NOW", NOW);
+    command.env("S2T_MEMORY_NOW", now);
     match generation {
         Some(value) => {
             command.env("S2T_MEMORY_GENERATION", value);
@@ -70,6 +80,24 @@ fn ok_json(
     assert!(
         output.status.success(),
         "command {args:?} failed: status={:?} stdout={} stderr={}",
+        output.status.code(),
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    stdout_json(&output)
+}
+
+fn ok_json_at(
+    dir: Option<&Path>,
+    args: &[&str],
+    input: Option<&str>,
+    generation: Option<&str>,
+    now: &str,
+) -> Value {
+    let output = run_cli_at(dir, args, input, generation, now);
+    assert!(
+        output.status.success(),
+        "command {args:?} at {now} failed: status={:?} stdout={} stderr={}",
         output.status.code(),
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
@@ -209,7 +237,7 @@ fn protocol_errors_and_help_are_stable_and_do_not_leak_body() {
     assert!(version.status.success());
     let version_text = String::from_utf8_lossy(&version.stdout);
     assert!(version_text.contains("protocol 1"), "{version_text}");
-    assert!(version_text.contains("schema 1"), "{version_text}");
+    assert!(version_text.contains("schema 2"), "{version_text}");
 
     let bad_args = run_cli(None, &["unknown-command"], None, None);
     assert_eq!(bad_args.status.code(), Some(2));
@@ -671,4 +699,498 @@ fn replay_twenty_times_and_multiprocess_approve_have_no_dual_active() {
         1,
         "concurrent approvals must never leave two active rules for one source"
     );
+}
+
+fn learn_body(
+    generation: &str,
+    event: &str,
+    utterance: &str,
+    created_at: &str,
+    before: &str,
+    after: &str,
+) -> String {
+    json!({
+        "v": 1,
+        "event_id": event,
+        "created_at": created_at,
+        "utterance_id": utterance,
+        "db_generation": generation,
+        "segments": [{"stage": "asr", "before": before, "after": after, "applied": []}]
+    })
+    .to_string()
+}
+
+#[test]
+fn diagnostics_require_init_and_ae3_explains_one_vote_vs_no_record() {
+    let missing_root = TempDir::new().unwrap();
+    let missing = missing_root.path().join("never-created");
+    for args in [
+        vec!["stats"],
+        vec!["evaluate"],
+        vec!["explain", "--source", "Tmax"],
+        vec!["observations", "list"],
+        vec!["memory", "policy"],
+    ] {
+        error_json(Some(&missing), &args, None, "not_ready");
+    }
+    assert!(
+        !missing.exists(),
+        "read commands must not initialize the database"
+    );
+
+    let dir = TempDir::new().unwrap();
+    let init = init_dir(dir.path());
+    assert_eq!(init["schema_version"], 2);
+    assert_eq!(init["policy_version"], "dynamic-v1");
+    let shadow = ok_json(
+        Some(dir.path()),
+        &["memory", "policy", "--mode", "shadow"],
+        None,
+        None,
+    );
+    assert_eq!(shadow["policy"]["mode"], "shadow");
+    let policy = ok_json(Some(dir.path()), &["memory", "policy"], None, None);
+    assert_eq!(policy["policy"]["mode"], "shadow");
+
+    let body = learn_body(
+        GEN,
+        "ae3-e1",
+        "ae3-u1",
+        "2026-12-20T02:00:00Z",
+        "用Tmax测试",
+        "用Tmux测试",
+    );
+    let learned = ok_json(Some(dir.path()), &["learn"], Some(&body), None);
+    assert_eq!(learned["candidates"], 1);
+
+    let explain = ok_json(
+        Some(dir.path()),
+        &["explain", "--source", "Tmax"],
+        None,
+        None,
+    );
+    assert_eq!(explain["status"], "insufficient");
+    assert_eq!(explain["pairs"][0]["target"], "Tmux");
+    assert_eq!(explain["pairs"][0]["votes"], 1);
+    assert_eq!(explain["pairs"][0]["review_votes_needed"], 1);
+    assert_eq!(explain["pairs"][0]["auto_votes_gap"], 2);
+    assert_eq!(explain["pairs"][0]["auto_days_gap"], 1);
+    let vetoes = explain["pairs"][0]["veto_reasons"].as_array().unwrap();
+    assert!(vetoes.iter().any(|v| v == "target_not_technical"));
+    assert!(vetoes.iter().any(|v| v == "target_not_confirmed"));
+    assert!(vetoes.iter().any(|v| v == "policy_not_auto"));
+
+    let missing_source = ok_json(
+        Some(dir.path()),
+        &["explain", "--source", "NeverSeenWord"],
+        None,
+        None,
+    );
+    assert_eq!(missing_source["status"], "no_record");
+    assert_eq!(missing_source["pairs"], json!([]));
+    assert_eq!(missing_source["reasons"], json!(["no_observation_record"]));
+
+    let hidden = ok_json(Some(dir.path()), &["observations", "list"], None, None);
+    assert_eq!(hidden["show_words"], false);
+    assert_eq!(hidden["observations"].as_array().unwrap().len(), 1);
+    assert!(hidden["observations"][0].get("source").is_none());
+    assert!(hidden["observations"][0].get("target").is_none());
+    let hidden_text = hidden.to_string();
+    assert!(!hidden_text.contains("Tmax"));
+    assert!(!hidden_text.contains("Tmux"));
+    let shown = ok_json(
+        Some(dir.path()),
+        &[
+            "observations",
+            "list",
+            "--show-words",
+            "--category",
+            "latin_near",
+        ],
+        None,
+        None,
+    );
+    assert_eq!(shown["observations"][0]["source"], "Tmax");
+    assert_eq!(shown["observations"][0]["target"], "Tmux");
+    assert_eq!(shown["observations"][0]["state"], "insufficient");
+
+    // Protected content adds only skip counts, not observations.
+    let protected = learn_body(
+        GEN,
+        "ae3-e2",
+        "ae3-u2",
+        "2026-12-20T02:00:00Z",
+        "不需要",
+        "需要",
+    );
+    ok_json(Some(dir.path()), &["learn"], Some(&protected), None);
+    let stats = ok_json(Some(dir.path()), &["stats"], None, None);
+    assert_eq!(stats["observations"]["votes"], 1);
+    assert_eq!(stats["recordings"], 2);
+    assert!(stats["skipped"]["protected_negation"].as_u64().unwrap() >= 1);
+    assert_eq!(stats["policy"]["mode"], "shadow");
+
+    let report = ok_json(Some(dir.path()), &["evaluate"], None, None);
+    assert_eq!(report["active_policy"]["mode"], "shadow");
+    let strategies = report["strategies"].as_array().unwrap();
+    assert_eq!(strategies.len(), 4);
+    let dynamic = strategies
+        .iter()
+        .find(|s| s["strategy"] == "dynamic-v1")
+        .unwrap();
+    assert_eq!(dynamic["coverage"], 0);
+    assert_eq!(dynamic["conflict_ratio"], Value::Null);
+
+    error_json(
+        Some(dir.path()),
+        &["observations", "list", "--category", "bogus"],
+        None,
+        "invalid_request",
+    );
+    error_json(
+        Some(dir.path()),
+        &["explain", "--source", "   "],
+        None,
+        "invalid_request",
+    );
+}
+
+#[test]
+fn auto_policy_cli_flow_promotes_corrects_reverts_and_exits_auto() {
+    let dir = TempDir::new().unwrap();
+    let day = |d: u32| format!("2026-12-{d:02}T02:01:00Z");
+    let created = |d: u32| format!("2026-12-{d:02}T02:00:00Z");
+    let init = ok_json_at(
+        Some(dir.path()),
+        &["memory", "init"],
+        None,
+        Some(GEN),
+        &day(20),
+    );
+    assert_eq!(init["schema_version"], 2);
+    ok_json_at(
+        Some(dir.path()),
+        &["memory", "policy", "--mode", "shadow"],
+        None,
+        None,
+        &day(20),
+    );
+    // A manually approved rule confirms the target Neovim for auto eligibility.
+    ok_json_at(
+        Some(dir.path()),
+        &[
+            "memory", "add", "--source", "OldTerm", "--target", "Neovim", "--state", "active",
+        ],
+        None,
+        None,
+        &day(20),
+    );
+    for d in 20..=23 {
+        let body = learn_body(
+            GEN,
+            &format!("auto-e{d}"),
+            &format!("auto-u{d}"),
+            &created(d),
+            "用牛维姆打开",
+            "用Neovim打开",
+        );
+        ok_json_at(Some(dir.path()), &["learn"], Some(&body), None, &day(d));
+    }
+    error_json(
+        Some(dir.path()),
+        &["memory", "policy", "--mode", "auto"],
+        None,
+        "confirmation_required",
+    );
+    error_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "policy",
+            "--mode",
+            "auto",
+            "--confirm-version",
+            "dynamic-v0",
+        ],
+        None,
+        "policy_version_mismatch",
+    );
+    error_json(
+        Some(dir.path()),
+        &["memory", "policy", "--mode", "bogus"],
+        None,
+        "invalid_policy_mode",
+    );
+    let enabled = ok_json_at(
+        Some(dir.path()),
+        &[
+            "memory",
+            "policy",
+            "--mode",
+            "auto",
+            "--confirm-version",
+            "dynamic-v1",
+        ],
+        None,
+        None,
+        &day(23),
+    );
+    assert_eq!(enabled["policy"]["mode"], "auto");
+    assert!(enabled["notice"].as_str().unwrap().contains("observe mode"));
+    assert_eq!(enabled["demoted"], 0);
+    let before_promotion = ok_json_at(Some(dir.path()), &["memory", "list"], None, None, &day(23));
+    let learned_id = before_promotion["rules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["source"] == "牛维姆")
+        .unwrap()["id"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert_eq!(
+        before_promotion["rules"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == learned_id.as_str())
+            .unwrap()["state"],
+        "pending",
+        "enabling auto does not retroactively promote"
+    );
+
+    let promote_body = learn_body(
+        GEN,
+        "auto-e24",
+        "auto-u24",
+        &created(24),
+        "用牛维姆打开",
+        "用Neovim打开",
+    );
+    ok_json_at(
+        Some(dir.path()),
+        &["learn"],
+        Some(&promote_body),
+        None,
+        &day(24),
+    );
+    let explain = ok_json_at(
+        Some(dir.path()),
+        &["explain", "--source", "牛维姆"],
+        None,
+        None,
+        &day(24),
+    );
+    assert_eq!(explain["status"], "active");
+    assert_eq!(explain["rules"][0]["auto"], true);
+    assert_eq!(explain["rules"][0]["confirmed"], false);
+    assert_eq!(explain["pairs"][0]["rule"]["state"], "active");
+
+    let corrected = ok_json_at(
+        Some(dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"text":"用牛维姆打开"}"#),
+        None,
+        &day(24),
+    );
+    assert_eq!(corrected["text"], "用Neovim打开");
+    assert_eq!(corrected["applied"].as_array().unwrap().len(), 1);
+
+    let revert = json!({
+        "v": 1,
+        "event_id": "auto-revert",
+        "created_at": created(24),
+        "utterance_id": "auto-revert-u",
+        "db_generation": GEN,
+        "segments": [{
+            "stage": "asr",
+            "before": "用Neovim打开",
+            "after": "用牛维姆打开",
+            "applied": corrected["applied"]
+        }]
+    })
+    .to_string();
+    let reverted = ok_json_at(Some(dir.path()), &["learn"], Some(&revert), None, &day(24));
+    assert_eq!(reverted["paused"], 1);
+    let paused_explain = ok_json_at(
+        Some(dir.path()),
+        &["explain", "--source", "牛维姆"],
+        None,
+        None,
+        &day(24),
+    );
+    assert_eq!(paused_explain["status"], "paused");
+    assert_eq!(paused_explain["pairs"], json!([]));
+    let off = ok_json_at(
+        Some(dir.path()),
+        &["memory", "policy", "--mode", "shadow"],
+        None,
+        None,
+        &day(24),
+    );
+    assert_eq!(off["policy"]["mode"], "shadow");
+    assert_eq!(off["demoted"], 0);
+    let after_revert = ok_json_at(Some(dir.path()), &["memory", "list"], None, None, &day(24));
+    assert_eq!(
+        after_revert["rules"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == learned_id.as_str())
+            .unwrap()["state"],
+        "paused"
+    );
+    let stats = ok_json_at(Some(dir.path()), &["stats"], None, None, &day(24));
+    assert!(stats["rules"]["paused"].as_u64().unwrap() >= 1);
+    assert_eq!(
+        stats["observations"]["votes"], 0,
+        "pausing on revert clears associated observations"
+    );
+    let report = ok_json_at(Some(dir.path()), &["evaluate"], None, None, &day(24));
+    let dynamic = report["strategies"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|s| s["strategy"] == "dynamic-v1")
+        .unwrap();
+    assert!(dynamic["consistent"].as_u64().unwrap() >= 1);
+}
+
+#[test]
+fn policy_version_change_exits_auto_and_v1_database_degrades_without_implicit_migration() {
+    // Version upgrade: auto-active rules return to pending and mode returns to shadow.
+    let dir = TempDir::new().unwrap();
+    let init = init_dir(dir.path());
+    assert_eq!(init["schema_version"], 2);
+    ok_json(
+        Some(dir.path()),
+        &["memory", "policy", "--mode", "shadow"],
+        None,
+        None,
+    );
+    for i in 0..3 {
+        let body = learn_body(
+            GEN,
+            &format!("up-e{i}"),
+            &format!("up-u{i}"),
+            "2026-12-20T02:00:00Z",
+            "用 neo vim 打开",
+            "用 Neovim 打开",
+        );
+        ok_json(Some(dir.path()), &["learn"], Some(&body), None);
+    }
+    ok_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "policy",
+            "--mode",
+            "auto",
+            "--confirm-version",
+            "dynamic-v1",
+        ],
+        None,
+        None,
+    );
+    let body = learn_body(
+        GEN,
+        "up-e3",
+        "up-u3",
+        "2026-12-20T02:00:00Z",
+        "用 neo vim 打开",
+        "用 Neovim 打开",
+    );
+    ok_json(Some(dir.path()), &["learn"], Some(&body), None);
+    let active = ok_json(
+        Some(dir.path()),
+        &["explain", "--source", "neo vim"],
+        None,
+        None,
+    );
+    assert_eq!(active["rules"][0]["auto"], true);
+    {
+        let conn = rusqlite::Connection::open(dir.path().join("memory.sqlite3")).unwrap();
+        conn.execute_batch(
+            "UPDATE policy_state
+             SET policy_version = 'dynamic-v0', mode = 'auto', auto_confirmed_version = 'dynamic-v0'
+             WHERE id = 1;
+             UPDATE rule_meta SET auto_policy_version = 'dynamic-v0' WHERE auto_policy_version IS NOT NULL;",
+        )
+        .unwrap();
+    }
+    // Any write-path command reconciles the old policy version.
+    let list = ok_json(Some(dir.path()), &["memory", "list"], None, None);
+    let rule = list["rules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["source"] == "neo vim")
+        .unwrap();
+    assert_eq!(rule["state"], "pending");
+    assert_eq!(rule["revision"], 3);
+    let policy = ok_json(Some(dir.path()), &["memory", "policy"], None, None);
+    assert_eq!(policy["policy"]["mode"], "shadow");
+    assert_eq!(policy["policy"]["version"], "dynamic-v1");
+    assert_eq!(policy["policy"]["auto_confirmed_version"], Value::Null);
+    let explain = ok_json(
+        Some(dir.path()),
+        &["explain", "--source", "neo vim"],
+        None,
+        None,
+    );
+    assert_eq!(explain["rules"][0]["auto"], false);
+
+    // A schema-1 database is never migrated implicitly by read-only correct.
+    let v1_dir = TempDir::new().unwrap();
+    let v1_path = v1_dir.path().join("memory.sqlite3");
+    {
+        let conn = rusqlite::Connection::open(&v1_path).unwrap();
+        conn.execute_batch(include_str!(
+            "../../memory-storage/migrations/0001_init.sql"
+        ))
+        .unwrap();
+        conn.pragma_update(None, "user_version", 1).unwrap();
+        conn.execute(
+            "INSERT INTO meta(key, value) VALUES ('db_generation', 'g-01')",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
+             VALUES ('r-v1', 'personal', '牛维姆', 'Neovim', 'active', 'manual', 1, '2026-12-19T00:00:00Z', '2026-12-19T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+    }
+    let degrade = ok_json(
+        Some(v1_dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"text":"用牛维姆打开"}"#),
+        None,
+    );
+    assert_eq!(degrade["text"], "用牛维姆打开");
+    assert_eq!(degrade["not_ready"], true);
+    assert_eq!(degrade["applied"], json!([]));
+    let version: i64 = {
+        let conn = rusqlite::Connection::open(&v1_path).unwrap();
+        conn.query_row("PRAGMA user_version", [], |row| row.get(0))
+            .unwrap()
+    };
+    assert_eq!(version, 1, "read-only correct must not migrate");
+    assert!(!v1_dir.path().join("memory.sqlite3.bak.v1").exists());
+
+    let migrated = ok_json(Some(v1_dir.path()), &["memory", "init"], None, None);
+    assert_eq!(migrated["schema_version"], 2);
+    assert_eq!(migrated["migrated_from"], 1);
+    assert_eq!(migrated["db_generation"], GEN);
+    assert!(v1_dir.path().join("memory.sqlite3.bak.v1").exists());
+    let compatible = ok_json(
+        Some(v1_dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"text":"用牛维姆打开"}"#),
+        None,
+    );
+    assert_eq!(compatible["text"], "用Neovim打开");
+    assert_eq!(compatible["not_ready"], false);
+    assert_eq!(compatible["applied"][0]["rule_id"], "r-v1");
 }

@@ -6,12 +6,24 @@ use crate::boundary::{
 };
 use crate::diff::{diff_raw, diff_raw_with, validate_side, verify_reconstruction};
 use crate::model::{
-    reasons, Analysis, AppliedRef, ByteRange, CoreError, Decision, DecisionKind, RawChange,
+    reasons, Analysis, AppliedRef, ByteRange, CoreError, Decision, DecisionKind, DecisionRange,
+    DetailedAnalysis, RawChange,
 };
 use similar::Algorithm;
 
 pub fn analyze(before: &str, after: &str, applied: &[AppliedRef]) -> Result<Analysis, CoreError> {
     analyze_with_algorithm(before, after, applied, Algorithm::Myers)
+}
+
+/// Detailed analysis retains the expanded byte ranges and protection state for
+/// each decision so experiment features can be extracted without changing the
+/// protocol v1 `analyze` output.
+pub fn analyze_detailed(
+    before: &str,
+    after: &str,
+    applied: &[AppliedRef],
+) -> Result<DetailedAnalysis, CoreError> {
+    analyze_detailed_with_algorithm(before, after, applied, Algorithm::Myers)
 }
 
 /// Diagnostic entry point used by the Myers/Patience baseline comparison.
@@ -22,10 +34,22 @@ pub fn analyze_with_algorithm(
     applied: &[AppliedRef],
     algorithm: Algorithm,
 ) -> Result<Analysis, CoreError> {
+    Ok(analyze_detailed_with_algorithm(before, after, applied, algorithm)?.analysis)
+}
+
+fn analyze_detailed_with_algorithm(
+    before: &str,
+    after: &str,
+    applied: &[AppliedRef],
+    algorithm: Algorithm,
+) -> Result<DetailedAnalysis, CoreError> {
     validate_side(before, "before")?;
     validate_side(after, "after")?;
     if before == after {
-        return Ok(Analysis::empty());
+        return Ok(DetailedAnalysis {
+            analysis: Analysis::empty(),
+            ranges: Vec::new(),
+        });
     }
     let raw = if algorithm == Algorithm::Myers {
         diff_raw(before, after)?
@@ -35,11 +59,19 @@ pub fn analyze_with_algorithm(
     verify_reconstruction(before, after, &raw)?;
 
     let mut decisions = Vec::new();
+    let mut ranges = Vec::new();
     let mut consumed = vec![false; raw.len()];
 
     // 1. Applied rule feedback (revert detection) runs first.
     for app in applied {
-        handle_applied(app, before, raw.as_slice(), &mut consumed, &mut decisions);
+        handle_applied(
+            app,
+            before,
+            raw.as_slice(),
+            &mut consumed,
+            &mut decisions,
+            &mut ranges,
+        );
     }
 
     // 2. Latin normalization groups: merge adjacent partial changes within a
@@ -50,7 +82,7 @@ pub fn analyze_with_algorithm(
             i += 1;
             continue;
         }
-        let mut best: Option<(usize, Vec<usize>, String, String, &'static str)> = None;
+        let mut best: Option<LatinGroupMatch> = None;
         let mut j = i;
         loop {
             let ids: Vec<usize> = (i..=j).filter(|idx| !consumed[*idx]).collect();
@@ -61,7 +93,7 @@ pub fn analyze_with_algorithm(
                         let from = before[b_range.as_range()].to_string();
                         let to = after[a_range.as_range()].to_string();
                         if let Some(reason) = latin_normalization(&from, &to) {
-                            best = Some((j, ids.clone(), from, to, reason));
+                            best = Some((j, ids.clone(), from, to, reason, b_range, a_range));
                         }
                     }
                 }
@@ -75,11 +107,16 @@ pub fn analyze_with_algorithm(
                 break;
             }
         }
-        if let Some((last_j, ids, from, to, reason)) = best {
+        if let Some((last_j, ids, from, to, reason, b_range, a_range)) = best {
             for id in &ids {
                 consumed[*id] = true;
             }
             decisions.push(Decision::candidate(ids, from, to, reason));
+            ranges.push(DecisionRange {
+                before: b_range,
+                after: a_range,
+                protected: false,
+            });
             if last_j >= i {
                 i = last_j + 1;
                 continue;
@@ -151,19 +188,41 @@ pub fn analyze_with_algorithm(
         });
         let ids = vec![idx];
         consumed[idx] = true;
-        decisions.push(match kind {
+        let decision = match kind {
             DecisionKind::Candidate => Decision::candidate(ids, from, to, reason),
             DecisionKind::Skip => Decision::skip(ids, from, to, reason),
             DecisionKind::Uncertain => Decision::uncertain(ids, from, to, reason),
             DecisionKind::Ambiguous => Decision::ambiguous(ids, from, to, reason),
             DecisionKind::Reverted => Decision::uncertain(ids, from, to, reason),
+        };
+        decisions.push(decision);
+        ranges.push(DecisionRange {
+            before: before_range,
+            after: after_range,
+            protected: is_protected_reason(reason),
         });
     }
 
-    Ok(Analysis {
-        raw_changes: raw,
-        decisions,
+    Ok(DetailedAnalysis {
+        analysis: Analysis {
+            raw_changes: raw,
+            decisions,
+        },
+        ranges,
     })
+}
+
+pub fn is_protected_reason(reason: &str) -> bool {
+    matches!(
+        reason,
+        reasons::PROTECTED_NUMBER
+            | reasons::PROTECTED_NEGATION
+            | reasons::PROTECTED_PARAMETER
+            | reasons::PROTECTED_PATH
+            | reasons::PROTECTED_URL
+            | reasons::PROTECTED_COMMAND
+            | reasons::PROTECTED_SECRET
+    )
 }
 
 fn handle_applied(
@@ -172,6 +231,7 @@ fn handle_applied(
     raw: &[RawChange],
     consumed: &mut [bool],
     decisions: &mut Vec<Decision>,
+    ranges: &mut Vec<DecisionRange>,
 ) {
     let display = app.display_bytes;
     if display.start > display.end || display.end > before.len() {
@@ -211,6 +271,11 @@ fn handle_applied(
                 raw[idx].to.clone(),
                 reasons::STALE_APPLIED_REF,
             ));
+            ranges.push(DecisionRange {
+                before: raw[idx].before_bytes,
+                after: raw[idx].after_bytes,
+                protected: false,
+            });
         }
         return;
     }
@@ -253,6 +318,11 @@ fn handle_applied(
                 reasons::REVERT_UNCERTAIN,
             ));
         }
+        ranges.push(DecisionRange {
+            before: change.before_bytes,
+            after: change.after_bytes,
+            protected: false,
+        });
         return;
     }
 
@@ -273,6 +343,11 @@ fn handle_applied(
             change.to.clone(),
             reason,
         ));
+        ranges.push(DecisionRange {
+            before: change.before_bytes,
+            after: change.after_bytes,
+            protected: false,
+        });
     }
 }
 
@@ -381,7 +456,17 @@ fn ranges_overlap_others(
     false
 }
 
-fn latin_normalization(from: &str, to: &str) -> Option<&'static str> {
+type LatinGroupMatch = (
+    usize,
+    Vec<usize>,
+    String,
+    String,
+    &'static str,
+    ByteRange,
+    ByteRange,
+);
+
+pub(crate) fn latin_normalization(from: &str, to: &str) -> Option<&'static str> {
     if from == to || !is_latin_term(from) || !is_latin_term(to) {
         return None;
     }

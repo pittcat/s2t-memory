@@ -1,12 +1,19 @@
 pub mod boundary;
 pub mod diff;
+pub mod features;
 pub mod learning;
 pub mod matching;
 pub mod model;
+pub mod policy;
 
-pub use learning::analyze;
+pub use features::{
+    extract_candidates, extract_pair_features, Category, FeatureCandidate, FeatureDetails,
+    FeatureExtraction, FEATURE_VERSION,
+};
+pub use learning::{analyze, analyze_detailed};
 pub use matching::{correct, ActiveRule, Corrected};
 pub use model::{
-    reasons, Analysis, AppliedRef, ByteRange, CoreError, Decision, DecisionKind, RawChange,
-    PROTOCOL_VERSION,
+    reasons, Analysis, AppliedRef, ByteRange, CoreError, Decision, DecisionKind, DecisionRange,
+    DetailedAnalysis, RawChange, PROTOCOL_VERSION,
 };
+pub use policy::{all_strategies, strategy_labels, Outcome, Strategy, CURRENT_POLICY_VERSION};

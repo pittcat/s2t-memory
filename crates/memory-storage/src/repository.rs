@@ -1,16 +1,27 @@
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use rusqlite::{params, Connection, OptionalExtension, Transaction, TransactionBehavior};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
-use memory_core::{analyze, ActiveRule, AppliedRef, DecisionKind, PROTOCOL_VERSION};
+use memory_core::features::{extract_candidates, Category};
+use memory_core::policy::{all_strategies, target_eligible, Outcome, CURRENT_POLICY_VERSION};
+use memory_core::{
+    analyze, analyze_detailed, correct, ActiveRule, AppliedRef, ByteRange, DecisionKind,
+    PROTOCOL_VERSION,
+};
 
 use crate::db::{
-    accept_cutoff, cutoff_time, format_time, map_sqlite_error, new_rule_id, parse_time,
+    accept_cutoff, cutoff_time, format_date, format_time, map_sqlite_error, new_rule_id, parse_time,
 };
 use crate::error::StorageError;
+use crate::experiment::{
+    bump_daily_outcome, bump_skip_daily, bump_telemetry, insert_competition, insert_observation,
+    load_policy_state, load_prior_aggregates, load_rules_snapshot, load_window_competitions,
+    load_window_targets_by_source, pair_stats, strategy_candidates, PolicyState, MODE_AUTO,
+    MODE_LEGACY,
+};
 
 pub const SCOPE_PERSONAL: &str = "personal";
 pub const STATE_PENDING: &str = "pending";
@@ -82,6 +93,8 @@ impl LearnOutcome {
 pub struct CleanupReport {
     pub removed_pending: usize,
     pub removed_evidence: usize,
+    pub removed_observations: usize,
+    pub removed_competitions: usize,
     pub removed_commits: usize,
 }
 
@@ -174,6 +187,90 @@ fn validate_origin(origin: &str) -> Result<(), StorageError> {
     }
 }
 
+fn set_confirmed_revision(
+    conn: &Connection,
+    rule_id: &str,
+    revision: u64,
+) -> Result<(), StorageError> {
+    conn.execute(
+        "INSERT INTO rule_meta(rule_id, confirmed_revision) VALUES (?1, ?2)
+         ON CONFLICT(rule_id) DO UPDATE SET confirmed_revision = excluded.confirmed_revision",
+        params![rule_id, revision as i64],
+    )
+    .map_err(map_sqlite_error)?;
+    Ok(())
+}
+
+fn set_experiment_policy_version(
+    conn: &Connection,
+    rule_id: &str,
+    policy_version: &str,
+) -> Result<(), StorageError> {
+    conn.execute(
+        "INSERT INTO rule_meta(rule_id, experiment_policy_version) VALUES (?1, ?2)
+         ON CONFLICT(rule_id) DO UPDATE SET experiment_policy_version = excluded.experiment_policy_version",
+        params![rule_id, policy_version],
+    )
+    .map_err(map_sqlite_error)?;
+    Ok(())
+}
+
+fn set_auto_attribution(
+    conn: &Connection,
+    rule_id: &str,
+    policy_version: &str,
+    revision: u64,
+) -> Result<(), StorageError> {
+    conn.execute(
+        "INSERT INTO rule_meta(rule_id, auto_policy_version, auto_revision) VALUES (?1, ?2, ?3)
+         ON CONFLICT(rule_id) DO UPDATE SET
+           auto_policy_version = excluded.auto_policy_version,
+           auto_revision = excluded.auto_revision",
+        params![rule_id, policy_version, revision as i64],
+    )
+    .map_err(map_sqlite_error)?;
+    Ok(())
+}
+
+fn clear_experiment_and_auto(conn: &Connection, rule_id: &str) -> Result<(), StorageError> {
+    conn.execute(
+        "UPDATE rule_meta
+         SET experiment_policy_version = NULL, auto_policy_version = NULL, auto_revision = NULL
+         WHERE rule_id = ?1",
+        [rule_id],
+    )
+    .map_err(map_sqlite_error)?;
+    Ok(())
+}
+
+fn clear_observations_for_source(conn: &Connection, source: &str) -> Result<usize, StorageError> {
+    conn.execute(
+        "DELETE FROM observations WHERE scope = 'personal' AND source = ?1",
+        [source],
+    )
+    .map_err(map_sqlite_error)
+}
+
+fn find_rule_meta_flags(
+    conn: &Connection,
+    rule_id: &str,
+) -> Result<(Option<u64>, Option<u64>), StorageError> {
+    let row = conn
+        .query_row(
+            "SELECT confirmed_revision, auto_revision FROM rule_meta WHERE rule_id = ?1",
+            [rule_id],
+            |row| {
+                Ok((
+                    row.get::<_, Option<i64>>(0)?.map(|v| v as u64),
+                    row.get::<_, Option<i64>>(1)?.map(|v| v as u64),
+                ))
+            },
+        )
+        .optional()
+        .map_err(map_sqlite_error)?;
+    Ok(row.unwrap_or((None, None)))
+}
+
 fn find_rule_by_id(conn: &Connection, id: &str) -> Result<Option<RuleRecord>, StorageError> {
     let sql = format!("SELECT {RULE_COLUMNS} FROM rules WHERE id = ?1");
     conn.query_row(&sql, [id], map_rule_row)
@@ -247,6 +344,7 @@ fn resolve_active_conflict(
         params![existing.id, now_str],
     )
     .map_err(map_sqlite_error)?;
+    clear_experiment_and_auto(conn, &existing.id)?;
     Ok(())
 }
 
@@ -285,6 +383,42 @@ impl ReadOnlyStore {
         let rules = load_active_rules(&tx)?;
         tx.commit().map_err(map_sqlite_error)?;
         Ok((generation, rules))
+    }
+
+    pub fn policy_state(&self) -> Result<PolicyState, StorageError> {
+        load_policy_state(&self.conn)
+    }
+
+    pub fn stats(
+        &self,
+        now: OffsetDateTime,
+    ) -> Result<crate::experiment::StatsReport, StorageError> {
+        crate::experiment::stats_report(&self.conn, now)
+    }
+
+    pub fn observations(
+        &self,
+        now: OffsetDateTime,
+        show_words: bool,
+        category: Option<&str>,
+        limit: Option<u32>,
+    ) -> Result<crate::experiment::ObservationsReport, StorageError> {
+        crate::experiment::observations_report(&self.conn, now, show_words, category, limit)
+    }
+
+    pub fn evaluate(
+        &self,
+        now: OffsetDateTime,
+    ) -> Result<crate::experiment::EvaluateReport, StorageError> {
+        crate::experiment::evaluate_report(&self.conn, now)
+    }
+
+    pub fn explain(
+        &self,
+        now: OffsetDateTime,
+        source: &str,
+    ) -> Result<crate::experiment::ExplainReport, StorageError> {
+        crate::experiment::explain_report(&self.conn, now, source)
     }
 }
 
@@ -354,6 +488,56 @@ impl Store {
 
     pub fn active_rules(&self) -> Result<Vec<ActiveRule>, StorageError> {
         load_active_rules(&self.conn)
+    }
+
+    pub fn policy_state(&self) -> Result<PolicyState, StorageError> {
+        load_policy_state(&self.conn)
+    }
+
+    pub fn set_policy_mode(
+        &self,
+        mode: &str,
+        confirm_version: Option<&str>,
+    ) -> Result<crate::experiment::PolicyChange, StorageError> {
+        crate::experiment::set_policy_mode(
+            &self.conn,
+            mode,
+            confirm_version,
+            self.now,
+            &self.now_str,
+        )
+    }
+
+    pub fn stats(
+        &self,
+        now: OffsetDateTime,
+    ) -> Result<crate::experiment::StatsReport, StorageError> {
+        crate::experiment::stats_report(&self.conn, now)
+    }
+
+    pub fn observations(
+        &self,
+        now: OffsetDateTime,
+        show_words: bool,
+        category: Option<&str>,
+        limit: Option<u32>,
+    ) -> Result<crate::experiment::ObservationsReport, StorageError> {
+        crate::experiment::observations_report(&self.conn, now, show_words, category, limit)
+    }
+
+    pub fn evaluate(
+        &self,
+        now: OffsetDateTime,
+    ) -> Result<crate::experiment::EvaluateReport, StorageError> {
+        crate::experiment::evaluate_report(&self.conn, now)
+    }
+
+    pub fn explain(
+        &self,
+        now: OffsetDateTime,
+        source: &str,
+    ) -> Result<crate::experiment::ExplainReport, StorageError> {
+        crate::experiment::explain_report(&self.conn, now, source)
     }
 
     pub fn list_rules(&self, state_filter: Option<&str>) -> Result<Vec<RuleRecord>, StorageError> {
@@ -435,6 +619,7 @@ impl Store {
             params![id, SCOPE_PERSONAL, source, target, state, self.now_str],
         )
         .map_err(map_sqlite_error)?;
+        set_confirmed_revision(&tx, &id, 1)?;
         let rule = find_rule_by_id(&tx, &id)?.ok_or(StorageError::NotFound)?;
         tx.commit().map_err(map_sqlite_error)?;
         Ok(rule)
@@ -475,6 +660,7 @@ impl Store {
             params![current.id, source, target, self.now_str],
         )
         .map_err(map_sqlite_error)?;
+        clear_experiment_and_auto(&tx, &current.id)?;
         let updated = find_rule_by_id(&tx, &current.id)?.ok_or(StorageError::NotFound)?;
         tx.commit().map_err(map_sqlite_error)?;
         Ok(updated)
@@ -488,8 +674,26 @@ impl Store {
         let tx = begin_immediate(&self.conn)?;
         let current = find_rule_by_id(&tx, id)?.ok_or(StorageError::NotFound)?;
         if current.state == STATE_ACTIVE {
+            let (confirmed, auto) = find_rule_meta_flags(&tx, &current.id)?;
+            let needs_explicit_confirmation =
+                auto == Some(current.revision) || confirmed != Some(current.revision);
+            if !needs_explicit_confirmation {
+                tx.commit().map_err(map_sqlite_error)?;
+                return Ok(current);
+            }
+            let new_revision = current.revision + 1;
+            tx.execute(
+                "UPDATE rules
+                 SET state = 'active', revision = ?2, updated_at = ?3
+                 WHERE id = ?1",
+                params![current.id, new_revision as i64, self.now_str],
+            )
+            .map_err(map_sqlite_error)?;
+            clear_experiment_and_auto(&tx, &current.id)?;
+            set_confirmed_revision(&tx, &current.id, new_revision)?;
+            let updated = find_rule_by_id(&tx, &current.id)?.ok_or(StorageError::NotFound)?;
             tx.commit().map_err(map_sqlite_error)?;
-            return Ok(current);
+            return Ok(updated);
         }
         resolve_active_conflict(
             &tx,
@@ -499,13 +703,16 @@ impl Store {
             confirm_conflict,
             &self.now_str,
         )?;
+        let new_revision = current.revision + 1;
         tx.execute(
             "UPDATE rules
-             SET state = 'active', revision = revision + 1, updated_at = ?2
+             SET state = 'active', revision = ?2, updated_at = ?3
              WHERE id = ?1",
-            params![current.id, self.now_str],
+            params![current.id, new_revision as i64, self.now_str],
         )
         .map_err(map_sqlite_error)?;
+        clear_experiment_and_auto(&tx, &current.id)?;
+        set_confirmed_revision(&tx, &current.id, new_revision)?;
         let updated = find_rule_by_id(&tx, &current.id)?.ok_or(StorageError::NotFound)?;
         tx.commit().map_err(map_sqlite_error)?;
         Ok(updated)
@@ -531,6 +738,9 @@ impl Store {
             params![current.id, state, self.now_str],
         )
         .map_err(map_sqlite_error)?;
+        if matches!(state, STATE_DISABLED | STATE_REJECTED) {
+            clear_experiment_and_auto(&tx, &current.id)?;
+        }
         let updated = find_rule_by_id(&tx, &current.id)?.ok_or(StorageError::NotFound)?;
         tx.commit().map_err(map_sqlite_error)?;
         Ok(updated)
@@ -542,6 +752,16 @@ impl Store {
         }
         let tx = begin_immediate(&self.conn)?;
         let current = find_rule_by_id(&tx, id)?.ok_or(StorageError::NotFound)?;
+        tx.execute(
+            "DELETE FROM observations WHERE scope = ?1 AND source = ?2 AND target = ?3",
+            params![current.scope, current.source, current.target],
+        )
+        .map_err(map_sqlite_error)?;
+        tx.execute(
+            "DELETE FROM competitions WHERE scope = ?1 AND source = ?2 AND target = ?3",
+            params![current.scope, current.source, current.target],
+        )
+        .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM rules WHERE id = ?1", [&current.id])
             .map_err(map_sqlite_error)?;
         tx.commit().map_err(map_sqlite_error)?;
@@ -553,12 +773,31 @@ impl Store {
             return Err(StorageError::ConfirmationRequired);
         }
         let tx = begin_immediate(&self.conn)?;
+        tx.execute("DELETE FROM observations", [])
+            .map_err(map_sqlite_error)?;
+        tx.execute("DELETE FROM competitions", [])
+            .map_err(map_sqlite_error)?;
+        tx.execute("DELETE FROM daily_stats", [])
+            .map_err(map_sqlite_error)?;
+        tx.execute("DELETE FROM skip_daily", [])
+            .map_err(map_sqlite_error)?;
+        tx.execute("DELETE FROM telemetry_daily", [])
+            .map_err(map_sqlite_error)?;
+        tx.execute("DELETE FROM rule_meta", [])
+            .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM evidence", [])
             .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM commits", [])
             .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM rules", [])
             .map_err(map_sqlite_error)?;
+        tx.execute(
+            "UPDATE policy_state
+             SET mode = 'legacy', policy_version = ?1, auto_confirmed_version = NULL, updated_at = ?2
+             WHERE id = 1",
+            params![memory_core::policy::CURRENT_POLICY_VERSION, self.now_str],
+        )
+        .map_err(map_sqlite_error)?;
         let mut new_generation = crate::db::generate_generation();
         while new_generation == self.generation {
             new_generation = crate::db::generate_generation();
@@ -632,6 +871,13 @@ impl Store {
         if exists.is_some() {
             let mut outcome = LearnOutcome::empty();
             outcome.duplicate = true;
+            return Ok(outcome);
+        }
+
+        let policy = load_policy_state(&tx)?;
+        if policy.mode != MODE_LEGACY {
+            let outcome = self.learn_experiment(&tx, request, &policy)?;
+            tx.commit().map_err(map_sqlite_error)?;
             return Ok(outcome);
         }
 
@@ -786,6 +1032,8 @@ impl Store {
                 params![rule.id, self.now_str],
             )
             .map_err(map_sqlite_error)?;
+            clear_experiment_and_auto(&tx, &rule.id)?;
+            clear_observations_for_source(&tx, &rule.source)?;
             insert_evidence(
                 &tx,
                 &rule.id,
@@ -800,6 +1048,599 @@ impl Store {
 
         cleanup_in_tx(&tx, self.now)?;
         tx.commit().map_err(map_sqlite_error)?;
+
+        Ok(LearnOutcome {
+            duplicate: false,
+            stale_generation: false,
+            stale_event: false,
+            candidates: candidate_count,
+            paused: paused_count,
+            skipped,
+        })
+    }
+
+    fn learn_experiment(
+        &self,
+        tx: &Transaction<'_>,
+        request: &LearnRequest,
+        policy: &PolicyState,
+    ) -> Result<LearnOutcome, StorageError> {
+        let day = format_date(self.now);
+        let mut skipped: BTreeMap<String, u32> = BTreeMap::new();
+        let mut reverts: Vec<(String, u64)> = Vec::new();
+        let mut eval_segments: Vec<Option<EvalSegment>> =
+            Vec::with_capacity(request.segments.len());
+        let mut proposed: BTreeMap<(String, String, Category), u32> = BTreeMap::new();
+        let final_text = request
+            .segments
+            .last()
+            .map(|segment| segment.after.as_str())
+            .unwrap_or("");
+
+        for (idx, segment) in request.segments.iter().enumerate() {
+            if segment.stage.is_empty() || segment.stage.len() > 64 {
+                return Err(StorageError::InvalidRequest("invalid_stage"));
+            }
+            if segment.stage != "asr" {
+                let analysis = analyze(&segment.before, &segment.after, &segment.applied)?;
+                for decision in analysis.decisions {
+                    match decision.kind {
+                        DecisionKind::Candidate => bump(&mut skipped, "polish_stage_diagnostic"),
+                        DecisionKind::Reverted => {
+                            bump(&mut skipped, "polish_revert_diagnostic");
+                        }
+                        DecisionKind::Skip | DecisionKind::Uncertain | DecisionKind::Ambiguous => {
+                            bump(&mut skipped, &decision.reason);
+                        }
+                    }
+                }
+                eval_segments.push(None);
+                continue;
+            }
+
+            let detailed = analyze_detailed(&segment.before, &segment.after, &segment.applied)?;
+            if !segment
+                .applied
+                .iter()
+                .all(|app| applied_coordinates_valid(&segment.before, app))
+            {
+                bump(&mut skipped, "applied_coordinate_invalid");
+                eval_segments.push(None);
+                continue;
+            }
+            let extracted = extract_candidates(&segment.before, &segment.after, &detailed)?;
+            for reason in &extracted.unknown_reasons {
+                bump(&mut skipped, reason);
+            }
+            let converted: BTreeSet<usize> = extracted
+                .candidates
+                .iter()
+                .map(|candidate| candidate.decision_index)
+                .collect();
+            let mut spans: Vec<EvalSpan> = Vec::new();
+            let mut span_by_range: BTreeMap<(usize, usize, usize, usize), usize> = BTreeMap::new();
+            let mut decision_to_span: Vec<usize> =
+                Vec::with_capacity(detailed.analysis.decisions.len());
+            for (i, decision) in detailed.analysis.decisions.iter().enumerate() {
+                let range = detailed.ranges[i];
+                match decision.kind {
+                    DecisionKind::Candidate => {}
+                    DecisionKind::Reverted => match (&decision.rule_id, decision.revision) {
+                        (Some(rule_id), Some(revision)) => {
+                            reverts.push((rule_id.clone(), revision));
+                        }
+                        _ => bump(&mut skipped, "invalid_revert_ref"),
+                    },
+                    DecisionKind::Skip | DecisionKind::Uncertain | DecisionKind::Ambiguous => {
+                        if !converted.contains(&i) {
+                            bump(&mut skipped, &decision.reason);
+                        }
+                    }
+                }
+                let key = (
+                    range.before.start,
+                    range.before.end,
+                    range.after.start,
+                    range.after.end,
+                );
+                let protected = range.protected;
+                let feedback = matches!(
+                    decision.kind,
+                    DecisionKind::Reverted | DecisionKind::Uncertain
+                );
+                if let Some(&existing) = span_by_range.get(&key) {
+                    spans[existing].protected |= protected;
+                    spans[existing].feedback &= feedback;
+                    decision_to_span.push(existing);
+                } else {
+                    let index = spans.len();
+                    spans.push(EvalSpan {
+                        before_range: range.before,
+                        from: decision.from.clone().unwrap_or_default(),
+                        to: decision.to.clone().unwrap_or_default(),
+                        protected,
+                        feedback,
+                        overturned: false,
+                    });
+                    span_by_range.insert(key, index);
+                    decision_to_span.push(index);
+                }
+            }
+            for candidate in extracted.candidates {
+                let mut overturned = !final_text.contains(&candidate.to);
+                if !overturned {
+                    for later in request.segments.iter().skip(idx + 1) {
+                        if later.before.contains(&candidate.to)
+                            && !later.after.contains(&candidate.to)
+                        {
+                            overturned = true;
+                            break;
+                        }
+                    }
+                }
+                if overturned {
+                    bump(&mut skipped, "overturned");
+                    if let Some(&span_index) = decision_to_span.get(candidate.decision_index) {
+                        if let Some(span) = spans.get_mut(span_index) {
+                            span.overturned = true;
+                        }
+                    }
+                    continue;
+                }
+                *proposed
+                    .entry((candidate.from, candidate.to, candidate.details.category))
+                    .or_insert(0) += 1;
+            }
+            let applied_ranges = segment
+                .applied
+                .iter()
+                .map(|applied| applied.display_bytes)
+                .collect();
+            eval_segments.push(Some(EvalSegment {
+                before: segment.before.clone(),
+                applied_ranges,
+                spans,
+            }));
+        }
+
+        // Snapshot prior evidence before any writes for this utterance.
+        let snapshot = load_rules_snapshot(tx)?;
+        let prior_aggregates = load_prior_aggregates(tx, self.now)?;
+        let prior_competitions = load_window_competitions(tx, self.now)?;
+        let prior_window_targets = load_window_targets_by_source(tx, self.now)?;
+
+        // Shadow predictions: compare each strategy's prior-evidence rules
+        // against the human edits in this utterance.
+        for strategy in all_strategies() {
+            let label = strategy.label(&policy.version);
+            let candidates =
+                strategy_candidates(strategy, &prior_aggregates, &snapshot, &prior_competitions);
+            if candidates.is_empty() {
+                continue;
+            }
+            for eval in eval_segments.iter().flatten() {
+                let mut active_rules = Vec::new();
+                let mut pair_by_id: BTreeMap<String, (Category, String)> = BTreeMap::new();
+                for (index, pair) in candidates.iter().enumerate() {
+                    if !eval.before.contains(&pair.source) {
+                        continue;
+                    }
+                    let id = format!("sim-{index}");
+                    active_rules.push(ActiveRule {
+                        rule_id: id.clone(),
+                        revision: 1,
+                        source: pair.source.clone(),
+                        target: pair.target.clone(),
+                    });
+                    pair_by_id.insert(id, (pair.category, pair.target.clone()));
+                }
+                if active_rules.is_empty() {
+                    continue;
+                }
+                let corrected = correct(&eval.before, &active_rules);
+                for applied in corrected.applied {
+                    let Some((category, expected_target)) = pair_by_id.get(&applied.rule_id) else {
+                        continue;
+                    };
+                    let occurrence = applied.source_bytes;
+                    let outcome = if eval
+                        .applied_ranges
+                        .iter()
+                        .any(|range| ranges_conflict(*range, occurrence))
+                    {
+                        Outcome::ExcludedApplied
+                    } else {
+                        let exact: Vec<&EvalSpan> = eval
+                            .spans
+                            .iter()
+                            .filter(|span| span.before_range == occurrence)
+                            .collect();
+                        if exact.len() == 1 {
+                            let span = exact[0];
+                            if span.protected {
+                                Outcome::ExcludedProtected
+                            } else if span.feedback {
+                                Outcome::Unknown
+                            } else if span.overturned {
+                                Outcome::ExcludedOverturned
+                            } else if span.to == *expected_target {
+                                Outcome::Consistent
+                            } else {
+                                Outcome::Conflict
+                            }
+                        } else if exact.len() > 1 {
+                            Outcome::Unknown
+                        } else {
+                            let overlapping: Vec<&EvalSpan> = eval
+                                .spans
+                                .iter()
+                                .filter(|span| ranges_conflict(span.before_range, occurrence))
+                                .collect();
+                            if overlapping.iter().any(|span| span.protected) {
+                                Outcome::ExcludedProtected
+                            } else if overlapping.iter().any(|span| span.overturned) {
+                                Outcome::ExcludedOverturned
+                            } else {
+                                Outcome::Unknown
+                            }
+                        }
+                    };
+                    bump_daily_outcome(tx, &day, &label, *category, outcome, 1)?;
+                }
+            }
+        }
+
+        // Filter observations suppressed by existing user decisions.
+        let mut kept_observations: BTreeMap<(String, String, Category), u32> = BTreeMap::new();
+        for (key, occurrences) in proposed {
+            if let Some(rule) = snapshot.find(&key.0, &key.1) {
+                match rule.state.as_str() {
+                    STATE_REJECTED => {
+                        bump(&mut skipped, "rejected_suppressed");
+                        continue;
+                    }
+                    STATE_DISABLED => {
+                        bump(&mut skipped, "disabled_suppressed");
+                        continue;
+                    }
+                    STATE_PAUSED => {
+                        bump(&mut skipped, "paused_suppressed");
+                        continue;
+                    }
+                    _ => {}
+                }
+            }
+            kept_observations.insert(key, occurrences);
+        }
+        let candidate_count = kept_observations.len() as u32;
+
+        // Persist the commit marker first so observations satisfy their FK.
+        tx.execute(
+            "INSERT INTO commits(event_id, utterance_id, committed_at) VALUES (?1, ?2, ?3)",
+            params![request.event_id, request.utterance_id, self.now_str],
+        )
+        .map_err(map_sqlite_error)?;
+
+        let mut new_positive_pairs: Vec<(String, String, Category, u32)> = Vec::new();
+        for ((source, target, category), occurrences) in &kept_observations {
+            insert_observation(
+                tx,
+                source,
+                target,
+                &request.utterance_id,
+                *category,
+                *occurrences,
+                &self.now_str,
+            )?;
+            if let Some(rule) = snapshot.find(source, target) {
+                if matches!(rule.state.as_str(), STATE_PENDING | STATE_ACTIVE) {
+                    insert_evidence(
+                        tx,
+                        &rule.id,
+                        &request.utterance_id,
+                        "correction",
+                        *occurrences,
+                        "asr",
+                        &self.now_str,
+                    )?;
+                    tx.execute(
+                        "UPDATE rules SET updated_at = ?2 WHERE id = ?1",
+                        params![rule.id, self.now_str],
+                    )
+                    .map_err(map_sqlite_error)?;
+                }
+            }
+            new_positive_pairs.push((source.clone(), target.clone(), *category, *occurrences));
+        }
+
+        // Forward pairs that reached their category review threshold.
+        let mut created_rule_ids: BTreeSet<String> = BTreeSet::new();
+        for (source, target, category, current_occurrences) in &new_positive_pairs {
+            if snapshot.find(source, target).is_some() {
+                continue;
+            }
+            let (votes, _occurrences, _days) = pair_stats(tx, source, target, self.now)?;
+            if votes < category.review_votes() {
+                continue;
+            }
+            let id = new_rule_id();
+            tx.execute(
+                "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, 'pending', 'learned', 1, ?5, ?5)",
+                params![id, SCOPE_PERSONAL, source, target, self.now_str],
+            )
+            .map_err(map_sqlite_error)?;
+            set_experiment_policy_version(tx, &id, &policy.version)?;
+            insert_evidence(
+                tx,
+                &id,
+                &request.utterance_id,
+                "correction",
+                *current_occurrences,
+                "asr",
+                &self.now_str,
+            )?;
+            created_rule_ids.insert(id);
+        }
+
+        // Reverts pause the current revision and clear associated observations.
+        let mut paused_count = 0u32;
+        let mut paused_sources: BTreeSet<String> = BTreeSet::new();
+        for (rule_id, revision) in reverts {
+            let Some(rule) = find_rule_by_id(tx, &rule_id)? else {
+                bump(&mut skipped, "stale_rule");
+                continue;
+            };
+            if rule.state != STATE_ACTIVE {
+                bump(&mut skipped, "not_active");
+                continue;
+            }
+            if rule.revision != revision {
+                bump(&mut skipped, "stale_revision");
+                continue;
+            }
+            tx.execute(
+                "UPDATE rules
+                 SET state = 'paused', revision = revision + 1, updated_at = ?2
+                 WHERE id = ?1",
+                params![rule.id, self.now_str],
+            )
+            .map_err(map_sqlite_error)?;
+            insert_evidence(
+                tx,
+                &rule.id,
+                &request.utterance_id,
+                "reverted",
+                1,
+                "asr",
+                &self.now_str,
+            )?;
+            clear_experiment_and_auto(tx, &rule.id)?;
+            clear_observations_for_source(tx, &rule.source)?;
+            paused_sources.insert(rule.source.clone());
+            paused_count += 1;
+        }
+
+        // Record competition markers for explicit replacements of sources that
+        // are observed or newly appearing in this batch.
+        let mut observed_sources: BTreeSet<String> = prior_aggregates
+            .iter()
+            .map(|pair| pair.source.clone())
+            .collect();
+        for (source, _, _, _) in &new_positive_pairs {
+            observed_sources.insert(source.clone());
+        }
+        for rule in &snapshot.entries {
+            if matches!(rule.state.as_str(), STATE_PENDING | STATE_ACTIVE) {
+                observed_sources.insert(rule.source.clone());
+            }
+        }
+        let mut known_obs_targets: BTreeMap<String, BTreeSet<String>> =
+            prior_window_targets.clone();
+        for (source, target, _, _) in &new_positive_pairs {
+            known_obs_targets
+                .entry(source.clone())
+                .or_default()
+                .insert(target.clone());
+        }
+        let mut current_event_targets: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        let mut new_competition_targets: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for eval in eval_segments.iter().flatten() {
+            for span in &eval.spans {
+                if span.protected
+                    || span.feedback
+                    || span.from.is_empty()
+                    || span.to.is_empty()
+                    || span.from == span.to
+                {
+                    continue;
+                }
+                if !observed_sources.contains(&span.from) {
+                    continue;
+                }
+                current_event_targets
+                    .entry(span.from.clone())
+                    .or_default()
+                    .insert(span.to.clone());
+                let already_known = known_obs_targets
+                    .get(&span.from)
+                    .map(|set| set.contains(&span.to))
+                    .unwrap_or(false);
+                if !already_known {
+                    insert_competition(
+                        tx,
+                        &span.from,
+                        &span.to,
+                        &request.utterance_id,
+                        &self.now_str,
+                        &day,
+                    )?;
+                    new_competition_targets
+                        .entry(span.from.clone())
+                        .or_default()
+                        .insert(span.to.clone());
+                }
+            }
+        }
+        for (source, target, _, _) in &new_positive_pairs {
+            current_event_targets
+                .entry(source.clone())
+                .or_default()
+                .insert(target.clone());
+        }
+        let mut window_targets = known_obs_targets.clone();
+        for (source, targets) in &prior_competitions {
+            window_targets
+                .entry(source.clone())
+                .or_default()
+                .extend(targets.iter().cloned());
+        }
+        for (source, targets) in &new_competition_targets {
+            window_targets
+                .entry(source.clone())
+                .or_default()
+                .extend(targets.iter().cloned());
+        }
+        for (source, targets) in &current_event_targets {
+            window_targets
+                .entry(source.clone())
+                .or_default()
+                .extend(targets.iter().cloned());
+        }
+
+        // Auto-active rules facing a new competing target pause and clear
+        // observations. Manually confirmed rules keep exact-revert semantics.
+        if policy.mode == MODE_AUTO {
+            let fresh = load_rules_snapshot(tx)?;
+            for rule in fresh
+                .entries
+                .iter()
+                .filter(|rule| rule.state == STATE_ACTIVE && rule.is_auto_at_current_revision())
+            {
+                let conflict = current_event_targets
+                    .get(&rule.source)
+                    .map(|targets| targets.iter().any(|target| target != &rule.target))
+                    .unwrap_or(false);
+                if !conflict {
+                    continue;
+                }
+                let new_revision = rule.revision + 1;
+                let changed = tx
+                    .execute(
+                        "UPDATE rules
+                         SET state = 'paused', revision = ?2, updated_at = ?3
+                         WHERE id = ?1 AND state = 'active' AND revision = ?4",
+                        params![
+                            rule.id,
+                            new_revision as i64,
+                            self.now_str,
+                            rule.revision as i64
+                        ],
+                    )
+                    .map_err(map_sqlite_error)?;
+                if changed == 0 {
+                    continue;
+                }
+                insert_evidence(
+                    tx,
+                    &rule.id,
+                    &request.utterance_id,
+                    "paused",
+                    1,
+                    "asr",
+                    &self.now_str,
+                )?;
+                clear_experiment_and_auto(tx, &rule.id)?;
+                clear_observations_for_source(tx, &rule.source)?;
+                paused_sources.insert(rule.source.clone());
+                paused_count += 1;
+                bump(&mut skipped, "auto_competition_paused");
+            }
+        }
+
+        // Promotion requires the pending rule to predate this event and this
+        // event to add new positive evidence.
+        if policy.mode == MODE_AUTO
+            && policy.version == CURRENT_POLICY_VERSION
+            && policy.auto_confirmed_version.as_deref() == Some(CURRENT_POLICY_VERSION)
+        {
+            for (source, target, category, _occurrences) in &new_positive_pairs {
+                if paused_sources.contains(source) {
+                    continue;
+                }
+                let Some(rule) = find_rule_by_key(tx, SCOPE_PERSONAL, source, target)? else {
+                    continue;
+                };
+                if created_rule_ids.contains(&rule.id) {
+                    continue;
+                }
+                if rule.state != STATE_PENDING || rule.origin != ORIGIN_LEARNED {
+                    continue;
+                }
+                let experiment_version = snapshot
+                    .find(source, target)
+                    .and_then(|entry| entry.experiment_policy_version.as_deref());
+                if experiment_version != Some(CURRENT_POLICY_VERSION) {
+                    continue;
+                }
+                let Some((need_votes, need_days)) = category.auto_threshold() else {
+                    bump(&mut skipped, "auto_forbidden_category");
+                    continue;
+                };
+                let confirmed = snapshot.target_confirmed(target);
+                if !target_eligible(*category, target, confirmed) {
+                    bump(&mut skipped, "auto_blocked_target");
+                    continue;
+                }
+                let (votes, _occurrences, days) = pair_stats(tx, source, target, self.now)?;
+                if votes < need_votes || days < need_days {
+                    continue;
+                }
+                let active_other: Option<String> = tx
+                    .query_row(
+                        "SELECT id FROM rules
+                         WHERE scope = ?1 AND source = ?2 AND state = 'active' AND id <> ?3
+                         LIMIT 1",
+                        params![SCOPE_PERSONAL, source, rule.id],
+                        |row| row.get(0),
+                    )
+                    .optional()
+                    .map_err(map_sqlite_error)?;
+                if active_other.is_some() {
+                    bump(&mut skipped, "active_conflict");
+                    continue;
+                }
+                if window_targets
+                    .get(source)
+                    .map(|targets| targets.iter().any(|t| t != target))
+                    .unwrap_or(false)
+                {
+                    bump(&mut skipped, "competing_target");
+                    continue;
+                }
+                let new_revision = rule.revision + 1;
+                tx.execute(
+                    "UPDATE rules
+                     SET state = 'active', revision = ?2, updated_at = ?3
+                     WHERE id = ?1 AND state = 'pending' AND revision = ?4",
+                    params![
+                        rule.id,
+                        new_revision as i64,
+                        self.now_str,
+                        rule.revision as i64
+                    ],
+                )
+                .map_err(map_sqlite_error)?;
+                set_auto_attribution(tx, &rule.id, CURRENT_POLICY_VERSION, new_revision)?;
+                bump_telemetry(tx, &day, &policy.version, "auto_promotions", 1)?;
+            }
+        }
+
+        for (reason, count) in &skipped {
+            bump_skip_daily(tx, &day, &policy.version, reason, *count)?;
+        }
+        bump_telemetry(tx, &day, &policy.version, "valid_recordings", 1)?;
+        cleanup_in_tx(tx, self.now)?;
 
         Ok(LearnOutcome {
             duplicate: false,
@@ -1013,8 +1854,52 @@ fn bump(map: &mut BTreeMap<String, u32>, reason: &str) {
     *map.entry(reason.to_string()).or_insert(0) += 1;
 }
 
+#[derive(Debug, Clone)]
+struct EvalSpan {
+    before_range: ByteRange,
+    from: String,
+    to: String,
+    protected: bool,
+    feedback: bool,
+    overturned: bool,
+}
+
+#[derive(Debug, Clone)]
+struct EvalSegment {
+    before: String,
+    applied_ranges: Vec<ByteRange>,
+    spans: Vec<EvalSpan>,
+}
+
+fn applied_coordinates_valid(before: &str, applied: &AppliedRef) -> bool {
+    if applied.from.is_empty() || applied.to.is_empty() {
+        return false;
+    }
+    let display = applied.display_bytes;
+    if display.start > display.end || display.end > before.len() {
+        return false;
+    }
+    if !before.is_char_boundary(display.start) || !before.is_char_boundary(display.end) {
+        return false;
+    }
+    before.get(display.as_range()) == Some(applied.to.as_str())
+}
+
+fn ranges_conflict(a: ByteRange, b: ByteRange) -> bool {
+    if a.is_empty() && b.is_empty() {
+        a.start == b.start
+    } else if a.is_empty() {
+        b.start <= a.start && a.start <= b.end
+    } else if b.is_empty() {
+        a.start <= b.start && b.start <= a.end
+    } else {
+        a.overlaps(b)
+    }
+}
+
 fn cleanup_in_tx(conn: &Connection, now: OffsetDateTime) -> Result<CleanupReport, StorageError> {
     let cutoff = cutoff_time(now, crate::db::RETENTION_DAYS);
+    let date_cutoff = crate::db::date_cutoff(now, crate::db::RETENTION_DAYS);
     let removed_pending = conn
         .execute(
             "DELETE FROM rules WHERE state IN ('pending', 'paused') AND updated_at < ?1",
@@ -1029,17 +1914,32 @@ fn cleanup_in_tx(conn: &Connection, now: OffsetDateTime) -> Result<CleanupReport
             [&cutoff],
         )
         .map_err(map_sqlite_error)?;
+    let removed_observations = conn
+        .execute("DELETE FROM observations WHERE received_at < ?1", [&cutoff])
+        .map_err(map_sqlite_error)?;
+    let removed_competitions = conn
+        .execute("DELETE FROM competitions WHERE created_at < ?1", [&cutoff])
+        .map_err(map_sqlite_error)?;
     let removed_commits = conn
         .execute(
             "DELETE FROM commits
              WHERE committed_at < ?1
-               AND utterance_id NOT IN (SELECT utterance_id FROM evidence)",
+               AND utterance_id NOT IN (SELECT utterance_id FROM evidence)
+               AND utterance_id NOT IN (SELECT utterance_id FROM observations)",
             [&cutoff],
         )
+        .map_err(map_sqlite_error)?;
+    conn.execute("DELETE FROM daily_stats WHERE day < ?1", [&date_cutoff])
+        .map_err(map_sqlite_error)?;
+    conn.execute("DELETE FROM skip_daily WHERE day < ?1", [&date_cutoff])
+        .map_err(map_sqlite_error)?;
+    conn.execute("DELETE FROM telemetry_daily WHERE day < ?1", [&date_cutoff])
         .map_err(map_sqlite_error)?;
     Ok(CleanupReport {
         removed_pending,
         removed_evidence,
+        removed_observations,
+        removed_competitions,
         removed_commits,
     })
 }

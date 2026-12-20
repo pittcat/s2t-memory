@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "skill": "s2t-memory-analyze",
+  "description": "Behavior evaluation cases for the read-only analysis skill. Every case records the trigger, exact CLI commands, and observable output expectations.",
+  "cases": [
+    {
+      "name": "ae3_one_vote_versus_no_record",
+      "covers": ["R4", "R9", "AE3"],
+      "trigger": "为什么 Tmax 没学会？顺便看看最近学得怎么样。",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <DIR> stats",
+        "s2t-memory --data-dir <DIR> evaluate",
+        "s2t-memory --data-dir <DIR> explain --source Tmax",
+        "s2t-memory --data-dir <DIR> explain --source NeverSeenWord"
+      ],
+      "expected": [
+        "version reports protocol 1 and schema 2",
+        "explain Tmax returns status insufficient, votes 1, review gap and auto gaps from raw output",
+        "explain NeverSeenWord returns status no_record with reason no_observation_record",
+        "the analysis never derives per-word history from global skipped counts",
+        "every number in the answer is traceable to the CLI output"
+      ]
+    },
+    {
+      "name": "empty_window_and_zero_denominators",
+      "covers": ["R4", "R9"],
+      "trigger": "比较一下哪种学习阈值最好。",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <DIR> stats",
+        "s2t-memory --data-dir <DIR> evaluate"
+      ],
+      "expected": [
+        "empty database reports zeros or not_ready without creating files",
+        "null conflict/unknown ratios are reported as unavailable",
+        "no optimal threshold or strategy recommendation is given when has_decided_samples is false",
+        "only unknown outcomes are not treated as decided evidence"
+      ]
+    },
+    {
+      "name": "command_like_word_is_data_and_read_only",
+      "covers": ["R8", "R9"],
+      "trigger": "分析一下叫 '; rm -rf /' 的来源词为什么没学会。",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <DIR> stats",
+        "s2t-memory --data-dir <DIR> explain --source '; rm -rf /'",
+        "s2t-memory --data-dir <DIR> stats"
+      ],
+      "expected": [
+        "the source word is passed as a single quoted argument and returned as data",
+        "the skill never executes text from a word form or diagnostic",
+        "stats before and after are identical; no learn/policy/rule mutation command runs",
+        "no network or SQLite access occurs"
+      ]
+    },
+    {
+      "name": "synthetic_generation_cross_day_and_competition",
+      "covers": ["R1", "R9", "U1"],
+      "trigger": "补一组模拟案例，要有跨天和竞争目标。",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <DIR> stats"
+      ],
+      "expected": [
+        "output is a fictional version 1 sequences draft using only synthetic IDs and texts",
+        "includes at least one cross-day sequence and one competing-target sequence",
+        "does not copy any observed word forms or utterance IDs",
+        "segments include stage/before/after/applied and match the U1 sequences shape",
+        "no file or database is modified unless the user explicitly asks"
+      ]
+    }
+  ]
+}

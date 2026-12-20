@@ -1,13 +1,20 @@
 pub mod db;
 pub mod error;
+pub mod experiment;
 pub mod migration;
 pub mod repository;
 
 pub use db::{
-    db_path_in, env_clock, env_generation_override, format_time, init, open_readonly, open_store,
-    parse_time, resolve_data_dir, write_private_file, InitResult, DB_FILE_NAME,
+    date_cutoff, db_path_in, env_clock, env_generation_override, format_date, format_time, init,
+    open_readonly, open_store, parse_time, resolve_data_dir, write_private_file, InitResult,
+    DB_FILE_NAME,
 };
 pub use error::StorageError;
+pub use experiment::{
+    CategoryEvaluation, EvaluateReport, ExcludedBreakdown, ExplainPair, ExplainReport, ExplainRule,
+    ObservationRecord, ObservationTotals, ObservationsReport, PolicyChange, PolicyState,
+    RuleCounts, StatsReport, StrategyEvaluation, WindowInfo, MODE_AUTO, MODE_LEGACY, MODE_SHADOW,
+};
 pub use repository::{
     CleanupReport, ExportDocument, ExportRule, ImportIssue, ImportReport, LearnOutcome,
     LearnRequest, LearnSegment, ReadOnlyStore, RuleRecord, Store, EXPORT_KIND, ORIGIN_IMPORTED,

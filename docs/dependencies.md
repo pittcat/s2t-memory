@@ -31,7 +31,7 @@
 
 ## 未引入的候选（按计划留待需要时）
 
-- `aho-corasick`、`rust-pinyin`、`jieba-rs`：当前规则扫描不是瓶颈；不做拼音召回或分词，避免未经证明的自动候选。
+- `aho-corasick`、`rust-pinyin`、`jieba-rs`：当前规则扫描不是瓶颈；不做运行时模糊纠正。实验特征模块 `memory-core/src/features.rs` 使用自撰的保守无声调音节表（无外部数据许可问题、零新依赖、MSRV 不变）；缺失或多音字返回未知，不猜音，也不进入自动替换。
 - `imara-diff`：只用 `similar` 的 Myers 与 Patience 做同输入对照；不把第二套引擎带入发布包。
 - `anyhow`：CLI 使用稳定错误码结构，内部错误已由 `CoreError`/`StorageError` 携带，不额外引入。
 - 异步运行时/服务：无 Tokio、无后台 daemon、无原生动态库；每次调用为同步 Rust 子进程。

@@ -24,6 +24,12 @@ pub enum StorageError {
     InvalidRule(&'static str),
     #[error("invalid request: {0}")]
     InvalidRequest(&'static str),
+    #[error("invalid policy mode")]
+    InvalidPolicyMode,
+    #[error("policy version was not evaluated")]
+    PolicyNotEvaluated,
+    #[error("policy version mismatch")]
+    PolicyVersionMismatch,
     #[error("confirmation required")]
     ConfirmationRequired,
     #[error("invalid timestamp")]
@@ -50,6 +56,9 @@ impl StorageError {
             StorageError::Duplicate => "duplicate",
             StorageError::InvalidRule(_) => "invalid_rule",
             StorageError::InvalidRequest(_) => "invalid_request",
+            StorageError::InvalidPolicyMode => "invalid_policy_mode",
+            StorageError::PolicyNotEvaluated => "policy_not_evaluated",
+            StorageError::PolicyVersionMismatch => "policy_version_mismatch",
             StorageError::ConfirmationRequired => "confirmation_required",
             StorageError::InvalidTime => "invalid_time",
             StorageError::InvalidExport(_) => "invalid_export",

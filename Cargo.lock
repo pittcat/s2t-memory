@@ -639,6 +639,7 @@ dependencies = [
  "memory-core",
  "rusqlite",
  "serde",
+ "serde_json",
  "tempfile",
  "thiserror",
  "time",
