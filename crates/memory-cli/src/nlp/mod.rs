@@ -3,6 +3,7 @@ pub mod alignment;
 pub mod config;
 pub mod confusion;
 pub mod context;
+pub mod evaluation;
 pub mod interception;
 pub mod model;
 pub mod personal;

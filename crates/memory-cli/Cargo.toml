@@ -10,12 +10,23 @@ description = "Command line interface for s2t-memory"
 name = "s2t-memory"
 path = "src/main.rs"
 
+[features]
+default = []
+unicode = ["dep:unicode-normalization"]
+pinyin = ["dep:pinyin"]
+spelling = ["dep:rapidfuzz"]
+index = ["dep:aho-corasick"]
+
 [dependencies]
+aho-corasick = { version = "1.1", optional = true }
 clap = { workspace = true }
 memory-core = { path = "../memory-core" }
 memory-storage = { path = "../memory-storage" }
+pinyin = { version = "0.11", optional = true, default-features = false, features = ["with_tone", "with_tone_num_end", "heteronym"] }
+rapidfuzz = { version = "0.5", optional = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+unicode-normalization = { version = "0.1", optional = true }
 unicode-segmentation = { workspace = true }
 
 [dev-dependencies]

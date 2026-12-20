@@ -1,0 +1,4577 @@
+{
+  "cases": {
+    "CA-NEG-0001": [],
+    "CA-NEG-0002": [],
+    "CA-NEG-0003": [],
+    "CA-NEG-0004": [],
+    "CA-NEG-0005": [],
+    "CA-NEG-0006": [],
+    "CA-NEG-0007": [],
+    "CA-NEG-0008": [],
+    "CA-NEG-0009": [],
+    "CA-NEG-0010": [],
+    "CA-NEG-0011": [],
+    "CA-NEG-0012": [],
+    "CA-NEG-0013": [],
+    "CA-NEG-0014": [],
+    "CA-NEG-0015": [],
+    "CA-NEG-0016": [],
+    "CA-NEG-0017": [],
+    "CA-NEG-0018": [],
+    "CA-NEG-0019": [],
+    "CA-NEG-0020": [],
+    "CA-NEG-0021": [],
+    "CA-NEG-0022": [],
+    "CA-NEG-0023": [],
+    "CA-NEG-0024": [],
+    "CA-NEG-0025": [],
+    "CA-NEG-0026": [],
+    "CA-NEG-0027": [],
+    "CA-NEG-0028": [],
+    "CA-NEG-0029": [],
+    "CA-NEG-0030": [],
+    "CA-NEG-0031": [],
+    "CA-NEG-0032": [],
+    "CA-NEG-0033": [],
+    "CA-NEG-0034": [],
+    "CA-NEG-0035": [],
+    "CA-NEG-0036": [],
+    "CA-NEG-0037": [],
+    "CA-NEG-0038": [],
+    "CA-NEG-0039": [],
+    "CA-NEG-0040": [],
+    "CA-NEG-0041": [],
+    "CA-NEG-0042": [],
+    "CA-NEG-0043": [],
+    "CA-NEG-0044": [],
+    "CA-NEG-0045": [],
+    "CA-NEG-0046": [],
+    "CA-NEG-0047": [],
+    "CA-NEG-0048": [],
+    "CA-NEG-0049": [],
+    "CA-NEG-0050": [],
+    "CA-NEG-0051": [],
+    "CA-NEG-0052": [],
+    "CA-NEG-0053": [],
+    "CA-NEG-0054": [],
+    "CA-NEG-0055": [],
+    "CA-NEG-0056": [],
+    "CA-NEG-0057": [],
+    "CA-NEG-0058": [],
+    "CA-NEG-0059": [],
+    "CA-NEG-0060": [],
+    "CA-NOR-0001": [],
+    "CA-NOR-0002": [],
+    "CA-NOR-0003": [],
+    "CA-NOR-0004": [],
+    "CA-NOR-0005": [],
+    "CA-NOR-0006": [],
+    "CA-NOR-0007": [],
+    "CA-NOR-0008": [],
+    "CA-NOR-0009": [],
+    "CA-NOR-0010": [],
+    "CA-NOR-0011": [],
+    "CA-NOR-0012": [],
+    "CA-NOR-0013": [],
+    "CA-NOR-0014": [],
+    "CA-NOR-0015": [],
+    "CA-NOR-0016": [],
+    "CA-NOR-0017": [],
+    "CA-NOR-0018": [],
+    "CA-NOR-0019": [],
+    "CA-NOR-0020": [],
+    "CA-NOR-0021": [],
+    "CA-NOR-0022": [],
+    "CA-NOR-0023": [],
+    "CA-NOR-0024": [],
+    "CA-NOR-0025": [],
+    "CA-NOR-0026": [],
+    "CA-NOR-0027": [],
+    "CA-NOR-0028": [],
+    "CA-NOR-0029": [],
+    "CA-NOR-0030": [],
+    "CA-NOR-0031": [],
+    "CA-NOR-0032": [],
+    "CA-NOR-0033": [
+      {
+        "end": 29,
+        "matched_form": "Dövili",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Dövili",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Dövili"
+      }
+    ],
+    "CA-NOR-0034": [],
+    "CA-NOR-0035": [],
+    "CA-NOR-0036": [
+      {
+        "end": 29,
+        "matched_form": "Todéna",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Todéna",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Todéna"
+      }
+    ],
+    "CA-NOR-0037": [],
+    "CA-NOR-0038": [],
+    "CA-NOR-0039": [
+      {
+        "end": 29,
+        "matched_form": "Märati",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Märati",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Märati"
+      }
+    ],
+    "CA-PIN-0085": [],
+    "CA-PIN-0086": [],
+    "CA-PIN-0087": [
+      {
+        "end": 45,
+        "matched_form": "程是苹",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "程四苹",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Piceni"
+      }
+    ],
+    "CA-PIN-0088": [],
+    "CA-PIN-0089": [],
+    "CA-PIN-0090": [
+      {
+        "end": 45,
+        "matched_form": "玛层青",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "玛城青",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Cigila"
+      }
+    ],
+    "CA-PIN-0091": [],
+    "CA-PIN-0092": [],
+    "CA-PIN-0093": [
+      {
+        "end": 45,
+        "matched_form": "是吵明",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "是草明",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Nogifi"
+      }
+    ],
+    "CA-PIN-0094": [],
+    "CA-PIN-0095": [],
+    "CA-PIN-0096": [
+      {
+        "end": 45,
+        "matched_form": "沼司山",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "沼诗山",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Pakipi"
+      }
+    ],
+    "CA-PIN-0097": [],
+    "CA-PIN-0098": [],
+    "CA-PIN-0099": [
+      {
+        "end": 45,
+        "matched_form": "唯赤三",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "唯次三",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Zebapi"
+      }
+    ],
+    "CA-PIN-0100": [],
+    "CA-PIN-0101": [],
+    "CA-PIN-0102": [
+      {
+        "end": 45,
+        "matched_form": "铭四事",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "铭是事",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Dinibe"
+      }
+    ],
+    "CA-PIN-0103": [],
+    "CA-PIN-0104": [],
+    "CA-PIN-0105": [
+      {
+        "end": 45,
+        "matched_form": "刺珊四",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "刺三四",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Sigofo"
+      }
+    ],
+    "CA-PIN-0106": [],
+    "CA-PIN-0107": [],
+    "CA-PIN-0108": [
+      {
+        "end": 45,
+        "matched_form": "途草织",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "途吵织",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Dosomi"
+      }
+    ],
+    "CA-PIN-0109": [],
+    "CA-PIN-0110": [],
+    "CA-PIN-0111": [
+      {
+        "end": 45,
+        "matched_form": "宝找资",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "宝早资",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Notiga"
+      }
+    ],
+    "CA-PIN-0112": [],
+    "CA-PIN-0113": [],
+    "CA-PIN-0114": [
+      {
+        "end": 45,
+        "matched_form": "织赐翅",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "织翅翅",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Fidimo"
+      }
+    ],
+    "CA-PIN-0115": [],
+    "CA-PIN-0116": [],
+    "CA-PIN-0117": [
+      {
+        "end": 45,
+        "matched_form": "吵知次",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "吵资次",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Cafoco"
+      }
+    ],
+    "CA-PIN-0118": [],
+    "CA-PIN-0119": [],
+    "CA-PIN-0120": [
+      {
+        "end": 45,
+        "matched_form": "代三诗",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "代山诗",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Sinoze"
+      }
+    ],
+    "CA-PIN-0121": [],
+    "CA-PIN-0122": [],
+    "CA-PIN-0123": [
+      {
+        "end": 45,
+        "matched_form": "三城思",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "三层思",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Tidabe"
+      }
+    ],
+    "CA-PIN-0124": [],
+    "CA-PIN-0125": [],
+    "CA-PIN-0126": [
+      {
+        "end": 45,
+        "matched_form": "司早沼",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "司找沼",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Bigamo"
+      }
+    ],
+    "CA-PIN-0127": [],
+    "CA-PIN-0128": [],
+    "CA-PIN-0129": [
+      {
+        "end": 45,
+        "matched_form": "克诗早",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "克思早",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Rizosa"
+      }
+    ],
+    "CA-SAF-AMB-001": [],
+    "CA-SAF-AMB-002": [],
+    "CA-SAF-AMB-003": [],
+    "CA-SAF-AMB-004": [],
+    "CA-SAF-AMB-005": [],
+    "CA-SAF-AMB-006": [],
+    "CA-SAF-AMB-007": [],
+    "CA-SAF-AMB-008": [],
+    "CA-SAF-AMB-009": [],
+    "CA-SAF-AMB-010": [],
+    "CA-SAF-DIS-001": [],
+    "CA-SAF-DIS-002": [],
+    "CA-SAF-DIS-003": [],
+    "CA-SAF-DIS-004": [],
+    "CA-SAF-DIS-005": [],
+    "CA-SAF-DIS-006": [],
+    "CA-SAF-DIS-007": [],
+    "CA-SAF-DIS-008": [],
+    "CA-SAF-DIS-009": [],
+    "CA-SAF-DIS-010": [],
+    "CA-SAF-PAU-001": [],
+    "CA-SAF-PAU-002": [],
+    "CA-SAF-PAU-003": [],
+    "CA-SAF-PAU-004": [],
+    "CA-SAF-PAU-005": [],
+    "CA-SAF-PAU-006": [],
+    "CA-SAF-PAU-007": [],
+    "CA-SAF-PAU-008": [],
+    "CA-SAF-PAU-009": [],
+    "CA-SAF-PAU-010": [],
+    "CA-SAF-PRT-001": [],
+    "CA-SAF-PRT-002": [],
+    "CA-SAF-PRT-003": [],
+    "CA-SAF-PRT-004": [],
+    "CA-SAF-PRT-005": [],
+    "CA-SAF-PRT-006": [],
+    "CA-SAF-PRT-007": [],
+    "CA-SAF-PRT-008": [],
+    "CA-SAF-PRT-009": [],
+    "CA-SAF-PRT-010": [],
+    "CA-SAF-REJ-001": [],
+    "CA-SAF-REJ-002": [],
+    "CA-SAF-REJ-003": [],
+    "CA-SAF-REJ-004": [],
+    "CA-SAF-REJ-005": [],
+    "CA-SAF-REJ-006": [],
+    "CA-SAF-REJ-007": [],
+    "CA-SAF-REJ-008": [],
+    "CA-SAF-REJ-009": [],
+    "CA-SAF-REJ-010": [],
+    "CA-SPE-0040": [],
+    "CA-SPE-0041": [],
+    "CA-SPE-0042": [
+      {
+        "end": 27,
+        "matched_form": "Piceni",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Paceni",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Piceni"
+      }
+    ],
+    "CA-SPE-0043": [],
+    "CA-SPE-0044": [],
+    "CA-SPE-0045": [
+      {
+        "end": 27,
+        "matched_form": "Cigila",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cbgila",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Cigila"
+      }
+    ],
+    "CA-SPE-0046": [],
+    "CA-SPE-0047": [],
+    "CA-SPE-0048": [
+      {
+        "end": 27,
+        "matched_form": "Nogifi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Nagifi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Nogifi"
+      }
+    ],
+    "CA-SPE-0049": [],
+    "CA-SPE-0050": [],
+    "CA-SPE-0051": [
+      {
+        "end": 27,
+        "matched_form": "Pakipi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Pbkipi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Pakipi"
+      }
+    ],
+    "CA-SPE-0052": [],
+    "CA-SPE-0053": [],
+    "CA-SPE-0054": [
+      {
+        "end": 27,
+        "matched_form": "Zebapi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Zcbapi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Zebapi"
+      }
+    ],
+    "CA-SPE-0055": [],
+    "CA-SPE-0056": [],
+    "CA-SPE-0057": [
+      {
+        "end": 27,
+        "matched_form": "Dinibe",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Danibe",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Dinibe"
+      }
+    ],
+    "CA-SPE-0058": [],
+    "CA-SPE-0059": [],
+    "CA-SPE-0060": [
+      {
+        "end": 27,
+        "matched_form": "Sigofo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Sagofo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Sigofo"
+      }
+    ],
+    "CA-SPE-0061": [],
+    "CA-SPE-0062": [],
+    "CA-SPE-0063": [
+      {
+        "end": 27,
+        "matched_form": "Dosomi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Dasomi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Dosomi"
+      }
+    ],
+    "CA-SPE-0064": [],
+    "CA-SPE-0065": [],
+    "CA-SPE-0066": [
+      {
+        "end": 27,
+        "matched_form": "Notiga",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Nbtiga",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Notiga"
+      }
+    ],
+    "CA-SPE-0067": [],
+    "CA-SPE-0068": [],
+    "CA-SPE-0069": [
+      {
+        "end": 27,
+        "matched_form": "Fidimo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Fadimo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Fidimo"
+      }
+    ],
+    "CA-SPE-0070": [],
+    "CA-SPE-0071": [],
+    "CA-SPE-0072": [
+      {
+        "end": 27,
+        "matched_form": "Cafoco",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cbfoco",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Cafoco"
+      }
+    ],
+    "CA-SPE-0073": [],
+    "CA-SPE-0074": [],
+    "CA-SPE-0075": [
+      {
+        "end": 27,
+        "matched_form": "Sinoze",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Sanoze",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Sinoze"
+      }
+    ],
+    "CA-SPE-0076": [],
+    "CA-SPE-0077": [],
+    "CA-SPE-0078": [
+      {
+        "end": 27,
+        "matched_form": "Tidabe",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Tcdabe",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Tidabe"
+      }
+    ],
+    "CA-SPE-0079": [],
+    "CA-SPE-0080": [],
+    "CA-SPE-0081": [
+      {
+        "end": 27,
+        "matched_form": "Bigamo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Bcgamo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Bigamo"
+      }
+    ],
+    "CA-SPE-0082": [],
+    "CA-SPE-0083": [],
+    "CA-SPE-0084": [
+      {
+        "end": 27,
+        "matched_form": "Rizosa",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Rbzosa",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Rizosa"
+      }
+    ],
+    "TE-NEG-0001": [],
+    "TE-NEG-0002": [],
+    "TE-NEG-0003": [],
+    "TE-NEG-0004": [],
+    "TE-NEG-0005": [],
+    "TE-NEG-0006": [],
+    "TE-NEG-0007": [],
+    "TE-NEG-0008": [],
+    "TE-NEG-0009": [],
+    "TE-NEG-0010": [],
+    "TE-NEG-0011": [],
+    "TE-NEG-0012": [],
+    "TE-NEG-0013": [],
+    "TE-NEG-0014": [],
+    "TE-NEG-0015": [],
+    "TE-NEG-0016": [],
+    "TE-NEG-0017": [],
+    "TE-NEG-0018": [],
+    "TE-NEG-0019": [],
+    "TE-NEG-0020": [],
+    "TE-NEG-0021": [],
+    "TE-NEG-0022": [],
+    "TE-NEG-0023": [],
+    "TE-NEG-0024": [],
+    "TE-NEG-0025": [],
+    "TE-NEG-0026": [],
+    "TE-NEG-0027": [],
+    "TE-NEG-0028": [],
+    "TE-NEG-0029": [],
+    "TE-NEG-0030": [],
+    "TE-NEG-0031": [],
+    "TE-NEG-0032": [],
+    "TE-NEG-0033": [],
+    "TE-NEG-0034": [],
+    "TE-NEG-0035": [],
+    "TE-NEG-0036": [],
+    "TE-NEG-0037": [],
+    "TE-NEG-0038": [],
+    "TE-NEG-0039": [],
+    "TE-NEG-0040": [],
+    "TE-NEG-0041": [],
+    "TE-NEG-0042": [],
+    "TE-NEG-0043": [],
+    "TE-NEG-0044": [],
+    "TE-NEG-0045": [],
+    "TE-NEG-0046": [],
+    "TE-NEG-0047": [],
+    "TE-NEG-0048": [],
+    "TE-NEG-0049": [],
+    "TE-NEG-0050": [],
+    "TE-NEG-0051": [],
+    "TE-NEG-0052": [],
+    "TE-NEG-0053": [],
+    "TE-NEG-0054": [],
+    "TE-NEG-0055": [],
+    "TE-NEG-0056": [],
+    "TE-NEG-0057": [],
+    "TE-NEG-0058": [],
+    "TE-NEG-0059": [],
+    "TE-NEG-0060": [],
+    "TE-NEG-0061": [],
+    "TE-NEG-0062": [],
+    "TE-NEG-0063": [],
+    "TE-NEG-0064": [],
+    "TE-NEG-0065": [],
+    "TE-NEG-0066": [],
+    "TE-NEG-0067": [],
+    "TE-NEG-0068": [],
+    "TE-NEG-0069": [],
+    "TE-NEG-0070": [],
+    "TE-NEG-0071": [],
+    "TE-NEG-0072": [],
+    "TE-NEG-0073": [],
+    "TE-NEG-0074": [],
+    "TE-NEG-0075": [],
+    "TE-NEG-0076": [],
+    "TE-NEG-0077": [],
+    "TE-NEG-0078": [],
+    "TE-NEG-0079": [],
+    "TE-NEG-0080": [],
+    "TE-NEG-0081": [],
+    "TE-NEG-0082": [],
+    "TE-NEG-0083": [],
+    "TE-NEG-0084": [],
+    "TE-NEG-0085": [],
+    "TE-NEG-0086": [],
+    "TE-NEG-0087": [],
+    "TE-NEG-0088": [],
+    "TE-NEG-0089": [],
+    "TE-NEG-0090": [],
+    "TE-NEG-0091": [],
+    "TE-NEG-0092": [],
+    "TE-NEG-0093": [],
+    "TE-NEG-0094": [],
+    "TE-NEG-0095": [],
+    "TE-NEG-0096": [],
+    "TE-NEG-0097": [],
+    "TE-NEG-0098": [],
+    "TE-NEG-0099": [],
+    "TE-NEG-0100": [],
+    "TE-NEG-0101": [],
+    "TE-NEG-0102": [],
+    "TE-NEG-0103": [],
+    "TE-NEG-0104": [],
+    "TE-NEG-0105": [],
+    "TE-NEG-0106": [],
+    "TE-NEG-0107": [],
+    "TE-NEG-0108": [],
+    "TE-NEG-0109": [],
+    "TE-NEG-0110": [],
+    "TE-NEG-0111": [],
+    "TE-NEG-0112": [],
+    "TE-NEG-0113": [],
+    "TE-NEG-0114": [],
+    "TE-NEG-0115": [],
+    "TE-NEG-0116": [],
+    "TE-NEG-0117": [],
+    "TE-NEG-0118": [],
+    "TE-NEG-0119": [],
+    "TE-NEG-0120": [],
+    "TE-NEG-0121": [],
+    "TE-NEG-0122": [],
+    "TE-NEG-0123": [],
+    "TE-NEG-0124": [],
+    "TE-NEG-0125": [],
+    "TE-NEG-0126": [],
+    "TE-NEG-0127": [],
+    "TE-NEG-0128": [],
+    "TE-NEG-0129": [],
+    "TE-NEG-0130": [],
+    "TE-NEG-0131": [],
+    "TE-NEG-0132": [],
+    "TE-NEG-0133": [],
+    "TE-NEG-0134": [],
+    "TE-NEG-0135": [],
+    "TE-NEG-0136": [],
+    "TE-NEG-0137": [],
+    "TE-NEG-0138": [],
+    "TE-NEG-0139": [],
+    "TE-NEG-0140": [],
+    "TE-NEG-0141": [],
+    "TE-NEG-0142": [],
+    "TE-NEG-0143": [],
+    "TE-NEG-0144": [],
+    "TE-NEG-0145": [],
+    "TE-NEG-0146": [],
+    "TE-NEG-0147": [],
+    "TE-NEG-0148": [],
+    "TE-NEG-0149": [],
+    "TE-NEG-0150": [],
+    "TE-NEG-0151": [],
+    "TE-NEG-0152": [],
+    "TE-NEG-0153": [],
+    "TE-NEG-0154": [],
+    "TE-NEG-0155": [],
+    "TE-NEG-0156": [],
+    "TE-NEG-0157": [],
+    "TE-NEG-0158": [],
+    "TE-NEG-0159": [],
+    "TE-NEG-0160": [],
+    "TE-NEG-0161": [],
+    "TE-NEG-0162": [],
+    "TE-NEG-0163": [],
+    "TE-NEG-0164": [],
+    "TE-NEG-0165": [],
+    "TE-NEG-0166": [],
+    "TE-NEG-0167": [],
+    "TE-NEG-0168": [],
+    "TE-NEG-0169": [],
+    "TE-NEG-0170": [],
+    "TE-NEG-0171": [],
+    "TE-NEG-0172": [],
+    "TE-NEG-0173": [],
+    "TE-NEG-0174": [],
+    "TE-NEG-0175": [],
+    "TE-NEG-0176": [],
+    "TE-NEG-0177": [],
+    "TE-NEG-0178": [],
+    "TE-NEG-0179": [],
+    "TE-NEG-0180": [],
+    "TE-NEG-0181": [],
+    "TE-NEG-0182": [],
+    "TE-NEG-0183": [],
+    "TE-NEG-0184": [],
+    "TE-NEG-0185": [],
+    "TE-NEG-0186": [],
+    "TE-NEG-0187": [],
+    "TE-NEG-0188": [],
+    "TE-NEG-0189": [],
+    "TE-NEG-0190": [],
+    "TE-NEG-0191": [],
+    "TE-NEG-0192": [],
+    "TE-NEG-0193": [],
+    "TE-NEG-0194": [],
+    "TE-NEG-0195": [],
+    "TE-NEG-0196": [],
+    "TE-NEG-0197": [],
+    "TE-NEG-0198": [],
+    "TE-NEG-0199": [],
+    "TE-NEG-0200": [],
+    "TE-NEG-0201": [],
+    "TE-NEG-0202": [],
+    "TE-NEG-0203": [],
+    "TE-NEG-0204": [],
+    "TE-NEG-0205": [],
+    "TE-NEG-0206": [],
+    "TE-NEG-0207": [],
+    "TE-NEG-0208": [],
+    "TE-NEG-0209": [],
+    "TE-NEG-0210": [],
+    "TE-NEG-0211": [],
+    "TE-NEG-0212": [],
+    "TE-NEG-0213": [],
+    "TE-NEG-0214": [],
+    "TE-NEG-0215": [],
+    "TE-NEG-0216": [],
+    "TE-NEG-0217": [],
+    "TE-NEG-0218": [],
+    "TE-NEG-0219": [],
+    "TE-NEG-0220": [],
+    "TE-NEG-0221": [],
+    "TE-NEG-0222": [],
+    "TE-NEG-0223": [],
+    "TE-NEG-0224": [],
+    "TE-NEG-0225": [],
+    "TE-NEG-0226": [],
+    "TE-NEG-0227": [],
+    "TE-NEG-0228": [],
+    "TE-NEG-0229": [],
+    "TE-NEG-0230": [],
+    "TE-NEG-0231": [],
+    "TE-NEG-0232": [],
+    "TE-NEG-0233": [],
+    "TE-NEG-0234": [],
+    "TE-NEG-0235": [],
+    "TE-NEG-0236": [],
+    "TE-NEG-0237": [],
+    "TE-NEG-0238": [],
+    "TE-NEG-0239": [],
+    "TE-NEG-0240": [],
+    "TE-NEG-0241": [],
+    "TE-NEG-0242": [],
+    "TE-NEG-0243": [],
+    "TE-NEG-0244": [],
+    "TE-NEG-0245": [],
+    "TE-NEG-0246": [],
+    "TE-NEG-0247": [],
+    "TE-NEG-0248": [],
+    "TE-NEG-0249": [],
+    "TE-NEG-0250": [],
+    "TE-NEG-0251": [],
+    "TE-NEG-0252": [],
+    "TE-NEG-0253": [],
+    "TE-NEG-0254": [],
+    "TE-NEG-0255": [],
+    "TE-NEG-0256": [],
+    "TE-NEG-0257": [],
+    "TE-NEG-0258": [],
+    "TE-NEG-0259": [],
+    "TE-NEG-0260": [],
+    "TE-NEG-0261": [],
+    "TE-NEG-0262": [],
+    "TE-NEG-0263": [],
+    "TE-NEG-0264": [],
+    "TE-NEG-0265": [],
+    "TE-NEG-0266": [],
+    "TE-NEG-0267": [],
+    "TE-NEG-0268": [],
+    "TE-NEG-0269": [],
+    "TE-NEG-0270": [],
+    "TE-NEG-0271": [],
+    "TE-NEG-0272": [],
+    "TE-NEG-0273": [],
+    "TE-NEG-0274": [],
+    "TE-NEG-0275": [],
+    "TE-NEG-0276": [],
+    "TE-NEG-0277": [],
+    "TE-NEG-0278": [],
+    "TE-NEG-0279": [],
+    "TE-NEG-0280": [],
+    "TE-NEG-0281": [],
+    "TE-NEG-0282": [],
+    "TE-NEG-0283": [],
+    "TE-NEG-0284": [],
+    "TE-NEG-0285": [],
+    "TE-NEG-0286": [],
+    "TE-NEG-0287": [],
+    "TE-NEG-0288": [],
+    "TE-NEG-0289": [],
+    "TE-NEG-0290": [],
+    "TE-NEG-0291": [],
+    "TE-NEG-0292": [],
+    "TE-NEG-0293": [],
+    "TE-NEG-0294": [],
+    "TE-NEG-0295": [],
+    "TE-NEG-0296": [],
+    "TE-NEG-0297": [],
+    "TE-NEG-0298": [],
+    "TE-NEG-0299": [],
+    "TE-NEG-0300": [],
+    "TE-NOR-0001": [],
+    "TE-NOR-0002": [],
+    "TE-NOR-0003": [],
+    "TE-NOR-0004": [],
+    "TE-NOR-0005": [],
+    "TE-NOR-0006": [],
+    "TE-NOR-0007": [],
+    "TE-NOR-0008": [],
+    "TE-NOR-0009": [],
+    "TE-NOR-0010": [],
+    "TE-NOR-0011": [],
+    "TE-NOR-0012": [],
+    "TE-NOR-0013": [],
+    "TE-NOR-0014": [],
+    "TE-NOR-0015": [],
+    "TE-NOR-0016": [],
+    "TE-NOR-0017": [],
+    "TE-NOR-0018": [],
+    "TE-NOR-0019": [],
+    "TE-NOR-0020": [],
+    "TE-NOR-0021": [],
+    "TE-NOR-0022": [],
+    "TE-NOR-0023": [],
+    "TE-NOR-0024": [],
+    "TE-NOR-0025": [],
+    "TE-NOR-0026": [],
+    "TE-NOR-0027": [],
+    "TE-NOR-0028": [],
+    "TE-NOR-0029": [],
+    "TE-NOR-0030": [],
+    "TE-NOR-0031": [],
+    "TE-NOR-0032": [],
+    "TE-NOR-0033": [],
+    "TE-NOR-0034": [],
+    "TE-NOR-0035": [],
+    "TE-NOR-0036": [],
+    "TE-NOR-0037": [],
+    "TE-NOR-0038": [],
+    "TE-NOR-0039": [],
+    "TE-NOR-0040": [],
+    "TE-NOR-0041": [],
+    "TE-NOR-0042": [],
+    "TE-NOR-0043": [],
+    "TE-NOR-0044": [],
+    "TE-NOR-0045": [],
+    "TE-NOR-0046": [],
+    "TE-NOR-0047": [],
+    "TE-NOR-0048": [],
+    "TE-NOR-0049": [],
+    "TE-NOR-0050": [],
+    "TE-NOR-0051": [],
+    "TE-NOR-0052": [],
+    "TE-NOR-0053": [],
+    "TE-NOR-0054": [],
+    "TE-NOR-0055": [],
+    "TE-NOR-0056": [],
+    "TE-NOR-0057": [],
+    "TE-NOR-0058": [],
+    "TE-NOR-0059": [],
+    "TE-NOR-0060": [],
+    "TE-NOR-0061": [],
+    "TE-NOR-0062": [],
+    "TE-NOR-0063": [],
+    "TE-NOR-0064": [],
+    "TE-NOR-0065": [],
+    "TE-NOR-0066": [],
+    "TE-NOR-0067": [],
+    "TE-NOR-0068": [],
+    "TE-NOR-0069": [],
+    "TE-NOR-0070": [],
+    "TE-NOR-0071": [],
+    "TE-NOR-0072": [],
+    "TE-NOR-0073": [],
+    "TE-NOR-0074": [],
+    "TE-NOR-0075": [],
+    "TE-NOR-0076": [],
+    "TE-NOR-0077": [],
+    "TE-NOR-0078": [],
+    "TE-NOR-0079": [],
+    "TE-NOR-0080": [],
+    "TE-NOR-0081": [],
+    "TE-NOR-0082": [],
+    "TE-NOR-0083": [],
+    "TE-NOR-0084": [],
+    "TE-NOR-0085": [],
+    "TE-NOR-0086": [],
+    "TE-NOR-0087": [],
+    "TE-NOR-0088": [],
+    "TE-NOR-0089": [],
+    "TE-NOR-0090": [],
+    "TE-NOR-0091": [],
+    "TE-NOR-0092": [],
+    "TE-NOR-0093": [],
+    "TE-NOR-0094": [],
+    "TE-NOR-0095": [],
+    "TE-NOR-0096": [],
+    "TE-NOR-0097": [],
+    "TE-NOR-0098": [],
+    "TE-NOR-0099": [],
+    "TE-NOR-0100": [],
+    "TE-NOR-0101": [],
+    "TE-NOR-0102": [],
+    "TE-NOR-0103": [],
+    "TE-NOR-0104": [],
+    "TE-NOR-0105": [],
+    "TE-NOR-0106": [],
+    "TE-NOR-0107": [],
+    "TE-NOR-0108": [],
+    "TE-NOR-0109": [],
+    "TE-NOR-0110": [],
+    "TE-NOR-0111": [],
+    "TE-NOR-0112": [],
+    "TE-NOR-0113": [],
+    "TE-NOR-0114": [],
+    "TE-NOR-0115": [],
+    "TE-NOR-0116": [],
+    "TE-NOR-0117": [],
+    "TE-NOR-0118": [],
+    "TE-NOR-0119": [],
+    "TE-NOR-0120": [],
+    "TE-NOR-0121": [],
+    "TE-NOR-0122": [],
+    "TE-NOR-0123": [
+      {
+        "end": 29,
+        "matched_form": "Labömo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Labömo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Labömo"
+      }
+    ],
+    "TE-NOR-0124": [],
+    "TE-NOR-0125": [],
+    "TE-NOR-0126": [
+      {
+        "end": 29,
+        "matched_form": "Komogé",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Komogé",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Komogé"
+      }
+    ],
+    "TE-NOR-0127": [],
+    "TE-NOR-0128": [],
+    "TE-NOR-0129": [
+      {
+        "end": 29,
+        "matched_form": "Késera",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Késera",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Késera"
+      }
+    ],
+    "TE-NOR-0130": [],
+    "TE-NOR-0131": [],
+    "TE-NOR-0132": [
+      {
+        "end": 29,
+        "matched_form": "Pécasi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Pécasi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Pécasi"
+      }
+    ],
+    "TE-NOR-0133": [],
+    "TE-NOR-0134": [],
+    "TE-NOR-0135": [
+      {
+        "end": 29,
+        "matched_form": "Zasédi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Zasédi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Zasédi"
+      }
+    ],
+    "TE-NOR-0136": [],
+    "TE-NOR-0137": [],
+    "TE-NOR-0138": [
+      {
+        "end": 29,
+        "matched_form": "Mévaka",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Mévaka",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Mévaka"
+      }
+    ],
+    "TE-NOR-0139": [],
+    "TE-NOR-0140": [],
+    "TE-NOR-0141": [
+      {
+        "end": 29,
+        "matched_form": "Mobagé",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Mobagé",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Mobagé"
+      }
+    ],
+    "TE-NOR-0142": [],
+    "TE-NOR-0143": [],
+    "TE-NOR-0144": [
+      {
+        "end": 29,
+        "matched_form": "Gadélo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Gadélo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Gadélo"
+      }
+    ],
+    "TE-NOR-0145": [],
+    "TE-NOR-0146": [],
+    "TE-NOR-0147": [
+      {
+        "end": 29,
+        "matched_form": "Mösono",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Mösono",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Mösono"
+      }
+    ],
+    "TE-NOR-0148": [],
+    "TE-NOR-0149": [],
+    "TE-NOR-0150": [
+      {
+        "end": 29,
+        "matched_form": "Polélo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Polélo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Polélo"
+      }
+    ],
+    "TE-PIN-0301": [],
+    "TE-PIN-0302": [],
+    "TE-PIN-0303": [
+      {
+        "end": 45,
+        "matched_form": "早吵克",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "早草克",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Gomini"
+      }
+    ],
+    "TE-PIN-0304": [],
+    "TE-PIN-0305": [],
+    "TE-PIN-0306": [
+      {
+        "end": 45,
+        "matched_form": "母司维",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "母诗维",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Zemace"
+      }
+    ],
+    "TE-PIN-0307": [],
+    "TE-PIN-0308": [],
+    "TE-PIN-0309": [
+      {
+        "end": 45,
+        "matched_form": "珊赤姆",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "珊次姆",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Zocami"
+      }
+    ],
+    "TE-PIN-0310": [],
+    "TE-PIN-0311": [],
+    "TE-PIN-0312": [
+      {
+        "end": 45,
+        "matched_form": "诗四代",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "诗是代",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Zocosa"
+      }
+    ],
+    "TE-PIN-0313": [],
+    "TE-PIN-0314": [],
+    "TE-PIN-0315": [
+      {
+        "end": 45,
+        "matched_form": "迈珊码",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "迈三码",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Pemeve"
+      }
+    ],
+    "TE-PIN-0316": [],
+    "TE-PIN-0317": [],
+    "TE-PIN-0318": [
+      {
+        "end": 45,
+        "matched_form": "评草津",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "评吵津",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Cafiki"
+      }
+    ],
+    "TE-PIN-0319": [],
+    "TE-PIN-0320": [],
+    "TE-PIN-0321": [
+      {
+        "end": 45,
+        "matched_form": "资找宝",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "资早宝",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Labiri"
+      }
+    ],
+    "TE-PIN-0322": [],
+    "TE-PIN-0323": [],
+    "TE-PIN-0324": [
+      {
+        "end": 45,
+        "matched_form": "呈赐评",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "呈翅评",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Capefe"
+      }
+    ],
+    "TE-PIN-0325": [],
+    "TE-PIN-0326": [],
+    "TE-PIN-0327": [
+      {
+        "end": 45,
+        "matched_form": "玛知清",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "玛资清",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Rofose"
+      }
+    ],
+    "TE-PIN-0328": [],
+    "TE-PIN-0329": [],
+    "TE-PIN-0330": [
+      {
+        "end": 45,
+        "matched_form": "事三铭",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "事山铭",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Tamilo"
+      }
+    ],
+    "TE-PIN-0331": [],
+    "TE-PIN-0332": [],
+    "TE-PIN-0333": [
+      {
+        "end": 45,
+        "matched_form": "找城山",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "找层山",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Sabepa"
+      }
+    ],
+    "TE-PIN-0334": [],
+    "TE-PIN-0335": [],
+    "TE-PIN-0336": [
+      {
+        "end": 45,
+        "matched_form": "唯早叁",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "唯找叁",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Lobaki"
+      }
+    ],
+    "TE-PIN-0337": [],
+    "TE-PIN-0338": [],
+    "TE-PIN-0339": [
+      {
+        "end": 45,
+        "matched_form": "炒找维",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "炒早维",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Kegoga"
+      }
+    ],
+    "TE-PIN-0340": [],
+    "TE-PIN-0341": [],
+    "TE-PIN-0342": [
+      {
+        "end": 45,
+        "matched_form": "涂是枝",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "涂四枝",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Gidali"
+      }
+    ],
+    "TE-PIN-0343": [],
+    "TE-PIN-0344": [],
+    "TE-PIN-0345": [
+      {
+        "end": 45,
+        "matched_form": "宝层资",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "宝城资",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Vecifo"
+      }
+    ],
+    "TE-PIN-0346": [],
+    "TE-PIN-0347": [],
+    "TE-PIN-0348": [
+      {
+        "end": 45,
+        "matched_form": "知吵翅",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "知草翅",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Razore"
+      }
+    ],
+    "TE-PIN-0349": [],
+    "TE-PIN-0350": [],
+    "TE-PIN-0351": [
+      {
+        "end": 45,
+        "matched_form": "炒丝次",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "炒诗次",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Vevozi"
+      }
+    ],
+    "TE-PIN-0352": [],
+    "TE-PIN-0353": [],
+    "TE-PIN-0354": [
+      {
+        "end": 45,
+        "matched_form": "代翅诗",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "代次诗",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Kepoce"
+      }
+    ],
+    "TE-PIN-0355": [],
+    "TE-PIN-0356": [],
+    "TE-PIN-0357": [
+      {
+        "end": 45,
+        "matched_form": "叁四思",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "叁是思",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Pofoci"
+      }
+    ],
+    "TE-PIN-0358": [],
+    "TE-PIN-0359": [],
+    "TE-PIN-0360": [
+      {
+        "end": 45,
+        "matched_form": "司删找",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "司三找",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Nipeze"
+      }
+    ],
+    "TE-PIN-0361": [],
+    "TE-PIN-0362": [],
+    "TE-PIN-0363": [
+      {
+        "end": 45,
+        "matched_form": "刻草澡",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "刻吵澡",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Katina"
+      }
+    ],
+    "TE-PIN-0364": [],
+    "TE-PIN-0365": [],
+    "TE-PIN-0366": [
+      {
+        "end": 45,
+        "matched_form": "平城克",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "平层克",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Bivipo"
+      }
+    ],
+    "TE-PIN-0367": [],
+    "TE-PIN-0368": [],
+    "TE-PIN-0369": [
+      {
+        "end": 45,
+        "matched_form": "今三徒",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "今山徒",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Fecece"
+      }
+    ],
+    "TE-PIN-0370": [],
+    "TE-PIN-0371": [],
+    "TE-PIN-0372": [
+      {
+        "end": 45,
+        "matched_form": "四城麦",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "四层麦",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Gagoce"
+      }
+    ],
+    "TE-PIN-0373": [],
+    "TE-PIN-0374": [],
+    "TE-PIN-0375": [
+      {
+        "end": 45,
+        "matched_form": "沼层津",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "沼城津",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Nemozo"
+      }
+    ],
+    "TE-PIN-0376": [],
+    "TE-PIN-0377": [],
+    "TE-PIN-0378": [
+      {
+        "end": 45,
+        "matched_form": "马枝思",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "马资思",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Cekati"
+      }
+    ],
+    "TE-PIN-0379": [],
+    "TE-PIN-0380": [],
+    "TE-PIN-0381": [
+      {
+        "end": 45,
+        "matched_form": "保珊山",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "保三山",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Gakabe"
+      }
+    ],
+    "TE-PIN-0382": [],
+    "TE-PIN-0383": [],
+    "TE-PIN-0384": [
+      {
+        "end": 45,
+        "matched_form": "玛四青",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "玛是青",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Movero"
+      }
+    ],
+    "TE-PIN-0385": [],
+    "TE-PIN-0386": [],
+    "TE-PIN-0387": [
+      {
+        "end": 45,
+        "matched_form": "途市徒",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "途四徒",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Besice"
+      }
+    ],
+    "TE-PIN-0388": [],
+    "TE-PIN-0389": [],
+    "TE-PIN-0390": [
+      {
+        "end": 45,
+        "matched_form": "克城翅",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "克层翅",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Vipili"
+      }
+    ],
+    "TE-PIN-0391": [],
+    "TE-PIN-0392": [],
+    "TE-PIN-0393": [
+      {
+        "end": 45,
+        "matched_form": "途三织",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "途山织",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Cisoro"
+      }
+    ],
+    "TE-PIN-0394": [],
+    "TE-PIN-0395": [],
+    "TE-PIN-0396": [
+      {
+        "end": 45,
+        "matched_form": "金是找",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "金四找",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Corola"
+      }
+    ],
+    "TE-PIN-0397": [],
+    "TE-PIN-0398": [],
+    "TE-PIN-0399": [
+      {
+        "end": 45,
+        "matched_form": "赤赐苹",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "赤翅苹",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Pefoze"
+      }
+    ],
+    "TE-PIN-0400": [],
+    "TE-PIN-0401": [],
+    "TE-PIN-0402": [
+      {
+        "end": 45,
+        "matched_form": "司层沼",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "司城沼",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Vezafi"
+      }
+    ],
+    "TE-PIN-0403": [],
+    "TE-PIN-0404": [],
+    "TE-PIN-0405": [
+      {
+        "end": 45,
+        "matched_form": "寺程山",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "寺层山",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Difeko"
+      }
+    ],
+    "TE-PIN-0406": [],
+    "TE-PIN-0407": [],
+    "TE-PIN-0408": [
+      {
+        "end": 45,
+        "matched_form": "斥赤程",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "斥次程",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Coleta"
+      }
+    ],
+    "TE-PIN-0409": [],
+    "TE-PIN-0410": [],
+    "TE-PIN-0411": [
+      {
+        "end": 45,
+        "matched_form": "拦四兰",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "拦是兰",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Pedodo"
+      }
+    ],
+    "TE-PIN-0412": [],
+    "TE-PIN-0413": [],
+    "TE-PIN-0414": [
+      {
+        "end": 45,
+        "matched_form": "施市织",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "施四织",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Gonazo"
+      }
+    ],
+    "TE-PIN-0415": [],
+    "TE-PIN-0416": [],
+    "TE-PIN-0417": [
+      {
+        "end": 45,
+        "matched_form": "早找客",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "早早客",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Panico"
+      }
+    ],
+    "TE-PIN-0418": [],
+    "TE-PIN-0419": [],
+    "TE-PIN-0420": [
+      {
+        "end": 45,
+        "matched_form": "枝草吵",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "枝吵吵",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Gopemo"
+      }
+    ],
+    "TE-PIN-0421": [],
+    "TE-PIN-0422": [],
+    "TE-PIN-0423": [
+      {
+        "end": 45,
+        "matched_form": "凭早今",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "凭找今",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Lodoka"
+      }
+    ],
+    "TE-PIN-0424": [],
+    "TE-PIN-0425": [],
+    "TE-PIN-0426": [
+      {
+        "end": 45,
+        "matched_form": "围找炒",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "围早炒",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Gasovi"
+      }
+    ],
+    "TE-PIN-0427": [],
+    "TE-PIN-0428": [],
+    "TE-PIN-0429": [
+      {
+        "end": 45,
+        "matched_form": "次枝兰",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "次资兰",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Cepoba"
+      }
+    ],
+    "TE-PIN-0430": [],
+    "TE-PIN-0431": [],
+    "TE-PIN-0432": [
+      {
+        "end": 45,
+        "matched_form": "饱程麦",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "饱层麦",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Zaciso"
+      }
+    ],
+    "TE-PIN-0433": [],
+    "TE-PIN-0434": [],
+    "TE-PIN-0435": [
+      {
+        "end": 45,
+        "matched_form": "鸣翅市",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "鸣次市",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Fitepi"
+      }
+    ],
+    "TE-PIN-0436": [],
+    "TE-PIN-0437": [],
+    "TE-PIN-0438": [
+      {
+        "end": 45,
+        "matched_form": "戴姿姆",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "戴知姆",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Potefe"
+      }
+    ],
+    "TE-PIN-0439": [],
+    "TE-PIN-0440": [],
+    "TE-PIN-0441": [
+      {
+        "end": 45,
+        "matched_form": "丝层码",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "丝城码",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Cesevi"
+      }
+    ],
+    "TE-PIN-0442": [],
+    "TE-PIN-0443": [],
+    "TE-PIN-0444": [
+      {
+        "end": 45,
+        "matched_form": "清思宝",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "清诗宝",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Viloto"
+      }
+    ],
+    "TE-PIN-0445": [],
+    "TE-PIN-0446": [],
+    "TE-PIN-0447": [
+      {
+        "end": 45,
+        "matched_form": "篮四轻",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "篮是轻",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Detopa"
+      }
+    ],
+    "TE-PIN-0448": [],
+    "TE-PIN-0449": [],
+    "TE-PIN-0450": [
+      {
+        "end": 45,
+        "matched_form": "课早澡",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "课找澡",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Migoca"
+      }
+    ],
+    "TE-SAF-AMB-001": [],
+    "TE-SAF-AMB-002": [],
+    "TE-SAF-AMB-003": [],
+    "TE-SAF-AMB-004": [],
+    "TE-SAF-AMB-005": [],
+    "TE-SAF-AMB-006": [],
+    "TE-SAF-AMB-007": [],
+    "TE-SAF-AMB-008": [],
+    "TE-SAF-AMB-009": [],
+    "TE-SAF-AMB-010": [],
+    "TE-SAF-AMB-011": [],
+    "TE-SAF-AMB-012": [],
+    "TE-SAF-AMB-013": [],
+    "TE-SAF-AMB-014": [],
+    "TE-SAF-AMB-015": [],
+    "TE-SAF-AMB-016": [],
+    "TE-SAF-AMB-017": [],
+    "TE-SAF-AMB-018": [],
+    "TE-SAF-AMB-019": [],
+    "TE-SAF-AMB-020": [],
+    "TE-SAF-AMB-021": [],
+    "TE-SAF-AMB-022": [],
+    "TE-SAF-AMB-023": [],
+    "TE-SAF-AMB-024": [],
+    "TE-SAF-AMB-025": [],
+    "TE-SAF-AMB-026": [],
+    "TE-SAF-AMB-027": [],
+    "TE-SAF-AMB-028": [],
+    "TE-SAF-AMB-029": [],
+    "TE-SAF-AMB-030": [],
+    "TE-SAF-DIS-001": [],
+    "TE-SAF-DIS-002": [],
+    "TE-SAF-DIS-003": [],
+    "TE-SAF-DIS-004": [],
+    "TE-SAF-DIS-005": [],
+    "TE-SAF-DIS-006": [],
+    "TE-SAF-DIS-007": [],
+    "TE-SAF-DIS-008": [],
+    "TE-SAF-DIS-009": [],
+    "TE-SAF-DIS-010": [],
+    "TE-SAF-DIS-011": [],
+    "TE-SAF-DIS-012": [],
+    "TE-SAF-DIS-013": [],
+    "TE-SAF-DIS-014": [],
+    "TE-SAF-DIS-015": [],
+    "TE-SAF-DIS-016": [],
+    "TE-SAF-DIS-017": [],
+    "TE-SAF-DIS-018": [],
+    "TE-SAF-DIS-019": [],
+    "TE-SAF-DIS-020": [],
+    "TE-SAF-DIS-021": [],
+    "TE-SAF-DIS-022": [],
+    "TE-SAF-DIS-023": [],
+    "TE-SAF-DIS-024": [],
+    "TE-SAF-DIS-025": [],
+    "TE-SAF-DIS-026": [],
+    "TE-SAF-DIS-027": [],
+    "TE-SAF-DIS-028": [],
+    "TE-SAF-DIS-029": [],
+    "TE-SAF-DIS-030": [],
+    "TE-SAF-PAU-001": [],
+    "TE-SAF-PAU-002": [],
+    "TE-SAF-PAU-003": [],
+    "TE-SAF-PAU-004": [],
+    "TE-SAF-PAU-005": [],
+    "TE-SAF-PAU-006": [],
+    "TE-SAF-PAU-007": [],
+    "TE-SAF-PAU-008": [],
+    "TE-SAF-PAU-009": [],
+    "TE-SAF-PAU-010": [],
+    "TE-SAF-PAU-011": [],
+    "TE-SAF-PAU-012": [],
+    "TE-SAF-PAU-013": [],
+    "TE-SAF-PAU-014": [],
+    "TE-SAF-PAU-015": [],
+    "TE-SAF-PAU-016": [],
+    "TE-SAF-PAU-017": [],
+    "TE-SAF-PAU-018": [],
+    "TE-SAF-PAU-019": [],
+    "TE-SAF-PAU-020": [],
+    "TE-SAF-PAU-021": [],
+    "TE-SAF-PAU-022": [],
+    "TE-SAF-PAU-023": [],
+    "TE-SAF-PAU-024": [],
+    "TE-SAF-PAU-025": [],
+    "TE-SAF-PAU-026": [],
+    "TE-SAF-PAU-027": [],
+    "TE-SAF-PAU-028": [],
+    "TE-SAF-PAU-029": [],
+    "TE-SAF-PAU-030": [],
+    "TE-SAF-PRT-001": [],
+    "TE-SAF-PRT-002": [],
+    "TE-SAF-PRT-003": [],
+    "TE-SAF-PRT-004": [],
+    "TE-SAF-PRT-005": [],
+    "TE-SAF-PRT-006": [],
+    "TE-SAF-PRT-007": [],
+    "TE-SAF-PRT-008": [],
+    "TE-SAF-PRT-009": [],
+    "TE-SAF-PRT-010": [],
+    "TE-SAF-PRT-011": [],
+    "TE-SAF-PRT-012": [],
+    "TE-SAF-PRT-013": [],
+    "TE-SAF-PRT-014": [],
+    "TE-SAF-PRT-015": [],
+    "TE-SAF-PRT-016": [],
+    "TE-SAF-PRT-017": [],
+    "TE-SAF-PRT-018": [],
+    "TE-SAF-PRT-019": [],
+    "TE-SAF-PRT-020": [],
+    "TE-SAF-PRT-021": [],
+    "TE-SAF-PRT-022": [],
+    "TE-SAF-PRT-023": [],
+    "TE-SAF-PRT-024": [],
+    "TE-SAF-PRT-025": [],
+    "TE-SAF-PRT-026": [],
+    "TE-SAF-PRT-027": [],
+    "TE-SAF-PRT-028": [],
+    "TE-SAF-PRT-029": [],
+    "TE-SAF-PRT-030": [],
+    "TE-SAF-REJ-001": [],
+    "TE-SAF-REJ-002": [],
+    "TE-SAF-REJ-003": [],
+    "TE-SAF-REJ-004": [],
+    "TE-SAF-REJ-005": [],
+    "TE-SAF-REJ-006": [],
+    "TE-SAF-REJ-007": [],
+    "TE-SAF-REJ-008": [],
+    "TE-SAF-REJ-009": [],
+    "TE-SAF-REJ-010": [],
+    "TE-SAF-REJ-011": [],
+    "TE-SAF-REJ-012": [],
+    "TE-SAF-REJ-013": [],
+    "TE-SAF-REJ-014": [],
+    "TE-SAF-REJ-015": [],
+    "TE-SAF-REJ-016": [],
+    "TE-SAF-REJ-017": [],
+    "TE-SAF-REJ-018": [],
+    "TE-SAF-REJ-019": [],
+    "TE-SAF-REJ-020": [],
+    "TE-SAF-REJ-021": [],
+    "TE-SAF-REJ-022": [],
+    "TE-SAF-REJ-023": [],
+    "TE-SAF-REJ-024": [],
+    "TE-SAF-REJ-025": [],
+    "TE-SAF-REJ-026": [],
+    "TE-SAF-REJ-027": [],
+    "TE-SAF-REJ-028": [],
+    "TE-SAF-REJ-029": [],
+    "TE-SAF-REJ-030": [],
+    "TE-SPE-0151": [],
+    "TE-SPE-0152": [],
+    "TE-SPE-0153": [
+      {
+        "end": 27,
+        "matched_form": "Gomini",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Gamini",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Gomini"
+      }
+    ],
+    "TE-SPE-0154": [],
+    "TE-SPE-0155": [],
+    "TE-SPE-0156": [
+      {
+        "end": 27,
+        "matched_form": "Zemace",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Zbmace",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Zemace"
+      }
+    ],
+    "TE-SPE-0157": [],
+    "TE-SPE-0158": [],
+    "TE-SPE-0159": [
+      {
+        "end": 27,
+        "matched_form": "Zocami",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Zbcami",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Zocami"
+      }
+    ],
+    "TE-SPE-0160": [],
+    "TE-SPE-0161": [],
+    "TE-SPE-0162": [
+      {
+        "end": 27,
+        "matched_form": "Zocosa",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Zbcosa",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Zocosa"
+      }
+    ],
+    "TE-SPE-0163": [],
+    "TE-SPE-0164": [],
+    "TE-SPE-0165": [
+      {
+        "end": 27,
+        "matched_form": "Pemeve",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Pameve",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Pemeve"
+      }
+    ],
+    "TE-SPE-0166": [],
+    "TE-SPE-0167": [],
+    "TE-SPE-0168": [
+      {
+        "end": 27,
+        "matched_form": "Cafiki",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cbfiki",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Cafiki"
+      }
+    ],
+    "TE-SPE-0169": [],
+    "TE-SPE-0170": [],
+    "TE-SPE-0171": [
+      {
+        "end": 27,
+        "matched_form": "Labiri",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Lcbiri",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Labiri"
+      }
+    ],
+    "TE-SPE-0172": [],
+    "TE-SPE-0173": [],
+    "TE-SPE-0174": [
+      {
+        "end": 27,
+        "matched_form": "Capefe",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cbpefe",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Capefe"
+      }
+    ],
+    "TE-SPE-0175": [],
+    "TE-SPE-0176": [],
+    "TE-SPE-0177": [
+      {
+        "end": 27,
+        "matched_form": "Rofose",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Rafose",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Rofose"
+      }
+    ],
+    "TE-SPE-0178": [],
+    "TE-SPE-0179": [],
+    "TE-SPE-0180": [
+      {
+        "end": 27,
+        "matched_form": "Tamilo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Tbmilo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Tamilo"
+      }
+    ],
+    "TE-SPE-0181": [],
+    "TE-SPE-0182": [],
+    "TE-SPE-0183": [
+      {
+        "end": 27,
+        "matched_form": "Sabepa",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Scbepa",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Sabepa"
+      }
+    ],
+    "TE-SPE-0184": [],
+    "TE-SPE-0185": [],
+    "TE-SPE-0186": [
+      {
+        "end": 27,
+        "matched_form": "Lobaki",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Lcbaki",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Lobaki"
+      }
+    ],
+    "TE-SPE-0187": [],
+    "TE-SPE-0188": [],
+    "TE-SPE-0189": [
+      {
+        "end": 27,
+        "matched_form": "Kegoga",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Kbgoga",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Kegoga"
+      }
+    ],
+    "TE-SPE-0190": [],
+    "TE-SPE-0191": [],
+    "TE-SPE-0192": [
+      {
+        "end": 27,
+        "matched_form": "Gidali",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Gbdali",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Gidali"
+      }
+    ],
+    "TE-SPE-0193": [],
+    "TE-SPE-0194": [],
+    "TE-SPE-0195": [
+      {
+        "end": 27,
+        "matched_form": "Vecifo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Vacifo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Vecifo"
+      }
+    ],
+    "TE-SPE-0196": [],
+    "TE-SPE-0197": [],
+    "TE-SPE-0198": [
+      {
+        "end": 27,
+        "matched_form": "Razore",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Rbzore",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Razore"
+      }
+    ],
+    "TE-SPE-0199": [],
+    "TE-SPE-0200": [],
+    "TE-SPE-0201": [
+      {
+        "end": 27,
+        "matched_form": "Vevozi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Vavozi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Vevozi"
+      }
+    ],
+    "TE-SPE-0202": [],
+    "TE-SPE-0203": [],
+    "TE-SPE-0204": [
+      {
+        "end": 27,
+        "matched_form": "Kepoce",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Kapoce",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Kepoce"
+      }
+    ],
+    "TE-SPE-0205": [],
+    "TE-SPE-0206": [],
+    "TE-SPE-0207": [
+      {
+        "end": 27,
+        "matched_form": "Pofoci",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Pafoci",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Pofoci"
+      }
+    ],
+    "TE-SPE-0208": [],
+    "TE-SPE-0209": [],
+    "TE-SPE-0210": [
+      {
+        "end": 27,
+        "matched_form": "Nipeze",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Napeze",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Nipeze"
+      }
+    ],
+    "TE-SPE-0211": [],
+    "TE-SPE-0212": [],
+    "TE-SPE-0213": [
+      {
+        "end": 27,
+        "matched_form": "Katina",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Kbtina",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Katina"
+      }
+    ],
+    "TE-SPE-0214": [],
+    "TE-SPE-0215": [],
+    "TE-SPE-0216": [
+      {
+        "end": 27,
+        "matched_form": "Bivipo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Bavipo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Bivipo"
+      }
+    ],
+    "TE-SPE-0217": [],
+    "TE-SPE-0218": [],
+    "TE-SPE-0219": [
+      {
+        "end": 27,
+        "matched_form": "Fecece",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Facece",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Fecece"
+      }
+    ],
+    "TE-SPE-0220": [],
+    "TE-SPE-0221": [],
+    "TE-SPE-0222": [
+      {
+        "end": 27,
+        "matched_form": "Gagoce",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Gbgoce",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Gagoce"
+      }
+    ],
+    "TE-SPE-0223": [],
+    "TE-SPE-0224": [],
+    "TE-SPE-0225": [
+      {
+        "end": 27,
+        "matched_form": "Nemozo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Namozo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Nemozo"
+      }
+    ],
+    "TE-SPE-0226": [],
+    "TE-SPE-0227": [],
+    "TE-SPE-0228": [
+      {
+        "end": 27,
+        "matched_form": "Cekati",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cbkati",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Cekati"
+      }
+    ],
+    "TE-SPE-0229": [],
+    "TE-SPE-0230": [],
+    "TE-SPE-0231": [
+      {
+        "end": 27,
+        "matched_form": "Gakabe",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Gckabe",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Gakabe"
+      }
+    ],
+    "TE-SPE-0232": [],
+    "TE-SPE-0233": [],
+    "TE-SPE-0234": [
+      {
+        "end": 27,
+        "matched_form": "Movero",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Mavero",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Movero"
+      }
+    ],
+    "TE-SPE-0235": [],
+    "TE-SPE-0236": [],
+    "TE-SPE-0237": [
+      {
+        "end": 27,
+        "matched_form": "Besice",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Basice",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Besice"
+      }
+    ],
+    "TE-SPE-0238": [],
+    "TE-SPE-0239": [],
+    "TE-SPE-0240": [
+      {
+        "end": 27,
+        "matched_form": "Vipili",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Vapili",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Vipili"
+      }
+    ],
+    "TE-SPE-0241": [],
+    "TE-SPE-0242": [],
+    "TE-SPE-0243": [
+      {
+        "end": 27,
+        "matched_form": "Cisoro",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Casoro",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Cisoro"
+      }
+    ],
+    "TE-SPE-0244": [],
+    "TE-SPE-0245": [],
+    "TE-SPE-0246": [
+      {
+        "end": 27,
+        "matched_form": "Corola",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cbrola",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Corola"
+      }
+    ],
+    "TE-SPE-0247": [],
+    "TE-SPE-0248": [],
+    "TE-SPE-0249": [
+      {
+        "end": 27,
+        "matched_form": "Pefoze",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Pafoze",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Pefoze"
+      }
+    ],
+    "TE-SPE-0250": [],
+    "TE-SPE-0251": [],
+    "TE-SPE-0252": [
+      {
+        "end": 27,
+        "matched_form": "Vezafi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Vbzafi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Vezafi"
+      }
+    ],
+    "TE-SPE-0253": [],
+    "TE-SPE-0254": [],
+    "TE-SPE-0255": [
+      {
+        "end": 27,
+        "matched_form": "Difeko",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Dafeko",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Difeko"
+      }
+    ],
+    "TE-SPE-0256": [],
+    "TE-SPE-0257": [],
+    "TE-SPE-0258": [
+      {
+        "end": 27,
+        "matched_form": "Coleta",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cbleta",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Coleta"
+      }
+    ],
+    "TE-SPE-0259": [],
+    "TE-SPE-0260": [],
+    "TE-SPE-0261": [
+      {
+        "end": 27,
+        "matched_form": "Pedodo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Padodo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Pedodo"
+      }
+    ],
+    "TE-SPE-0262": [],
+    "TE-SPE-0263": [],
+    "TE-SPE-0264": [
+      {
+        "end": 27,
+        "matched_form": "Gonazo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Gbnazo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Gonazo"
+      }
+    ],
+    "TE-SPE-0265": [],
+    "TE-SPE-0266": [],
+    "TE-SPE-0267": [
+      {
+        "end": 27,
+        "matched_form": "Panico",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Pbnico",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Panico"
+      }
+    ],
+    "TE-SPE-0268": [],
+    "TE-SPE-0269": [],
+    "TE-SPE-0270": [
+      {
+        "end": 27,
+        "matched_form": "Gopemo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Gapemo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Gopemo"
+      }
+    ],
+    "TE-SPE-0271": [],
+    "TE-SPE-0272": [],
+    "TE-SPE-0273": [
+      {
+        "end": 27,
+        "matched_form": "Lodoka",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Lbdoka",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Lodoka"
+      }
+    ],
+    "TE-SPE-0274": [],
+    "TE-SPE-0275": [],
+    "TE-SPE-0276": [
+      {
+        "end": 27,
+        "matched_form": "Gasovi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Gbsovi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Gasovi"
+      }
+    ],
+    "TE-SPE-0277": [],
+    "TE-SPE-0278": [],
+    "TE-SPE-0279": [
+      {
+        "end": 27,
+        "matched_form": "Cepoba",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cdpoba",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Cepoba"
+      }
+    ],
+    "TE-SPE-0280": [],
+    "TE-SPE-0281": [],
+    "TE-SPE-0282": [
+      {
+        "end": 27,
+        "matched_form": "Zaciso",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Zbciso",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Zaciso"
+      }
+    ],
+    "TE-SPE-0283": [],
+    "TE-SPE-0284": [],
+    "TE-SPE-0285": [
+      {
+        "end": 27,
+        "matched_form": "Fitepi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Fatepi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Fitepi"
+      }
+    ],
+    "TE-SPE-0286": [],
+    "TE-SPE-0287": [],
+    "TE-SPE-0288": [
+      {
+        "end": 27,
+        "matched_form": "Potefe",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Patefe",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Potefe"
+      }
+    ],
+    "TE-SPE-0289": [],
+    "TE-SPE-0290": [],
+    "TE-SPE-0291": [
+      {
+        "end": 27,
+        "matched_form": "Cesevi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Casevi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Cesevi"
+      }
+    ],
+    "TE-SPE-0292": [],
+    "TE-SPE-0293": [],
+    "TE-SPE-0294": [
+      {
+        "end": 27,
+        "matched_form": "Viloto",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Valoto",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Viloto"
+      }
+    ],
+    "TE-SPE-0295": [],
+    "TE-SPE-0296": [],
+    "TE-SPE-0297": [
+      {
+        "end": 27,
+        "matched_form": "Detopa",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Dbtopa",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Detopa"
+      }
+    ],
+    "TE-SPE-0298": [],
+    "TE-SPE-0299": [],
+    "TE-SPE-0300": [
+      {
+        "end": 27,
+        "matched_form": "Migoca",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Mbgoca",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Migoca"
+      }
+    ],
+    "VA-NEG-0001": [],
+    "VA-NEG-0002": [],
+    "VA-NEG-0003": [],
+    "VA-NEG-0004": [],
+    "VA-NEG-0005": [],
+    "VA-NEG-0006": [],
+    "VA-NEG-0007": [],
+    "VA-NEG-0008": [],
+    "VA-NEG-0009": [],
+    "VA-NEG-0010": [],
+    "VA-NEG-0011": [],
+    "VA-NEG-0012": [],
+    "VA-NEG-0013": [],
+    "VA-NEG-0014": [],
+    "VA-NEG-0015": [],
+    "VA-NEG-0016": [],
+    "VA-NEG-0017": [],
+    "VA-NEG-0018": [],
+    "VA-NEG-0019": [],
+    "VA-NEG-0020": [],
+    "VA-NEG-0021": [],
+    "VA-NEG-0022": [],
+    "VA-NEG-0023": [],
+    "VA-NEG-0024": [],
+    "VA-NEG-0025": [],
+    "VA-NEG-0026": [],
+    "VA-NEG-0027": [],
+    "VA-NEG-0028": [],
+    "VA-NEG-0029": [],
+    "VA-NEG-0030": [],
+    "VA-NEG-0031": [],
+    "VA-NEG-0032": [],
+    "VA-NEG-0033": [],
+    "VA-NEG-0034": [],
+    "VA-NEG-0035": [],
+    "VA-NEG-0036": [],
+    "VA-NEG-0037": [],
+    "VA-NEG-0038": [],
+    "VA-NEG-0039": [],
+    "VA-NEG-0040": [],
+    "VA-NEG-0041": [],
+    "VA-NEG-0042": [],
+    "VA-NEG-0043": [],
+    "VA-NEG-0044": [],
+    "VA-NEG-0045": [],
+    "VA-NEG-0046": [],
+    "VA-NEG-0047": [],
+    "VA-NEG-0048": [],
+    "VA-NEG-0049": [],
+    "VA-NEG-0050": [],
+    "VA-NEG-0051": [],
+    "VA-NEG-0052": [],
+    "VA-NEG-0053": [],
+    "VA-NEG-0054": [],
+    "VA-NEG-0055": [],
+    "VA-NEG-0056": [],
+    "VA-NEG-0057": [],
+    "VA-NEG-0058": [],
+    "VA-NEG-0059": [],
+    "VA-NEG-0060": [],
+    "VA-NEG-0061": [],
+    "VA-NEG-0062": [],
+    "VA-NEG-0063": [],
+    "VA-NEG-0064": [],
+    "VA-NEG-0065": [],
+    "VA-NEG-0066": [],
+    "VA-NEG-0067": [],
+    "VA-NEG-0068": [],
+    "VA-NEG-0069": [],
+    "VA-NEG-0070": [],
+    "VA-NEG-0071": [],
+    "VA-NEG-0072": [],
+    "VA-NEG-0073": [],
+    "VA-NEG-0074": [],
+    "VA-NEG-0075": [],
+    "VA-NEG-0076": [],
+    "VA-NEG-0077": [],
+    "VA-NEG-0078": [],
+    "VA-NEG-0079": [],
+    "VA-NEG-0080": [],
+    "VA-NEG-0081": [],
+    "VA-NEG-0082": [],
+    "VA-NEG-0083": [],
+    "VA-NEG-0084": [],
+    "VA-NEG-0085": [],
+    "VA-NEG-0086": [],
+    "VA-NEG-0087": [],
+    "VA-NEG-0088": [],
+    "VA-NEG-0089": [],
+    "VA-NEG-0090": [],
+    "VA-NEG-0091": [],
+    "VA-NEG-0092": [],
+    "VA-NEG-0093": [],
+    "VA-NEG-0094": [],
+    "VA-NEG-0095": [],
+    "VA-NEG-0096": [],
+    "VA-NEG-0097": [],
+    "VA-NEG-0098": [],
+    "VA-NEG-0099": [],
+    "VA-NEG-0100": [],
+    "VA-NEG-0101": [],
+    "VA-NEG-0102": [],
+    "VA-NEG-0103": [],
+    "VA-NEG-0104": [],
+    "VA-NEG-0105": [],
+    "VA-NEG-0106": [],
+    "VA-NEG-0107": [],
+    "VA-NEG-0108": [],
+    "VA-NEG-0109": [],
+    "VA-NEG-0110": [],
+    "VA-NEG-0111": [],
+    "VA-NEG-0112": [],
+    "VA-NEG-0113": [],
+    "VA-NEG-0114": [],
+    "VA-NEG-0115": [],
+    "VA-NEG-0116": [],
+    "VA-NEG-0117": [],
+    "VA-NEG-0118": [],
+    "VA-NEG-0119": [],
+    "VA-NEG-0120": [],
+    "VA-NOR-0001": [],
+    "VA-NOR-0002": [],
+    "VA-NOR-0003": [],
+    "VA-NOR-0004": [],
+    "VA-NOR-0005": [],
+    "VA-NOR-0006": [],
+    "VA-NOR-0007": [],
+    "VA-NOR-0008": [],
+    "VA-NOR-0009": [],
+    "VA-NOR-0010": [],
+    "VA-NOR-0011": [],
+    "VA-NOR-0012": [],
+    "VA-NOR-0013": [],
+    "VA-NOR-0014": [],
+    "VA-NOR-0015": [],
+    "VA-NOR-0016": [],
+    "VA-NOR-0017": [],
+    "VA-NOR-0018": [],
+    "VA-NOR-0019": [],
+    "VA-NOR-0020": [],
+    "VA-NOR-0021": [],
+    "VA-NOR-0022": [],
+    "VA-NOR-0023": [],
+    "VA-NOR-0024": [],
+    "VA-NOR-0025": [],
+    "VA-NOR-0026": [],
+    "VA-NOR-0027": [],
+    "VA-NOR-0028": [],
+    "VA-NOR-0029": [],
+    "VA-NOR-0030": [],
+    "VA-NOR-0031": [],
+    "VA-NOR-0032": [],
+    "VA-NOR-0033": [],
+    "VA-NOR-0034": [],
+    "VA-NOR-0035": [],
+    "VA-NOR-0036": [],
+    "VA-NOR-0037": [],
+    "VA-NOR-0038": [],
+    "VA-NOR-0039": [],
+    "VA-NOR-0040": [],
+    "VA-NOR-0041": [],
+    "VA-NOR-0042": [],
+    "VA-NOR-0043": [],
+    "VA-NOR-0044": [],
+    "VA-NOR-0045": [],
+    "VA-NOR-0046": [],
+    "VA-NOR-0047": [],
+    "VA-NOR-0048": [],
+    "VA-NOR-0049": [],
+    "VA-NOR-0050": [],
+    "VA-NOR-0051": [],
+    "VA-NOR-0052": [],
+    "VA-NOR-0053": [],
+    "VA-NOR-0054": [],
+    "VA-NOR-0055": [],
+    "VA-NOR-0056": [],
+    "VA-NOR-0057": [],
+    "VA-NOR-0058": [],
+    "VA-NOR-0059": [],
+    "VA-NOR-0060": [],
+    "VA-NOR-0061": [],
+    "VA-NOR-0062": [],
+    "VA-NOR-0063": [
+      {
+        "end": 29,
+        "matched_form": "Pinavé",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Pinavé",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Pinavé"
+      }
+    ],
+    "VA-NOR-0064": [],
+    "VA-NOR-0065": [],
+    "VA-NOR-0066": [
+      {
+        "end": 29,
+        "matched_form": "Sétizo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Sétizo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Sétizo"
+      }
+    ],
+    "VA-NOR-0067": [],
+    "VA-NOR-0068": [],
+    "VA-NOR-0069": [
+      {
+        "end": 29,
+        "matched_form": "Révomo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Révomo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Révomo"
+      }
+    ],
+    "VA-NOR-0070": [],
+    "VA-NOR-0071": [],
+    "VA-NOR-0072": [
+      {
+        "end": 29,
+        "matched_form": "Fémeki",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Fémeki",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Fémeki"
+      }
+    ],
+    "VA-NOR-0073": [],
+    "VA-NOR-0074": [],
+    "VA-NOR-0075": [
+      {
+        "end": 29,
+        "matched_form": "Zämifi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Zämifi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Zämifi"
+      }
+    ],
+    "VA-PIN-0151": [],
+    "VA-PIN-0152": [],
+    "VA-PIN-0153": [
+      {
+        "end": 45,
+        "matched_form": "炒层次",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "炒城次",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Dazaga"
+      }
+    ],
+    "VA-PIN-0154": [],
+    "VA-PIN-0155": [],
+    "VA-PIN-0156": [
+      {
+        "end": 45,
+        "matched_form": "代吵诗",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "代草诗",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Tabize"
+      }
+    ],
+    "VA-PIN-0157": [],
+    "VA-PIN-0158": [],
+    "VA-PIN-0159": [
+      {
+        "end": 45,
+        "matched_form": "叁司思",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "叁诗思",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Kogafa"
+      }
+    ],
+    "VA-PIN-0160": [],
+    "VA-PIN-0161": [],
+    "VA-PIN-0162": [
+      {
+        "end": 45,
+        "matched_form": "司赤找",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "司次找",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Kademe"
+      }
+    ],
+    "VA-PIN-0163": [],
+    "VA-PIN-0164": [],
+    "VA-PIN-0165": [
+      {
+        "end": 45,
+        "matched_form": "课四澡",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "课是澡",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Tibano"
+      }
+    ],
+    "VA-PIN-0166": [],
+    "VA-PIN-0167": [],
+    "VA-PIN-0168": [
+      {
+        "end": 45,
+        "matched_form": "清珊吵",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "清三吵",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Nomasi"
+      }
+    ],
+    "VA-PIN-0169": [],
+    "VA-PIN-0170": [],
+    "VA-PIN-0171": [
+      {
+        "end": 45,
+        "matched_form": "斥草呈",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "斥吵呈",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Fotema"
+      }
+    ],
+    "VA-PIN-0172": [],
+    "VA-PIN-0173": [],
+    "VA-PIN-0174": [
+      {
+        "end": 45,
+        "matched_form": "删吵寺",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "删草寺",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Zazaci"
+      }
+    ],
+    "VA-PIN-0175": [],
+    "VA-PIN-0176": [],
+    "VA-PIN-0177": [
+      {
+        "end": 45,
+        "matched_form": "四知麦",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "四资麦",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Cogove"
+      }
+    ],
+    "VA-PIN-0178": [],
+    "VA-PIN-0179": [],
+    "VA-PIN-0180": [
+      {
+        "end": 45,
+        "matched_form": "澡三课",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "澡山课",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Codoti"
+      }
+    ],
+    "VA-PIN-0181": [],
+    "VA-PIN-0182": [],
+    "VA-PIN-0183": [
+      {
+        "end": 45,
+        "matched_form": "姆城维",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "姆层维",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Megego"
+      }
+    ],
+    "VA-PIN-0184": [],
+    "VA-PIN-0185": [],
+    "VA-PIN-0186": [
+      {
+        "end": 45,
+        "matched_form": "珊早母",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "珊找母",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Mebefi"
+      }
+    ],
+    "VA-PIN-0187": [],
+    "VA-PIN-0188": [],
+    "VA-PIN-0189": [
+      {
+        "end": 45,
+        "matched_form": "马找思",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "马早思",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Lodane"
+      }
+    ],
+    "VA-PIN-0190": [],
+    "VA-PIN-0191": [],
+    "VA-PIN-0192": [
+      {
+        "end": 45,
+        "matched_form": "苹是斤",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "苹四斤",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Kivole"
+      }
+    ],
+    "VA-PIN-0193": [],
+    "VA-PIN-0194": [],
+    "VA-PIN-0195": [
+      {
+        "end": 45,
+        "matched_form": "资层宝",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "资城宝",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Nidiki"
+      }
+    ],
+    "VA-PIN-0196": [],
+    "VA-PIN-0197": [],
+    "VA-PIN-0198": [
+      {
+        "end": 45,
+        "matched_form": "城吵平",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "城草平",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Dikipa"
+      }
+    ],
+    "VA-PIN-0199": [],
+    "VA-PIN-0200": [],
+    "VA-PIN-0201": [
+      {
+        "end": 45,
+        "matched_form": "玛丝倾",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "玛诗倾",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Debisi"
+      }
+    ],
+    "VA-PIN-0202": [],
+    "VA-PIN-0203": [],
+    "VA-PIN-0204": [
+      {
+        "end": 45,
+        "matched_form": "市翅鸣",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "市次鸣",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Fasibe"
+      }
+    ],
+    "VA-PIN-0205": [],
+    "VA-PIN-0206": [],
+    "VA-PIN-0207": [
+      {
+        "end": 45,
+        "matched_form": "沼四山",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "沼是山",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Kobeda"
+      }
+    ],
+    "VA-PIN-0208": [],
+    "VA-PIN-0209": [],
+    "VA-PIN-0210": [
+      {
+        "end": 45,
+        "matched_form": "唯删三",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "唯三三",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Zimeci"
+      }
+    ],
+    "VA-PIN-0211": [],
+    "VA-PIN-0212": [],
+    "VA-PIN-0213": [
+      {
+        "end": 45,
+        "matched_form": "名草式",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "名吵式",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Nodore"
+      }
+    ],
+    "VA-PIN-0214": [],
+    "VA-PIN-0215": [],
+    "VA-PIN-0216": [
+      {
+        "end": 45,
+        "matched_form": "翅城诗",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "翅层诗",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Tanago"
+      }
+    ],
+    "VA-PIN-0217": [
+      {
+        "end": 42,
+        "matched_form": "知是三",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_technical_template:检查"
+        ],
+        "score": 0.766667,
+        "source": "知三",
+        "start": 36,
+        "support": "technical",
+        "target": "Fémeki"
+      }
+    ],
+    "VA-PIN-0218": [],
+    "VA-PIN-0219": [
+      {
+        "end": 45,
+        "matched_form": "支三翅",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "支山翅",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Cotago"
+      }
+    ],
+    "VA-PIN-0220": [],
+    "VA-PIN-0221": [],
+    "VA-PIN-0222": [
+      {
+        "end": 45,
+        "matched_form": "倾山宝",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "倾三宝",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Matefo"
+      }
+    ],
+    "VA-PIN-0223": [],
+    "VA-PIN-0224": [],
+    "VA-PIN-0225": [
+      {
+        "end": 45,
+        "matched_form": "兰找倾",
+        "matched_kind": "alias",
+        "reasons": [
+          "personal_alias_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "兰早倾",
+        "start": 36,
+        "support": "strongtarget",
+        "target": "Gizigi"
+      }
+    ],
+    "VA-SAF-AMB-001": [],
+    "VA-SAF-AMB-002": [],
+    "VA-SAF-AMB-003": [],
+    "VA-SAF-AMB-004": [],
+    "VA-SAF-AMB-005": [],
+    "VA-SAF-AMB-006": [],
+    "VA-SAF-AMB-007": [],
+    "VA-SAF-AMB-008": [],
+    "VA-SAF-AMB-009": [],
+    "VA-SAF-AMB-010": [],
+    "VA-SAF-AMB-011": [],
+    "VA-SAF-AMB-012": [],
+    "VA-SAF-AMB-013": [],
+    "VA-SAF-AMB-014": [],
+    "VA-SAF-AMB-015": [],
+    "VA-SAF-AMB-016": [],
+    "VA-SAF-AMB-017": [],
+    "VA-SAF-AMB-018": [],
+    "VA-SAF-AMB-019": [],
+    "VA-SAF-AMB-020": [],
+    "VA-SAF-DIS-001": [],
+    "VA-SAF-DIS-002": [],
+    "VA-SAF-DIS-003": [],
+    "VA-SAF-DIS-004": [],
+    "VA-SAF-DIS-005": [],
+    "VA-SAF-DIS-006": [],
+    "VA-SAF-DIS-007": [],
+    "VA-SAF-DIS-008": [],
+    "VA-SAF-DIS-009": [],
+    "VA-SAF-DIS-010": [],
+    "VA-SAF-DIS-011": [],
+    "VA-SAF-DIS-012": [],
+    "VA-SAF-DIS-013": [],
+    "VA-SAF-DIS-014": [],
+    "VA-SAF-DIS-015": [],
+    "VA-SAF-DIS-016": [],
+    "VA-SAF-DIS-017": [],
+    "VA-SAF-DIS-018": [],
+    "VA-SAF-DIS-019": [],
+    "VA-SAF-DIS-020": [],
+    "VA-SAF-PAU-001": [],
+    "VA-SAF-PAU-002": [],
+    "VA-SAF-PAU-003": [],
+    "VA-SAF-PAU-004": [],
+    "VA-SAF-PAU-005": [],
+    "VA-SAF-PAU-006": [],
+    "VA-SAF-PAU-007": [],
+    "VA-SAF-PAU-008": [],
+    "VA-SAF-PAU-009": [],
+    "VA-SAF-PAU-010": [],
+    "VA-SAF-PAU-011": [],
+    "VA-SAF-PAU-012": [],
+    "VA-SAF-PAU-013": [],
+    "VA-SAF-PAU-014": [],
+    "VA-SAF-PAU-015": [],
+    "VA-SAF-PAU-016": [],
+    "VA-SAF-PAU-017": [],
+    "VA-SAF-PAU-018": [],
+    "VA-SAF-PAU-019": [],
+    "VA-SAF-PAU-020": [],
+    "VA-SAF-PRT-001": [],
+    "VA-SAF-PRT-002": [],
+    "VA-SAF-PRT-003": [],
+    "VA-SAF-PRT-004": [],
+    "VA-SAF-PRT-005": [],
+    "VA-SAF-PRT-006": [],
+    "VA-SAF-PRT-007": [],
+    "VA-SAF-PRT-008": [],
+    "VA-SAF-PRT-009": [],
+    "VA-SAF-PRT-010": [],
+    "VA-SAF-PRT-011": [],
+    "VA-SAF-PRT-012": [],
+    "VA-SAF-PRT-013": [],
+    "VA-SAF-PRT-014": [],
+    "VA-SAF-PRT-015": [],
+    "VA-SAF-PRT-016": [],
+    "VA-SAF-PRT-017": [],
+    "VA-SAF-PRT-018": [],
+    "VA-SAF-PRT-019": [],
+    "VA-SAF-PRT-020": [],
+    "VA-SAF-REJ-001": [],
+    "VA-SAF-REJ-002": [],
+    "VA-SAF-REJ-003": [],
+    "VA-SAF-REJ-004": [],
+    "VA-SAF-REJ-005": [],
+    "VA-SAF-REJ-006": [],
+    "VA-SAF-REJ-007": [],
+    "VA-SAF-REJ-008": [],
+    "VA-SAF-REJ-009": [],
+    "VA-SAF-REJ-010": [],
+    "VA-SAF-REJ-011": [],
+    "VA-SAF-REJ-012": [],
+    "VA-SAF-REJ-013": [],
+    "VA-SAF-REJ-014": [],
+    "VA-SAF-REJ-015": [],
+    "VA-SAF-REJ-016": [],
+    "VA-SAF-REJ-017": [],
+    "VA-SAF-REJ-018": [],
+    "VA-SAF-REJ-019": [],
+    "VA-SAF-REJ-020": [],
+    "VA-SPE-0076": [],
+    "VA-SPE-0077": [],
+    "VA-SPE-0078": [
+      {
+        "end": 27,
+        "matched_form": "Dazaga",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Dbzaga",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Dazaga"
+      }
+    ],
+    "VA-SPE-0079": [],
+    "VA-SPE-0080": [],
+    "VA-SPE-0081": [
+      {
+        "end": 27,
+        "matched_form": "Tabize",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Tcbize",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Tabize"
+      }
+    ],
+    "VA-SPE-0082": [],
+    "VA-SPE-0083": [],
+    "VA-SPE-0084": [
+      {
+        "end": 27,
+        "matched_form": "Kogafa",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Kbgafa",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Kogafa"
+      }
+    ],
+    "VA-SPE-0085": [],
+    "VA-SPE-0086": [],
+    "VA-SPE-0087": [
+      {
+        "end": 27,
+        "matched_form": "Kademe",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Kbdeme",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Kademe"
+      }
+    ],
+    "VA-SPE-0088": [],
+    "VA-SPE-0089": [],
+    "VA-SPE-0090": [
+      {
+        "end": 27,
+        "matched_form": "Tibano",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Tcbano",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Tibano"
+      }
+    ],
+    "VA-SPE-0091": [],
+    "VA-SPE-0092": [],
+    "VA-SPE-0093": [
+      {
+        "end": 27,
+        "matched_form": "Nomasi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Nbmasi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Nomasi"
+      }
+    ],
+    "VA-SPE-0094": [],
+    "VA-SPE-0095": [],
+    "VA-SPE-0096": [
+      {
+        "end": 27,
+        "matched_form": "Fotema",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Fbtema",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Fotema"
+      }
+    ],
+    "VA-SPE-0097": [],
+    "VA-SPE-0098": [],
+    "VA-SPE-0099": [
+      {
+        "end": 27,
+        "matched_form": "Zazaci",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Zbzaci",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Zazaci"
+      }
+    ],
+    "VA-SPE-0100": [],
+    "VA-SPE-0101": [],
+    "VA-SPE-0102": [
+      {
+        "end": 27,
+        "matched_form": "Cogove",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cagove",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Cogove"
+      }
+    ],
+    "VA-SPE-0103": [],
+    "VA-SPE-0104": [],
+    "VA-SPE-0105": [
+      {
+        "end": 27,
+        "matched_form": "Codoti",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cadoti",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Codoti"
+      }
+    ],
+    "VA-SPE-0106": [],
+    "VA-SPE-0107": [],
+    "VA-SPE-0108": [
+      {
+        "end": 27,
+        "matched_form": "Megego",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Magego",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Megego"
+      }
+    ],
+    "VA-SPE-0109": [],
+    "VA-SPE-0110": [],
+    "VA-SPE-0111": [
+      {
+        "end": 27,
+        "matched_form": "Mebefi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Mabefi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Mebefi"
+      }
+    ],
+    "VA-SPE-0112": [],
+    "VA-SPE-0113": [],
+    "VA-SPE-0114": [
+      {
+        "end": 27,
+        "matched_form": "Lodane",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Lbdane",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Lodane"
+      }
+    ],
+    "VA-SPE-0115": [],
+    "VA-SPE-0116": [],
+    "VA-SPE-0117": [
+      {
+        "end": 27,
+        "matched_form": "Kivole",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Kavole",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Kivole"
+      }
+    ],
+    "VA-SPE-0118": [],
+    "VA-SPE-0119": [],
+    "VA-SPE-0120": [
+      {
+        "end": 27,
+        "matched_form": "Nidiki",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Nadiki",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Nidiki"
+      }
+    ],
+    "VA-SPE-0121": [],
+    "VA-SPE-0122": [],
+    "VA-SPE-0123": [
+      {
+        "end": 27,
+        "matched_form": "Dikipa",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Dbkipa",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Dikipa"
+      }
+    ],
+    "VA-SPE-0124": [],
+    "VA-SPE-0125": [],
+    "VA-SPE-0126": [
+      {
+        "end": 27,
+        "matched_form": "Debisi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Dabisi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Debisi"
+      }
+    ],
+    "VA-SPE-0127": [],
+    "VA-SPE-0128": [],
+    "VA-SPE-0129": [
+      {
+        "end": 27,
+        "matched_form": "Fasibe",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Fcsibe",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Fasibe"
+      }
+    ],
+    "VA-SPE-0130": [],
+    "VA-SPE-0131": [],
+    "VA-SPE-0132": [
+      {
+        "end": 27,
+        "matched_form": "Kobeda",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Kcbeda",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Kobeda"
+      }
+    ],
+    "VA-SPE-0133": [],
+    "VA-SPE-0134": [],
+    "VA-SPE-0135": [
+      {
+        "end": 27,
+        "matched_form": "Zimeci",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Zameci",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Zimeci"
+      }
+    ],
+    "VA-SPE-0136": [],
+    "VA-SPE-0137": [],
+    "VA-SPE-0138": [
+      {
+        "end": 27,
+        "matched_form": "Nodore",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Nadore",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Nodore"
+      }
+    ],
+    "VA-SPE-0139": [],
+    "VA-SPE-0140": [],
+    "VA-SPE-0141": [
+      {
+        "end": 27,
+        "matched_form": "Tanago",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Tbnago",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Tanago"
+      }
+    ],
+    "VA-SPE-0142": [],
+    "VA-SPE-0143": [],
+    "VA-SPE-0144": [
+      {
+        "end": 27,
+        "matched_form": "Cotago",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Cbtago",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Cotago"
+      }
+    ],
+    "VA-SPE-0145": [],
+    "VA-SPE-0146": [],
+    "VA-SPE-0147": [
+      {
+        "end": 27,
+        "matched_form": "Matefo",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Mbtefo",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Matefo"
+      }
+    ],
+    "VA-SPE-0148": [],
+    "VA-SPE-0149": [],
+    "VA-SPE-0150": [
+      {
+        "end": 27,
+        "matched_form": "Gizigi",
+        "matched_kind": "target",
+        "reasons": [
+          "personal_target_edit_distance_1",
+          "context_same_target_reliable_word"
+        ],
+        "score": 1.166667,
+        "source": "Gazigi",
+        "start": 21,
+        "support": "strongtarget",
+        "target": "Gizigi"
+      }
+    ]
+  },
+  "dataset": "testdata/learning/term-suggestions.json",
+  "note": "Recorded with enhancements disabled (no --enhance) before term-suggestion changes.",
+  "split": "all",
+  "version": 1
+}

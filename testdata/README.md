@@ -10,3 +10,4 @@
 - `learning/mock/{terms,splits,manifest}.json`：U1/U9 固定种子（20261220）合成 mock 数据。`terms.json` 含 100 个公开技术词与自造中文别名；`splits.json` 含 300 条 validation 与 700 条 test（known/unseen/negative/ambiguity/protection），由 `scripts/generate_mock.py` 生成并做重复、词典泄漏与交叉重叠校验；`manifest.json` 记录计数与文件 SHA-256。不要把真实转写或私有词形写回这些文件。
 - `learning/mock` 的验证集只用于调参，test 为锁定后一次性评估；生成脚本与 `scripts/replay_memory.py` 都不得引入真实文本。
 - `learning/feedback.json`：U4 合成反馈夹具（同录音去重、十次保留后精确撤销、第三词竞争、保护/润色/旧 revision），规则引用在测试中解析，不含真实录音编号或规则正文历史。
+- `learning/term-suggestions.json`：v2 术语建议合成夹具（calibration/validation/test 词族隔离、规范化/拼音/拼写正例、300 普通负例、保护/暂停/拒绝/禁用/歧义安全例），由 `scripts/generate_term_cases.py` 以固定种子 `20261220` 生成；`learning/term-suggestions-baseline.json` 记录增强关闭时的基线建议输出。全部为自撰合成文本，不得写入真实转写或私有词形。
