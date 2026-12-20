@@ -95,7 +95,12 @@ fn range_conflicts(a: ByteRange, b: ByteRange) -> bool {
     }
 }
 
-fn conflicts_other_changes(raw: &[RawChange], idx: usize, before: ByteRange, after: ByteRange) -> bool {
+fn conflicts_other_changes(
+    raw: &[RawChange],
+    idx: usize,
+    before: ByteRange,
+    after: ByteRange,
+) -> bool {
     raw.iter().enumerate().any(|(other_idx, change)| {
         other_idx != idx
             && (range_conflicts(before, change.before_bytes)
@@ -107,7 +112,7 @@ fn overlaps_protected(range: ByteRange, spans: &[ProtectedSpan]) -> bool {
     spans.iter().any(|span| span.range.overlaps(range))
 }
 
-fn slice<'a>(text: &'a str, range: ByteRange) -> Option<&'a str> {
+fn slice(text: &str, range: ByteRange) -> Option<&str> {
     if range.start > range.end || range.end > text.len() {
         return None;
     }
@@ -130,6 +135,7 @@ fn is_valid_range(
         && boundaries.contains(&range.end)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn valid_expansion(
     before: &str,
     after: &str,
@@ -168,15 +174,22 @@ fn valid_expansion(
     if conflicts_other_changes(raw_changes, idx, cand_before, cand_after) {
         return false;
     }
-    let Some(prefix_b) = slice(before, ByteRange::new(cand_before.start, raw.before_bytes.start))
-    else {
+    let Some(prefix_b) = slice(
+        before,
+        ByteRange::new(cand_before.start, raw.before_bytes.start),
+    ) else {
         return false;
     };
-    let Some(prefix_a) = slice(after, ByteRange::new(cand_after.start, raw.after_bytes.start))
-    else {
+    let Some(prefix_a) = slice(
+        after,
+        ByteRange::new(cand_after.start, raw.after_bytes.start),
+    ) else {
         return false;
     };
-    let Some(suffix_b) = slice(before, ByteRange::new(raw.before_bytes.end, cand_before.end)) else {
+    let Some(suffix_b) = slice(
+        before,
+        ByteRange::new(raw.before_bytes.end, cand_before.end),
+    ) else {
         return false;
     };
     let Some(suffix_a) = slice(after, ByteRange::new(raw.after_bytes.end, cand_after.end)) else {
@@ -201,14 +214,11 @@ fn technical_ascii_token(extension: &str) -> bool {
     // Require the token to be ASCII term characters and start with an
     // uppercase letter (VS, Google, Sublime, OBS, OS). This avoids swallowing
     // ordinary lowercase English words such as "use" as term context.
-    trimmed
-        .chars()
-        .all(|c| is_ascii_term_char(c))
+    trimmed.chars().all(is_ascii_term_char)
         && trimmed
             .chars()
             .next()
-            .map(|c| c.is_ascii_uppercase())
-            .unwrap_or(false)
+            .is_some_and(|c| c.is_ascii_uppercase())
 }
 
 /// B: enhanced alignment with shared ASCII token/space context only. No
@@ -264,7 +274,9 @@ fn enhanced_expansion(
         }
         if !consumed_space {
             if bc == ' ' || bc == '\t' {
-                if consumed + grapheme_count(bc.encode_utf8(&mut [0; 4])) > MAX_EXPANSION_GRAPHEMES_PER_SIDE {
+                if consumed + grapheme_count(bc.encode_utf8(&mut [0; 4]))
+                    > MAX_EXPANSION_GRAPHEMES_PER_SIDE
+                {
                     break;
                 }
                 nb -= bc.len_utf8();
@@ -401,7 +413,11 @@ fn covering_token(tokens: &[SegmentToken], range: ByteRange) -> Option<SegmentTo
     let mut end: Option<usize> = None;
     for token in tokens {
         if token.byte_end > range.start && token.byte_start < range.end {
-            start = Some(start.map(|s| s.min(token.byte_start)).unwrap_or(token.byte_start));
+            start = Some(
+                start
+                    .map(|s| s.min(token.byte_start))
+                    .unwrap_or(token.byte_start),
+            );
             end = Some(end.map(|e| e.max(token.byte_end)).unwrap_or(token.byte_end));
         }
     }
@@ -442,6 +458,7 @@ fn map_own_token(
     ))
 }
 
+#[allow(clippy::too_many_arguments)]
 fn token_expansion(
     before: &str,
     after: &str,
@@ -509,9 +526,8 @@ fn token_expansion(
     let before_mapped = before_token.and_then(|token| {
         map_own_token(before, after, token, raw_b, raw_a).map(|(other, own)| (own, other))
     });
-    let after_mapped = after_token.and_then(|token| {
-        map_own_token(after, before, token, raw_a, raw_b).map(|(other, own)| (other, own))
-    });
+    let after_mapped =
+        after_token.and_then(|token| map_own_token(after, before, token, raw_a, raw_b));
     push(before_mapped);
     push(after_mapped);
     if let (Some((b1, a1)), Some((b2, a2))) = (before_mapped, after_mapped) {
@@ -527,10 +543,7 @@ fn token_expansion(
     for candidate in &mut candidates {
         let before_slice = slice(before, candidate.before).unwrap_or("");
         let after_slice = slice(after, candidate.after).unwrap_or("");
-        let before_dictionary = lexicon
-            .entries
-            .iter()
-            .any(|(word, _)| word == before_slice);
+        let before_dictionary = lexicon.entries.iter().any(|(word, _)| word == before_slice);
         let after_dictionary = lexicon.entries.iter().any(|(word, _)| word == after_slice);
         let before_tokens_contained = tokens_before
             .iter()
@@ -638,8 +651,7 @@ fn is_safe_phrase(from: &str, to: &str) -> bool {
     let to_cjk = contains_cjk(to);
     let from_ascii = from.chars().any(|c| c.is_ascii());
     let to_ascii = to.chars().any(|c| c.is_ascii());
-    let mixed =
-        (from_cjk && from_ascii) || (to_cjk && to_ascii) || (from_cjk != to_cjk);
+    let mixed = (from_cjk && from_ascii) || (to_cjk && to_ascii) || (from_cjk != to_cjk);
     let spaced = (from_cjk || to_cjk) && (from.contains(' ') || to.contains(' '));
     (mixed || spaced) && valid_phrase_side(from) && valid_phrase_side(to)
 }
@@ -656,7 +668,10 @@ fn classify_aligned(
     if (from.trim().is_empty() && to.trim().is_empty())
         || (is_whitespace_only(from) && is_whitespace_only(to))
     {
-        return (DecisionKind::Skip, memory_core::reasons::WHITESPACE_ONLY.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::WHITESPACE_ONLY.to_string(),
+        );
     }
     let combined_changed = format!("{from}\n{to}");
     let token_context = format!(
@@ -666,30 +681,54 @@ fn classify_aligned(
     );
     let with_token = format!("{combined_changed}\n{token_context}");
     if looks_like_secret(&with_token) {
-        return (DecisionKind::Skip, memory_core::reasons::PROTECTED_SECRET.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::PROTECTED_SECRET.to_string(),
+        );
     }
     if looks_like_url(&with_token) {
-        return (DecisionKind::Skip, memory_core::reasons::PROTECTED_URL.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::PROTECTED_URL.to_string(),
+        );
     }
     if looks_like_path(&with_token) {
-        return (DecisionKind::Skip, memory_core::reasons::PROTECTED_PATH.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::PROTECTED_PATH.to_string(),
+        );
     }
     if looks_like_command(&combined_changed) {
-        return (DecisionKind::Skip, memory_core::reasons::PROTECTED_COMMAND.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::PROTECTED_COMMAND.to_string(),
+        );
     }
     if looks_like_parameter(&combined_changed) {
-        return (DecisionKind::Skip, memory_core::reasons::PROTECTED_PARAMETER.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::PROTECTED_PARAMETER.to_string(),
+        );
     }
     if contains_numeric(from) || contains_numeric(to) {
-        return (DecisionKind::Skip, memory_core::reasons::PROTECTED_NUMBER.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::PROTECTED_NUMBER.to_string(),
+        );
     }
     if contains_negation(from) || contains_negation(to) {
-        return (DecisionKind::Skip, memory_core::reasons::PROTECTED_NEGATION.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::PROTECTED_NEGATION.to_string(),
+        );
     }
     let max_graphemes = grapheme_count(from).max(grapheme_count(to));
     let max_bytes = from.len().max(to.len());
     if max_graphemes > 24 || max_bytes > 80 {
-        return (DecisionKind::Skip, memory_core::reasons::LONG_REWRITE.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::LONG_REWRITE.to_string(),
+        );
     }
     if before_range.is_empty() && !after_range.is_empty() {
         if after.match_indices(to).count() > 1 {
@@ -698,7 +737,10 @@ fn classify_aligned(
                 memory_core::reasons::AMBIGUOUS_ALIGNMENT.to_string(),
             );
         }
-        return (DecisionKind::Skip, memory_core::reasons::PURE_INSERT.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::PURE_INSERT.to_string(),
+        );
     }
     if !before_range.is_empty() && after_range.is_empty() {
         if before.match_indices(from).count() > 1 {
@@ -707,10 +749,16 @@ fn classify_aligned(
                 memory_core::reasons::AMBIGUOUS_ALIGNMENT.to_string(),
             );
         }
-        return (DecisionKind::Skip, memory_core::reasons::PURE_DELETE.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::PURE_DELETE.to_string(),
+        );
     }
     if grapheme_count(from) <= 1 || grapheme_count(to) <= 1 {
-        return (DecisionKind::Skip, memory_core::reasons::SINGLE_GRAPHEME.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::SINGLE_GRAPHEME.to_string(),
+        );
     }
     if contains_cjk(from)
         && is_latin_term(to)
@@ -729,21 +777,30 @@ fn classify_aligned(
         if let Some(reason) = latin_normalization_reason(from, to) {
             return (DecisionKind::Candidate, reason.to_string());
         }
-        return (DecisionKind::Skip, memory_core::reasons::ENGLISH_TO_ENGLISH.to_string());
+        return (
+            DecisionKind::Skip,
+            memory_core::reasons::ENGLISH_TO_ENGLISH.to_string(),
+        );
     }
     if contains_cjk(from) && is_latin_term(to) {
-        return (DecisionKind::Candidate, memory_core::reasons::TERM_LIKE.to_string());
+        return (
+            DecisionKind::Candidate,
+            memory_core::reasons::TERM_LIKE.to_string(),
+        );
     }
     if is_safe_phrase(from, to) {
-        return (DecisionKind::Candidate, memory_core::reasons::TERM_PHRASE.to_string());
+        return (
+            DecisionKind::Candidate,
+            memory_core::reasons::TERM_PHRASE.to_string(),
+        );
     }
-    (DecisionKind::Skip, memory_core::reasons::NON_TERM_REPLACEMENT.to_string())
+    (
+        DecisionKind::Skip,
+        memory_core::reasons::NON_TERM_REPLACEMENT.to_string(),
+    )
 }
 
-fn analyze_a(
-    before: &str,
-    after: &str,
-) -> Result<VariantAnalysis, CoreError> {
+fn analyze_a(before: &str, after: &str) -> Result<VariantAnalysis, CoreError> {
     let detailed = memory_core::analyze_detailed(before, after, &[])?;
     let mut decisions = Vec::with_capacity(detailed.analysis.decisions.len());
     for (idx, decision) in detailed.analysis.decisions.into_iter().enumerate() {
@@ -844,12 +901,8 @@ pub fn analyze_variant(
         let to = slice(after, after_range)
             .ok_or(CoreError::InvalidRange)?
             .to_string();
-        let protected_reason = protected_reason_for_ranges(
-            &before_spans,
-            &after_spans,
-            before_range,
-            after_range,
-        );
+        let protected_reason =
+            protected_reason_for_ranges(&before_spans, &after_spans, before_range, after_range);
         let (kind, reason, protected) = if let Some(reason) = protected_reason {
             (DecisionKind::Skip, reason.to_string(), true)
         } else {

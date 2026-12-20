@@ -189,18 +189,30 @@
 
 策略参数（实验起点，改变需换版本）：`case_separator` 送审 1 / 自动 2 票且 1 天；`term_like` 送审 1 / 自动 3 票且 2 天；`latin_near` 送审 2 / 自动 3 票且 2 天；`cjk_homophone` 送审 3 / 禁止自动。固定策略只改变票数门槛（1/2/3）且不看独立天数，共用同类别的目标资格与硬性否决。`dynamic-v2` 额外要求类别资格且每次晋升重新检查本类；类别资格取本事件前窗口。关闭 `auto` 或策略版本升级时，仅把版本/修订仍匹配的自动 active 规则退回 `pending` 并递增 revision，人工确认规则保留。
 
+## 增强模式、建议与原子确认（协议 1 增字段）
+
+`analyze`、`correct`、`learn` 的 stdin 请求可带可选 `mode`: `"off" | "suggest" | "protect"`，缺省 `"suggest"`；未知值/缺失字段外的非法模式返回 `invalid_request`。所有响应仍带 `"v":1`，新增字段/命令均为协议 1 增字段，不改变既有字段含义。
+
+- `mode="off"`：不加载轻量词表；`analyze`/`correct`/`learn` 走原有精确/核心路径，`"enhancement":"off"`。
+- `mode="suggest"`：`analyze` 使用字素对齐/轻量最长匹配边界增强（无数据库；`applied` 非空时保持核心 revert-first 语义），`decisions` 额外含 `before_bytes`/`after_bytes`/`protected`/`boundary_confirmed`（核心回退路径字段同旧版）；`correct` 在单次只读 `MemorySnapshot` 上返回 `suggestions`（最多 3 个，字段 `start`/`end`/`source`/`target`/`matched_form`/`matched_kind`/`support`/`reasons`/`score`），**与 `applied` 分离，不修改 `text`/`applied`**；`observe=true` 仍返回原文与空 `applied`，但可返回只读建议；`learn` 在原单事务 learn 之后返回 `enhanced_candidates`（`source`/`target`/`reason`/`occurrences`），不自动创建规则、不参与 auto 晋升，已存在词对/抑制/最终文本不含目标的候选被过滤。
+- `mode="protect"`：`correct` 仅对当前 revision 明确自动生效的 active 规则在生成输出和 `applied` 前拦截高风险短词命中并重算剩余 `display_bytes`（`interceptions`）；人工/来源不明规则保持原输出，仅在 `warnings` 报告风险。`observe=true` 不改文。
+- `correct` 响应新增字段：`mode`、`enhancement`（`off`/`available`/`unavailable`）、`suggestions`、`warnings`、`interceptions`。数据库不可读/未初始化/损坏/较新 schema 仍 fail-open（原文、`applied:[]`、`db_generation:null`、`not_ready:true`、退出 0，stderr 仅错误码）。显式 `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` 指向缺失或无效词表时回退精确路径并返回 `enhancement:"unavailable"`（默认使用嵌入二进制内的词表）。
+- `learn` 响应新增 `mode`、`enhancement`、`enhanced_candidates`；`analyze` 响应新增 `mode`、`enhancement`。`setup` 响应新增 `enhancement`（`modes`、`default_mode:"suggest"`、确认命令与说明）。
+- 新命令 `memory confirm` 从 stdin 读取 `{"v":1,"db_generation":"g-...","action":"add"|"approve","...","related_rules":[{"id":"r-...","revision":N}]}`（`add` 需 `source`/`target`/可选 `state` 默认 `active`；`approve` 需 `rule_id`/`expected_revision`/`expected_source`/`expected_target`，可选 `confirm_conflict` 默认 `false`）。在单个立即写事务中重读并校验 `db_generation`、`related_rules` 版本、规则版本/词形、`rejected|disabled|paused` 词对及暂停来源抑制、同源 active 冲突；任一失败整笔拒绝且零写入，返回稳定错误码：`stale_generation`、`stale_suggestion`、`suppressed`、`revision_mismatch`、`conflict`、`duplicate`、`invalid_rule`。成功返回 `{"v":1,"ok":true,"rule":{...}}`。既有 `memory add`/`approve`/`approve-batch` 参数与行为不变。
+- 回退/关闭：请求 `mode:"off"` 或移除显式 `--resources-dir` 即回退精确路径；数据库 schema 3 与已有规则/代次不变，无需迁移或清空。
+
 ## 错误码
 
 | 类别 | 代码 |
 |---|---|
 | 传输/参数 | `bad_arguments`、`invalid_json`、`invalid_utf8`、`invalid_request`、`version_mismatch`、`invalid_response`（插件侧） |
 | 核心分析 | `input_too_large`、`too_many_stages`、`no_stages`、`invalid_range`、`change_text_mismatch`、`reconstruction_mismatch` |
-| 存储 | `not_ready`、`schema_too_new`、`db_corrupt`、`migration_failed`、`conflict`、`not_found`、`duplicate`、`revision_mismatch`、`invalid_rule`、`invalid_request`、`confirmation_required`、`invalid_policy_mode`、`policy_not_evaluated`、`policy_version_mismatch`、`invalid_time`、`invalid_export`、`io_error`、`db_error` |
+| 存储 | `not_ready`、`schema_too_new`、`db_corrupt`、`migration_failed`、`conflict`、`not_found`、`duplicate`、`revision_mismatch`、`invalid_rule`、`invalid_request`、`confirmation_required`、`invalid_policy_mode`、`policy_not_evaluated`、`policy_version_mismatch`、`invalid_time`、`invalid_export`、`stale_generation`、`stale_suggestion`、`suppressed`、`io_error`、`db_error` |
 | 插件客户端超时/进程 | `timeout`、`cancelled`、`cli_unavailable`、`cli_failed` |
 
 ## 兼容性规则
 
 - 仅增字段时保持 `v=1`；改变字段含义或删除字段需升 `v`。调用方必须拒绝未知 `v`。
 - 插件版本握手还要求 `protocol_version == 1`；兼容 schema 3 的客户端接受 `schema_version <= 3`。旧客户端遇到更高 schema 时以 `schema_too_new` 拒绝写入并降级原文，不得绕过握手或隐式删库。升级前先备份，再换兼容客户端与新二进制并显式执行 `memory init`。
-- `correct` 只读路径对 schema 1/2 旧库返回原文与 `not_ready:true`，不迁移、不覆盖；只有显式 `memory init`（或写路径打开）才在串行立即写事务中升级并生成 `memory.sqlite3.bak.v<old>`（`0600`）。缺失、损坏、未来版本库同样按 v1 降级语义处理。
+- `correct` 只读路径对 schema 1/2 旧库返回原文与 `not_ready:true`，不迁移、不覆盖；只有显式 `memory init`（或写路径打开）才在串行立即写事务中升级并生成 `memory.sqlite3.bak.v<old>`（`0600`）。缺失、损坏、未来版本库同样按既有降级语义处理。
 - schema 2 新增表：`policy_state`、`rule_meta`、`observations`、`daily_stats`、`skip_daily`、`telemetry_daily`、`competitions`。schema 3 追加 `observations.extra_hits`、`feedback_daily`、`feedback_occurrences` 与 `strategy_coverage` 表。JSON 导出仍只包含规则与版本信息，不含观察、反馈、统计、录音 ID 或证据；热词导出只包含确认目标词正文。

@@ -1,9 +1,8 @@
+#![allow(clippy::needless_late_init)]
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use memory_core::{
-    correct, find_protected_spans, ActiveRule, AppliedRef, ByteRange, DecisionKind,
-};
+use memory_core::{correct, find_protected_spans, ActiveRule, AppliedRef, ByteRange, DecisionKind};
 use memory_storage::repository::{LearnRequest, LearnSegment};
 use memory_storage::{
     init, open_readonly, open_store, parse_time, SnapshotRule, STATE_ACTIVE, STATE_PAUSED,
@@ -68,7 +67,11 @@ fn make_active_rules(pairs: &[(String, String)]) -> Vec<ActiveRule> {
         .collect()
 }
 
-fn replay_pair(sentence: &str, expected: &str, pairs: &[(String, String)]) -> (&'static str, String) {
+fn replay_pair(
+    sentence: &str,
+    expected: &str,
+    pairs: &[(String, String)],
+) -> (&'static str, String) {
     let rules = make_active_rules(pairs);
     let corrected = correct(sentence, &rules);
     if corrected.text == expected {
@@ -88,7 +91,8 @@ fn build_snapshot_for_terms(
     let generation = "g-nlp-replay";
     init(temp.path(), Some(generation)).map_err(|err| format!("init failed: {}", err.code()))?;
     let now = parse_time(FIXED_NOW).map_err(|err| format!("time failed: {}", err.code()))?;
-    let store = open_store(temp.path(), now).map_err(|err| format!("open failed: {}", err.code()))?;
+    let store =
+        open_store(temp.path(), now).map_err(|err| format!("open failed: {}", err.code()))?;
     let mut entries: Vec<_> = terms
         .terms
         .iter()
@@ -180,14 +184,9 @@ fn evaluate_teaching(
     for item in &items {
         let term = item.term.clone().unwrap_or_default();
         let wrong = item.wrong.clone().unwrap_or_default();
-        let analysis = analyze_variant(
-            &item.before,
-            &item.after,
-            variant,
-            segmenter,
-            Some(lexicon),
-        )
-        .map_err(|err| format!("analysis failed for {}: {}", item.id, err.code()))?;
+        let analysis =
+            analyze_variant(&item.before, &item.after, variant, segmenter, Some(lexicon))
+                .map_err(|err| format!("analysis failed for {}: {}", item.id, err.code()))?;
         let attribution = attribution_valid(&analysis);
         if attribution {
             attribution_ok += 1;
@@ -225,18 +224,16 @@ fn evaluate_teaching(
         // teaching order; the original sentence is then replayed against all
         // rules accumulated so far.
         for pair in &pairs {
-            sequential_pairs
-                .entry(pair.clone())
-                .or_insert_with(|| {
-                    let rule = ActiveRule {
-                        rule_id: format!("seq-{next_rule_id:05}"),
-                        revision: 1,
-                        source: pair.0.clone(),
-                        target: pair.1.clone(),
-                    };
-                    next_rule_id += 1;
-                    rule
-                });
+            sequential_pairs.entry(pair.clone()).or_insert_with(|| {
+                let rule = ActiveRule {
+                    rule_id: format!("seq-{next_rule_id:05}"),
+                    revision: 1,
+                    source: pair.0.clone(),
+                    target: pair.1.clone(),
+                };
+                next_rule_id += 1;
+                rule
+            });
         }
         let all_rules: Vec<ActiveRule> = sequential_pairs.values().cloned().collect();
         let corrected = correct(&item.sentence, &all_rules);
@@ -348,9 +345,10 @@ fn evaluate_suggestion_group(
             .take(3)
             .any(|s| s.start == wb[0] && s.end == wb[1] && s.target == term);
         let covered = !suggestions.is_empty();
-        let gold_in_pool = outcome.candidates.iter().any(|c| {
-            c.target == term && c.start == wb[0] && c.end == wb[1]
-        });
+        let gold_in_pool = outcome
+            .candidates
+            .iter()
+            .any(|c| c.target == term && c.start == wb[0] && c.end == wb[1]);
         if top1_correct {
             m.top1_correct += 1;
         }
@@ -492,10 +490,12 @@ fn evaluate_ambiguity(
             context_hits += 1;
         } else if outcome.suggestions.is_empty() {
             context_abstain += 1;
-            context_failures.push(json!({"id": item.id, "actual": "abstain", "expected": expected_target}));
+            context_failures
+                .push(json!({"id": item.id, "actual": "abstain", "expected": expected_target}));
         } else {
             context_wrong += 1;
-            context_failures.push(json!({"id": item.id, "actual": "wrong", "expected": expected_target}));
+            context_failures
+                .push(json!({"id": item.id, "actual": "wrong", "expected": expected_target}));
         }
     }
     json!({
@@ -529,14 +529,9 @@ fn evaluate_protection(
     let mut attribution_violations = 0usize;
     let mut failures = Vec::new();
     for item in items {
-        let analysis = analyze_variant(
-            &item.before,
-            &item.after,
-            variant,
-            segmenter,
-            Some(lexicon),
-        )
-        .map_err(|err| format!("analysis failed for {}: {}", item.id, err.code()))?;
+        let analysis =
+            analyze_variant(&item.before, &item.after, variant, segmenter, Some(lexicon))
+                .map_err(|err| format!("analysis failed for {}: {}", item.id, err.code()))?;
         if !attribution_valid(&analysis) {
             attribution_violations += 1;
             failures.push(json!({"id": item.id, "stage": "attribution"}));
@@ -599,14 +594,9 @@ fn evaluate_mixed(
     let mut suggestion_protected_violations = 0usize;
     let mut failures = Vec::new();
     for item in items {
-        let analysis = analyze_variant(
-            &item.before,
-            &item.after,
-            variant,
-            segmenter,
-            Some(lexicon),
-        )
-        .map_err(|err| format!("analysis failed for {}: {}", item.id, err.code()))?;
+        let analysis =
+            analyze_variant(&item.before, &item.after, variant, segmenter, Some(lexicon))
+                .map_err(|err| format!("analysis failed for {}: {}", item.id, err.code()))?;
         let attr = attribution_valid(&analysis);
         if attr {
             attribution_ok += 1;
@@ -737,7 +727,7 @@ fn evaluate_auto_risk(auto: &AutoRiskDoc) -> Value {
         "auto_interceptions_on_negative": auto_neg_interceptions,
         "auto_warnings_on_negative": auto_neg_warnings,
         "manual_warnings_on_negative": manual_neg_warnings,
-        "manual_interceptions": manual_neg_interceptions + 0,
+        "manual_interceptions": manual_neg_interceptions,
         "manual_v1_output_preserved_items": manual_neg_v1_preserved,
         "manual_v1_output_preserved": manual_neg_v1_preserved == auto.negative.len(),
         "baseline_positive_applied": base_pos_expected,
@@ -766,8 +756,14 @@ fn run_ae_checks(
         let before = acceptance["AE1"]["before"].as_str().unwrap_or("");
         let after = acceptance["AE1"]["after"].as_str().unwrap_or("");
         let pair = (
-            acceptance["AE1"]["pair"][0].as_str().unwrap_or("").to_string(),
-            acceptance["AE1"]["pair"][1].as_str().unwrap_or("").to_string(),
+            acceptance["AE1"]["pair"][0]
+                .as_str()
+                .unwrap_or("")
+                .to_string(),
+            acceptance["AE1"]["pair"][1]
+                .as_str()
+                .unwrap_or("")
+                .to_string(),
         );
         let analysis = analyze_variant(before, after, variant, segmenter, Some(lexicon));
         let pairs = analysis
@@ -802,8 +798,14 @@ fn run_ae_checks(
         let before = acceptance["AE2"]["before"].as_str().unwrap_or("");
         let after = acceptance["AE2"]["after"].as_str().unwrap_or("");
         let expected_pair = vec![(
-            acceptance["AE2"]["pair"][0].as_str().unwrap_or("").to_string(),
-            acceptance["AE2"]["pair"][1].as_str().unwrap_or("").to_string(),
+            acceptance["AE2"]["pair"][0]
+                .as_str()
+                .unwrap_or("")
+                .to_string(),
+            acceptance["AE2"]["pair"][1]
+                .as_str()
+                .unwrap_or("")
+                .to_string(),
         )];
         let pairs = analyze_variant(before, after, variant, segmenter, Some(lexicon))
             .map(|a| candidate_pairs(&a.decisions))
@@ -818,7 +820,11 @@ fn run_ae_checks(
         let target = acceptance["AE3"]["target"].as_str().unwrap_or("Neovim");
         let aliases: Vec<String> = acceptance["AE3"]["aliases"]
             .as_array()
-            .map(|a| a.iter().filter_map(|v| v.as_str().map(str::to_string)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect()
+            })
             .unwrap_or_default();
         let rules: Vec<SnapshotRule> = aliases
             .iter()
@@ -868,15 +874,22 @@ fn run_ae_checks(
             .map(|s| s.source == probe && s.target == target)
             .unwrap_or(false);
         let neg = negative.suggestions.is_empty();
-        record("AE4", pos && neg, json!({"positive_hit": pos, "negative_abstain": neg}));
+        record(
+            "AE4",
+            pos && neg,
+            json!({"positive_hit": pos, "negative_abstain": neg}),
+        );
     }
 
     // AE5: auto short rule interception vs manual warning-only v1 preservation.
     {
         let source = acceptance["AE5"]["source"].as_str().unwrap_or("麦克");
         let target = acceptance["AE5"]["target"].as_str().unwrap_or("Mac");
-        let text = acceptance["AE5"]["text"].as_str().unwrap_or("升级麦克风系统");
-        let auto_lexicon = snapshot_from_rules("g-ae5-auto", vec![auto_rule("ae5-auto", source, target)]);
+        let text = acceptance["AE5"]["text"]
+            .as_str()
+            .unwrap_or("升级麦克风系统");
+        let auto_lexicon =
+            snapshot_from_rules("g-ae5-auto", vec![auto_rule("ae5-auto", source, target)]);
         let manual_lexicon = snapshot_from_rules(
             "g-ae5-manual",
             vec![manual_rule("ae5-manual", source, target)],
@@ -916,8 +929,14 @@ fn run_ae_checks(
         let before = acceptance["AE6"]["before"].as_str().unwrap_or("");
         let after = acceptance["AE6"]["after"].as_str().unwrap_or("");
         let expected_pair = (
-            acceptance["AE6"]["pair"][0].as_str().unwrap_or("").to_string(),
-            acceptance["AE6"]["pair"][1].as_str().unwrap_or("").to_string(),
+            acceptance["AE6"]["pair"][0]
+                .as_str()
+                .unwrap_or("")
+                .to_string(),
+            acceptance["AE6"]["pair"][1]
+                .as_str()
+                .unwrap_or("")
+                .to_string(),
         );
         let analysis = analyze_variant(before, after, variant, segmenter, Some(lexicon));
         let pairs = analysis
@@ -974,9 +993,7 @@ fn run_ae_checks(
         };
         let pass;
         let detail;
-        match init(temp.path(), Some("g-ae7")).and_then(|_| {
-            open_store(temp.path(), now).map_err(|e| memory_storage::StorageError::from(e))
-        }) {
+        match init(temp.path(), Some("g-ae7")).and_then(|_| open_store(temp.path(), now)) {
             Ok(store) => {
                 let rule = match store.add_rule(source, target, STATE_ACTIVE, false) {
                     Ok(rule) => rule,
@@ -1121,13 +1138,10 @@ pub fn run_replay(
     limit: Option<usize>,
 ) -> Result<Value, String> {
     let dataset = Dataset::load(dataset_dir)?;
-    let variant = Variant::parse(variant_label)
-        .ok_or_else(|| format!("unknown variant: {variant_label}"))?;
+    let variant =
+        Variant::parse(variant_label).ok_or_else(|| format!("unknown variant: {variant_label}"))?;
     if variant.needs_segmenter() && segmenter.is_none() {
-        return Err(format!(
-            "variant {} requires a segmenter",
-            variant.label()
-        ));
+        return Err(format!("variant {} requires a segmenter", variant.label()));
     }
     let lexicon = Lexicon::from_doc(&dataset.lexicon);
     let split: Split = dataset.split(suite)?.clone();
@@ -1139,13 +1153,7 @@ pub fn run_replay(
     let protection = limited(&split.protection, limit);
     let mixed = limited(&split.mixed, limit);
 
-    let teaching = evaluate_teaching(
-        &known,
-        &unseen,
-        variant,
-        segmenter,
-        &lexicon,
-    )?;
+    let teaching = evaluate_teaching(&known, &unseen, variant, segmenter, &lexicon)?;
     let snapshot = build_snapshot_for_terms(&dataset.terms, suite)?;
     let personal = PersonalLexicon::from_snapshot(&snapshot);
     let confusion = ConfusionModel::from_lexicon(&personal);
@@ -1207,13 +1215,7 @@ pub fn run_replay(
         &final_cfg,
     )?;
     let mixed_report = evaluate_mixed(
-        &mixed,
-        variant,
-        segmenter,
-        &lexicon,
-        &personal,
-        &confusion,
-        &final_cfg,
+        &mixed, variant, segmenter, &lexicon, &personal, &confusion, &final_cfg,
     )?;
     let auto_interception = evaluate_auto_risk(&dataset.auto_risk);
     let acceptance = run_ae_checks(&dataset, variant, segmenter, &lexicon);
@@ -1222,7 +1224,8 @@ pub fn run_replay(
     failures.extend(teaching.failures.clone());
     for item in &acceptance {
         if !item["pass"].as_bool().unwrap_or(false) {
-            failures.push(json!({"id": item["id"], "stage": "acceptance", "detail": item["detail"]}));
+            failures
+                .push(json!({"id": item["id"], "stage": "acceptance", "detail": item["detail"]}));
         }
     }
     if let Some(final_failures) = group_failures
@@ -1288,8 +1291,7 @@ pub fn write_report(value: &Value, out: Option<&Path>) -> Result<(), String> {
         + "\n";
     if let Some(path) = out {
         if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|err| format!("create report dir: {err}"))?;
+            std::fs::create_dir_all(parent).map_err(|err| format!("create report dir: {err}"))?;
         }
         std::fs::write(path, text).map_err(|err| format!("write report: {err}"))?;
     } else {

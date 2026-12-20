@@ -1,3 +1,4 @@
+#![allow(clippy::needless_range_loop)]
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
@@ -77,7 +78,11 @@ fn grapheme_spans(text: &str) -> Vec<GraphemeSpan<'_>> {
     out
 }
 
-fn grapheme_slice<'a>(spans: &'a [GraphemeSpan<'a>], start: usize, end: usize) -> &'a [GraphemeSpan<'a>] {
+fn grapheme_slice<'a>(
+    spans: &'a [GraphemeSpan<'a>],
+    start: usize,
+    end: usize,
+) -> &'a [GraphemeSpan<'a>] {
     &spans[start..end]
 }
 
@@ -201,8 +206,14 @@ fn weighted_alignment(
             let mut sub_cost = if same { 0.0 } else { 1.0 };
             if !same && cfg.confusion_enabled {
                 if let (Some(a), Some(b)) = (
-                    form[i - 1].chars().next().filter(|_| form[i - 1].chars().count() == 1),
-                    window[j - 1].chars().next().filter(|_| window[j - 1].chars().count() == 1),
+                    form[i - 1]
+                        .chars()
+                        .next()
+                        .filter(|_| form[i - 1].chars().count() == 1),
+                    window[j - 1]
+                        .chars()
+                        .next()
+                        .filter(|_| window[j - 1].chars().count() == 1),
                 ) {
                     if confusion.is_observed(target, normalized_pair(a, b)) {
                         sub_cost = 1.0 - cfg.confusion_reduction;
@@ -359,13 +370,8 @@ pub fn generate_candidates(
                 if unit_distance == 0 {
                     continue;
                 }
-                let (weighted_cost, substitutions) = weighted_alignment(
-                    &form_chars,
-                    &window_words,
-                    &known.target,
-                    confusion,
-                    cfg,
-                );
+                let (weighted_cost, substitutions) =
+                    weighted_alignment(&form_chars, &window_words, &known.target, confusion, cfg);
                 if cfg.extended_candidates {
                     if weighted_cost > cfg.extended_max_cost {
                         continue;
@@ -380,11 +386,7 @@ pub fn generate_candidates(
                 if !complete_ascii_edges(text, byte_start, byte_end, &surface) {
                     continue;
                 }
-                if lexicon.is_suppressed(
-                    &surface,
-                    &known.target,
-                    known.source_alias.as_deref(),
-                ) {
+                if lexicon.is_suppressed(&surface, &known.target, known.source_alias.as_deref()) {
                     continue;
                 }
                 let confusion_pairs: Vec<SubstitutionPair> = if cfg.confusion_enabled {
@@ -428,8 +430,7 @@ pub fn generate_candidates(
                     reasons.push(format!("confusion_observed:{}{}", pair.0, pair.1));
                 }
                 reasons.extend(assessment.reasons.clone());
-                let score = base_score(cfg, weighted_cost)
-                    + support_bonus(cfg, assessment.support);
+                let score = base_score(cfg, weighted_cost) + support_bonus(cfg, assessment.support);
                 candidates.push(Candidate {
                     start: byte_start,
                     end: byte_end,
@@ -471,10 +472,7 @@ fn cmp_score_desc(a: &Candidate, b: &Candidate) -> Ordering {
 /// Select at most `cfg.max_suggestions` non-overlapping suggestions. Ties at
 /// one span across different targets abstain; scores below the frozen
 /// threshold also abstain.
-pub fn select_suggestions(
-    candidates: &[Candidate],
-    cfg: &SuggestionConfig,
-) -> Vec<Suggestion> {
+pub fn select_suggestions(candidates: &[Candidate], cfg: &SuggestionConfig) -> Vec<Suggestion> {
     // Dedupe same span+target, keeping the best-scored form deterministically.
     let mut by_span_target: BTreeMap<(usize, usize, String), Candidate> = BTreeMap::new();
     for candidate in candidates {

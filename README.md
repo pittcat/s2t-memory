@@ -12,11 +12,14 @@
 | `crates/memory-storage` | SQLite（bundled）schema 3 与迁移、单事务 learn、反馈归因、观察/影子评估/类别资格/自动晋升、审核状态机、去重、隐私清理、导出导入与热词导出 |
 | `crates/memory-cli` | 二进制 `s2t-memory`；stdin/stdout 单 JSON 协议、诊断/策略/热词与审核命令、按需打开数据库 |
 | `experiments/memory-suggest/` | **独立实验工具**：本地词典包生命周期、只读个人快照适配、格式/受限编辑/音近建议与 `replay` 入口；建议无 `applied`，生产工作区不依赖它 |
+| `experiments/memory-nlp/` | **独立 NLP 对照实验**：Diff 对齐/轻量最长匹配/精简与完整 Jieba A–E 变体、个人混淆/语境建议与 `replay` 评估；独立 workspace，不进入生产构建 |
 | `testdata/golden/` | 合成金样（无真实语音正文） |
 | `testdata/learning/` | 合成学习序列、反馈夹具与可重放 mock 数据集/校验清单 |
+| `testdata/nlp/` | 轻量 NLP 对照实验的固定种子合成数据集与清单 |
 | `.agents/skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例（schema 3、反馈、资格与审核边界） |
 | `.agents/skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、两个 skill 的全局复制、schema 3 安全升级、热词导出与实验工具隔离 |
 | `docs/reports/memory-mock-evaluation.md` | 固定种子 mock 数据上的教学、策略、推断和纠正对照报告 |
+| `docs/reports/lightweight-nlp.md` | 轻量 NLP 实验的逐项结果、选型结论与低配资源报告 |
 | `docs/` | 协议、基线、依赖、运维、研究结论与回滚说明 |
 
 ## 构建与运行
@@ -149,6 +152,29 @@ $SUG --packs-dir "$ROOT" packs remove synthetic-mock-lexicon
 - `replay` 入口只读取合成输入文件并在临时目录生成汇总。生产 `correct` 永不包含实验结果或依赖。
 - 实验评估方法、逐通道结果、mock 校验值与失败 ID 见 `docs/reports/memory-mock-evaluation.md`。
 
+## 术语建议、自动规则保护与原子确认
+
+生产 CLI `s2t-memory` 内置轻量中文 NLP 增强（`crates/memory-cli/src/nlp/`，字素对齐/轻量最长匹配/个人混淆与语境排序；词表 `crates/memory-cli/resources/lexicon.json` 嵌入二进制，大小 22,193 字节，自撰合成词频并由 `scripts/generate_nlp.py` 生成，无第三方词典依赖）。无需额外二进制或资源安装；可用 `--resources-dir <DIR>` 或 `S2T_MEMORY_RESOURCES_DIR` 临时覆盖词表目录（缺失时回退精确路径并报告 `enhancement:"unavailable"`）。
+
+`analyze`/`correct`/`learn` 请求可带可选 `mode`（缺省 `suggest`）：
+
+- `off`：不加载词典，保持精确/核心路径；
+- `suggest`：`correct` 在单次只读快照上返回独立 `suggestions`（UTF-8 半开字节范围、目标、匹配词形、理由、分值），不修改 `text`/`applied`；`learn` 返回独立 `enhanced_candidates` 待确认建议，不自动写库；
+- `protect`：仅对当前 revision 明确自动生效的 active 规则过滤高风险短词命中并重算偏移，人工规则仅给 `warnings`、输出不变。
+
+```bash
+BIN=./target/release/s2t-memory
+printf '%s\n' '{"v":1,"mode":"suggest","text":"配置扭维姆时先检查插件列表"}' | \
+  $BIN --data-dir "$DIR" correct
+# 确认建议（同一立即写事务内校验 db_generation、关联 revision、抑制与冲突，失败零写入并整笔回滚）
+printf '%s\n' '{"v":1,"db_generation":"<g>","action":"add","source":"VS 科德","target":"VS Code","state":"active"}' | \
+  $BIN --data-dir "$DIR" memory confirm
+```
+
+- 数据库不可读/损坏/较新 schema 时 `correct` 仍 fail-open（原文、空 `applied`、`not_ready:true`、退出 0），stderr 只输稳定错误码；增强不可用不泄露正文诊断。
+- 建议不自动生效，`memory confirm` 或既有 `memory add`/`approve` 需要用户明确确认；`off` 可随时关闭增强且不改库。
+- 完整字段、错误码与示例见 `docs/protocol-v1.md`；实验方法与结果见 `docs/reports/lightweight-nlp.md`。
+
 ## 接入 S2T.nvim
 
 插件仓库新增：
@@ -187,7 +213,11 @@ cargo test --workspace --locked
 PROPTEST_CASES=4096 cargo test --locked -p memory-core roundtrip
 cargo test --locked --manifest-path experiments/memory-suggest/Cargo.toml
 cargo clippy --locked --manifest-path experiments/memory-suggest/Cargo.toml --all-targets -- -D warnings
+cargo test --locked --manifest-path experiments/memory-nlp/Cargo.toml
 cargo build --release --locked -p memory-cli --bin s2t-memory
+python3 scripts/generate_nlp.py --check --out testdata/nlp
+python3 scripts/test_nlp_e2e.py
+python3 scripts/bench_nlp.py --out /tmp/nlp-bench.json
 python3 scripts/test_replay_memory.py -v
 python3 scripts/generate_mock.py --check --out testdata/learning/mock
 python3 scripts/replay_memory.py --bin target/release/s2t-memory \

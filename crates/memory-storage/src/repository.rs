@@ -96,6 +96,38 @@ pub struct MemorySnapshot {
     pub rules: Vec<SnapshotRule>,
 }
 
+/// A rule identity + revision captured when a v2 suggestion was produced.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RuleRevisionRef {
+    pub id: String,
+    pub revision: u64,
+}
+
+/// v2 confirmation action. Both actions re-read generation, suppression and
+/// conflicts inside the same immediate transaction that writes the rule.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ConfirmAction {
+    Add {
+        source: String,
+        target: String,
+        state: String,
+    },
+    Approve {
+        rule_id: String,
+        expected_revision: u64,
+        expected_source: String,
+        expected_target: String,
+    },
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ConfirmRequest {
+    pub db_generation: String,
+    pub action: ConfirmAction,
+    pub confirm_conflict: bool,
+    pub related_rules: Vec<RuleRevisionRef>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LearnSegment {
     pub stage: String,
@@ -746,6 +778,114 @@ impl Store {
 
     pub fn memory_snapshot(&self) -> Result<MemorySnapshot, StorageError> {
         load_memory_snapshot(&self.conn)
+    }
+
+    /// Atomically confirm a v2 suggestion in one immediate write transaction.
+    /// Generation, related rule revisions, suppression and active conflicts are
+    /// all re-read inside this transaction; any mismatch rolls back with zero
+    /// writes.
+    pub fn confirm_suggestion(&self, request: &ConfirmRequest) -> Result<RuleRecord, StorageError> {
+        let tx = begin_immediate(&self.conn)?;
+        let current_generation: Option<String> = tx
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'db_generation'",
+                [],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(map_sqlite_error)?;
+        if current_generation.as_deref() != Some(request.db_generation.as_str()) {
+            return Err(StorageError::StaleGeneration);
+        }
+        for related in &request.related_rules {
+            let Some(rule) = find_rule_by_id(&tx, &related.id)? else {
+                return Err(StorageError::StaleSuggestion);
+            };
+            if rule.revision != related.revision {
+                return Err(StorageError::StaleSuggestion);
+            }
+        }
+        let rule = match &request.action {
+            ConfirmAction::Add {
+                source,
+                target,
+                state,
+            } => {
+                validate_rule_text(source, target)?;
+                if state != STATE_PENDING && state != STATE_ACTIVE {
+                    return Err(StorageError::InvalidRule("invalid_state"));
+                }
+                if let Some(existing) = find_rule_by_key(&tx, SCOPE_PERSONAL, source, target)? {
+                    if matches!(
+                        existing.state.as_str(),
+                        STATE_REJECTED | STATE_DISABLED | STATE_PAUSED
+                    ) {
+                        return Err(StorageError::Suppressed);
+                    }
+                    return Err(StorageError::Duplicate);
+                }
+                let paused_source: Option<i64> = tx
+                    .query_row(
+                        "SELECT 1 FROM rules
+                         WHERE scope = ?1 AND source = ?2 AND state = 'paused'
+                         LIMIT 1",
+                        params![SCOPE_PERSONAL, source],
+                        |row| row.get(0),
+                    )
+                    .optional()
+                    .map_err(map_sqlite_error)?;
+                if paused_source.is_some() {
+                    return Err(StorageError::Suppressed);
+                }
+                if state == STATE_ACTIVE {
+                    resolve_active_conflict(
+                        &tx,
+                        SCOPE_PERSONAL,
+                        source,
+                        None,
+                        request.confirm_conflict,
+                        &self.now_str,
+                    )?;
+                }
+                let id = new_rule_id();
+                tx.execute(
+                    "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
+                     VALUES (?1, ?2, ?3, ?4, ?5, 'manual', 1, ?6, ?6)",
+                    params![id, SCOPE_PERSONAL, source, target, state, self.now_str],
+                )
+                .map_err(map_sqlite_error)?;
+                set_confirmed_revision(&tx, &id, 1)?;
+                find_rule_by_id(&tx, &id)?.ok_or(StorageError::NotFound)?
+            }
+            ConfirmAction::Approve {
+                rule_id,
+                expected_revision,
+                expected_source,
+                expected_target,
+            } => {
+                let current =
+                    find_rule_by_id(&tx, rule_id)?.ok_or(StorageError::StaleSuggestion)?;
+                if current.revision != *expected_revision {
+                    return Err(StorageError::RevisionMismatch {
+                        id: rule_id.clone(),
+                        expected: *expected_revision,
+                        actual: current.revision,
+                    });
+                }
+                if current.source != *expected_source || current.target != *expected_target {
+                    return Err(StorageError::StaleSuggestion);
+                }
+                if matches!(
+                    current.state.as_str(),
+                    STATE_REJECTED | STATE_DISABLED | STATE_PAUSED
+                ) {
+                    return Err(StorageError::Suppressed);
+                }
+                approve_rule_in_tx(&tx, rule_id, request.confirm_conflict, &self.now_str)?
+            }
+        };
+        tx.commit().map_err(map_sqlite_error)?;
+        Ok(rule)
     }
 
     pub fn policy_state(&self) -> Result<PolicyState, StorageError> {

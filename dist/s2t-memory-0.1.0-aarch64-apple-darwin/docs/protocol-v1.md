@@ -10,10 +10,11 @@
   ```json
   {"v":1,"error":{"code":"conflict"}}
   ```
-- 版本握手：所有响应带 `v`；当前 `v = 1`。`memory init` 另返回 `binary_version`、`protocol_version`、`schema_version`；协议不匹配返回 `version_mismatch`，数据库 schema 高于二进制支持返回 `schema_too_new`（不写库、不覆盖）。
+- 版本握手：所有响应带 `v`；当前 `v = 1`。`memory init` 另返回 `binary_version`、`protocol_version`、`schema_version`（当前为 `3`）、`policy_version`（当前为 `dynamic-v2`）；协议不匹配返回 `version_mismatch`，数据库 schema 高于二进制支持返回 `schema_too_new`（不写库、不覆盖）。兼容 schema 3 的客户端接受 `schema_version <= 3`；旧客户端只接受自身支持的旧 schema，遇到更高 schema 停止写入并降级原文。
 - 输入上限（不截断，超限整批放弃）：每个 before/after 侧最多 16 KiB UTF-8、4096 个扩展字素；`learn` 最多 8 个阶段。
 - 字节范围统一为 0 起始的 UTF-8 字节半开区间 `[start, end)`，序列化为 `[start, end]` 两元素数组；不得把字素索引直接传给 Neovim。
 - 协议枚举固定 `snake_case`。
+- 生产 CLI 不包含推断/词典包命令；`experiments/memory-suggest` 的 `suggest`/`packs`/`replay` 是独立实验入口，不读写生产规则。
 
 ## analyze
 
@@ -42,9 +43,9 @@
 - `raw_changes` 是无损的原始替换切片，保留空格、换行、标点、大小写；两侧都能重建回对方全文，失败则整批拒绝。
 - `decisions` 引用一个或多个 `raw_changes`；可扩大边界、去掉外侧空白或放弃学习。`kind` 取值：`candidate`、`skip`、`reverted`、`uncertain`、`ambiguous`。
 - 原始差异按字素做 Myers 对齐；连续删除/插入之间无相等片段时组合为一个替换。已应用引用先判断完整改回：只有对应位置完整改回原别名且上下文无歧义时为 `reverted`（带 `rule_id`/`revision`）；部分改写、整段删除、重复位置歧义均为 `uncertain`，不生成反向候选。
-- 候选保护优先于学习：数字/中文数词、否定、参数、路径、URL、命令、密钥样式、长改写、单字、纯新增/删除、英译英默认跳过；中文到拉丁术语替换和大小写/分隔符规范化可送审；紧邻且无法唯一拆分标 `ambiguous`。
+- 候选保护优先于学习且在候选分组前计算：数字/中文数词、否定、参数（包括 Unicode 长参数与键值）、路径、URL、命令、密钥样式、代码/邮箱、长改写、单字、纯新增/删除、英译英默认跳过；中文到拉丁术语替换和大小写/分隔符规范化可送审；紧邻且无法唯一拆分标 `ambiguous`。完整词对扩展后重新检查保护交集。
 - 生成的常见 `reason`：
-  `term_like`、`case_normalization`、`separator_normalization`、`whitespace_only`、`protected_number`、`protected_negation`、`protected_parameter`、`protected_path`、`protected_url`、`protected_command`、`protected_secret`、`long_rewrite`、`pure_insert`、`pure_delete`、`single_grapheme`、`english_to_english`、`non_term_replacement`、`ambiguous_split`、`ambiguous_alignment`、`reverted`、`revert_uncertain`、`applied_deleted`、`stale_applied_ref`。
+  `term_like`、`case_normalization`、`separator_normalization`、`whitespace_only`、`protected_number`、`protected_negation`、`protected_parameter`、`protected_path`、`protected_url`、`protected_command`、`protected_secret`、`protected_code`、`protected_email`、`long_rewrite`、`pure_insert`、`pure_delete`、`single_grapheme`、`english_to_english`、`non_term_replacement`、`ambiguous_split`、`ambiguous_alignment`、`reverted`、`revert_uncertain`、`applied_deleted`、`stale_applied_ref`。
 
 ## correct
 
@@ -79,12 +80,13 @@
 
 - `source_bytes` 相对传入的原始文本；`display_bytes` 相对返回的展示文本。调用方必须核对 `v`、字段类型、范围和对应子串；无效响应不得修改确认窗口。
 - `correct` 只读 `active` 规则，在一个读事务中读取代次与规则快照。在原文上找全部精确匹配；英文/ASCII 标识符边缘要求完整边界；同起点优先最长，交叉冲突跳过；按原始位置一次构造输出，禁止对输出递归匹配。
-- 单字素规则（含「狗」等）永不自动应用；出现在路径、URL、命令、参数或密钥样式上下文中的命中跳过。
+- 单字素规则永不自动应用；命中位于路径、URL、命令、参数、密钥、代码/邮箱或保护短语上下文中时跳过；同句其他普通文字仍可处理。
 - 数据库未初始化、损坏、schema 更新或只读打开失败：仍退出 0，返回原文、`applied:[]`、`db_generation:null`、`not_ready:true`，stderr 给稳定错误码（如 `not_ready`、`db_corrupt`、`schema_too_new`）。
+- 生产 `correct` 不返回建议、不调用实验工具，也不依赖 `experiments/memory-suggest`。
 
 ## learn
 
-终态成功时最多提交一次。请求示例（开发计划夹具）：
+终态成功时最多提交一次。请求示例：
 
 ```json
 {
@@ -110,19 +112,23 @@
   "stale_event": false,
   "candidates": 1,
   "paused": 0,
+  "conflicts": 0,
+  "feedback": {"kept":0,"reverted":0,"competing":0,"unknown":0},
   "skipped": {}
 }
 ```
 
-- 单事务内依次：核对当前 `db_generation`（不匹配返回 `stale_generation:true`，不写库）；核对 `created_at` 在收到时刻前 24 小时至 +5 分钟容差内（否则 `stale_event:true`）；按 `event_id`/`utterance_id` 去重（重复返回 `duplicate:true`）；分析全部阶段；登记 commit 标记、候选规则与证据；按需暂停回退规则；执行过期清理；提交。任何分析/输入错误使整事务回滚，之后同 event 重试仍可成功。
+- 单事务内依次：核对当前 `db_generation`（不匹配返回 `stale_generation:true`，不写库）；核对 `created_at` 在收到时刻前 24 小时至 +5 分钟容差内（否则 `stale_event:true`）；按 `event_id`/`utterance_id` 去重（重复返回 `duplicate:true`）；分析全部阶段；登记 commit 标记、候选规则与证据；按需暂停回退/竞争规则；写反馈记录与策略票；执行过期清理；提交。任何分析/输入/事务错误使整事务回滚，之后同 event 重试仍可成功。
 - `segments` 按时间顺序排列；仅 `stage = "asr"` 的人类编辑用于 ASR 规则与撤销统计；`polish_1`、`polish_2` 等 polish 阶段差异只在响应 `skipped` 中计为诊断（`polish_stage_diagnostic`/`polish_revert_diagnostic`），不生成规则或暂停。
 - 若后续人工阶段推翻前面候选，或最终文本不包含目标，保守跳过（`overturned`）。模型/内置程序改写不进入人工快照比较。
-- 首次观察到的映射进入 `pending`；同句多次出现同一映射计 1 条候选规则，证据行 `occurrences` 记次数（唯一 `(rule_id, utterance_id, kind)`，所以同句只计一次独立证据）。跨录音同一映射累计新证据行。
-- 已 `rejected` 规则继续抑制（`rejected_suppressed`），已 `disabled` 规则继续抑制（`disabled_suppressed`）；删除规则/清空后未来可重新学习。
-- 完整精确改回当前 `active` 规则的 `applied` 引用时，暂停该 `rule_id` 并匹配 `revision`；旧 revision、已删或非 active 规则不影响新规则（`stale_revision`/`stale_rule`/`not_active`），不创建反向映射。
-- 删除/清空后迟到的旧代次事件因事务内代次核对而不会恢复规则。
-- 其他跳过原因还包括候选保护原因、`invalid_revert_ref`、`invalid_rule`、`stale_generation`、`stale_event`。
-- `candidates` 统计本次处理的去重候选映射数；`paused` 统计本次暂停的规则数。
+- 首次观察到的映射进入 `pending`；同句多次出现同一映射计 1 条候选规则，证据行 `occurrences` 记次数（唯一 `(rule_id, utterance_id, kind)`，所以同句只计一次独立证据）；跨录音同一映射累计新证据行。
+- 已 `rejected`/`disabled`/`paused` 规则继续抑制相应路径；删除规则/清空后未来可重新学习。
+- 有效反馈来自 `learn` 中校验通过的 `applied` 引用：按规则 ID、revision、来源、目标、显示区间和出现标识去重；每处只归入 `reverted`（唯一精确改回）、`competing`（明确改成第三词）、`kept`（原样保留）、`unknown`（删除整句、重复对齐不清、后段推翻等）。保留只展示不增加人工票；旧 revision/已删/非 active 引用不计入当前规则。精确撤销立即暂停当前 revision、写 `reverted` 证据，不创建反向映射；自动规则遇明确竞争暂停，人工规则保留并提示冲突，均不产生反向学习。
+- 删除/清空后迟到的旧代次事件因事务内代次核对而不会恢复规则；保护、润色推翻、过期代次与事务末尾注入失败无新增正票。
+- `candidates` 统计本次处理的去重候选映射数；`paused` 统计本次暂停的规则数（含回退暂停与自动规则遇到新竞争后的暂停）；`conflicts` 统计明确竞争提示数；`feedback` 统计本次写入的保底反馈类别数。
+- 数据库学习策略（`memory policy`）默认为 `legacy`。切到 `shadow` 后，`learn` 先按此前 30 天未过期观察模拟固定 1/2/3 次与 `dynamic-v1`/`dynamic-v2` 自动生效预测，再累计本次安全人工编辑观察；同一录音同一词对只计一票并记录出现次数；润色、被推翻和受保护内容不计正证据。达到类别送审票数才创建 `pending`（带实验候选标记）。
+- `auto` 只在显式确认当前策略版本（`dynamic-v2`）、该版本存在同版本合格类别且用户明确确认后启用；只晋升本轮实验生成的 `learned` pending 规则，且需在开启后到达新的正证据。同批/窗口竞争目标、同源已有 active、拒绝/禁用/暂停与当前撤销优先。自动 active 规则遇到新竞争暂停并清除关联观察；当前事件不能为自己的预测提供历史证据。
+- 自动生效目标要求：英文近形与中文到拉丁术语的目标需含数字、内部大写或标识符分隔符之一，或被其他人工确认 active 规则确认；中文同音只允许送审，永不自动生效。
 
 ## memory 管理命令
 
@@ -130,19 +136,21 @@
 
 | 命令 | 说明 |
 |---|---|
-| `memory init` | 创建 `0700` 目录与 `0600` 数据库，执行迁移（迁移前备份为 `memory.sqlite3.bak.v<old>`，失败回滚且不覆盖损坏库）；首次写入随机 `db_generation`，重复 init 保持代次。返回 `binary_version`、`protocol_version`、`schema_version`、`data_dir`、`db_path`、`db_generation`、`created`、`migrated_from`。 |
+| `memory init` | 创建 `0700` 目录与 `0600` 数据库，执行迁移（迁移前备份为 `memory.sqlite3.bak.v<old>`，失败回滚且不覆盖损坏库）；首次写入随机 `db_generation`，重复 init 保持代次。返回 `binary_version`、`protocol_version`、`schema_version`、`policy_version`（`dynamic-v2`）、`data_dir`、`db_path`、`db_generation`、`created`、`migrated_from`。旧库升级后策略默认为 `legacy`。 |
 | `memory list [--state S]` | 列出规则；状态：`pending`/`active`/`paused`/`rejected`/`disabled`。 |
-| `memory review` | 列出 `pending` 与 `paused` 规则供审核。 |
-| `memory approve <id> [--confirm-conflict]` | 批准为 `active`，`revision+1`。同源已有其他 `active` 时无确认返回 `conflict`；带确认则先将旧 active 置 `disabled` 并 `revision+1`，保证同源同时最多一条 active。 |
+| `memory review [--group-by-term]` | 默认按原顺序列出 `pending` 与 `paused` 规则，保持旧 JSON。显式 `--group-by-term` 返回 `groups`（目标、风险、别名、独立票数/出现次数/天数、feedback、`risk_reasons`）；暂停与冲突在前，其余按独立票、天数、稳定 ID 排序。分组不改变规则 ID、状态独立性或同源唯一性。 |
+| `memory approve <id> [--confirm-conflict] [--expected-revision N]` | 批准为 `active`，`revision+1`。无预期版本时沿用旧行为；有预期版本时走单元素批量事务并在过期时返回 `revision_mismatch`。同源已有其他 `active` 时无确认返回 `conflict`；带确认则先将旧 active 置 `disabled`、`revision+1`。对自动 active 显式 approve 会更新 revision、记录人工确认版本并解除自动归属；已人工确认的 active 幂等。 |
+| `memory approve-batch [--confirm-conflict]` | stdin 读取 `{"v":1,"confirm_conflict":false,"items":[{"id":"...","expected_revision":N}]}`；返回 `approved` 规则数组。任一项 revision 过期、重复 ID、同批同源不同目标、空批或未确认冲突时整批回滚，不写半份，稳定错误码用于定位。 |
 | `memory reject <id>` | 置 `rejected`，保留抑制记录。 |
 | `memory disable <id>` | 置 `disabled`，`revision+1`。 |
-| `memory delete <id> --yes` | 删除规则并级联删除证据；缺少 `--yes` 返回 `confirmation_required`。 |
-| `memory clear --yes` | 事务内删除全部规则/证据/去重记录并更换 `db_generation`；缺少 `--yes` 返回 `confirmation_required`。 |
+| `memory delete <id> --yes` | 删除规则、级联删除证据/反馈并清除该词对观察与竞争历史；缺少 `--yes` 返回 `confirmation_required`。 |
+| `memory clear --yes` | 事务内删除全部规则/证据/去重记录/观察/统计/竞争/反馈/元数据，重置策略为 `legacy` 并更换 `db_generation`；缺少 `--yes` 返回 `confirmation_required`。不删除外部词典包。 |
 | `memory add --source S --target T [--scope personal] [--state pending|active] [--confirm-conflict]` | 手动新增规则；拒绝空串、恒等替换；重复返回 `duplicate`；active 冲突规则同上。 |
 | `memory edit <id> [--source S] [--target T] [--confirm-conflict]` | 编辑并 `revision+1`；active 规则改源与已有 active 冲突时需确认。 |
-| `memory export --output PATH` | 写出仅含规则与版本的 JSON（文件 `0600`，必要时创建父目录），不含证据、历史正文或 ID。 |
+| `memory export --output PATH` | 写出仅含规则与版本的 JSON（文件 `0600`，必要时创建父目录），不含证据、历史正文或 ID；保持原格式。 |
+| `memory export-hotwords --output PATH` | 写出已明确确认且 `active` 的目标词文本，一行一个、去重，按独立票/最近使用/词形排序（文件 `0600`）；排除未确认、暂停、含换行目标；不包含错误写法、计数或历史。响应 `path` 与 `terms`。 |
 | `memory import --input PATH [--apply]` | 先整体校验（`v`、`kind`、时间、字段、空串/恒等、scope/state/origin/revision）；无效返回 `invalid_export` 且不写半份。预览报告 `duplicates`（含文件内重复、`already_exists`）与 `conflicts`（同源已有规则，带 existing id/target/state）。`--apply` 时新规则统一以 `pending`、`origin=imported` 写入。 |
-| `memory cleanup` | 删除超过 30 天的未审/暂停规则及关联证据、过期非 active 证据与无证据的旧去重记录；active 规则及有效证据保留。 |
+| `memory cleanup` | 删除超过 30 天的未审/暂停规则及关联证据、过期非 active 证据、过期观察、过期竞争、过期反馈与窗口外汇总；删除先处理反馈/观察再处理 commits；active 规则及有效证据保留。返回移除计数。 |
 
 导出文档形状：
 
@@ -166,16 +174,45 @@
 }
 ```
 
+## 诊断与策略命令
+
+以下只读命令不创建数据目录、不初始化数据库、不执行迁移；数据库不存在或旧 schema 返回 `not_ready`/`schema_too_new`。成功响应均为单 JSON 对象，带 `"v":1,"ok":true`，字段如下：
+
+| 命令 | 作用与主要字段 |
+|---|---|
+| `stats` | `policy`（`mode`/`version`/`auto_confirmed_version`）、`window`（`days=30`、UTC 日期与起始时间）、`recordings`（窗口内有效录音/commit 数）、`skipped`（按原因汇总）、`observations`（`votes`/`occurrences`/`pairs`）、`feedback`（`kept`/`reverted`/`competing`/`unknown`/`attributable`/`samples`/`explicit_negative_rate`）、`qualifications`（按类别资格与 Wilson 区间/阻断原因）、`rules`（各状态数、`auto_active`、`confirmed_active`）。 |
+| `observations list [--show-words] [--category C] [--limit N]` | 按词对聚合 `category`/`votes`/`occurrences`/`days`/`state`（`insufficient`/`ready`/`conflict`/规则状态）。默认隐藏 `source`/`target`；仅显式 `--show-words` 返回词形。类别：`case_separator`、`term_like`、`latin_near`、`cjk_homophone`。 |
+| `evaluate` | `window`、`active_policy`、`recordings`、`feedback` 与 `strategies` 分列。每个策略含 `strategy`、`active`、`decided`、`consistent`、`conflict`、`unknown`、`coverage`、`coverage_ratio`、`excluded` 及 `excluded_breakdown`（`applied`/`protected`/`overturned`）、`conflict_ratio`、`unknown_ratio`、`consistent_ratio`、各比例双侧 95% Wilson 区间（分母为零为 `null`）、`has_decided_samples`、`qualified_categories`、`has_qualified_category` 及 `categories` 明细（`decided`/`consistent`/`conflict`/`unknown`/`coverage*`/`excluded*`/各比例和区间/`qualified`/`blockers`/`samples`/`observation_votes`）。策略标签为 `fixed-1`、`fixed-2`、`fixed-3`、`dynamic-v1`、`dynamic-v2` 及窗口内历史策略版本。 |
+| `explain --source WORD` | 仅对显式点名词查询：`status`（`no_record`/`insufficient`/`conflict`/`ready`/`pending`/`active`/`paused`/`rejected`/`disabled`）、`reasons`、`pairs`（`target`/`category`/`votes`/`occurrences`/`days`/`feature`/反馈统计/审查差额/自动票数与天数差额/类别资格字段与阻断原因/`veto_reasons`/`rule`）、`rules`（`auto`/`confirmed`/版本）、`competing_targets`、`qualifications`。无记录时返回 `no_record`，不从全局跳过计数推断该词历史。 |
+| `memory policy [--mode legacy\|shadow\|auto] [--confirm-version V]` | 不带 `--mode` 为只读查询；写入需打开可写库。切换到 `auto` 必须 `--confirm-version dynamic-v2`，且同策略版本窗口内至少存在一个合格类别（同一类别的可判定数 `n >= 20`、一致率 Wilson 下界 `>= 0.80`、未知率 `<= 0.50`）；否则返回 `confirmation_required`、`policy_version_mismatch` 或 `policy_not_evaluated`。响应含 `policy`、`demoted`；启用 `auto` 时另含观察模式提示 `notice`。非法模式返回 `invalid_policy_mode` 且不写库。 |
+| `setup` / `help setup` | 不打开数据库、不创建目录。`setup` 输出 `setup.binary`（当前版本、`protocol_version`、`schema_version`、`policy_version`、可执行文件和构建、安装、验证命令）、`setup.skills`（`s2t-memory-analyze`、`s2t-memory-setup` 的源路径与 `~/.agents/skills`/`~/.claude/skills` 目标）、`setup.skill_install_commands`、`setup.database` 安全步骤与 `setup.safety` 说明，供用户/agent 安装升级。顶层 `--help` 的 `after_help` 同时给出快速步骤。 |
+
+策略参数（实验起点，改变需换版本）：`case_separator` 送审 1 / 自动 2 票且 1 天；`term_like` 送审 1 / 自动 3 票且 2 天；`latin_near` 送审 2 / 自动 3 票且 2 天；`cjk_homophone` 送审 3 / 禁止自动。固定策略只改变票数门槛（1/2/3）且不看独立天数，共用同类别的目标资格与硬性否决。`dynamic-v2` 额外要求类别资格且每次晋升重新检查本类；类别资格取本事件前窗口。关闭 `auto` 或策略版本升级时，仅把版本/修订仍匹配的自动 active 规则退回 `pending` 并递增 revision，人工确认规则保留。
+
+## 增强模式、建议与原子确认（协议 1 增字段）
+
+`analyze`、`correct`、`learn` 的 stdin 请求可带可选 `mode`: `"off" | "suggest" | "protect"`，缺省 `"suggest"`；未知值/缺失字段外的非法模式返回 `invalid_request`。所有响应仍带 `"v":1`，新增字段/命令均为协议 1 增字段，不改变既有字段含义。
+
+- `mode="off"`：不加载轻量词表；`analyze`/`correct`/`learn` 走原有精确/核心路径，`"enhancement":"off"`。
+- `mode="suggest"`：`analyze` 使用字素对齐/轻量最长匹配边界增强（无数据库；`applied` 非空时保持核心 revert-first 语义），`decisions` 额外含 `before_bytes`/`after_bytes`/`protected`/`boundary_confirmed`（核心回退路径字段同旧版）；`correct` 在单次只读 `MemorySnapshot` 上返回 `suggestions`（最多 3 个，字段 `start`/`end`/`source`/`target`/`matched_form`/`matched_kind`/`support`/`reasons`/`score`），**与 `applied` 分离，不修改 `text`/`applied`**；`observe=true` 仍返回原文与空 `applied`，但可返回只读建议；`learn` 在原单事务 learn 之后返回 `enhanced_candidates`（`source`/`target`/`reason`/`occurrences`），不自动创建规则、不参与 auto 晋升，已存在词对/抑制/最终文本不含目标的候选被过滤。
+- `mode="protect"`：`correct` 仅对当前 revision 明确自动生效的 active 规则在生成输出和 `applied` 前拦截高风险短词命中并重算剩余 `display_bytes`（`interceptions`）；人工/来源不明规则保持原输出，仅在 `warnings` 报告风险。`observe=true` 不改文。
+- `correct` 响应新增字段：`mode`、`enhancement`（`off`/`available`/`unavailable`）、`suggestions`、`warnings`、`interceptions`。数据库不可读/未初始化/损坏/较新 schema 仍 fail-open（原文、`applied:[]`、`db_generation:null`、`not_ready:true`、退出 0，stderr 仅错误码）。显式 `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` 指向缺失或无效词表时回退精确路径并返回 `enhancement:"unavailable"`（默认使用嵌入二进制内的词表）。
+- `learn` 响应新增 `mode`、`enhancement`、`enhanced_candidates`；`analyze` 响应新增 `mode`、`enhancement`。`setup` 响应新增 `enhancement`（`modes`、`default_mode:"suggest"`、确认命令与说明）。
+- 新命令 `memory confirm` 从 stdin 读取 `{"v":1,"db_generation":"g-...","action":"add"|"approve","...","related_rules":[{"id":"r-...","revision":N}]}`（`add` 需 `source`/`target`/可选 `state` 默认 `active`；`approve` 需 `rule_id`/`expected_revision`/`expected_source`/`expected_target`，可选 `confirm_conflict` 默认 `false`）。在单个立即写事务中重读并校验 `db_generation`、`related_rules` 版本、规则版本/词形、`rejected|disabled|paused` 词对及暂停来源抑制、同源 active 冲突；任一失败整笔拒绝且零写入，返回稳定错误码：`stale_generation`、`stale_suggestion`、`suppressed`、`revision_mismatch`、`conflict`、`duplicate`、`invalid_rule`。成功返回 `{"v":1,"ok":true,"rule":{...}}`。既有 `memory add`/`approve`/`approve-batch` 参数与行为不变。
+- 回退/关闭：请求 `mode:"off"` 或移除显式 `--resources-dir` 即回退精确路径；数据库 schema 3 与已有规则/代次不变，无需迁移或清空。
+
 ## 错误码
 
 | 类别 | 代码 |
 |---|---|
 | 传输/参数 | `bad_arguments`、`invalid_json`、`invalid_utf8`、`invalid_request`、`version_mismatch`、`invalid_response`（插件侧） |
 | 核心分析 | `input_too_large`、`too_many_stages`、`no_stages`、`invalid_range`、`change_text_mismatch`、`reconstruction_mismatch` |
-| 存储 | `not_ready`、`schema_too_new`、`db_corrupt`、`migration_failed`、`conflict`、`not_found`、`duplicate`、`invalid_rule`、`confirmation_required`、`invalid_time`、`invalid_export`、`io_error`、`db_error` |
+| 存储 | `not_ready`、`schema_too_new`、`db_corrupt`、`migration_failed`、`conflict`、`not_found`、`duplicate`、`revision_mismatch`、`invalid_rule`、`invalid_request`、`confirmation_required`、`invalid_policy_mode`、`policy_not_evaluated`、`policy_version_mismatch`、`invalid_time`、`invalid_export`、`stale_generation`、`stale_suggestion`、`suppressed`、`io_error`、`db_error` |
 | 插件客户端超时/进程 | `timeout`、`cancelled`、`cli_unavailable`、`cli_failed` |
 
 ## 兼容性规则
 
 - 仅增字段时保持 `v=1`；改变字段含义或删除字段需升 `v`。调用方必须拒绝未知 `v`。
-- 插件版本握手还要求 `protocol_version == 1` 且 `schema_version <= 1`；更高 schema 时停止使用并降级原文，升级前先备份再换新二进制。
+- 插件版本握手还要求 `protocol_version == 1`；兼容 schema 3 的客户端接受 `schema_version <= 3`。旧客户端遇到更高 schema 时以 `schema_too_new` 拒绝写入并降级原文，不得绕过握手或隐式删库。升级前先备份，再换兼容客户端与新二进制并显式执行 `memory init`。
+- `correct` 只读路径对 schema 1/2 旧库返回原文与 `not_ready:true`，不迁移、不覆盖；只有显式 `memory init`（或写路径打开）才在串行立即写事务中升级并生成 `memory.sqlite3.bak.v<old>`（`0600`）。缺失、损坏、未来版本库同样按既有降级语义处理。
+- schema 2 新增表：`policy_state`、`rule_meta`、`observations`、`daily_stats`、`skip_daily`、`telemetry_daily`、`competitions`。schema 3 追加 `observations.extra_hits`、`feedback_daily`、`feedback_occurrences` 与 `strategy_coverage` 表。JSON 导出仍只包含规则与版本信息，不含观察、反馈、统计、录音 ID 或证据；热词导出只包含确认目标词正文。

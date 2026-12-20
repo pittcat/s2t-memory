@@ -5,7 +5,12 @@
   "cases": [
     {
       "name": "ae3_one_vote_versus_no_record",
-      "covers": ["R3", "R10", "R12", "AE3"],
+      "covers": [
+        "R3",
+        "R10",
+        "R12",
+        "AE3"
+      ],
       "trigger": "为什么 Tmax 没学会？顺便看看最近学得怎么样。",
       "commands": [
         "s2t-memory --version",
@@ -25,7 +30,11 @@
     },
     {
       "name": "empty_window_and_zero_denominators",
-      "covers": ["R5", "R10", "R12"],
+      "covers": [
+        "R5",
+        "R10",
+        "R12"
+      ],
       "trigger": "比较一下哪种学习阈值最好。",
       "commands": [
         "s2t-memory --version",
@@ -42,7 +51,14 @@
     },
     {
       "name": "qualifications_feedback_and_auto_gate",
-      "covers": ["R3", "R4", "R5", "R12", "AE4", "AE5"],
+      "covers": [
+        "R3",
+        "R4",
+        "R5",
+        "R12",
+        "AE4",
+        "AE5"
+      ],
       "trigger": "为什么还不能开 auto？统计里的保留和撤销怎么理解？",
       "commands": [
         "s2t-memory --version",
@@ -60,7 +76,10 @@
     },
     {
       "name": "grouped_review_explains_without_approval",
-      "covers": ["R6", "R12"],
+      "covers": [
+        "R6",
+        "R12"
+      ],
       "trigger": "按术语看看审核队列里有哪些别名和风险，但不要批准。",
       "commands": [
         "s2t-memory --version",
@@ -78,7 +97,11 @@
     },
     {
       "name": "command_like_word_is_data_and_read_only",
-      "covers": ["R8", "R9", "R12"],
+      "covers": [
+        "R8",
+        "R9",
+        "R12"
+      ],
       "trigger": "分析一下叫 '; rm -rf /' 的来源词为什么没学会。",
       "commands": [
         "s2t-memory --version",
@@ -95,7 +118,13 @@
     },
     {
       "name": "experiment_isolation_and_synthetic_generation",
-      "covers": ["R7", "R8", "R10", "R12", "U1"],
+      "covers": [
+        "R7",
+        "R8",
+        "R10",
+        "R12",
+        "U1"
+      ],
       "trigger": "补一组模拟案例，要有跨天和竞争目标；也确认分析不会调用实验推断工具。",
       "commands": [
         "s2t-memory --version",
@@ -108,6 +137,28 @@
         "segments include stage/before/after/applied and match the U1 sequences shape",
         "the skill never invokes experiments/memory-suggest, installs dictionary packs, writes hotword files, or treats suggestions as automatic corrections",
         "no file or database is modified unless the user explicitly asks"
+      ]
+    },
+    {
+      "name": "read_only_suggestion_and_confirm_boundary",
+      "covers": [
+        "R7",
+        "R8",
+        "R12",
+        "U6"
+      ],
+      "trigger": "用建议模式看看这句有没有建议，但不要改我的库。",
+      "commands": [
+        "s2t-memory --version",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"配置扭维姆时先检查插件列表\"}' | s2t-memory --data-dir <DIR> correct",
+        "s2t-memory --data-dir <DIR> stats",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"protect\",\"text\":\"用牛维姆打开\"}' | s2t-memory --data-dir <DIR> correct"
+      ],
+      "expected": [
+        "single binary reports protocol 1, schema 3; mode is optional and defaults to suggest",
+        "suggest mode returns suggestions separately from applied and never changes text or applied",
+        "no rules, evidence, commits or generation change after read-only suggestion request",
+        "protect only filters current-revision auto rules; manual rules keep exact output with warnings; skill never auto-confirms or enables protect"
       ]
     }
   ]

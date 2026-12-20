@@ -164,7 +164,10 @@ impl Dataset {
         ];
         for name in required {
             if !root.join(name).is_file() {
-                return Err(format!("missing required nlp file: {}", root.join(name).display()));
+                return Err(format!(
+                    "missing required nlp file: {}",
+                    root.join(name).display()
+                ));
             }
         }
         let read = |name: &str| -> Result<String, String> {

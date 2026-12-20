@@ -79,10 +79,7 @@ impl PersonalLexicon {
                     .entry(alias.target.clone())
                     .or_default()
                     .push(alias.clone());
-                by_form
-                    .entry(alias.form.clone())
-                    .or_default()
-                    .push(alias);
+                by_form.entry(alias.form.clone()).or_default().push(alias);
             }
             let target_form = KnownForm {
                 form: rule.target.clone(),
@@ -136,10 +133,7 @@ impl PersonalLexicon {
     }
 
     pub fn forms_for_target(&self, target: &str) -> &[KnownForm] {
-        self.by_target
-            .get(target)
-            .map(Vec::as_slice)
-            .unwrap_or(&[])
+        self.by_target.get(target).map(Vec::as_slice).unwrap_or(&[])
     }
 
     pub fn forms_matching(&self, form: &str) -> &[KnownForm] {
@@ -163,12 +157,7 @@ impl PersonalLexicon {
     /// Rejected/disabled rules filter by word pair; paused rules filter by
     /// source. Both the surfaced candidate and the confirmed alias that
     /// produced it are checked.
-    pub fn is_suppressed(
-        &self,
-        surface: &str,
-        target: &str,
-        matched_alias: Option<&str>,
-    ) -> bool {
+    pub fn is_suppressed(&self, surface: &str, target: &str, matched_alias: Option<&str>) -> bool {
         if self
             .suppressed_pairs
             .contains(&(surface.to_string(), target.to_string()))

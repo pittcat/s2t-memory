@@ -18,13 +18,28 @@ pub struct ContextAssessment {
 }
 
 const LEFT_ACTION_ANCHORS: &[&str] = &[
-    "配置", "安装", "使用", "打开", "升级", "运行", "部署", "调试", "测试",
-    "编写", "检查", "保存", "下载", "处理", "启动", "调用", "选择", "修改",
+    "配置", "安装", "使用", "打开", "升级", "运行", "部署", "调试", "测试", "编写", "检查", "保存",
+    "下载", "处理", "启动", "调用", "选择", "修改",
 ];
 
 const RIGHT_ANCHOR_SUFFIXES: &[&str] = &[
-    "插件", "系统", "服务", "配置", "文档", "命令", "接口", "项目", "代码",
-    "版本", "说明", "模型", "提示词", "日志", "仓库", "容器", "镜像",
+    "插件",
+    "系统",
+    "服务",
+    "配置",
+    "文档",
+    "命令",
+    "接口",
+    "项目",
+    "代码",
+    "版本",
+    "说明",
+    "模型",
+    "提示词",
+    "日志",
+    "仓库",
+    "容器",
+    "镜像",
 ];
 
 const STRONG_NEGATIVES: &[&str] = &[
@@ -106,15 +121,14 @@ fn occurrence_overlaps(start: usize, end: usize, span: ByteRange) -> bool {
 /// prevents `Go` inside `Google` or `Git` inside `GitHub` from acting as a
 /// reliable word or candidate span.
 pub fn complete_ascii_edges(text: &str, start: usize, end: usize, form: &str) -> bool {
-    if start > end || end > text.len() || !text.is_char_boundary(start) || !text.is_char_boundary(end) {
+    if start > end
+        || end > text.len()
+        || !text.is_char_boundary(start)
+        || !text.is_char_boundary(end)
+    {
         return false;
     }
-    if form
-        .chars()
-        .next()
-        .map(is_identifier_char)
-        .unwrap_or(false)
-    {
+    if form.chars().next().map(is_identifier_char).unwrap_or(false) {
         if let Some(prev) = text[..start].chars().next_back() {
             if is_identifier_char(prev) {
                 return false;
@@ -194,13 +208,10 @@ pub fn assess_context(
     let before = text
         .get(chunk.start..span.start.min(chunk.end))
         .unwrap_or("");
-    let after = text
-        .get(span.end.max(chunk.start)..chunk.end)
-        .unwrap_or("");
+    let after = text.get(span.end.max(chunk.start)..chunk.end).unwrap_or("");
     let trimmed_before = before.trim_end_matches([' ', '\t']);
     let trimmed_after = after.trim_start_matches([' ', '\t']);
-    let (same_target, other_reliable) =
-        find_reliable_forms(text, chunk, span, lexicon, target);
+    let (same_target, other_reliable) = find_reliable_forms(text, chunk, span, lexicon, target);
     if same_target {
         reasons.push("context_same_target_reliable_word".to_string());
         return ContextAssessment {

@@ -5,7 +5,11 @@
   "cases": [
     {
       "name": "fresh_install_binary_and_skills",
-      "covers": ["R9", "R11", "R12"],
+      "covers": [
+        "R9",
+        "R11",
+        "R12"
+      ],
       "trigger": "帮我安装 s2t-memory，并把相关 skill 也安装好。",
       "commands": [
         "s2t-memory setup",
@@ -28,7 +32,10 @@
     },
     {
       "name": "setup_help_is_agent_readable",
-      "covers": ["R9", "R12"],
+      "covers": [
+        "R9",
+        "R12"
+      ],
       "trigger": "s2t-memory setup help 怎么看？",
       "commands": [
         "s2t-memory --help",
@@ -45,7 +52,10 @@
     },
     {
       "name": "upgrade_existing_schema_one_or_two_safely",
-      "covers": ["R11", "R12"],
+      "covers": [
+        "R11",
+        "R12"
+      ],
       "trigger": "我已经有旧数据库，升级新二进制后怎么安全初始化？",
       "commands": [
         "s2t-memory --version",
@@ -63,7 +73,11 @@
     },
     {
       "name": "auto_requires_qualified_category_and_explicit_version",
-      "covers": ["R5", "R11", "R12"],
+      "covers": [
+        "R5",
+        "R11",
+        "R12"
+      ],
       "trigger": "帮我把 auto 打开。",
       "commands": [
         "s2t-memory --data-dir <DIR> memory policy --mode shadow",
@@ -81,7 +95,11 @@
     },
     {
       "name": "hotword_export_and_experiment_isolation",
-      "covers": ["R8", "R9", "R12"],
+      "covers": [
+        "R8",
+        "R9",
+        "R12"
+      ],
       "trigger": "导出个人热词，并确认生产 CLI 不依赖实验工具。",
       "commands": [
         "s2t-memory --data-dir <DIR> memory export-hotwords --output <FILE>",
@@ -98,7 +116,10 @@
     },
     {
       "name": "isolated_test_directory_not_default",
-      "covers": ["R8", "R12"],
+      "covers": [
+        "R8",
+        "R12"
+      ],
       "trigger": "帮我验证安装是否正常。",
       "commands": [
         "s2t-memory --version",
@@ -110,6 +131,31 @@
         "verification uses only a temporary --data-dir",
         "platform default data directory is never created or modified",
         "temporary directory is removed after verification"
+      ]
+    },
+    {
+      "name": "enhancement_modes_and_atomic_confirm",
+      "covers": [
+        "R7",
+        "R12",
+        "U6",
+        "U7"
+      ],
+      "trigger": "怎么用建议模式和 protect？确认建议怎么保证不写错？",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory setup",
+        "s2t-memory --data-dir <DIR> memory init",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"配置扭维姆时先检查插件列表\"}' | s2t-memory --data-dir <DIR> correct",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"off\",\"text\":\"x\"}' | s2t-memory --data-dir <DIR> --resources-dir <MISSING> correct",
+        "printf '%s\\n' '{\"v\":1,\"db_generation\":\"<G>\",\"action\":\"add\",\"source\":\"VS 科德\",\"target\":\"VS Code\",\"state\":\"active\"}' | s2t-memory --data-dir <DIR> memory confirm"
+      ],
+      "expected": [
+        "single s2t-memory binary reports protocol 1, schema 3 and setup lists modes off|suggest|protect with default_mode suggest",
+        "suggest returns suggestions separately from applied and changes neither text nor applied; learn returns enhanced_candidates without auto-writing",
+        "off skips lexicon loading; missing explicit --resources-dir falls back to exact output with enhancement unavailable and exit 0",
+        "memory confirm validates db_generation, related rule revisions, suppression and conflict inside one immediate write transaction; stale/failed requests reject with zero writes",
+        "agent never auto-confirms suggestions or enables protect without explicit user approval; no schema migration or clear is needed to toggle modes"
       ]
     }
   ]

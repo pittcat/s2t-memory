@@ -6,7 +6,30 @@ use serde_json::Value;
 
 use memory_core::model::PROTOCOL_VERSION;
 use memory_core::{AppliedRef, CoreError};
-use memory_storage::{LearnSegment, StorageError};
+use memory_storage::{LearnSegment, RuleRevisionRef, StorageError};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Mode {
+    Off,
+    #[default]
+    Suggest,
+    Protect,
+}
+
+impl Mode {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Off => "off",
+            Self::Suggest => "suggest",
+            Self::Protect => "protect",
+        }
+    }
+
+    pub fn enhancement_requested(self) -> bool {
+        !matches!(self, Self::Off)
+    }
+}
 
 #[derive(Debug)]
 pub enum CliError {
@@ -49,6 +72,8 @@ impl From<std::io::Error> for CliError {
 pub struct AnalyzeRequest {
     #[allow(dead_code)]
     pub v: u32,
+    #[serde(default)]
+    pub mode: Mode,
     pub before: String,
     pub after: String,
     #[serde(default)]
@@ -59,6 +84,8 @@ pub struct AnalyzeRequest {
 pub struct CorrectRequest {
     #[allow(dead_code)]
     pub v: u32,
+    #[serde(default)]
+    pub mode: Mode,
     pub text: String,
     #[serde(default)]
     pub observe: bool,
@@ -83,6 +110,8 @@ pub struct ApproveBatchRequest {
 pub struct LearnRequestJson {
     #[allow(dead_code)]
     pub v: u32,
+    #[serde(default)]
+    pub mode: Mode,
     pub event_id: String,
     pub created_at: String,
     pub utterance_id: String,
@@ -114,4 +143,30 @@ pub fn parse_protocol_stdin<T: DeserializeOwned>() -> Result<T, CliError> {
     let value = read_stdin_value()?;
     check_version(&value)?;
     parse_request(value)
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ConfirmRequestJson {
+    #[allow(dead_code)]
+    pub v: u32,
+    pub db_generation: String,
+    pub action: String,
+    #[serde(default)]
+    pub source: Option<String>,
+    #[serde(default)]
+    pub target: Option<String>,
+    #[serde(default)]
+    pub state: Option<String>,
+    #[serde(default)]
+    pub rule_id: Option<String>,
+    #[serde(default)]
+    pub expected_revision: Option<u64>,
+    #[serde(default)]
+    pub expected_source: Option<String>,
+    #[serde(default)]
+    pub expected_target: Option<String>,
+    #[serde(default)]
+    pub confirm_conflict: bool,
+    #[serde(default)]
+    pub related_rules: Vec<RuleRevisionRef>,
 }

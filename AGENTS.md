@@ -8,12 +8,13 @@
 - **Never create a new Git branch without explicit user permission.** Work on the current branch unless the user authorizes a branch creation.
 - Never add real speech transcripts, audio, tokens, session IDs, or private text to fixtures. Use synthetic data only (`testdata/README.md`).
 - Preserve protocol v1 compatibility, UTF-8 byte-range semantics, lossless diff reconstruction, storage transactionality, and privacy guarantees. See the sections below before changing behavior.
-- Do not broaden v1 scope: no pinyin, segmentation, AI classification, vector search, network calls, daemon, or background service.
+- Keep runtime local/offline: no pinyin, AI classification, vector search, network calls, daemon, or background service. The built-in lightweight tokenizer uses the self-authored embedded lexicon in `crates/memory-cli/resources/lexicon.json` (no third-party segmentation library or Jieba in production). Suggestions are read-only and separated from `applied`; user confirmation is always required before writing rules.
 
 ## Project Overview
 
 - Runtime modes exposed through the S2T.nvim config are `off` (default, no process), `observe` (collect pending candidates without changing display text), and `active` (apply approved rules).
-- v1 supports exact, case-sensitive UTF-8 text rules in the `personal` scope. Users approve candidates manually; classification only proposes, never proves intent.
+- Core corrections use exact, case-sensitive UTF-8 text rules in the `personal` scope. Users approve candidates manually; classification and suggestions only propose, never prove intent.
+- `analyze`/`correct`/`learn` accept optional `mode`: `off` skips lexicon loading; `suggest` (default) returns read-only `suggestions`/`enhanced_candidates` separated from `applied`; `protect` filters risky current-revision auto-active rule hits and reports manual-rule warnings. `memory confirm` atomically validates generation, related revisions, suppression and conflicts in one immediate write transaction.
 - Supported platforms are macOS and Linux. Windows is unsupported.
 - CLI invocations are short-lived synchronous processes using a single-JSON stdin/stdout protocol. There is no async runtime, server, network access, or persistent background process.
 - `correct` is fail-open: a missing, corrupt, or newer-schema database returns the original text with `not_ready: true` and exit code `0`.
@@ -27,24 +28,25 @@ Dependency direction is one-way: `memory-cli` -> `memory-storage` -> `memory-cor
 
 - **`crates/memory-core`** — pure library with no I/O, database, or network access. Owns UTF-8 grapheme/byte mapping, Myers diff (`similar`), lossless reconstruction, learning classification/protection/ambiguity, exact rule matching, boundary checks, and range tracking. `Algorithm::Patience` exists only for comparison in `examples/compare.rs`; production uses Myers.
 - **`crates/memory-storage`** — owns all SQLite access, bundled via `rusqlite` (`bundled`). Handles schema/migrations, single-transaction `learn`, review state machine, dedupe, retention cleanup, conflict resolution, and export/import.
-- **`crates/memory-cli`** — builds binary `s2t-memory`. Handles clap arguments, stdin/stdout protocol parsing, JSON responses, and lazy database opening.
+- **`crates/memory-cli`** — builds single binary `s2t-memory`. Handles clap arguments, stdin/stdout protocol parsing, JSON responses, lazy database opening, and built-in lightweight NLP enhancement (`src/nlp/`: grapheme alignment, lightweight longest-match segmentation, personal confusion/context suggestions, auto-rule risk interception; embedded lexicon resource).
 - **S2T.nvim adapter** (external repo) calls the CLI with command arrays (`vim.system`), never shell strings, and validates protocol/version/ranges.
 
 ### Command flows
 
-- **`analyze`** (`crates/memory-cli/src/commands.rs`): reads one request, validates `v == 1`, calls `memory_core::analyze`. Never resolves a data dir or opens/creates the database; must work in non-writable directories.
+- **`analyze`** (`crates/memory-cli/src/commands.rs`): reads one request, validates `v == 1`, optionally uses enhanced lightweight boundary alignment (`mode=off` uses core only; applied reverts keep core revert-first semantics). Never resolves a data dir or opens/creates the database; must work in non-writable directories.
   - Core flow: validate input limits -> grapheme Myers diff -> verify two-way reconstruction -> apply `applied` feedback to detect exact reverts/stale references -> merge recognized Latin normalization changes -> expand boundaries/context -> classify and protect changes.
   - Each raw change is attributed by exactly one decision. Protection takes priority over learning.
 - **`correct`**: opens the store read-only, reads `(db_generation, active_rules)` in one read transaction, and calls `memory_core::correct`.
   - Matches only `active` rules against the original text, with no recursive replacement. Requires complete identifier boundaries on ASCII edges; skips protected path/URL/command/parameter/secret contexts; deterministic ordering by start -> longest match -> rule ID -> revision; crossing conflicts are skipped.
   - `observe: true` reads state but applies nothing.
   - On missing/corrupt/newer-schema/read errors, falls back to original text, `applied: []`, `db_generation: null`, `not_ready: true`, exit `0`.
+  - `mode=suggest` reads one `MemorySnapshot` and returns separate `suggestions`; `mode=protect` uses rule metadata to intercept risky current-revision auto-active hits and recomputes `display_bytes`; manual rules keep exact output with `warnings`; `observe=true` never changes text. Missing explicit resource override falls back to exact output with `enhancement:"unavailable"`.
 - **`learn`**: opens an existing initialized store and performs one `BEGIN IMMEDIATE` transaction.
-  - Validates IDs/stages/time, checks `db_generation` (`stale_generation`), enforces the event window (`stale_event`), and dedupes both `event_id` and `utterance_id` (`duplicate`).
+  - Validates IDs/stages/time, checks `db_generation` (`stale_generation`), enforces the event window (`stale_event`), and dedupes both `event_id` and `utterance_id` (`duplicate`); `mode != off` additionally returns read-only `enhanced_candidates` without writing or auto-promoting them.
   - Analyzes all segments, but only `stage == "asr"` human edits generate candidates or suppression. New mappings start as `pending`; rejected/disabled rules suppress re-learning; delete/clear permits learning again.
   - An exact revert of an `applied` reference matching the current active `rule.revision` pauses the rule, increments revision, and writes `reverted` evidence. It never creates a reverse rule.
   - Any failure before commit rolls back the entire transaction.
-- **`memory` management commands**: `init`, `list`, `review [--group-by-term]`, `approve [--expected-revision N]`, `approve-batch`, `reject`, `disable`, `delete --yes`, `clear --yes`, `add`, `edit`, `export`, `export-hotwords`, `import`, `cleanup`, `policy`.
+- **`memory` management commands**: `init`, `list`, `review [--group-by-term]`, `approve [--expected-revision N]`, `approve-batch`, `reject`, `disable`, `delete --yes`, `clear --yes`, `add`, `edit`, `export`, `export-hotwords`, `import`, `cleanup`, `confirm`, `policy`. `confirm` validates `db_generation`, related rule revisions, suppression and conflicts in one immediate write transaction (stale/failed requests reject with zero writes).
   - `init` creates the directory (`0700`) and database (`0600`), runs migrations with backup, and preserves existing `db_generation` on repeat calls.
   - `clear --yes` deletes rules/evidence/commits/observations/feedback/policy history and rotates `db_generation` in one transaction.
   - `delete`/`clear` require `--yes`, otherwise return `confirmation_required`.
@@ -68,6 +70,8 @@ Dependency direction is one-way: `memory-cli` -> `memory-storage` -> `memory-cor
 | Path | Purpose |
 |---|---|
 | `crates/memory-core/src/` | Pure analysis and matching modules: `model.rs`, `diff.rs`, `boundary.rs`, `protection.rs`, `learning.rs`, `matching.rs`, `features.rs`, `policy.rs`, `lib.rs`. |
+| `crates/memory-cli/src/nlp/` | Built-in lightweight NLP enhancement: `alignment.rs`, `segment.rs`, `personal.rs`, `confusion.rs`, `context.rs`, `ranking.rs`, `interception.rs`, `config.rs`, `model.rs`. |
+| `crates/memory-cli/resources/lexicon.json` | Self-authored embedded lightweight lexicon resource (`include_str!`), no third-party dictionary data. |
 | `crates/memory-core/tests/` | Core integration tests: `golden.rs`, `learning.rs`, `matching.rs`, `roundtrip.rs`, `features.rs`, `policy.rs`, `sequences.rs`. |
 | `crates/memory-core/benches/` | Criterion benchmark `engine.rs`. |
 | `crates/memory-core/examples/` | `compare.rs` Myers vs Patience diagnostic comparison. |
@@ -77,11 +81,13 @@ Dependency direction is one-way: `memory-cli` -> `memory-storage` -> `memory-cor
 | `crates/memory-cli/src/` | Binary entry `main.rs`, command dispatch `commands.rs`, protocol DTO/parsing `protocol.rs`. |
 | `crates/memory-cli/tests/` | Process-level CLI tests (`cli.rs`, `replay.rs`). |
 | `experiments/memory-suggest/` | Independent Cargo workspace for suggestions-only dictionary packs, read-only snapshot adapter, pipeline, and replay; no production dependency. |
+| `experiments/memory-nlp/` | Independent Cargo workspace for the A–E alignment/segmentation experiment (lightweight + compact/full Jieba), synthetic evaluation and replay; no production dependency. |
+| `testdata/nlp/` | Synthetic lightweight-NLP dataset/manifest (`scripts/generate_nlp.py`). |
 | `testdata/golden/` | Synthetic golden cases (`cases.json`); fixture policy in `testdata/README.md`. |
 | `docs/` | Protocol, operations, dependency, and baseline documentation. |
-| `scripts/` | `package_release.sh`, `bench_cli.py`, deterministic mock generator/replay (`generate_mock.py`, `replay_memory.py`, `test_replay_memory.py`). |
+| `scripts/` | `package_release.sh`, `bench_cli.py`, `bench_nlp.py`, `generate_nlp.py`, `test_nlp_e2e.py`, deterministic mock generator/replay (`generate_mock.py`, `replay_memory.py`, `test_replay_memory.py`). |
 | `testdata/learning/` | Synthetic sequences/feedback fixtures and deterministic mock dataset (`mock/{terms,splits,manifest}.json`). |
-| `docs/reports/` | Committed mock evaluation report (`memory-mock-evaluation.md`). |
+| `docs/reports/` | Committed evaluation reports (`memory-mock-evaluation.md`, `lightweight-nlp.md`). |
 | `dist/` | Generated release archives/checksums (build output). |
 | `target/` | Cargo output (ignored). |
 
@@ -117,8 +123,12 @@ cargo test --locked -p memory-storage --test storage
 cargo test --locked -p memory-cli --test cli
 cargo test --locked -p memory-cli --test replay
 cargo test --locked --manifest-path experiments/memory-suggest/Cargo.toml
+cargo test --locked --manifest-path experiments/memory-nlp/Cargo.toml
 python3 scripts/test_replay_memory.py -v
 python3 scripts/generate_mock.py --check --out testdata/learning/mock
+python3 scripts/generate_nlp.py --check --out testdata/nlp
+python3 scripts/test_nlp_e2e.py
+python3 scripts/bench_nlp.py --out /tmp/nlp-bench.json
 
 # Benchmarks and algorithm comparison
 cargo bench --locked -p memory-core --bench engine
@@ -190,5 +200,5 @@ S2T_MEMORY_BIN=/path/to/s2t-memory nvim --headless -u tests/minimal_init.lua -l 
 - **Golden fixtures**: `testdata/golden/cases.json` is a hand-maintained JSON fixture, not snapshot-blessed. It must remain `version: 1`, contain at least 20 cases, attribute every raw change by exactly one decision, and be reviewed manually when behavior changes. Update it deliberately with `cargo test --locked -p memory-core --test golden`.
 - **Isolation and determinism**: storage/CLI tests create per-test `TempDir`s and never touch the default data directory. Use `S2T_MEMORY_NOW` and `S2T_MEMORY_GENERATION` for fixed clocks/generations and remove/avoid ambient `S2T_MEMORY_DATA_DIR` in process tests. Storage tests age rows explicitly for retention checks; CLI tests include replay and multi-process approval concurrency coverage. Permission tests require Unix.
 - **Privacy QA**: tests assert error stderr does not contain body text, corrupt databases remain untouched, and exports omit IDs/evidence. Preserve these assertions when modifying protocol/storage behavior.
-- **Behavior-change expectations**: changing classification or matching requires updating affected golden cases and core tests; changing storage/state machines requires transactional, migration, and permission tests; changing CLI output requires checking callers' exact JSON/exit-code expectations. Do not weaken diff reconstruction, revert-only-to-pause, active-source uniqueness, or fail-open `correct` invariants.
+- **Behavior-change expectations**: changing classification or matching requires updating affected golden cases and core tests; changing storage/state machines requires transactional, migration, and permission tests; changing CLI output requires checking callers' exact JSON/exit-code expectations. Do not weaken diff reconstruction, revert-only-to-pause, active-source uniqueness, or fail-open `correct` invariants. Keep mode off/suggest/protect and `memory confirm` transactional zero-write guarantees covered by process tests plus `scripts/test_nlp_e2e.py`.
 - **Manual debugging workflow**: use `--data-dir` consistently across manual CLI calls and S2T config; inspect data read-only with `sqlite3 -readonly` as shown in `README.md` and `docs/operations.md`. `analyze` needs no data directory, while `memory init` is the only command that creates one.

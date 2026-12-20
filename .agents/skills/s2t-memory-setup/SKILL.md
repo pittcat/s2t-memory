@@ -1,6 +1,6 @@
 ---
 name: s2t-memory-setup
-description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 3", "配置 s2t-memory", "导出个人热词", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
+description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 3", "配置 s2t-memory", "导出个人热词", "建议模式", "protect 模式", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
 ---
 
 # s2t-memory-setup
@@ -34,10 +34,17 @@ global agent skill directories, and prepare an explicit data directory safely.
    not installation verification. Do not approve rules on the user's behalf. Bulk
    approval requires the user to select explicit rule IDs and expected revisions;
    never invent or rewrite revisions.
-9. The production CLI does not install or invoke dictionary packs. Do not call or
-   install `experiments/memory-suggest` from this skill; it is a separate experimental
-   project and is never required for installation or normal corrections.
-
+9. The CLI does not install or invoke dictionary packs. Do not call or install
+   `experiments/memory-suggest` or `experiments/memory-nlp` from this skill; they are
+   separate experimental projects and are never required for installation or normal
+   corrections.
+10. Enhanced modes are built into the single `s2t-memory` binary (embedded self-authored
+    lexicon; no separate resource install is required). Do not enable `protect`, confirm
+    suggestions, or approve rules without explicit user instruction. `mode` defaults to
+    `suggest`: suggestions are read-only and separate from `applied`; `off` disables
+    lexicon loading; missing explicit `--resources-dir` override falls back to exact
+    behavior with `enhancement:"unavailable"`. Keep schema 3 and the same data directory;
+    no migration is needed. Never copy real transcripts into tests/benchmarks.
 ## Install workflow
 
 1. **Install/upgrade the binary from the repository**
@@ -125,6 +132,8 @@ global agent skill directories, and prepare an explicit data directory safely.
    s2t-memory --data-dir <TEMP_DIR> memory init
    s2t-memory --data-dir <TEMP_DIR> stats
    s2t-memory --data-dir <TEMP_DIR> memory review
+   printf '%s\n' '{"v":1,"mode":"off","text":"用牛维姆打开"}' | s2t-memory --data-dir <TEMP_DIR> correct
+   printf '%s\n' '{"v":1,"mode":"suggest","text":"配置扭维姆时先检查插件列表"}' | s2t-memory --data-dir <TEMP_DIR> correct
    ```
    Clean up temporary directories after verification.
 
@@ -138,6 +147,12 @@ global agent skill directories, and prepare an explicit data directory safely.
   preserve a copy of the current database, restore the matching pre-upgrade backup as
   `memory.sqlite3` (`0600`), and use the matching old binary/client. New rules,
   observations, and feedback recorded after upgrade are not in that backup.
+- Enhancement rollback: send `mode:"off"` per request (skips lexicon loading and
+  uses exact/core behavior) or remove any `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR`
+  override. Schema 3, rules and generation stay unchanged; no backup restore or clear
+  is needed. Confirmations via `memory confirm` require the user's explicit approval
+  and carry `db_generation` plus related rule revisions; stale requests reject with
+  zero writes.
 - If `s2t-memory-analyze` reports `not_ready`, `schema_too_new`, or a missing binary,
   check the installed version and data directory first; do not invent statistics.
 

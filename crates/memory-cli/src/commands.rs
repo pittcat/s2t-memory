@@ -1,3 +1,4 @@
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
@@ -5,16 +6,25 @@ use serde_json::{json, Value};
 
 use memory_core::model::PROTOCOL_VERSION;
 use memory_core::policy::CURRENT_POLICY_VERSION;
-use memory_core::{analyze, correct};
+use memory_core::{analyze, correct, DecisionKind};
 use memory_storage::{
     env_clock, env_generation_override, init, open_readonly, open_store,
-    open_store_without_cleanup, resolve_data_dir, write_private_file, ExportDocument, LearnRequest,
-    ReadOnlyStore, RuleRecord, Store, SCOPE_PERSONAL, STATE_ACTIVE, STATE_PENDING,
+    open_store_without_cleanup, resolve_data_dir, write_private_file, ConfirmAction,
+    ConfirmRequest, ExportDocument, LearnRequest, ReadOnlyStore, RuleRecord, RuleRevisionRef,
+    Store, SCOPE_PERSONAL, STATE_ACTIVE, STATE_PENDING,
 };
 
+use crate::nlp::alignment::{analyze_variant, Variant};
+use crate::nlp::config::SuggestionConfig;
+use crate::nlp::confusion::ConfusionModel;
+use crate::nlp::interception::apply_with_interception;
+use crate::nlp::model::LexiconDoc;
+use crate::nlp::personal::PersonalLexicon;
+use crate::nlp::ranking::suggest;
+use crate::nlp::segment::{Lexicon, LightweightSegmenter};
 use crate::protocol::{
-    parse_protocol_stdin, AnalyzeRequest, ApproveBatchRequest, CliError, CorrectRequest,
-    LearnRequestJson,
+    parse_protocol_stdin, AnalyzeRequest, ApproveBatchRequest, CliError, ConfirmRequestJson,
+    CorrectRequest, LearnRequestJson, Mode,
 };
 
 pub const BINARY_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -25,12 +35,15 @@ pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 
     name = "s2t-memory",
     version = VERSION_STRING,
     about = "Local personal terminology memory for S2T",
-    after_help = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 3.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy."
+    after_help = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 3.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits)."
 )]
 pub struct Cli {
     /// Explicit data directory (default: platform data dir or S2T_MEMORY_DATA_DIR)
     #[arg(long, global = true, value_name = "PATH")]
     pub data_dir: Option<PathBuf>,
+    /// Optional external lexicon resource directory overriding the embedded lexicon
+    #[arg(long, global = true, value_name = "PATH")]
+    pub resources_dir: Option<PathBuf>,
     #[command(subcommand)]
     pub command: Command,
 }
@@ -167,6 +180,8 @@ pub enum MemoryCommand {
     },
     /// Remove expired pending rules/evidence, observations, and old deduplication records
     Cleanup,
+    /// Atomically confirm a suggestion with db_generation and related rule revisions (stdin)
+    Confirm,
     /// Read or change the database learning policy (legacy, shadow, auto)
     Policy {
         #[arg(long)]
@@ -178,7 +193,7 @@ pub enum MemoryCommand {
 
 pub fn run(cli: &Cli) -> Result<Value, CliError> {
     match &cli.command {
-        Command::Analyze => analyze_command(),
+        Command::Analyze => analyze_command(cli),
         Command::Correct => correct_command(cli),
         Command::Learn => learn_command(cli),
         Command::Stats => stats_command(cli),
@@ -242,56 +257,317 @@ fn observations_command(cli: &Cli, command: &ObservationsCommand) -> Result<Valu
     }
 }
 
-fn analyze_command() -> Result<Value, CliError> {
-    let request: AnalyzeRequest = parse_protocol_stdin()?;
-    let analysis = analyze(&request.before, &request.after, &request.applied)?;
+fn load_capability_lexicon(cli: &Cli) -> Option<Lexicon> {
+    let explicit = cli.resources_dir.clone().or_else(|| {
+        std::env::var("S2T_MEMORY_RESOURCES_DIR")
+            .ok()
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from)
+    });
+    let text = if let Some(dir) = explicit {
+        std::fs::read_to_string(dir.join("lexicon.json")).ok()?
+    } else {
+        include_str!("../resources/lexicon.json").to_string()
+    };
+    let doc: LexiconDoc = serde_json::from_str(&text).ok()?;
+    Some(Lexicon::from_doc(&doc))
+}
+
+fn merged_lexicon(base: &Lexicon, personal: &PersonalLexicon) -> Lexicon {
+    let mut entries = base.entries.clone();
+    let mut seen: BTreeSet<String> = entries.iter().map(|(word, _)| word.clone()).collect();
+    for form in personal.all_known_forms() {
+        if form.form.is_empty() || !seen.insert(form.form.clone()) {
+            continue;
+        }
+        let freq = match form.kind {
+            crate::nlp::personal::FormKind::Alias => 800,
+            crate::nlp::personal::FormKind::Target => 1000,
+        };
+        entries.push((form.form.clone(), freq));
+    }
+    Lexicon::from_entries(entries)
+}
+
+fn core_analyze_response(
+    before: &str,
+    after: &str,
+    applied: &[memory_core::AppliedRef],
+    enhancement: &str,
+    mode: Mode,
+) -> Result<Value, CliError> {
+    let analysis = analyze(before, after, applied)?;
     Ok(json!({
         "v": PROTOCOL_VERSION,
+        "mode": mode.label(),
+        "enhancement": enhancement,
         "raw_changes": analysis.raw_changes,
         "decisions": analysis.decisions,
     }))
 }
 
+fn analyze_command(cli: &Cli) -> Result<Value, CliError> {
+    let request: AnalyzeRequest = parse_protocol_stdin()?;
+    if request.mode == Mode::Off {
+        return core_analyze_response(
+            &request.before,
+            &request.after,
+            &request.applied,
+            "off",
+            Mode::Off,
+        );
+    }
+    let Some(lexicon) = load_capability_lexicon(cli) else {
+        return core_analyze_response(
+            &request.before,
+            &request.after,
+            &request.applied,
+            "unavailable",
+            request.mode,
+        );
+    };
+    if !request.applied.is_empty() {
+        return core_analyze_response(
+            &request.before,
+            &request.after,
+            &request.applied,
+            "available",
+            request.mode,
+        );
+    }
+    let segmenter = LightweightSegmenter::new(lexicon.clone());
+    let analysis = analyze_variant(
+        &request.before,
+        &request.after,
+        Variant::C,
+        Some(&segmenter),
+        Some(&lexicon),
+    )?;
+    let decisions: Vec<Value> = analysis
+        .decisions
+        .iter()
+        .map(|d| {
+            json!({
+                "change_ids": d.change_ids,
+                "kind": d.kind,
+                "from": d.from,
+                "to": d.to,
+                "reason": d.reason,
+                "before_bytes": d.before_range,
+                "after_bytes": d.after_range,
+                "protected": d.protected,
+                "boundary_confirmed": d.boundary_confirmed,
+            })
+        })
+        .collect();
+    Ok(json!({
+        "v": PROTOCOL_VERSION,
+        "mode": request.mode.label(),
+        "enhancement": "available",
+        "raw_changes": analysis.raw_changes,
+        "decisions": decisions,
+    }))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn correct_response(
+    mode: Mode,
+    text: &str,
+    applied: Vec<memory_core::AppliedRef>,
+    generation: Option<&str>,
+    not_ready: bool,
+    enhancement: &str,
+    suggestions: Value,
+    warnings: Value,
+    interceptions: Value,
+) -> Value {
+    json!({
+        "v": PROTOCOL_VERSION,
+        "mode": mode.label(),
+        "text": text,
+        "applied": applied,
+        "db_generation": generation,
+        "not_ready": not_ready,
+        "enhancement": enhancement,
+        "suggestions": suggestions,
+        "warnings": warnings,
+        "interceptions": interceptions,
+    })
+}
+
 fn correct_command(cli: &Cli) -> Result<Value, CliError> {
     let request: CorrectRequest = parse_protocol_stdin()?;
     let data_dir = resolve_data_dir(cli.data_dir.clone())?;
-    match open_readonly(&data_dir) {
-        Ok(Some(store)) => match store.active_snapshot() {
-            Ok((generation, rules)) => {
-                if request.observe {
-                    return Ok(json!({
-                        "v": PROTOCOL_VERSION,
-                        "text": request.text,
-                        "applied": [],
-                        "db_generation": generation,
-                        "not_ready": false,
-                    }));
+    let capability_lexicon = if request.mode.enhancement_requested() {
+        load_capability_lexicon(cli)
+    } else {
+        None
+    };
+    let enhancement = match request.mode {
+        Mode::Off => "off",
+        _ if capability_lexicon.is_some() => "available",
+        _ => "unavailable",
+    };
+    let exact_only = request.mode == Mode::Off || capability_lexicon.is_none();
+    if exact_only {
+        return match open_readonly(&data_dir) {
+            Ok(Some(store)) => match store.active_snapshot() {
+                Ok((generation, rules)) => {
+                    if request.observe {
+                        Ok(correct_response(
+                            request.mode,
+                            &request.text,
+                            Vec::new(),
+                            Some(&generation),
+                            false,
+                            enhancement,
+                            json!([]),
+                            json!([]),
+                            json!([]),
+                        ))
+                    } else {
+                        let corrected = correct(&request.text, &rules);
+                        Ok(correct_response(
+                            request.mode,
+                            &corrected.text,
+                            corrected.applied,
+                            Some(&generation),
+                            false,
+                            enhancement,
+                            json!([]),
+                            json!([]),
+                            json!([]),
+                        ))
+                    }
                 }
-                let corrected = correct(&request.text, &rules);
-                Ok(json!({
-                    "v": PROTOCOL_VERSION,
-                    "text": corrected.text,
-                    "applied": corrected.applied,
-                    "db_generation": generation,
-                    "not_ready": false,
-                }))
+                Err(err) => Ok(degraded_correct(
+                    request.mode,
+                    request.text,
+                    err.code(),
+                    enhancement,
+                )),
+            },
+            Ok(None) => Ok(degraded_correct(
+                request.mode,
+                request.text,
+                "not_ready",
+                enhancement,
+            )),
+            Err(err) => Ok(degraded_correct(
+                request.mode,
+                request.text,
+                err.code(),
+                enhancement,
+            )),
+        };
+    }
+    match open_readonly(&data_dir) {
+        Ok(Some(store)) => match store.memory_snapshot() {
+            Ok(snapshot) => {
+                let personal = PersonalLexicon::from_snapshot(&snapshot);
+                match request.mode {
+                    Mode::Suggest => {
+                        let confusion = ConfusionModel::from_lexicon(&personal);
+                        let outcome = suggest(
+                            &request.text,
+                            &personal,
+                            &confusion,
+                            &SuggestionConfig::final_config(),
+                        );
+                        let suggestions = json!(outcome.suggestions);
+                        if request.observe {
+                            Ok(correct_response(
+                                request.mode,
+                                &request.text,
+                                Vec::new(),
+                                Some(&snapshot.generation),
+                                false,
+                                enhancement,
+                                suggestions,
+                                json!([]),
+                                json!([]),
+                            ))
+                        } else {
+                            let corrected = correct(&request.text, &personal.active_rules);
+                            Ok(correct_response(
+                                request.mode,
+                                &corrected.text,
+                                corrected.applied,
+                                Some(&snapshot.generation),
+                                false,
+                                enhancement,
+                                suggestions,
+                                json!([]),
+                                json!([]),
+                            ))
+                        }
+                    }
+                    Mode::Protect => {
+                        if request.observe {
+                            Ok(correct_response(
+                                request.mode,
+                                &request.text,
+                                Vec::new(),
+                                Some(&snapshot.generation),
+                                false,
+                                enhancement,
+                                json!([]),
+                                json!([]),
+                                json!([]),
+                            ))
+                        } else {
+                            let outcome = apply_with_interception(&request.text, &personal);
+                            Ok(correct_response(
+                                request.mode,
+                                &outcome.text,
+                                outcome.applied,
+                                Some(&snapshot.generation),
+                                false,
+                                enhancement,
+                                json!([]),
+                                json!(outcome.warnings),
+                                json!(outcome.interceptions),
+                            ))
+                        }
+                    }
+                    Mode::Off => unreachable!(),
+                }
             }
-            Err(err) => Ok(degraded_correct(request.text, err.code())),
+            Err(err) => Ok(degraded_correct(
+                request.mode,
+                request.text,
+                err.code(),
+                enhancement,
+            )),
         },
-        Ok(None) => Ok(degraded_correct(request.text, "not_ready")),
-        Err(err) => Ok(degraded_correct(request.text, err.code())),
+        Ok(None) => Ok(degraded_correct(
+            request.mode,
+            request.text,
+            "not_ready",
+            enhancement,
+        )),
+        Err(err) => Ok(degraded_correct(
+            request.mode,
+            request.text,
+            err.code(),
+            enhancement,
+        )),
     }
 }
 
-fn degraded_correct(text: String, code: &str) -> Value {
+fn degraded_correct(mode: Mode, text: String, code: &str, enhancement: &str) -> Value {
     eprintln!("s2t-memory: {code}");
-    json!({
-        "v": PROTOCOL_VERSION,
-        "text": text,
-        "applied": [],
-        "db_generation": Value::Null,
-        "not_ready": true,
-    })
+    correct_response(
+        mode,
+        &text,
+        Vec::new(),
+        None,
+        true,
+        enhancement,
+        json!([]),
+        json!([]),
+        json!([]),
+    )
 }
 
 fn setup_command() -> Result<Value, CliError> {
@@ -340,6 +616,20 @@ fn setup_command() -> Result<Value, CliError> {
                 "install_command": "install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory",
                 "verify_command": "s2t-memory --version"
             },
+            "enhancement": {
+                "modes": ["off", "suggest", "protect"],
+                "default_mode": "suggest",
+                "request_field": "mode",
+                "lexicon": "embedded (crates/memory-cli/resources/lexicon.json; optional --resources-dir override)",
+                "suggestions_separate_from_applied": true,
+                "confirm_command": "s2t-memory --data-dir <DIR> memory confirm < request.json",
+                "confirm_requires": ["db_generation", "related_rules revisions"],
+                "notes": [
+                    "analyze/correct/learn accept optional mode off|suggest|protect; default suggest does not change text or applied.",
+                    "off skips lexicon loading; missing explicit --resources-dir falls back to exact behavior with enhancement unavailable.",
+                    "protect only intercepts current-revision auto-active rule risky hits; manual rules keep exact output with warnings."
+                ]
+            },
             "skills": skills,
             "skill_install_commands": skill_install_commands,
             "skill_verify_command": "test -f ~/.agents/skills/s2t-memory-analyze/SKILL.md && test -f ~/.agents/skills/s2t-memory-setup/SKILL.md",
@@ -360,6 +650,11 @@ fn setup_command() -> Result<Value, CliError> {
                     "notes": "Read commands never create or migrate a database."
                 },
                 {
+                    "step": "confirm_suggestion",
+                    "command": "s2t-memory --data-dir <DIR> memory confirm < request.json",
+                    "notes": "Carries db_generation and related rule revisions; stale, suppressed or conflicting confirmation rejects with zero writes."
+                },
+                {
                     "step": "enable_auto_only_after_review",
                     "command": "s2t-memory --data-dir <DIR> memory policy --mode auto --confirm-version dynamic-v2",
                     "notes": "Requires decided shadow samples and explicit version confirmation; observe mode still does not change displayed text."
@@ -369,7 +664,8 @@ fn setup_command() -> Result<Value, CliError> {
                 "Existing schema 1 or 2 databases are not migrated by read-only correct; explicit memory init creates memory.sqlite3.bak.v<old> with mode 0600.",
                 "Deploy a schema-3-compatible client before upgrading a real database; old clients must not write schema 3.",
                 "Keep observe mode when unsure; auto still updates stored rules even when the plugin display mode is observe.",
-                "Use isolated temporary --data-dir paths for tests and evaluation; do not copy real transcripts into fixtures."
+                "Use isolated temporary --data-dir paths for tests and evaluation; do not copy real transcripts into fixtures.",
+                "Suggestions are read-only and separate from applied; confirming a suggestion never happens automatically."
             ],
             "agent_skill": {
                 "name": "s2t-memory-setup",
@@ -390,14 +686,90 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
     let data_dir = resolve_data_dir(cli.data_dir.clone())?;
     let store = open_store(&data_dir, now)?;
     let outcome = store.learn(&LearnRequest {
-        event_id: request.event_id,
-        created_at: request.created_at,
-        utterance_id: request.utterance_id,
-        db_generation: request.db_generation,
-        segments: request.segments,
+        event_id: request.event_id.clone(),
+        created_at: request.created_at.clone(),
+        utterance_id: request.utterance_id.clone(),
+        db_generation: request.db_generation.clone(),
+        segments: request.segments.clone(),
     })?;
+    let mut enhancement = if request.mode == Mode::Off {
+        "off"
+    } else {
+        "unavailable"
+    };
+    let mut enhanced_candidates: Vec<Value> = Vec::new();
+    if request.mode.enhancement_requested()
+        && !(outcome.duplicate || outcome.stale_generation || outcome.stale_event)
+    {
+        if let Some(base_lexicon) = load_capability_lexicon(cli) {
+            if let Ok(snapshot) = store.memory_snapshot() {
+                let personal = PersonalLexicon::from_snapshot(&snapshot);
+                let lexicon = merged_lexicon(&base_lexicon, &personal);
+                let segmenter = LightweightSegmenter::new(lexicon.clone());
+                let mut pairs: BTreeMap<(String, String, String), u32> = BTreeMap::new();
+                for segment in &request.segments {
+                    if segment.stage != "asr"
+                        || !segment.applied.is_empty()
+                        || segment.before == segment.after
+                    {
+                        continue;
+                    }
+                    let Ok(analysis) = analyze_variant(
+                        &segment.before,
+                        &segment.after,
+                        Variant::C,
+                        Some(&segmenter),
+                        Some(&lexicon),
+                    ) else {
+                        continue;
+                    };
+                    for decision in analysis.decisions {
+                        if decision.kind != DecisionKind::Candidate {
+                            continue;
+                        }
+                        let (Some(source), Some(target)) = (decision.from, decision.to) else {
+                            continue;
+                        };
+                        if source.is_empty() || target.is_empty() || source == target {
+                            continue;
+                        }
+                        if personal.is_suppressed(&source, &target, None) {
+                            continue;
+                        }
+                        if snapshot
+                            .rules
+                            .iter()
+                            .any(|rule| rule.source == source && rule.target == target)
+                        {
+                            continue;
+                        }
+                        if let Some(last) = request.segments.last() {
+                            if !last.after.contains(&target) {
+                                continue;
+                            }
+                        }
+                        *pairs.entry((source, target, decision.reason)).or_insert(0) += 1;
+                    }
+                }
+                enhanced_candidates = pairs
+                    .into_iter()
+                    .map(|((source, target, reason), occurrences)| {
+                        json!({
+                            "source": source,
+                            "target": target,
+                            "reason": reason,
+                            "occurrences": occurrences,
+                        })
+                    })
+                    .collect();
+                enhancement = "available";
+            }
+        }
+    }
     Ok(json!({
         "v": PROTOCOL_VERSION,
+        "mode": request.mode.label(),
+        "enhancement": enhancement,
         "duplicate": outcome.duplicate,
         "stale_generation": outcome.stale_generation,
         "stale_event": outcome.stale_event,
@@ -406,6 +778,7 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
         "conflicts": outcome.conflicts,
         "feedback": outcome.feedback,
         "skipped": outcome.skipped,
+        "enhanced_candidates": enhanced_candidates,
     }))
 }
 
@@ -637,6 +1010,48 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 "removed_feedback": report.removed_feedback,
                 "removed_commits": report.removed_commits,
             }))
+        }
+        MemoryCommand::Confirm => {
+            let request: ConfirmRequestJson = parse_protocol_stdin()?;
+            let action = match request.action.as_str() {
+                "add" => {
+                    let source = request
+                        .source
+                        .ok_or(CliError::Protocol("invalid_request"))?;
+                    let target = request
+                        .target
+                        .ok_or(CliError::Protocol("invalid_request"))?;
+                    ConfirmAction::Add {
+                        source,
+                        target,
+                        state: request.state.unwrap_or_else(|| STATE_ACTIVE.to_string()),
+                    }
+                }
+                "approve" => ConfirmAction::Approve {
+                    rule_id: request
+                        .rule_id
+                        .ok_or(CliError::Protocol("invalid_request"))?,
+                    expected_revision: request
+                        .expected_revision
+                        .ok_or(CliError::Protocol("invalid_request"))?,
+                    expected_source: request
+                        .expected_source
+                        .ok_or(CliError::Protocol("invalid_request"))?,
+                    expected_target: request
+                        .expected_target
+                        .ok_or(CliError::Protocol("invalid_request"))?,
+                },
+                _ => return Err(CliError::Protocol("invalid_request")),
+            };
+            let related_rules: Vec<RuleRevisionRef> = request.related_rules;
+            let store = open_write_store(cli)?;
+            let rule = store.confirm_suggestion(&ConfirmRequest {
+                db_generation: request.db_generation,
+                action,
+                confirm_conflict: request.confirm_conflict,
+                related_rules,
+            })?;
+            Ok(rule_response(rule))
         }
         MemoryCommand::Policy {
             mode,

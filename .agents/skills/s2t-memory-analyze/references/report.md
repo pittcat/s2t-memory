@@ -52,8 +52,11 @@ Use this structure for detailed analyses. Include only sections supported by CLI
    - No full sentences or contexts are stored, so occurrence-level causes cannot be
      reconstructed beyond counts.
    - Synthetic sequences and mock evaluation measure mechanics, not real user recall.
-   - Production corrections use explicit rules; the independent `memory-suggest`
-     experiment is suggestions-only and never changes displayed text.
+   - Corrections use explicit rules; the independent `memory-suggest`/`memory-nlp`
+     experiments are suggestions-only and never change displayed text. The CLI's
+     `mode=suggest` suggestions are read-only and separated from `applied`;
+     `mode=protect` only filters current-revision auto rules; confirm through the user
+     and `memory confirm`/`add`/`approve`, never automatically.
    - Any missing runtime/binary/DB blocks analysis rather than being guessed.
 7. **Next safe actions**
    - Read-only suggestions only (inspect another named source, run `evaluate` again

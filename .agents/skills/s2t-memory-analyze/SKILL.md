@@ -56,11 +56,15 @@ policy, or the database.
    database write path; never run `approve`, `approve-batch`, `reject`, or `disable`.
    Explain review priorities (`paused`/conflict first, independent votes/days,
    risk reasons) from the grouped output without approving anything.
-9. Production CLI does not invoke experimental inference. Never call
-   `experiments/memory-suggest`, install or enable dictionary packs, write hotword files,
-   or present suggestions from the experiment tool as automatic corrections. If the
-   user asks about inference experiments, explain that they are a separate optional
-   project and keep their suggestions-only status explicit.
+9. The CLI does not invoke experimental inference. Never call
+   `experiments/memory-suggest`/`experiments/memory-nlp`, install or enable dictionary
+   packs, write hotword files, or present suggestions from experiment tools as automatic
+   corrections. The single `s2t-memory` binary supports optional `mode=suggest`
+   (read-only suggestions separated from `applied`) and `mode=protect` (only intercepts
+   current-revision auto rules); never treat suggestions as approved rules, never
+   auto-confirm them, and never enable `protect` without explicit user instruction.
+   Suggestions and `learn` enhanced candidates are read-only; confirmation requires the
+   user's explicit approval via `memory confirm`/`add`/`approve`.
 10. Generation mode (`补一组模拟案例`, "draft synthetic cases") emits fictional drafts
     only. Never copy real observations, utterance IDs, timestamps, or transcripts into
     generated cases. Drafts must use the U1 `sequences.json` shape: `version: 1`, fixed

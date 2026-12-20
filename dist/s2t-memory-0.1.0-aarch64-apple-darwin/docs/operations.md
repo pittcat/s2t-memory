@@ -9,10 +9,28 @@
 cargo build --release --locked -p memory-cli --bin s2t-memory
 install -d "$HOME/.local/bin"
 install -m 0755 target/release/s2t-memory "$HOME/.local/bin/s2t-memory"
-s2t-memory --version   # 0.1.0 (protocol 1, schema 1)
+s2t-memory --version   # 0.1.0 (protocol 1, schema 3)
 ```
 
-`scripts/package_release.sh` 可生成 `dist/s2t-memory-<version>-<host-triple>.tar.gz` 与 `.sha256`（内含二进制、README、LICENSE、协议与运维文档）。`scripts/bench_cli.py` 与测试脚本默认在工作区里找 release 二进制；插件配置 `memory.bin` 可填绝对路径或 PATH 中的名字。
+`scripts/package_release.sh` 生成 `dist/s2t-memory-<version>-<host-triple>.tar.gz` 与 `.sha256`（内含二进制、README、LICENSE、协议与运维文档）；脚本校验版本串 `protocol 1, schema 3` 并确认生产锁文件不含 Jieba。`scripts/bench_cli.py`、`scripts/bench_nlp.py` 与测试脚本默认在工作区里找 release 二进制；插件配置 `memory.bin` 可填绝对路径或 PATH 中的名字。
+
+主 CLI `s2t-memory` 已内置轻量 NLP 增强（词表嵌入二进制，`crates/memory-cli/resources/lexicon.json`），无需额外资源安装。`analyze`/`correct`/`learn` 请求的 `mode` 可选为 `"off"|"suggest"|"protect"`（缺省 `suggest`）：`off` 不加载词表；`suggest` 返回与 `applied` 分离的只读 `suggestions`（`correct`）或 `enhanced_candidates`（`learn`），不改正文或不自动写库；`protect` 只拦截当前 revision 自动 active 规则的高风险短词命中。确需外部词表时可用 `--resources-dir <DIR>` 或 `S2T_MEMORY_RESOURCES_DIR` 覆盖，缺失时回退精确路径并报告 `enhancement:"unavailable"`。建议确认流程：先 `suggest` 查看只读建议 → 用户明确批准后用 `memory confirm` 携带 `db_generation` 与关联规则 revision（同一立即写事务内校验代次、抑制与冲突，过期/失败整笔拒绝零写入）或既有 `memory add`/`approve` → 需要时再显式请求 `protect`。
+
+Agent 安装/升级入口：
+
+```bash
+s2t-memory --help          # 包含 Setup 快速步骤
+s2t-memory help setup      # 详细 setup 子命令帮助
+s2t-memory setup           # 输出机器可读安装/升级/技能复制/数据库安全步骤
+
+# 全局安装两个项目 skill（新会话可能需要重新加载才能自动发现）
+install -d ~/.agents/skills ~/.claude/skills
+for skill in s2t-memory-analyze s2t-memory-setup; do
+  rm -rf "$HOME/.agents/skills/$skill" "$HOME/.claude/skills/$skill"
+  cp -R ".agents/skills/$skill" "$HOME/.agents/skills/"
+  cp -R ".agents/skills/$skill" "$HOME/.claude/skills/"
+done
+```
 
 ### 1.2 配置 S2T.nvim
 
@@ -51,9 +69,9 @@ s2t-memory --version   # 0.1.0 (protocol 1, schema 1)
 
 | 文件 | 说明 |
 |---|---|
-| `memory.sqlite3` | 唯一本地记忆库：`rules`、`commits`、`evidence`、`meta` 与 `PRAGMA user_version` |
-| `memory.sqlite3.bak.v<旧版本>` | schema 升级前自动备份；失败回滚时用于恢复 |
-| 用户指定导出文件 | `memory export --output PATH` 写出仅含规则与版本的 JSON（`0600`），不含证据、历史正文或 ID |
+| `memory.sqlite3` | 唯一本地记忆库：`rules`、`commits`、`evidence`、`meta`、schema 2 的 `policy_state`、`rule_meta`、`observations`（含 schema 3 `extra_hits`）、`daily_stats`、`skip_daily`、`telemetry_daily`、`competitions`、schema 3 的 `feedback_daily`、`feedback_occurrences` 与 `PRAGMA user_version` |
+| `memory.sqlite3.bak.v<旧版本>` | schema 升级前自动备份（如 `.bak.v1`、`.bak.v2`）；失败回滚时用于恢复 |
+| 用户指定导出文件 | `memory export --output PATH` 写出仅含规则与版本的 JSON（`0600`），不含证据、历史正文或 ID；`memory export-hotwords --output PATH` 写出已确认 active 去重目标词文本（`0600`），不含错误写法、计数或历史 |
 | `<S2T data>/s2t/config.json` | S2T 配置，`memory.mode/bin/data_dir/timeout_ms/...` 在这里修改；与记忆目录分离 |
 | `<S2T data>/s2t/logs/s2t.log` | S2T 日志；记忆相关只记录状态、长度、错误码，不记录正文 |
 | `<S2T data>/s2t/history.json` | 插件原有 ASR 历史；与记忆库独立，清空记忆不会删除它 |
@@ -68,11 +86,12 @@ s2t-memory --version   # 0.1.0 (protocol 1, schema 1)
 
 推荐顺序：
 
-1. 确认 `s2t-memory --version` 输出 `s2t-memory 0.1.0 (protocol 1, schema 1)` 且 `command -v s2t-memory` 能找到二进制。
+1. 确认 `s2t-memory --version` 输出 `s2t-memory 0.1.0 (protocol 1, schema 3)` 且 `command -v s2t-memory` 能找到二进制。
 2. 配置先写 `"mode": "observe"`，重启 Neovim，或执行 `:S2TMemory init`；`observe` 只读库代次、不改展示文本，但终态成功会收集待审项。
 3. 用真实流程说一句包含目标术语的话并在确认窗人工修改后确认；打开 `:S2TMemory review` 查看是否出现待审候选，并用 §5 的命令核对 SQLite。
 4. 在 `review` 中批准一条规则后改 `"mode": "active"`，再运行一次相同输入，确认显示被替换；`highlight = true` 时确认窗高亮替换范围并在行尾显示 `← 原别名`。
 5. 如只想验证不落地，使用单独的临时 `--data-dir` 与 `analyze`/`correct` 非敏感测试句，不要使用真实个人样本目录。
+6. 自适应实验：`s2t-memory --data-dir "$MEM" memory policy --mode shadow` 后照常使用，随后用 `stats`、`evaluate`、`observations list`、`explain --source <词>` 只读查看。只在同一 `dynamic-v2` 报告至少有一个合格类别（`has_qualified_category: true`；同类别可判定数 `n>=20`、一致率 Wilson 下界 `>=0.80`、未知率 `<=0.50`）且人工确认版本后，才执行 `memory policy --mode auto --confirm-version dynamic-v2`；关闭自动使用 `memory policy --mode shadow` 或 `legacy`，匹配版本的自动 active 会退回 pending，人工确认规则保留。
 
 数据表与排查用途：
 
@@ -82,22 +101,29 @@ s2t-memory --version   # 0.1.0 (protocol 1, schema 1)
 | `commits` | `event_id, utterance_id, committed_at` | 一次录音只应有一条；重复回调返回 `duplicate`；查看最近提交时间 |
 | `evidence` | `rule_id, utterance_id, kind, occurrences, stage, created_at` | 同句出现多次时 `occurrences` 记录次数但每个录音只有一行独立证据；`kind` 区分 `correction`/`reverted`；`stage` 区分 `asr` 与 `polish_*` |
 | `meta` | `key, value` | `db_generation`：清空后会变化；旧代次事件会被拒绝 |
-| `PRAGMA user_version` | schema 版本 | 当前为 `1`；高于二进制支持值时返回 `schema_too_new` |
+| `policy_state` | `mode, policy_version, auto_confirmed_version, updated_at` | 数据库级学习策略：`legacy`/`shadow`/`auto`，当前版本 `dynamic-v2`；旧库升级保持 `legacy`；策略版本变化会把 auto 退回 shadow |
+| `rule_meta` | `rule_id, experiment_policy_version, confirmed_revision, auto_policy_version, auto_revision` | 实验候选来源、人工确认版本与自动晋升归属；迁移的旧规则无确认版本 |
+| `observations` | `scope, source, target, utterance_id, category, occurrences, extra_hits, feature_version, received_at, received_date` | 同一录音同一词对一票、另记出现次数；`extra_hits` 标记额外命中并阻止自动晋升；30 天清理，导出不含 |
+| `daily_stats` / `skip_daily` / `telemetry_daily` | 按 UTC 日、策略、类别、结果/原因的累计计数 | 只存汇总，不存逐句预测；窗口 30 天 |
+| `strategy_coverage` | 按 UTC 日与策略累计有预测的录音数 | 策略覆盖率的分母只计有效录音，不按类别重复计数 |
+| `competitions` | `scope, source, target, utterance_id, created_at, created_date` | 已观察来源的明确竞争替换标记（无正文） |
+| `feedback_daily` / `feedback_occurrences` | 按规则 revision/UTC 日/结果汇总，以及带 utterance_id、occurrence_id、显示区间的保底反馈记录 | 区分 `kept`/`reverted`/`competing`/`unknown`；按录音、出现标识与范围去重，保护、润色推翻与过期引用不写正反馈；30 天清理并随规则/清空级联删除 |
+| `PRAGMA user_version` | schema 版本 | 当前为 `3`；高于二进制支持值时返回 `schema_too_new` |
 
 ## 2. 迁移与版本握手
 
-- 迁移前若数据库非空且 `user_version` 低于当前版本，先复制为 `memory.sqlite3.bak.v<old>`（`0600`）。每个迁移在独立事务中执行；失败回滚，数据库保持旧版本，损坏文件按 `db_corrupt` 报错且不被覆盖。
-- `memory init` 成功响应与插件客户端校验 `protocol_version == 1`、`schema_version <= 1`；更高 schema 返回 `schema_too_new`，旧二进制停止写入，`correct` 降级原文。
+- 迁移与备份在同一个 SQLite 立即写事务中串行执行：先锁住数据库并重新读取 `user_version`，数据库非空且版本较低时原子写出 `memory.sqlite3.bak.v<old>`（`0600`，schema 2 升级为 `.bak.v2`），再应用待执行迁移；失败整体回滚，数据库保持旧版本。损坏文件按 `db_corrupt` 报错且不被覆盖，数据库/备份路径为符号链接时拒绝写入。
+- `memory init` 成功响应与插件客户端校验 `protocol_version == 1`、`schema_version <= 3`（兼容客户端应接受自己支持的旧 schema）；更高 schema 返回 `schema_too_new`，旧二进制停止写入，`correct` 降级原文。schema 3 追加 `feedback_daily`、`feedback_occurrences`、`strategy_coverage` 与 `observations.extra_hits`。
 - 升级顺序：切 `off` → 备份数据目录（至少 `memory.sqlite3`）→ 替换二进制 → 运行 `s2t-memory --data-dir <DIR> memory init` 完成迁移 → 校验 `--version`/`memory review` → 切 `observe` 观察 → 切 `active`。
 - 迁移失败恢复：保留失败现场日志/错误码，停止新写入，将二进制与数据库回退到备份版本（先移走当前失败库，再复制 `memory.sqlite3.bak.v<old>` 为 `memory.sqlite3`，保持 `0600`），确认无误后再重试升级。
 
 ## 3. 数据生命周期与隐私
 
-- 默认不持久化整句、左右上下文、音频、目标参数或模型提示词；`rules` 保存必要候选片段，`evidence` 保存规则/录音标识/次数/阶段/时间，`commits` 保存录音级去重标识。
+- 默认不持久化整句、左右上下文、音频、目标参数或模型提示词；`rules` 保存必要候选片段，`evidence` 保存规则/录音标识/次数/阶段/时间，`commits` 保存录音级去重标识；schema 2 的 `observations` 保存词对、类别、次数、额外命中标记、接收时间和录音 ID，`daily_stats`/`skip_daily`/`telemetry_daily` 只存按日汇总计数，`competitions` 保存无正文的竞争词对标记；schema 3 的反馈表按规则/revision/日期和出现标识保存 `kept/reverted/competing/unknown` 分类结果，不保存句子正文，不将反馈视为新人工票。
 - `learn` 在接收时核对录音 `created_at`：接受窗口 24 小时；插件提交成功后不重试（尽力提交，突然退出允许漏记一次，不为补偿持久化正文）。
-- 未审/暂停规则及相关证据、过期非 active 证据、无证据的旧去重记录在 30 天后清理；active 规则保留至用户显式删除；去重记录保留 30 天，长于 24 小时接收窗口。
+- 未审/暂停规则及相关证据、过期非 active 证据、过期观察、过期竞争与窗口外汇总、无证据或观察引用的旧去重记录在 30 天后清理；清理先删观察再删 commits；active 规则保留至用户显式删除；去重记录保留 30 天，长于 24 小时接收窗口。删除规则同步清除该词对观察历史；暂停会清除关联观察；`memory clear --yes` 同时重置策略为 `legacy`。
 - 拒绝（`rejected`）保留抑制记录，重复观察不复活；删除清除关联证据，之后允许重新学习。禁用（`disabled`）同样抑制新观察。
-- 清空（`memory clear --yes`）在事务内删除全部规则/证据/去重记录并更换 `db_generation`；正在处理的旧事件带旧代次，写入时核对失败返回 `stale_generation`，不会恢复已删/停用规则。
+- 清空（`memory clear --yes`）在事务内删除全部规则/证据/去重记录/观察/统计/竞争/反馈并更换 `db_generation`，同时重置策略为 `legacy`；正在处理的旧事件带旧代次，写入时核对失败返回 `stale_generation`，不会恢复已删/停用规则；外部词典包目录不受影响。
 - 导出仅含规则与版本/时间，不含证据、ID、历史正文；导入先整体校验、预览重复与冲突，默认进入 `pending`。
 - 清空记忆不会删除 S2T.nvim 原有 ASR 历史。
 
@@ -106,7 +132,9 @@ s2t-memory --version   # 0.1.0 (protocol 1, schema 1)
 1. 将 S2T.nvim 配置的 `memory.mode` 设为 `off`，重载/重启 Neovim，确认不再启动 `s2t-memory` 子进程。
 2. 停止待处理的转写/学习；关闭未解决的确认窗口（插件会丢弃内存快照）。
 3. 如需回退二进制，先保存当前数据目录副本；只有在确认需要恢复旧数据时，才从匹配版本的备份恢复 `memory.sqlite3`。不要把高 schema 库交给旧二进制写入（旧二进制会以 `schema_too_new` 拒绝）。
-4. 保持 S2T.nvim 原历史与接收端数据不动。验证 `nvim --headless -u tests/minimal_init.lua -l tests/run.lua` 或手动确认流程正常。
+4. schema 3 回滚：停止写入后保留当前 `memory.sqlite3` 副本；若要回到旧二进制，先将数据库恢复为匹配升级前备份 `memory.sqlite3.bak.v<old>`（例如从 schema 2 升级时用 `memory.sqlite3.bak.v2`，复制为 `memory.sqlite3`，保持 `0600`），再换回旧二进制与旧客户端；升级后新增的规则/观察/反馈/统计不在该备份中。不要用旧二进制写入 schema 3 库。回滚演练应在独立临时目录完成，确认 `PRAGMA user_version` 与备份一致后再恢复现场。
+5. 保持 S2T.nvim 原历史与接收端数据不动。验证 `nvim --headless -u tests/minimal_init.lua -l tests/run.lua` 或手动确认流程正常。
+6. 关闭/回退增强：把请求 `mode` 设为 `off`（不加载词表、回退精确/核心路径），或移除 `--resources-dir`/外部资源覆盖；数据库 schema 3、`db_generation`、已批准规则、反馈与统计均保持不变，不降级、不清空。继续使用同一 `s2t-memory` 二进制即可。
 
 ## 5. 查看数据、效果与故障排查
 
@@ -128,6 +156,7 @@ s2t-memory --version   # 0.1.0 (protocol 1, schema 1)
 ```bash
 MEM="$HOME/Library/Application Support/s2t-memory"
 s2t-memory --data-dir "$MEM" memory review
+s2t-memory --data-dir "$MEM" memory review --group-by-term   # 显式审核：显示词形与风险理由
 s2t-memory --data-dir "$MEM" memory list --state active
 s2t-memory --data-dir "$MEM" memory list --state pending
 s2t-memory --data-dir "$MEM" memory list --state paused
@@ -136,6 +165,8 @@ s2t-memory --data-dir "$MEM" memory list --state rejected
 
 # 导出规则与版本，便于人工查看或备份（导出文件 0600）
 s2t-memory --data-dir "$MEM" memory export --output "$HOME/Desktop/s2t-memory-rules.json"
+# 导出已人工确认 active 的去重目标词（一行一个，0600）
+s2t-memory --data-dir "$MEM" memory export-hotwords --output "$HOME/Desktop/s2t-hotwords.txt"
 ```
 
 ### 5.3 直接只读查询 SQLite
@@ -177,6 +208,27 @@ printf '%s\n' '{"v":1,"before":"用牛维姆。","after":"用Neovim。","applied
 
 `correct` 的 stdout 包含 `text`、`applied`（每项带 `occurrence_id/rule_id/revision/from/to/source_bytes/display_bytes`）、`db_generation`、`not_ready`；`analyze` 包含 `raw_changes` 与 `decisions`（`candidate/skip/reverted/uncertain/ambiguous` 及原因码）。
 
+自适应学习只读查询（不创建数据目录、不迁移）：
+
+```bash
+MEM="$HOME/Library/Application Support/s2t-memory"
+s2t-memory --data-dir "$MEM" stats
+s2t-memory --data-dir "$MEM" evaluate
+s2t-memory --data-dir "$MEM" observations list
+s2t-memory --data-dir "$MEM" observations list --show-words --category latin_near
+s2t-memory --data-dir "$MEM" explain --source Tmax
+s2t-memory --data-dir "$MEM" memory policy
+# 显式写入模式（auto 需确认 dynamic-v2 且同版本至少一个类别合格）
+s2t-memory --data-dir "$MEM" memory policy --mode shadow
+s2t-memory --data-dir "$MEM" memory policy --mode auto --confirm-version dynamic-v2
+```
+
+- `stats`：窗口、有效录音、跳过原因、观察计数、反馈合计（`kept/reverted/competing/unknown/attributable/samples/explicit_negative_rate`）、类别资格、规则计数与当前策略。
+- `evaluate`：`fixed-1`/`fixed-2`/`fixed-3`/`dynamic-v1`/`dynamic-v2`（及历史版本）的一致、冲突、未知、覆盖率、排除、比例、双侧 95% Wilson 区间、`has_decided_samples`、`qualified_categories`、`has_qualified_category` 与每类别阻断原因；分母为零返回 `null`。
+- `observations list`：默认隐藏词形；`explain --source <词>` 仅对显式点名词返回词对、特征、反馈统计、门槛差额、类别资格字段与阻断原因、否决原因；无记录返回 `no_record`，不从全局跳过数猜测。
+- `memory review --group-by-term` 为显式审核入口，会返回目标、别名、独立票、天数、feedback 与风险理由；分组不改变规则 ID/状态独立性，批准仍需单独确认。`memory approve-batch` 要求的 ID 与预期版本任一项过期或冲突时整批回滚。
+- 自动策略默认关闭；`dynamic-v2` 要求类别资格（`n>=20`、一致率 Wilson 下界 `>=0.80`、未知率 `<=0.50`）且每次晋升重新检查本类，`auto` 只晋升实验生成的 `learned` pending 且需新正证据，同批/窗口竞争、人工批准、拒绝/禁用/暂停优先，自动规则遇新竞争暂停并清除观察；中文同音、短语待审、普通歧义词始终人工。Observe 模式不改展示文本但 auto 仍可更新数据库规则。
+
 ### 5.5 日志、错误码与常见现象
 
 - S2T 日志位置：`~/.local/share/nvim/s2t/logs/s2t.log`（一般由 `stdpath("data")/s2t/logs/s2t.log` 推导，可用 `vim.fn.stdpath("data")` 确认）。`tail -f` 观察，搜索模块名 `Memory` 与错误码；日志不记录正文。若发现正文出现在日志中视为缺陷需修复。
@@ -186,6 +238,9 @@ printf '%s\n' '{"v":1,"before":"用牛维姆。","after":"用Neovim。","applied
   - `db_corrupt` / `schema_too_new` / `migration_failed`：停止写入，检查备份与二进制版本；`correct` 仍回退原文。
   - `stale_generation`：事件来自 `memory clear` 之前的旧代次，属预期隔离；`stale_event`：录音超出 24 小时接收窗口或时钟异常。
   - `conflict`：同一 `source` 已有另一条 `active`；在 `:S2TMemory review` 确认目标后显式带 `--confirm-conflict` 批准并切换，或先禁用旧规则。
+  - `policy_not_evaluated` / `confirmation_required` / `policy_version_mismatch`：auto 策略需要同版本至少一个合格类别（可判定 `n>=20`、一致率 Wilson 下界 `>=0.80`、未知率 `<=0.50`），并显式 `--confirm-version dynamic-v2`；策略版本升级会让旧自动 active 退回 pending 并把模式退到 shadow。
+  - `revision_mismatch`：批量批准或带预期版本批准时规则 revision 已变化；整批未写入，重新读取审核列表后再确认。
+  - `invalid_policy_mode`：模式只接受 `legacy`/`shadow`/`auto`；非法模式不写库。
 - 新规则首次只进入 `pending`；单字素（如 `狗 → Go`）、保护原因、英译英、标识符子串不会自动替换。验证某条规则用 `memory review` 与 `correct` 输入非敏感测试句。
 
 ### 5.6 Linux 补跑

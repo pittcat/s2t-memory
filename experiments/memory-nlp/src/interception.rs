@@ -67,9 +67,10 @@ pub fn apply_with_interception(text: &str, lexicon: &PersonalLexicon) -> Correct
     let mut interceptions = Vec::new();
     let mut kept: Vec<AppliedRef> = Vec::new();
     for applied in corrected.applied {
-        let rule = lexicon.rules.iter().find(|rule| {
-            rule.id == applied.rule_id && rule.revision == applied.revision
-        });
+        let rule = lexicon
+            .rules
+            .iter()
+            .find(|rule| rule.id == applied.rule_id && rule.revision == applied.revision);
         let is_auto = rule
             .map(|rule| rule.is_auto_at_current_revision())
             .unwrap_or(false);

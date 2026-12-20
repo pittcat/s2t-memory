@@ -10,6 +10,16 @@ name="s2t-memory-${version}-${triple}"
 out="dist/${name}"
 
 cargo build --release --locked -p memory-cli --bin s2t-memory
+binary_version="$(target/release/s2t-memory --version)"
+case "$binary_version" in
+  *"protocol 1, schema 3"*) ;;
+  *) echo "unexpected binary version: $binary_version" >&2; exit 1 ;;
+esac
+if grep -q 'jieba' Cargo.lock; then
+  echo "production lockfile must not include Jieba" >&2
+  exit 1
+fi
+test -f crates/memory-cli/resources/lexicon.json
 rm -rf "$out"
 mkdir -p "$out/docs"
 install -m 0755 target/release/s2t-memory "$out/s2t-memory"

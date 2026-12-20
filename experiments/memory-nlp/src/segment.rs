@@ -32,11 +32,7 @@ pub struct Lexicon {
 
 impl Lexicon {
     pub fn from_doc(doc: &LexiconDoc) -> Self {
-        let entries = doc
-            .words
-            .iter()
-            .map(|w| (w.word.clone(), w.freq))
-            .collect();
+        let entries = doc.words.iter().map(|w| (w.word.clone(), w.freq)).collect();
         Self::from_entries(entries)
     }
 
@@ -46,10 +42,7 @@ impl Lexicon {
         let mut by_first_char: BTreeMap<char, Vec<String>> = BTreeMap::new();
         for (word, _freq) in &entries {
             if let Some(first) = word.chars().next() {
-                by_first_char
-                    .entry(first)
-                    .or_default()
-                    .push(word.clone());
+                by_first_char.entry(first).or_default().push(word.clone());
             }
         }
         for words in by_first_char.values_mut() {

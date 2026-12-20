@@ -320,10 +320,9 @@ fn full_example_workflow_survives_restart_and_revert() {
     // A brand new CLI process applies the rule without extra spacing.
     let applied = ok_json(Some(dir.path()), &["correct"], Some(&correct_input), None);
     assert_eq!(applied["text"], "用Neovim打开");
-    assert!(
-        applied.get("suggestions").is_none(),
-        "production correct must not expose experiment suggestion results"
-    );
+    assert_eq!(applied["mode"], "suggest");
+    assert_eq!(applied["enhancement"], "available");
+    assert_eq!(applied["suggestions"], json!([]));
     let hits = applied["applied"].as_array().unwrap();
     assert_eq!(hits.len(), 1);
     assert_eq!(hits[0]["rule_id"], rule_id);
@@ -1293,6 +1292,16 @@ fn setup_command_exposes_agent_install_instructions_without_touching_database() 
         .iter()
         .any(|step| step["command"].as_str().unwrap().contains("memory init")));
     assert!(value["setup"]["safety"].as_array().unwrap().len() >= 3);
+    assert_eq!(
+        value["setup"]["enhancement"]["modes"],
+        json!(["off", "suggest", "protect"])
+    );
+    assert_eq!(value["setup"]["enhancement"]["default_mode"], "suggest");
+    assert!(value["setup"]["enhancement"]["notes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|n| n.as_str().unwrap().contains("default suggest")));
     assert!(
         !missing.exists(),
         "setup must not create the data directory"

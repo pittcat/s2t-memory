@@ -38,6 +38,12 @@ pub enum StorageError {
     PolicyVersionMismatch,
     #[error("confirmation required")]
     ConfirmationRequired,
+    #[error("stale database generation")]
+    StaleGeneration,
+    #[error("stale suggestion")]
+    StaleSuggestion,
+    #[error("rule pair or source is suppressed")]
+    Suppressed,
     #[error("invalid timestamp")]
     InvalidTime,
     #[error("invalid export: {0}")]
@@ -67,6 +73,9 @@ impl StorageError {
             StorageError::PolicyNotEvaluated => "policy_not_evaluated",
             StorageError::PolicyVersionMismatch => "policy_version_mismatch",
             StorageError::ConfirmationRequired => "confirmation_required",
+            StorageError::StaleGeneration => "stale_generation",
+            StorageError::StaleSuggestion => "stale_suggestion",
+            StorageError::Suppressed => "suppressed",
             StorageError::InvalidTime => "invalid_time",
             StorageError::InvalidExport(_) => "invalid_export",
             StorageError::Io(_) => "io_error",

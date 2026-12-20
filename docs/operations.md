@@ -12,7 +12,9 @@ install -m 0755 target/release/s2t-memory "$HOME/.local/bin/s2t-memory"
 s2t-memory --version   # 0.1.0 (protocol 1, schema 3)
 ```
 
-`scripts/package_release.sh` 可生成 `dist/s2t-memory-<version>-<host-triple>.tar.gz` 与 `.sha256`（内含二进制、README、LICENSE、协议与运维文档）。`scripts/bench_cli.py` 与测试脚本默认在工作区里找 release 二进制；插件配置 `memory.bin` 可填绝对路径或 PATH 中的名字。
+`scripts/package_release.sh` 生成 `dist/s2t-memory-<version>-<host-triple>.tar.gz` 与 `.sha256`（内含二进制、README、LICENSE、协议与运维文档）；脚本校验版本串 `protocol 1, schema 3` 并确认生产锁文件不含 Jieba。`scripts/bench_cli.py`、`scripts/bench_nlp.py` 与测试脚本默认在工作区里找 release 二进制；插件配置 `memory.bin` 可填绝对路径或 PATH 中的名字。
+
+主 CLI `s2t-memory` 已内置轻量 NLP 增强（词表嵌入二进制，`crates/memory-cli/resources/lexicon.json`），无需额外资源安装。`analyze`/`correct`/`learn` 请求的 `mode` 可选为 `"off"|"suggest"|"protect"`（缺省 `suggest`）：`off` 不加载词表；`suggest` 返回与 `applied` 分离的只读 `suggestions`（`correct`）或 `enhanced_candidates`（`learn`），不改正文或不自动写库；`protect` 只拦截当前 revision 自动 active 规则的高风险短词命中。确需外部词表时可用 `--resources-dir <DIR>` 或 `S2T_MEMORY_RESOURCES_DIR` 覆盖，缺失时回退精确路径并报告 `enhancement:"unavailable"`。建议确认流程：先 `suggest` 查看只读建议 → 用户明确批准后用 `memory confirm` 携带 `db_generation` 与关联规则 revision（同一立即写事务内校验代次、抑制与冲突，过期/失败整笔拒绝零写入）或既有 `memory add`/`approve` → 需要时再显式请求 `protect`。
 
 Agent 安装/升级入口：
 
@@ -132,6 +134,7 @@ done
 3. 如需回退二进制，先保存当前数据目录副本；只有在确认需要恢复旧数据时，才从匹配版本的备份恢复 `memory.sqlite3`。不要把高 schema 库交给旧二进制写入（旧二进制会以 `schema_too_new` 拒绝）。
 4. schema 3 回滚：停止写入后保留当前 `memory.sqlite3` 副本；若要回到旧二进制，先将数据库恢复为匹配升级前备份 `memory.sqlite3.bak.v<old>`（例如从 schema 2 升级时用 `memory.sqlite3.bak.v2`，复制为 `memory.sqlite3`，保持 `0600`），再换回旧二进制与旧客户端；升级后新增的规则/观察/反馈/统计不在该备份中。不要用旧二进制写入 schema 3 库。回滚演练应在独立临时目录完成，确认 `PRAGMA user_version` 与备份一致后再恢复现场。
 5. 保持 S2T.nvim 原历史与接收端数据不动。验证 `nvim --headless -u tests/minimal_init.lua -l tests/run.lua` 或手动确认流程正常。
+6. 关闭/回退增强：把请求 `mode` 设为 `off`（不加载词表、回退精确/核心路径），或移除 `--resources-dir`/外部资源覆盖；数据库 schema 3、`db_generation`、已批准规则、反馈与统计均保持不变，不降级、不清空。继续使用同一 `s2t-memory` 二进制即可。
 
 ## 5. 查看数据、效果与故障排查
 

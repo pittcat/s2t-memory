@@ -1,6 +1,6 @@
 # 依赖清单与实际解析版本
 
-依据根 `Cargo.toml`（3 个生产成员）、三个 crate 的 `Cargo.toml`、`Cargo.lock`、独立实验工程 `experiments/memory-suggest/Cargo.toml` 及其独立 `Cargo.lock` 生成。验证工具链 `cargo 1.100.1`，最低 Rust `1.89`（见 `docs/baseline.md`）。`experiments/memory-suggest` 自带 `[workspace]` 与锁文件，**不属于生产 workspace**，生产 CLI 不依赖它；实验工程新增依赖只复用生产已锁定的 `clap`、`serde`、`serde_json` 与 `tempfile`（dev）并引用 path crate，没有引入新的第三方发音/分词/索引库。
+依据根 `Cargo.toml`（3 个生产成员）、三个 crate 的 `Cargo.toml`、`Cargo.lock`、独立实验工程 `experiments/memory-suggest/` 与 `experiments/memory-nlp/` 及各自独立 `Cargo.lock` 生成。验证工具链 `cargo 1.100.1`，最低 Rust `1.89`（见 `docs/baseline.md`）。`experiments/memory-suggest`、`experiments/memory-nlp` 均自带 `[workspace]` 与锁文件，**不属于生产 workspace**，生产 `s2t-memory` 不依赖它们；生产依赖表只复用已锁定 crate 并把 `unicode-segmentation` 加入 `memory-cli` 的现有依赖边，没有新增第三方发音/分词/索引库。
 
 ## 运行时依赖
 
@@ -31,7 +31,8 @@
 
 ## 未引入的候选（按计划留待需要时）
 
-- `aho-corasick`、`rust-pinyin`、`jieba-rs`：当前规则扫描不是瓶颈；不做运行时模糊纠正。实验特征模块 `memory-core/src/features.rs` 与独立 `memory-suggest` 的音素通道使用自撰的保守无声调音节表/技术词发音表（无外部数据许可问题、零新依赖、MSRV 不变）；缺失或多音字返回未知，不猜音，也不进入自动替换。独立工具的真实依赖仅复用上表已锁定 crate。
+- `aho-corasick`、`rust-pinyin`：当前规则扫描不是瓶颈；不做运行时模糊纠正。实验特征模块 `memory-core/src/features.rs` 与独立 `memory-suggest` 的音素通道使用自撰的保守无声调音节表/技术词发音表（无外部数据许可问题、零新依赖、MSRV 不变）；缺失或多音字返回未知，不猜音，也不进入自动替换。独立工具的真实依赖仅复用上表已锁定 crate。
+- `jieba-rs` 0.12.1（MIT）只进入 `experiments/memory-nlp` 的对照实验包（`memory-nlp-jieba-compact` 使用 `default-features = false` 并在运行时加载同一合成词表；`memory-nlp-jieba-full` 启用 `default-dict` 单独构建）。U5 结果显示轻量最长匹配 C 在完整提取上不劣于 Jieba D/E，生产 CLI 选择 C，**不链接、不打包 `jieba-rs`**；详见 `docs/reports/lightweight-nlp.md`。
 - `imara-diff`：只用 `similar` 的 Myers 与 Patience 做同输入对照；不把第二套引擎带入发布包。
 - `anyhow`：CLI 使用稳定错误码结构，内部错误已由 `CoreError`/`StorageError` 携带，不额外引入。
 - 异步运行时/服务：无 Tokio、无后台 daemon、无原生动态库；每次调用为同步 Rust 子进程。
@@ -41,3 +42,23 @@
 - 直接依赖全部为 MIT 或 Apache-2.0 兼容许可；未拉入 GPL/AGPL 依赖。独立实验工程的 `Cargo.lock` 与生产 lock 分开锁定，删除该工程不影响生产 workspace 构建。
 - 生产依赖不读取网络、不调用模型；`serde_json` 只处理本地 stdin/stdout、导入导出文件与 `setup`/诊断 JSON。
 - 独立 SQLite 探针见 `docs/baseline.md`：`otool -L` 未发现动态 `libsqlite3`。
+
+## 独立 NLP 实验工程（`experiments/memory-nlp`）
+
+- 独立 `[workspace]` 与 `Cargo.lock`（不加入生产 workspace）；根包 `memory-nlp` 只复用生产锁定的 `serde` 1.0.230、`serde_json` 1.0.157、`unicode-segmentation` 1.14.0、`tempfile` 3.27（dev/test 隔离）并 path 引用 `memory-core`/`memory-storage`。
+- 对照包 `memory-nlp-jieba-compact` 与 `memory-nlp-jieba-full` 是唯一新增直接依赖：
+  | 依赖 | 解析版本 | 许可证 | 使用位置 | 特性/说明 |
+  |---|---|---|---|---|
+  | `jieba-rs` | 0.12.1 | MIT | `memory-nlp-jieba-compact` / `memory-nlp-jieba-full` | compact：`default-features = false`，由运行时同一合成词表构建空词库并单独切换 HMM；full：`features = ["default-dict"]` 嵌入默认词典单独构建 |
+  | `jieba-macros` | 0.12.1 | MIT | 上述依赖（传递） | 宏生成默认词典访问 |
+  | `include-flate` / `include-flate-compress` | 0.3.5 | MIT/Apache-2.0 | 上述依赖（传递） | full 变体的内嵌压缩词典解码 |
+  | `zstd` / `zstd-safe` | 0.14.5 / 8.4.0 | MIT OR Apache-2.0 | 上述依赖（传递） | 内嵌词典压缩 |
+- 实验自撰数据与许可：`testdata/nlp/{terms,splits,lexicon,auto_risk,manifest}.json` 由 `scripts/generate_nlp.py` 以固定种子 `20261220` 生成，全部为自撰合成词形与公开技术名称，无真实语音/个人文本，随仓库以 MIT 许可分发；`lexicon.json` SHA-256 `9f9d1a449f2d6e08a8f7f66cfd1727306fce7b62a91561acf9d7cd08d7587d9c`。
+- 编译/工具链：实验工程使用 `edition = "2021"`、`rust-version = "1.89"`，本地以固定工具链 `1.100.1` 验证；`jieba-rs 0.12.1` 自身兼容 Rust 2024 edition，仅解析于独立 lockfile。
+
+## 主 CLI 轻量 NLP 增强与词表资源
+
+- `crates/memory-cli/src/nlp/` 复用自实验获胜方案 C（字素对齐、轻量最长匹配、个人混淆/语境建议、自动规则风险拦截），只使用已锁定依赖 `unicode-segmentation` 1.14.0（同时被 `memory-core` 使用）与 `memory-core`/`memory-storage` path crate；`memory-cli` 的 `Cargo.toml` 增加该已锁定依赖边，全部为 MIT/Apache-2.0 兼容许可，未新增其他第三方库。
+- 词表资源 `crates/memory-cli/resources/lexicon.json`（22,193 字节，SHA-256 `9f9d1a449f2d6e08a8f7f66cfd1727306fce7b62a91561acf9d7cd08d7587d9c`）通过 `include_str!` 嵌入二进制，内容与实验 C 使用的合成词频表一致，来源为仓库自撰脚本 `scripts/generate_nlp.py`/MIT，不含第三方词典或模型数据；运行时可用 `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` 覆盖。
+- dev 测试新增依赖均为既有锁定版本：`rusqlite` 0.44.0（bundled，已有）、`tempfile` 3.27.0（已有）；进程级 E2E 覆盖建议只读、确认事务、回退和失败降级。
+- 生产发布包含单一 `s2t-memory` 二进制，不包含 `jieba-rs`、Jieba 词典/模型资源或独立实验工程；体积与峰值 RSS 记录见 `docs/reports/lightweight-nlp.md`。

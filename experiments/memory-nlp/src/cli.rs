@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use memory_storage::open_readonly;
 
-use crate::alignment::Variant;
+use crate::alignment::{analyze_variant, Variant};
 use crate::config::SuggestionConfig;
 use crate::confusion::ConfusionModel;
 use crate::model::Dataset;
@@ -27,10 +27,7 @@ fn parse_args(raw: Vec<String>) -> Result<Args, String> {
             return Err(format!("unexpected argument: {arg}"));
         }
         let key = arg.trim_start_matches("--").to_string();
-        if matches!(
-            key.as_str(),
-            "hmm" | "help" | "load-segmenter" | "stdin"
-        ) {
+        if matches!(key.as_str(), "hmm" | "help" | "load-segmenter" | "stdin") {
             bools.insert(key);
             continue;
         }
@@ -46,11 +43,7 @@ fn parse_args(raw: Vec<String>) -> Result<Args, String> {
     })
 }
 
-pub fn run_with<F>(
-    raw_args: Vec<String>,
-    fixed_variant: Option<Variant>,
-    factory: F,
-) -> i32
+pub fn run_with<F>(raw_args: Vec<String>, fixed_variant: Option<Variant>, factory: F) -> i32
 where
     F: FnOnce(&Lexicon, bool) -> Result<Box<dyn Segmenter>, String>,
 {
@@ -75,7 +68,69 @@ where
     match args.command.as_str() {
         "help" | "--help" => {
             println!(
-                "memory-nlp commands:\n  replay --dataset <DIR> --suite validation|test --variant a|b|c|d|e [--out FILE] [--limit N] [--hmm]\n  suggest --data-dir <DIR> [--config personal|confusion|final|no_confusion|no_context|extended] [--lexicon FILE --load-segmenter] [--hmm]"
+                "memory-nlp commands:\n  replay --dataset <DIR> --suite validation|test --variant a|b|c|d|e [--out FILE] [--limit N] [--hmm]\n  analyze --variant a|b|c|d|e [--lexicon FILE --load-segmenter] [--hmm]\n  suggest --data-dir <DIR> [--config personal|confusion|final|no_confusion|no_context|extended|off] [--lexicon FILE --load-segmenter] [--hmm]"
+            );
+            Ok(())
+        }
+        "analyze" => {
+            let variant = match fixed_variant {
+                Some(variant) => variant,
+                None => Variant::parse(
+                    args.flags
+                        .get("variant")
+                        .ok_or_else(|| "missing --variant".to_string())?,
+                )
+                .ok_or_else(|| "unknown --variant".to_string())?,
+            };
+            let lexicon = if variant.needs_segmenter() || args.bools.contains("load-segmenter") {
+                let lexicon_path = args
+                    .flags
+                    .get("lexicon")
+                    .ok_or_else(|| "missing --lexicon".to_string())?;
+                let text = std::fs::read_to_string(lexicon_path)
+                    .map_err(|err| format!("read lexicon: {err}"))?;
+                let doc: crate::model::LexiconDoc =
+                    serde_json::from_str(&text).map_err(|err| format!("parse lexicon: {err}"))?;
+                Lexicon::from_doc(&doc)
+            } else {
+                Lexicon::from_entries(Vec::new())
+            };
+            let segmenter: Option<Box<dyn Segmenter>> = if variant.needs_segmenter() {
+                Some(factory(&lexicon, args.bools.contains("hmm"))?)
+            } else {
+                None
+            };
+            let mut input = String::new();
+            std::io::Read::read_to_string(&mut std::io::stdin(), &mut input)
+                .map_err(|err| format!("read stdin: {err}"))?;
+            let value: serde_json::Value =
+                serde_json::from_str(&input).map_err(|err| format!("invalid stdin json: {err}"))?;
+            let before = value
+                .get("before")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| "missing before field".to_string())?;
+            let after = value
+                .get("after")
+                .and_then(|v| v.as_str())
+                .ok_or_else(|| "missing after field".to_string())?;
+            let analysis =
+                analyze_variant(before, after, variant, segmenter.as_deref(), Some(&lexicon))
+                    .map_err(|err| format!("analyze failed: {}", err.code()))?;
+            let output = serde_json::json!({
+                "v": 1,
+                "variant": variant.label(),
+                "raw_changes": analysis.raw_changes,
+                "decisions": analysis.decisions.iter().map(|d| serde_json::json!({
+                    "change_ids": d.change_ids,
+                    "kind": d.kind,
+                    "from": d.from,
+                    "to": d.to,
+                    "reason": d.reason,
+                })).collect::<Vec<_>>(),
+            });
+            println!(
+                "{}",
+                serde_json::to_string(&output).map_err(|err| format!("serialize output: {err}"))?
             );
             Ok(())
         }
@@ -165,8 +220,8 @@ where
                     .ok_or_else(|| "missing --lexicon".to_string())?;
                 let text = std::fs::read_to_string(lexicon_path)
                     .map_err(|err| format!("read lexicon: {err}"))?;
-                let doc: crate::model::LexiconDoc = serde_json::from_str(&text)
-                    .map_err(|err| format!("parse lexicon: {err}"))?;
+                let doc: crate::model::LexiconDoc =
+                    serde_json::from_str(&text).map_err(|err| format!("parse lexicon: {err}"))?;
                 let lexicon = Lexicon::from_doc(&doc);
                 Some(factory(&lexicon, args.bools.contains("hmm"))?)
             } else {
@@ -202,8 +257,7 @@ where
             });
             println!(
                 "{}",
-                serde_json::to_string(&output)
-                    .map_err(|err| format!("serialize output: {err}"))?
+                serde_json::to_string(&output).map_err(|err| format!("serialize output: {err}"))?
             );
             Ok(())
         }
