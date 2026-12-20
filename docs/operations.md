@@ -14,6 +14,22 @@ s2t-memory --version   # 0.1.0 (protocol 1, schema 2)
 
 `scripts/package_release.sh` 可生成 `dist/s2t-memory-<version>-<host-triple>.tar.gz` 与 `.sha256`（内含二进制、README、LICENSE、协议与运维文档）。`scripts/bench_cli.py` 与测试脚本默认在工作区里找 release 二进制；插件配置 `memory.bin` 可填绝对路径或 PATH 中的名字。
 
+Agent 安装/升级入口：
+
+```bash
+s2t-memory --help          # 包含 Setup 快速步骤
+s2t-memory help setup      # 详细 setup 子命令帮助
+s2t-memory setup           # 输出机器可读安装/升级/技能复制/数据库安全步骤
+
+# 全局安装两个项目 skill（新会话可能需要重新加载才能自动发现）
+install -d ~/.agents/skills ~/.claude/skills
+for skill in s2t-memory-analyze s2t-memory-setup; do
+  rm -rf "$HOME/.agents/skills/$skill" "$HOME/.claude/skills/$skill"
+  cp -R ".agents/skills/$skill" "$HOME/.agents/skills/"
+  cp -R ".agents/skills/$skill" "$HOME/.claude/skills/"
+done
+```
+
 ### 1.2 配置 S2T.nvim
 
 在 S2T 配置文件（默认 `stdpath("data")/s2t/config.json`；本机 macOS Neovim 实测为 `~/.local/share/nvim/s2t/config.json`，Linux 按 XDG 通常为 `~/.local/share/nvim/s2t/config.json`）加入：

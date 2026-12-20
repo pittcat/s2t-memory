@@ -14,6 +14,7 @@
 | `testdata/golden/` | 22 条合成金样（无真实语音正文） |
 | `testdata/learning/sequences.json` | 合成学习序列：AE1/AE2、同音、受保护、润色推翻、重复与跨日（无真实语音正文） |
 | `.agents/skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例 |
+| `.agents/skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、两个 skill 的全局复制、数据目录与 schema 2 安全升级 |
 | `docs/` | 协议、基线、依赖、运维与回滚说明 |
 
 设计/验收依据：`s2t-memory-rust-development-plan.md`。
@@ -21,6 +22,28 @@
 ## 构建与运行
 
 固定工具链见 `rust-toolchain.toml`（`1.100.1`），最低支持 Rust `1.89`（由锁定的 `rusqlite 0.44` 等依赖决定）。
+
+Agent 安装/升级帮助：
+
+```bash
+s2t-memory --help          # 顶层帮助包含 Setup 快速步骤
+s2t-memory help setup      # setup 子命令详细说明
+s2t-memory setup           # 输出机器可读安装/升级/技能复制/数据库安全步骤
+```
+
+安装到用户目录并复制两个项目 skill（不触碰默认数据目录）：
+
+```bash
+cargo build --release --locked -p memory-cli --bin s2t-memory
+install -d ~/.local/bin ~/.agents/skills ~/.claude/skills
+install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory
+for skill in s2t-memory-analyze s2t-memory-setup; do
+  rm -rf "$HOME/.agents/skills/$skill" "$HOME/.claude/skills/$skill"
+  cp -R ".agents/skills/$skill" "$HOME/.agents/skills/"
+  cp -R ".agents/skills/$skill" "$HOME/.claude/skills/"
+done
+s2t-memory --version
+```
 
 ```bash
 cargo build --release --locked -p memory-cli --bin s2t-memory

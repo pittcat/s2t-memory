@@ -23,7 +23,8 @@ pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 
 #[command(
     name = "s2t-memory",
     version = VERSION_STRING,
-    about = "Local personal terminology memory for S2T"
+    about = "Local personal terminology memory for S2T",
+    after_help = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 2.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy."
 )]
 pub struct Cli {
     /// Explicit data directory (default: platform data dir or S2T_MEMORY_DATA_DIR)
@@ -55,6 +56,11 @@ pub enum Command {
         #[command(subcommand)]
         command: ObservationsCommand,
     },
+    /// Print agent-friendly installation and setup instructions (read-only, no database)
+    #[command(
+        long_about = "Print agent-friendly installation and setup instructions without opening or creating a database.\n\nIncludes:\n- current binary version/executable and install/verify commands\n- skill names, source paths, global targets, and copy commands\n- explicit database initialization, policy rollout, and verification commands\n- safety notes for schema upgrades, auto policy, and isolated test data directories"
+    )]
+    Setup,
     /// Manage personal terminology memory
     Memory {
         #[command(subcommand)]
@@ -162,6 +168,7 @@ pub fn run(cli: &Cli) -> Result<Value, CliError> {
         Command::Evaluate => evaluate_command(cli),
         Command::Explain { source } => explain_command(cli, source),
         Command::Observations { command } => observations_command(cli, command),
+        Command::Setup => setup_command(),
         Command::Memory { command } => memory_command(cli, command),
     }
 }
@@ -268,6 +275,95 @@ fn degraded_correct(text: String, code: &str) -> Value {
         "db_generation": Value::Null,
         "not_ready": true,
     })
+}
+
+fn setup_command() -> Result<Value, CliError> {
+    let executable = std::env::current_exe()
+        .ok()
+        .and_then(|path| path.to_str().map(str::to_string));
+    let skills = json!([
+        {
+            "name": "s2t-memory-analyze",
+            "source": ".agents/skills/s2t-memory-analyze",
+            "targets": [
+                "~/.agents/skills/s2t-memory-analyze",
+                "~/.claude/skills/s2t-memory-analyze"
+            ],
+            "purpose": "Read-only learning statistics, evaluation, targeted explain, and synthetic drafts"
+        },
+        {
+            "name": "s2t-memory-setup",
+            "source": ".agents/skills/s2t-memory-setup",
+            "targets": [
+                "~/.agents/skills/s2t-memory-setup",
+                "~/.claude/skills/s2t-memory-setup"
+            ],
+            "purpose": "Agent installation, upgrade, skill copy, and safe database setup workflow"
+        }
+    ]);
+    let skill_install_commands = json!([
+        "install -d ~/.agents/skills ~/.claude/skills",
+        "rm -rf ~/.agents/skills/s2t-memory-analyze && cp -R .agents/skills/s2t-memory-analyze ~/.agents/skills/",
+        "rm -rf ~/.claude/skills/s2t-memory-analyze && cp -R .agents/skills/s2t-memory-analyze ~/.claude/skills/",
+        "rm -rf ~/.agents/skills/s2t-memory-setup && cp -R .agents/skills/s2t-memory-setup ~/.agents/skills/",
+        "rm -rf ~/.claude/skills/s2t-memory-setup && cp -R .agents/skills/s2t-memory-setup ~/.claude/skills/"
+    ]);
+    Ok(json!({
+        "v": PROTOCOL_VERSION,
+        "ok": true,
+        "setup": {
+            "binary": {
+                "version": VERSION_STRING,
+                "protocol_version": PROTOCOL_VERSION,
+                "schema_version": 2,
+                "current_executable": executable,
+                "recommended_install_path": "~/.local/bin/s2t-memory",
+                "build_command": "cargo build --release --locked -p memory-cli --bin s2t-memory",
+                "install_command": "install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory",
+                "verify_command": "s2t-memory --version"
+            },
+            "skills": skills,
+            "skill_install_commands": skill_install_commands,
+            "skill_verify_command": "test -f ~/.agents/skills/s2t-memory-analyze/SKILL.md && test -f ~/.agents/skills/s2t-memory-setup/SKILL.md",
+            "database": [
+                {
+                    "step": "initialize_explicit_data_dir",
+                    "command": "s2t-memory --data-dir <DIR> memory init",
+                    "notes": "Only initialize a data directory the user chose. Never touch the platform default during tests."
+                },
+                {
+                    "step": "optional_shadow_experiment",
+                    "command": "s2t-memory --data-dir <DIR> memory policy --mode shadow",
+                    "notes": "Default after upgrade/new init is legacy. Shadow never changes displayed text."
+                },
+                {
+                    "step": "read_only_verification",
+                    "command": "s2t-memory --data-dir <DIR> stats",
+                    "notes": "Read commands never create or migrate a database."
+                },
+                {
+                    "step": "enable_auto_only_after_review",
+                    "command": "s2t-memory --data-dir <DIR> memory policy --mode auto --confirm-version dynamic-v1",
+                    "notes": "Requires decided shadow samples and explicit version confirmation; observe mode still does not change displayed text."
+                }
+            ],
+            "safety": [
+                "Existing schema 1 databases are not migrated by read-only correct; explicit memory init creates memory.sqlite3.bak.v1 with mode 0600.",
+                "Deploy a schema-2-compatible client before upgrading a real database; old clients must not write schema 2.",
+                "Keep observe mode when unsure; auto still updates stored rules even when the plugin display mode is observe.",
+                "Use isolated temporary --data-dir paths for tests and evaluation; do not copy real transcripts into fixtures."
+            ],
+            "agent_skill": {
+                "name": "s2t-memory-setup",
+                "trigger_examples": [
+                    "install s2t-memory",
+                    "安装 s2t-memory",
+                    "setup s2t-memory skill",
+                    "帮助 agent install s2t-memory"
+                ]
+            }
+        }
+    }))
 }
 
 fn learn_command(cli: &Cli) -> Result<Value, CliError> {

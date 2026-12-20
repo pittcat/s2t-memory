@@ -39,5 +39,5 @@
 ## 许可与安全审查备注
 
 - 直接依赖全部为 MIT 或 Apache-2.0 兼容许可；未拉入 GPL/AGPL 依赖。
-- 生产依赖不读取网络、不调用模型；`serde_json` 只处理本地 stdin/stdout 与导入导出文件。
+- 生产依赖不读取网络、不调用模型；`serde_json` 只处理本地 stdin/stdout、导入导出文件与 `setup`/诊断 JSON。
 - 独立 SQLite 探针见 `docs/baseline.md`：`otool -L` 未发现动态 `libsqlite3`。

@@ -20,7 +20,9 @@ policy, or the database.
    ```
    A protocol `1`, schema `2` binary is required for statistics/observations/evaluate/
    explain. If the binary is missing, older, uninitialized, corrupt, or reports
-   `schema_too_new`/`not_ready`, report the missing capability instead of inventing data.
+   `schema_too_new`/`not_ready`, report the missing capability instead of inventing data;
+   use the `s2t-memory-setup` skill (or `s2t-memory setup` / `s2t-memory --help`) to
+   install or upgrade the binary and companion skills.
 3. Read the summary first, then target details only for words the user actually named:
    ```bash
    s2t-memory --data-dir <DIR> stats

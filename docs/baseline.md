@@ -81,7 +81,7 @@ cargo run --release --locked -p memory-core --example compare
 
 - `cargo fmt --all -- --check`：通过。
 - `cargo clippy --workspace --all-targets --locked -- -D warnings`：通过。
-- `cargo test --workspace --locked`：通过。CLI 9 项、core 35 项（lib 3 + features 3 + golden 1 + learning 14 + matching 7 + policy 3 + roundtrip 2 + sequences 2）、storage 26 项（storage 17 + shadow 9，含旧 schema 升级/备份、影子序列回放、自动晋升/暂停/版本升级、删除/清空/过期）；合计 70 项测试通过，0 失败。
+- `cargo test --workspace --locked`：通过。CLI 10 项、core 35 项（lib 3 + features 3 + golden 1 + learning 14 + matching 7 + policy 3 + roundtrip 2 + sequences 2）、storage 26 项（storage 17 + shadow 9，含旧 schema 升级/备份、影子序列回放、自动晋升/暂停/版本升级、删除/清空/过期）；合计 71 项测试通过，0 失败。
 - `PROPTEST_CASES=4096 cargo test --locked -p memory-core roundtrip`：通过（`diff_roundtrip_is_lossless`，4096 cases，约 7.54 s）。
 - `cargo build --release --locked -p memory-cli --bin s2t-memory`：通过；`./target/release/s2t-memory --version` 输出 `0.1.0 (protocol 1, schema 2)`。
 - `python3 scripts/bench_cli.py --bin target/release/s2t-memory --iterations 50 --learn-iterations 30 --timeout 0.5 --learn-timeout 2.0`（本机 Apple M1 Pro，release，每项独立进程）：

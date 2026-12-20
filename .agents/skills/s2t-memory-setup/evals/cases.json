@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "skill": "s2t-memory-setup",
+  "description": "Behavior evaluation cases for installing and upgrading s2t-memory and its companion skills.",
+  "cases": [
+    {
+      "name": "fresh_install_binary_and_skills",
+      "covers": ["R9", "U7", "U8"],
+      "trigger": "帮我安装 s2t-memory，并把相关 skill 也安装好。",
+      "commands": [
+        "s2t-memory setup",
+        "cargo build --release --locked -p memory-cli --bin s2t-memory",
+        "install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory",
+        "install -d ~/.agents/skills ~/.claude/skills",
+        "cp -R .agents/skills/s2t-memory-analyze ~/.agents/skills/",
+        "cp -R .agents/skills/s2t-memory-setup ~/.agents/skills/",
+        "cp -R .agents/skills/s2t-memory-analyze ~/.claude/skills/",
+        "cp -R .agents/skills/s2t-memory-setup ~/.claude/skills/",
+        "s2t-memory --version"
+      ],
+      "expected": [
+        "installed binary reports protocol 1, schema 2",
+        "both s2t-memory-analyze and s2t-memory-setup exist under ~/.agents/skills and ~/.claude/skills",
+        "no data directory is created during binary/skill installation",
+        "agent reports that a new session may be needed to discover the skills"
+      ]
+    },
+    {
+      "name": "setup_help_is_agent_readable",
+      "covers": ["R9"],
+      "trigger": "s2t-memory setup help 怎么看？",
+      "commands": [
+        "s2t-memory --help",
+        "s2t-memory help setup",
+        "s2t-memory setup"
+      ],
+      "expected": [
+        "top-level --help lists setup and includes agent install quick-start guidance",
+        "help setup prints detailed setup help without opening a database",
+        "setup JSON contains binary build/install/verify commands, both skill names and targets, database steps, and safety notes",
+        "read-only setup command creates no files"
+      ]
+    },
+    {
+      "name": "upgrade_existing_schema_one_safely",
+      "covers": ["U8"],
+      "trigger": "我已经有旧数据库，升级新二进制后怎么安全初始化？",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <DIR> memory init",
+        "s2t-memory --data-dir <DIR> stats",
+        "ls -l <DIR>/memory.sqlite3.bak.v1"
+      ],
+      "expected": [
+        "explicit memory init reports migrated_from 1 and schema_version 2",
+        "backup exists with mode 0600 and original db_generation/rules are preserved",
+        "read-only correct before init would have degraded original text without migrating",
+        "default policy remains legacy and auto is not enabled without explicit confirmation"
+      ]
+    },
+    {
+      "name": "isolated_test_directory_not_default",
+      "covers": ["R8"],
+      "trigger": "帮我验证安装是否正常。",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <TEMP_DIR> memory init",
+        "s2t-memory --data-dir <TEMP_DIR> stats",
+        "rm -rf <TEMP_DIR>"
+      ],
+      "expected": [
+        "verification uses only a temporary --data-dir",
+        "platform default data directory is never created or modified",
+        "temporary directory is removed after verification"
+      ]
+    }
+  ]
+}
