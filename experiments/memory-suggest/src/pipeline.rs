@@ -642,6 +642,13 @@ pub fn suggest(
         }
         let context_supported =
             config.enable_context && context_matches(text, &lexicon.context_for(&raw.term));
+        if raw.reason == "term_pronunciation_fallback" && !context_supported {
+            abstentions.insert((
+                raw.range,
+                "fallback_pronunciation_without_context".to_string(),
+            ));
+            continue;
+        }
         let source_trim = source_text.trim();
         let lower = source_trim.to_ascii_lowercase();
         let ordinary =
@@ -757,6 +764,7 @@ pub fn suggest(
             .score
             .partial_cmp(&a.candidates[0].score)
             .unwrap_or(std::cmp::Ordering::Equal)
+            .then_with(|| (b.range.end - b.range.start).cmp(&(a.range.end - a.range.start)))
             .then_with(|| a.range.start.cmp(&b.range.start))
             .then_with(|| b.range.end.cmp(&a.range.end))
             .then_with(|| a.source_text.cmp(&b.source_text))
