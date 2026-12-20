@@ -535,6 +535,7 @@ pub fn generate_candidates(
     let mut candidates = ctx.legacy_candidates();
     candidates.extend(crate::nlp::normalization::generate_candidates(&ctx));
     candidates.extend(crate::nlp::phonetic::generate_candidates(&ctx));
+    candidates.extend(crate::nlp::spelling::generate_candidates(&ctx));
     candidates
 }
 

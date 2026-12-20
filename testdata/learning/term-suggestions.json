@@ -754,11 +754,11 @@
       "family": "calibration-ascii-000",
       "id": "CA-SPE-0040",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Paceai",
+      "query": "Aaceni",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Paceai并检查项目文档（CA-SPE-0040）。"
+      "text": "校准记录先配置Aaceni并检查项目文档（CA-SPE-0040）。"
     },
     {
       "channel": "spelling",
@@ -773,11 +773,11 @@
       "family": "calibration-ascii-000",
       "id": "CA-SPE-0041",
       "kind": "spelling_distance_2_transposition",
-      "query": "Piecni",
+      "query": "iPceni",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Piecni，随后保存接口说明（CA-SPE-0041）。"
+      "text": "校准步骤写下了iPceni，随后保存接口说明（CA-SPE-0041）。"
     },
     {
       "channel": "spelling",
@@ -792,11 +792,11 @@
       "family": "calibration-ascii-000",
       "id": "CA-SPE-0042",
       "kind": "spelling_distance_1_substitution",
-      "query": "Paceni",
+      "query": "Aiceni",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Paceni并核对了Piceni（CA-SPE-0042）。"
+      "text": "校准日志里记录Aiceni并核对了Piceni（CA-SPE-0042）。"
     },
     {
       "channel": "spelling",
@@ -811,11 +811,11 @@
       "family": "calibration-ascii-001",
       "id": "CA-SPE-0043",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cbgiba",
+      "query": "Bbgila",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Cbgiba并检查项目文档（CA-SPE-0043）。"
+      "text": "校准记录先配置Bbgila并检查项目文档（CA-SPE-0043）。"
     },
     {
       "channel": "spelling",
@@ -830,11 +830,11 @@
       "family": "calibration-ascii-001",
       "id": "CA-SPE-0044",
       "kind": "spelling_distance_2_transposition",
-      "query": "Ciigla",
+      "query": "iCgila",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Ciigla，随后保存接口说明（CA-SPE-0044）。"
+      "text": "校准步骤写下了iCgila，随后保存接口说明（CA-SPE-0044）。"
     },
     {
       "channel": "spelling",
@@ -849,11 +849,11 @@
       "family": "calibration-ascii-001",
       "id": "CA-SPE-0045",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cbgila",
+      "query": "Bigila",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Cbgila并核对了Cigila（CA-SPE-0045）。"
+      "text": "校准日志里记录Bigila并核对了Cigila（CA-SPE-0045）。"
     },
     {
       "channel": "spelling",
@@ -868,11 +868,11 @@
       "family": "calibration-ascii-002",
       "id": "CA-SPE-0046",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Nagiai",
+      "query": "Aagifi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Nagiai并检查项目文档（CA-SPE-0046）。"
+      "text": "校准记录先配置Aagifi并检查项目文档（CA-SPE-0046）。"
     },
     {
       "channel": "spelling",
@@ -887,11 +887,11 @@
       "family": "calibration-ascii-002",
       "id": "CA-SPE-0047",
       "kind": "spelling_distance_2_transposition",
-      "query": "Noigfi",
+      "query": "oNgifi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Noigfi，随后保存接口说明（CA-SPE-0047）。"
+      "text": "校准步骤写下了oNgifi，随后保存接口说明（CA-SPE-0047）。"
     },
     {
       "channel": "spelling",
@@ -906,11 +906,11 @@
       "family": "calibration-ascii-002",
       "id": "CA-SPE-0048",
       "kind": "spelling_distance_1_substitution",
-      "query": "Nagifi",
+      "query": "Aogifi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Nagifi并核对了Nogifi（CA-SPE-0048）。"
+      "text": "校准日志里记录Aogifi并核对了Nogifi（CA-SPE-0048）。"
     },
     {
       "channel": "spelling",
@@ -925,11 +925,11 @@
       "family": "calibration-ascii-003",
       "id": "CA-SPE-0049",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Pbkibi",
+      "query": "Bbkipi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Pbkibi并检查项目文档（CA-SPE-0049）。"
+      "text": "校准记录先配置Bbkipi并检查项目文档（CA-SPE-0049）。"
     },
     {
       "channel": "spelling",
@@ -944,11 +944,11 @@
       "family": "calibration-ascii-003",
       "id": "CA-SPE-0050",
       "kind": "spelling_distance_2_transposition",
-      "query": "Paikpi",
+      "query": "aPkipi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Paikpi，随后保存接口说明（CA-SPE-0050）。"
+      "text": "校准步骤写下了aPkipi，随后保存接口说明（CA-SPE-0050）。"
     },
     {
       "channel": "spelling",
@@ -963,11 +963,11 @@
       "family": "calibration-ascii-003",
       "id": "CA-SPE-0051",
       "kind": "spelling_distance_1_substitution",
-      "query": "Pbkipi",
+      "query": "Bakipi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Pbkipi并核对了Pakipi（CA-SPE-0051）。"
+      "text": "校准日志里记录Bakipi并核对了Pakipi（CA-SPE-0051）。"
     },
     {
       "channel": "spelling",
@@ -982,11 +982,11 @@
       "family": "calibration-ascii-004",
       "id": "CA-SPE-0052",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Zcbaci",
+      "query": "Ccbapi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Zcbaci并检查项目文档（CA-SPE-0052）。"
+      "text": "校准记录先配置Ccbapi并检查项目文档（CA-SPE-0052）。"
     },
     {
       "channel": "spelling",
@@ -1001,11 +1001,11 @@
       "family": "calibration-ascii-004",
       "id": "CA-SPE-0053",
       "kind": "spelling_distance_2_transposition",
-      "query": "Zeabpi",
+      "query": "eZbapi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Zeabpi，随后保存接口说明（CA-SPE-0053）。"
+      "text": "校准步骤写下了eZbapi，随后保存接口说明（CA-SPE-0053）。"
     },
     {
       "channel": "spelling",
@@ -1020,11 +1020,11 @@
       "family": "calibration-ascii-004",
       "id": "CA-SPE-0054",
       "kind": "spelling_distance_1_substitution",
-      "query": "Zcbapi",
+      "query": "Cebapi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Zcbapi并核对了Zebapi（CA-SPE-0054）。"
+      "text": "校准日志里记录Cebapi并核对了Zebapi（CA-SPE-0054）。"
     },
     {
       "channel": "spelling",
@@ -1039,11 +1039,11 @@
       "family": "calibration-ascii-005",
       "id": "CA-SPE-0055",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Daniae",
+      "query": "Aanibe",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Daniae并检查项目文档（CA-SPE-0055）。"
+      "text": "校准记录先配置Aanibe并检查项目文档（CA-SPE-0055）。"
     },
     {
       "channel": "spelling",
@@ -1058,11 +1058,11 @@
       "family": "calibration-ascii-005",
       "id": "CA-SPE-0056",
       "kind": "spelling_distance_2_transposition",
-      "query": "Diinbe",
+      "query": "iDnibe",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Diinbe，随后保存接口说明（CA-SPE-0056）。"
+      "text": "校准步骤写下了iDnibe，随后保存接口说明（CA-SPE-0056）。"
     },
     {
       "channel": "spelling",
@@ -1077,11 +1077,11 @@
       "family": "calibration-ascii-005",
       "id": "CA-SPE-0057",
       "kind": "spelling_distance_1_substitution",
-      "query": "Danibe",
+      "query": "Ainibe",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Danibe并核对了Dinibe（CA-SPE-0057）。"
+      "text": "校准日志里记录Ainibe并核对了Dinibe（CA-SPE-0057）。"
     },
     {
       "channel": "spelling",
@@ -1096,11 +1096,11 @@
       "family": "calibration-ascii-006",
       "id": "CA-SPE-0058",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Sagoao",
+      "query": "Aagofo",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Sagoao并检查项目文档（CA-SPE-0058）。"
+      "text": "校准记录先配置Aagofo并检查项目文档（CA-SPE-0058）。"
     },
     {
       "channel": "spelling",
@@ -1115,11 +1115,11 @@
       "family": "calibration-ascii-006",
       "id": "CA-SPE-0059",
       "kind": "spelling_distance_2_transposition",
-      "query": "Siogfo",
+      "query": "iSgofo",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Siogfo，随后保存接口说明（CA-SPE-0059）。"
+      "text": "校准步骤写下了iSgofo，随后保存接口说明（CA-SPE-0059）。"
     },
     {
       "channel": "spelling",
@@ -1134,11 +1134,11 @@
       "family": "calibration-ascii-006",
       "id": "CA-SPE-0060",
       "kind": "spelling_distance_1_substitution",
-      "query": "Sagofo",
+      "query": "Aigofo",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Sagofo并核对了Sigofo（CA-SPE-0060）。"
+      "text": "校准日志里记录Aigofo并核对了Sigofo（CA-SPE-0060）。"
     },
     {
       "channel": "spelling",
@@ -1153,11 +1153,11 @@
       "family": "calibration-ascii-007",
       "id": "CA-SPE-0061",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Dasoai",
+      "query": "Aasomi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Dasoai并检查项目文档（CA-SPE-0061）。"
+      "text": "校准记录先配置Aasomi并检查项目文档（CA-SPE-0061）。"
     },
     {
       "channel": "spelling",
@@ -1172,11 +1172,11 @@
       "family": "calibration-ascii-007",
       "id": "CA-SPE-0062",
       "kind": "spelling_distance_2_transposition",
-      "query": "Doosmi",
+      "query": "oDsomi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Doosmi，随后保存接口说明（CA-SPE-0062）。"
+      "text": "校准步骤写下了oDsomi，随后保存接口说明（CA-SPE-0062）。"
     },
     {
       "channel": "spelling",
@@ -1191,11 +1191,11 @@
       "family": "calibration-ascii-007",
       "id": "CA-SPE-0063",
       "kind": "spelling_distance_1_substitution",
-      "query": "Dasomi",
+      "query": "Aosomi",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Dasomi并核对了Dosomi（CA-SPE-0063）。"
+      "text": "校准日志里记录Aosomi并核对了Dosomi（CA-SPE-0063）。"
     },
     {
       "channel": "spelling",
@@ -1210,11 +1210,11 @@
       "family": "calibration-ascii-008",
       "id": "CA-SPE-0064",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Nbtiba",
+      "query": "Bbtiga",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Nbtiba并检查项目文档（CA-SPE-0064）。"
+      "text": "校准记录先配置Bbtiga并检查项目文档（CA-SPE-0064）。"
     },
     {
       "channel": "spelling",
@@ -1229,11 +1229,11 @@
       "family": "calibration-ascii-008",
       "id": "CA-SPE-0065",
       "kind": "spelling_distance_2_transposition",
-      "query": "Noitga",
+      "query": "oNtiga",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Noitga，随后保存接口说明（CA-SPE-0065）。"
+      "text": "校准步骤写下了oNtiga，随后保存接口说明（CA-SPE-0065）。"
     },
     {
       "channel": "spelling",
@@ -1248,11 +1248,11 @@
       "family": "calibration-ascii-008",
       "id": "CA-SPE-0066",
       "kind": "spelling_distance_1_substitution",
-      "query": "Nbtiga",
+      "query": "Botiga",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Nbtiga并核对了Notiga（CA-SPE-0066）。"
+      "text": "校准日志里记录Botiga并核对了Notiga（CA-SPE-0066）。"
     },
     {
       "channel": "spelling",
@@ -1267,11 +1267,11 @@
       "family": "calibration-ascii-009",
       "id": "CA-SPE-0067",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Fadiao",
+      "query": "Aadimo",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Fadiao并检查项目文档（CA-SPE-0067）。"
+      "text": "校准记录先配置Aadimo并检查项目文档（CA-SPE-0067）。"
     },
     {
       "channel": "spelling",
@@ -1286,11 +1286,11 @@
       "family": "calibration-ascii-009",
       "id": "CA-SPE-0068",
       "kind": "spelling_distance_2_transposition",
-      "query": "Fiidmo",
+      "query": "iFdimo",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Fiidmo，随后保存接口说明（CA-SPE-0068）。"
+      "text": "校准步骤写下了iFdimo，随后保存接口说明（CA-SPE-0068）。"
     },
     {
       "channel": "spelling",
@@ -1305,11 +1305,11 @@
       "family": "calibration-ascii-009",
       "id": "CA-SPE-0069",
       "kind": "spelling_distance_1_substitution",
-      "query": "Fadimo",
+      "query": "Aidimo",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Fadimo并核对了Fidimo（CA-SPE-0069）。"
+      "text": "校准日志里记录Aidimo并核对了Fidimo（CA-SPE-0069）。"
     },
     {
       "channel": "spelling",
@@ -1324,11 +1324,11 @@
       "family": "calibration-ascii-010",
       "id": "CA-SPE-0070",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cbfobo",
+      "query": "Bbfoco",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Cbfobo并检查项目文档（CA-SPE-0070）。"
+      "text": "校准记录先配置Bbfoco并检查项目文档（CA-SPE-0070）。"
     },
     {
       "channel": "spelling",
@@ -1343,11 +1343,11 @@
       "family": "calibration-ascii-010",
       "id": "CA-SPE-0071",
       "kind": "spelling_distance_2_transposition",
-      "query": "Caofco",
+      "query": "aCfoco",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Caofco，随后保存接口说明（CA-SPE-0071）。"
+      "text": "校准步骤写下了aCfoco，随后保存接口说明（CA-SPE-0071）。"
     },
     {
       "channel": "spelling",
@@ -1362,11 +1362,11 @@
       "family": "calibration-ascii-010",
       "id": "CA-SPE-0072",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cbfoco",
+      "query": "Bafoco",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Cbfoco并核对了Cafoco（CA-SPE-0072）。"
+      "text": "校准日志里记录Bafoco并核对了Cafoco（CA-SPE-0072）。"
     },
     {
       "channel": "spelling",
@@ -1381,11 +1381,11 @@
       "family": "calibration-ascii-011",
       "id": "CA-SPE-0073",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Sanoae",
+      "query": "Aanoze",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Sanoae并检查项目文档（CA-SPE-0073）。"
+      "text": "校准记录先配置Aanoze并检查项目文档（CA-SPE-0073）。"
     },
     {
       "channel": "spelling",
@@ -1400,11 +1400,11 @@
       "family": "calibration-ascii-011",
       "id": "CA-SPE-0074",
       "kind": "spelling_distance_2_transposition",
-      "query": "Sionze",
+      "query": "iSnoze",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Sionze，随后保存接口说明（CA-SPE-0074）。"
+      "text": "校准步骤写下了iSnoze，随后保存接口说明（CA-SPE-0074）。"
     },
     {
       "channel": "spelling",
@@ -1419,11 +1419,11 @@
       "family": "calibration-ascii-011",
       "id": "CA-SPE-0075",
       "kind": "spelling_distance_1_substitution",
-      "query": "Sanoze",
+      "query": "Ainoze",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Sanoze并核对了Sinoze（CA-SPE-0075）。"
+      "text": "校准日志里记录Ainoze并核对了Sinoze（CA-SPE-0075）。"
     },
     {
       "channel": "spelling",
@@ -1438,11 +1438,11 @@
       "family": "calibration-ascii-012",
       "id": "CA-SPE-0076",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Tcdace",
+      "query": "Ccdabe",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Tcdace并检查项目文档（CA-SPE-0076）。"
+      "text": "校准记录先配置Ccdabe并检查项目文档（CA-SPE-0076）。"
     },
     {
       "channel": "spelling",
@@ -1457,11 +1457,11 @@
       "family": "calibration-ascii-012",
       "id": "CA-SPE-0077",
       "kind": "spelling_distance_2_transposition",
-      "query": "Tiadbe",
+      "query": "iTdabe",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Tiadbe，随后保存接口说明（CA-SPE-0077）。"
+      "text": "校准步骤写下了iTdabe，随后保存接口说明（CA-SPE-0077）。"
     },
     {
       "channel": "spelling",
@@ -1476,11 +1476,11 @@
       "family": "calibration-ascii-012",
       "id": "CA-SPE-0078",
       "kind": "spelling_distance_1_substitution",
-      "query": "Tcdabe",
+      "query": "Cidabe",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Tcdabe并核对了Tidabe（CA-SPE-0078）。"
+      "text": "校准日志里记录Cidabe并核对了Tidabe（CA-SPE-0078）。"
     },
     {
       "channel": "spelling",
@@ -1495,11 +1495,11 @@
       "family": "calibration-ascii-013",
       "id": "CA-SPE-0079",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Bcgaco",
+      "query": "Ccgamo",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Bcgaco并检查项目文档（CA-SPE-0079）。"
+      "text": "校准记录先配置Ccgamo并检查项目文档（CA-SPE-0079）。"
     },
     {
       "channel": "spelling",
@@ -1514,11 +1514,11 @@
       "family": "calibration-ascii-013",
       "id": "CA-SPE-0080",
       "kind": "spelling_distance_2_transposition",
-      "query": "Biagmo",
+      "query": "iBgamo",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Biagmo，随后保存接口说明（CA-SPE-0080）。"
+      "text": "校准步骤写下了iBgamo，随后保存接口说明（CA-SPE-0080）。"
     },
     {
       "channel": "spelling",
@@ -1533,11 +1533,11 @@
       "family": "calibration-ascii-013",
       "id": "CA-SPE-0081",
       "kind": "spelling_distance_1_substitution",
-      "query": "Bcgamo",
+      "query": "Cigamo",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Bcgamo并核对了Bigamo（CA-SPE-0081）。"
+      "text": "校准日志里记录Cigamo并核对了Bigamo（CA-SPE-0081）。"
     },
     {
       "channel": "spelling",
@@ -1552,11 +1552,11 @@
       "family": "calibration-ascii-014",
       "id": "CA-SPE-0082",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Rbzoba",
+      "query": "Bbzosa",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准记录先配置Rbzoba并检查项目文档（CA-SPE-0082）。"
+      "text": "校准记录先配置Bbzosa并检查项目文档（CA-SPE-0082）。"
     },
     {
       "channel": "spelling",
@@ -1571,11 +1571,11 @@
       "family": "calibration-ascii-014",
       "id": "CA-SPE-0083",
       "kind": "spelling_distance_2_transposition",
-      "query": "Riozsa",
+      "query": "iRzosa",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准步骤写下了Riozsa，随后保存接口说明（CA-SPE-0083）。"
+      "text": "校准步骤写下了iRzosa，随后保存接口说明（CA-SPE-0083）。"
     },
     {
       "channel": "spelling",
@@ -1590,11 +1590,11 @@
       "family": "calibration-ascii-014",
       "id": "CA-SPE-0084",
       "kind": "spelling_distance_1_substitution",
-      "query": "Rbzosa",
+      "query": "Bizosa",
       "snapshot": "calibration",
       "split": "calibration",
       "suite": "calibration",
-      "text": "校准日志里记录Rbzosa并核对了Rizosa（CA-SPE-0084）。"
+      "text": "校准日志里记录Bizosa并核对了Rizosa（CA-SPE-0084）。"
     },
     {
       "channel": "pinyin",
@@ -5429,11 +5429,11 @@
       "family": "validation-ascii-000",
       "id": "VA-SPE-0076",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Dbzaba",
+      "query": "Bbzaga",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Dbzaba再检查项目文档（VA-SPE-0076）。"
+      "text": "验证记录里先配置Bbzaga再检查项目文档（VA-SPE-0076）。"
     },
     {
       "channel": "spelling",
@@ -5448,11 +5448,11 @@
       "family": "validation-ascii-000",
       "id": "VA-SPE-0077",
       "kind": "spelling_distance_2_transposition",
-      "query": "Daazga",
+      "query": "aDzaga",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Daazga后打开插件说明（VA-SPE-0077）。"
+      "text": "验证步骤中安装aDzaga后打开插件说明（VA-SPE-0077）。"
     },
     {
       "channel": "spelling",
@@ -5467,11 +5467,11 @@
       "family": "validation-ascii-000",
       "id": "VA-SPE-0078",
       "kind": "spelling_distance_1_substitution",
-      "query": "Dbzaga",
+      "query": "Bazaga",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Dbzaga并核对Dazaga的版本（VA-SPE-0078）。"
+      "text": "验证日志里记录Bazaga并核对Dazaga的版本（VA-SPE-0078）。"
     },
     {
       "channel": "spelling",
@@ -5486,11 +5486,11 @@
       "family": "validation-ascii-001",
       "id": "VA-SPE-0079",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Tcbice",
+      "query": "Ccbize",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Tcbice再检查项目文档（VA-SPE-0079）。"
+      "text": "验证记录里先配置Ccbize再检查项目文档（VA-SPE-0079）。"
     },
     {
       "channel": "spelling",
@@ -5505,11 +5505,11 @@
       "family": "validation-ascii-001",
       "id": "VA-SPE-0080",
       "kind": "spelling_distance_2_transposition",
-      "query": "Taibze",
+      "query": "aTbize",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Taibze后打开插件说明（VA-SPE-0080）。"
+      "text": "验证步骤中安装aTbize后打开插件说明（VA-SPE-0080）。"
     },
     {
       "channel": "spelling",
@@ -5524,11 +5524,11 @@
       "family": "validation-ascii-001",
       "id": "VA-SPE-0081",
       "kind": "spelling_distance_1_substitution",
-      "query": "Tcbize",
+      "query": "Cabize",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Tcbize并核对Tabize的版本（VA-SPE-0081）。"
+      "text": "验证日志里记录Cabize并核对Tabize的版本（VA-SPE-0081）。"
     },
     {
       "channel": "spelling",
@@ -5543,11 +5543,11 @@
       "family": "validation-ascii-002",
       "id": "VA-SPE-0082",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Kbgaba",
+      "query": "Bbgafa",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Kbgaba再检查项目文档（VA-SPE-0082）。"
+      "text": "验证记录里先配置Bbgafa再检查项目文档（VA-SPE-0082）。"
     },
     {
       "channel": "spelling",
@@ -5562,11 +5562,11 @@
       "family": "validation-ascii-002",
       "id": "VA-SPE-0083",
       "kind": "spelling_distance_2_transposition",
-      "query": "Koagfa",
+      "query": "oKgafa",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Koagfa后打开插件说明（VA-SPE-0083）。"
+      "text": "验证步骤中安装oKgafa后打开插件说明（VA-SPE-0083）。"
     },
     {
       "channel": "spelling",
@@ -5581,11 +5581,11 @@
       "family": "validation-ascii-002",
       "id": "VA-SPE-0084",
       "kind": "spelling_distance_1_substitution",
-      "query": "Kbgafa",
+      "query": "Bogafa",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Kbgafa并核对Kogafa的版本（VA-SPE-0084）。"
+      "text": "验证日志里记录Bogafa并核对Kogafa的版本（VA-SPE-0084）。"
     },
     {
       "channel": "spelling",
@@ -5600,11 +5600,11 @@
       "family": "validation-ascii-003",
       "id": "VA-SPE-0085",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Kbdebe",
+      "query": "Bbdeme",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Kbdebe再检查项目文档（VA-SPE-0085）。"
+      "text": "验证记录里先配置Bbdeme再检查项目文档（VA-SPE-0085）。"
     },
     {
       "channel": "spelling",
@@ -5619,11 +5619,11 @@
       "family": "validation-ascii-003",
       "id": "VA-SPE-0086",
       "kind": "spelling_distance_2_transposition",
-      "query": "Kaedme",
+      "query": "aKdeme",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Kaedme后打开插件说明（VA-SPE-0086）。"
+      "text": "验证步骤中安装aKdeme后打开插件说明（VA-SPE-0086）。"
     },
     {
       "channel": "spelling",
@@ -5638,11 +5638,11 @@
       "family": "validation-ascii-003",
       "id": "VA-SPE-0087",
       "kind": "spelling_distance_1_substitution",
-      "query": "Kbdeme",
+      "query": "Bademe",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Kbdeme并核对Kademe的版本（VA-SPE-0087）。"
+      "text": "验证日志里记录Bademe并核对Kademe的版本（VA-SPE-0087）。"
     },
     {
       "channel": "spelling",
@@ -5657,11 +5657,11 @@
       "family": "validation-ascii-004",
       "id": "VA-SPE-0088",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Tcbaco",
+      "query": "Ccbano",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Tcbaco再检查项目文档（VA-SPE-0088）。"
+      "text": "验证记录里先配置Ccbano再检查项目文档（VA-SPE-0088）。"
     },
     {
       "channel": "spelling",
@@ -5676,11 +5676,11 @@
       "family": "validation-ascii-004",
       "id": "VA-SPE-0089",
       "kind": "spelling_distance_2_transposition",
-      "query": "Tiabno",
+      "query": "iTbano",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Tiabno后打开插件说明（VA-SPE-0089）。"
+      "text": "验证步骤中安装iTbano后打开插件说明（VA-SPE-0089）。"
     },
     {
       "channel": "spelling",
@@ -5695,11 +5695,11 @@
       "family": "validation-ascii-004",
       "id": "VA-SPE-0090",
       "kind": "spelling_distance_1_substitution",
-      "query": "Tcbano",
+      "query": "Cibano",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Tcbano并核对Tibano的版本（VA-SPE-0090）。"
+      "text": "验证日志里记录Cibano并核对Tibano的版本（VA-SPE-0090）。"
     },
     {
       "channel": "spelling",
@@ -5714,11 +5714,11 @@
       "family": "validation-ascii-005",
       "id": "VA-SPE-0091",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Nbmabi",
+      "query": "Bbmasi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Nbmabi再检查项目文档（VA-SPE-0091）。"
+      "text": "验证记录里先配置Bbmasi再检查项目文档（VA-SPE-0091）。"
     },
     {
       "channel": "spelling",
@@ -5733,11 +5733,11 @@
       "family": "validation-ascii-005",
       "id": "VA-SPE-0092",
       "kind": "spelling_distance_2_transposition",
-      "query": "Noamsi",
+      "query": "oNmasi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Noamsi后打开插件说明（VA-SPE-0092）。"
+      "text": "验证步骤中安装oNmasi后打开插件说明（VA-SPE-0092）。"
     },
     {
       "channel": "spelling",
@@ -5752,11 +5752,11 @@
       "family": "validation-ascii-005",
       "id": "VA-SPE-0093",
       "kind": "spelling_distance_1_substitution",
-      "query": "Nbmasi",
+      "query": "Bomasi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Nbmasi并核对Nomasi的版本（VA-SPE-0093）。"
+      "text": "验证日志里记录Bomasi并核对Nomasi的版本（VA-SPE-0093）。"
     },
     {
       "channel": "spelling",
@@ -5771,11 +5771,11 @@
       "family": "validation-ascii-006",
       "id": "VA-SPE-0094",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Fbteba",
+      "query": "Bbtema",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Fbteba再检查项目文档（VA-SPE-0094）。"
+      "text": "验证记录里先配置Bbtema再检查项目文档（VA-SPE-0094）。"
     },
     {
       "channel": "spelling",
@@ -5790,11 +5790,11 @@
       "family": "validation-ascii-006",
       "id": "VA-SPE-0095",
       "kind": "spelling_distance_2_transposition",
-      "query": "Foetma",
+      "query": "oFtema",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Foetma后打开插件说明（VA-SPE-0095）。"
+      "text": "验证步骤中安装oFtema后打开插件说明（VA-SPE-0095）。"
     },
     {
       "channel": "spelling",
@@ -5809,11 +5809,11 @@
       "family": "validation-ascii-006",
       "id": "VA-SPE-0096",
       "kind": "spelling_distance_1_substitution",
-      "query": "Fbtema",
+      "query": "Botema",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Fbtema并核对Fotema的版本（VA-SPE-0096）。"
+      "text": "验证日志里记录Botema并核对Fotema的版本（VA-SPE-0096）。"
     },
     {
       "channel": "spelling",
@@ -5828,11 +5828,11 @@
       "family": "validation-ascii-007",
       "id": "VA-SPE-0097",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Zbzabi",
+      "query": "Bbzaci",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Zbzabi再检查项目文档（VA-SPE-0097）。"
+      "text": "验证记录里先配置Bbzaci再检查项目文档（VA-SPE-0097）。"
     },
     {
       "channel": "spelling",
@@ -5847,11 +5847,11 @@
       "family": "validation-ascii-007",
       "id": "VA-SPE-0098",
       "kind": "spelling_distance_2_transposition",
-      "query": "Zaazci",
+      "query": "aZzaci",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Zaazci后打开插件说明（VA-SPE-0098）。"
+      "text": "验证步骤中安装aZzaci后打开插件说明（VA-SPE-0098）。"
     },
     {
       "channel": "spelling",
@@ -5866,11 +5866,11 @@
       "family": "validation-ascii-007",
       "id": "VA-SPE-0099",
       "kind": "spelling_distance_1_substitution",
-      "query": "Zbzaci",
+      "query": "Bazaci",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Zbzaci并核对Zazaci的版本（VA-SPE-0099）。"
+      "text": "验证日志里记录Bazaci并核对Zazaci的版本（VA-SPE-0099）。"
     },
     {
       "channel": "spelling",
@@ -5885,11 +5885,11 @@
       "family": "validation-ascii-008",
       "id": "VA-SPE-0100",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cagoae",
+      "query": "Aagove",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Cagoae再检查项目文档（VA-SPE-0100）。"
+      "text": "验证记录里先配置Aagove再检查项目文档（VA-SPE-0100）。"
     },
     {
       "channel": "spelling",
@@ -5904,11 +5904,11 @@
       "family": "validation-ascii-008",
       "id": "VA-SPE-0101",
       "kind": "spelling_distance_2_transposition",
-      "query": "Coogve",
+      "query": "oCgove",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Coogve后打开插件说明（VA-SPE-0101）。"
+      "text": "验证步骤中安装oCgove后打开插件说明（VA-SPE-0101）。"
     },
     {
       "channel": "spelling",
@@ -5923,11 +5923,11 @@
       "family": "validation-ascii-008",
       "id": "VA-SPE-0102",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cagove",
+      "query": "Aogove",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Cagove并核对Cogove的版本（VA-SPE-0102）。"
+      "text": "验证日志里记录Aogove并核对Cogove的版本（VA-SPE-0102）。"
     },
     {
       "channel": "spelling",
@@ -5942,11 +5942,11 @@
       "family": "validation-ascii-009",
       "id": "VA-SPE-0103",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cadoai",
+      "query": "Aadoti",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Cadoai再检查项目文档（VA-SPE-0103）。"
+      "text": "验证记录里先配置Aadoti再检查项目文档（VA-SPE-0103）。"
     },
     {
       "channel": "spelling",
@@ -5961,11 +5961,11 @@
       "family": "validation-ascii-009",
       "id": "VA-SPE-0104",
       "kind": "spelling_distance_2_transposition",
-      "query": "Coodti",
+      "query": "oCdoti",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Coodti后打开插件说明（VA-SPE-0104）。"
+      "text": "验证步骤中安装oCdoti后打开插件说明（VA-SPE-0104）。"
     },
     {
       "channel": "spelling",
@@ -5980,11 +5980,11 @@
       "family": "validation-ascii-009",
       "id": "VA-SPE-0105",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cadoti",
+      "query": "Aodoti",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Cadoti并核对Codoti的版本（VA-SPE-0105）。"
+      "text": "验证日志里记录Aodoti并核对Codoti的版本（VA-SPE-0105）。"
     },
     {
       "channel": "spelling",
@@ -5999,11 +5999,11 @@
       "family": "validation-ascii-010",
       "id": "VA-SPE-0106",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Mageao",
+      "query": "Aagego",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Mageao再检查项目文档（VA-SPE-0106）。"
+      "text": "验证记录里先配置Aagego再检查项目文档（VA-SPE-0106）。"
     },
     {
       "channel": "spelling",
@@ -6018,11 +6018,11 @@
       "family": "validation-ascii-010",
       "id": "VA-SPE-0107",
       "kind": "spelling_distance_2_transposition",
-      "query": "Meeggo",
+      "query": "eMgego",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Meeggo后打开插件说明（VA-SPE-0107）。"
+      "text": "验证步骤中安装eMgego后打开插件说明（VA-SPE-0107）。"
     },
     {
       "channel": "spelling",
@@ -6037,11 +6037,11 @@
       "family": "validation-ascii-010",
       "id": "VA-SPE-0108",
       "kind": "spelling_distance_1_substitution",
-      "query": "Magego",
+      "query": "Aegego",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Magego并核对Megego的版本（VA-SPE-0108）。"
+      "text": "验证日志里记录Aegego并核对Megego的版本（VA-SPE-0108）。"
     },
     {
       "channel": "spelling",
@@ -6056,11 +6056,11 @@
       "family": "validation-ascii-011",
       "id": "VA-SPE-0109",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Mabeai",
+      "query": "Aabefi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Mabeai再检查项目文档（VA-SPE-0109）。"
+      "text": "验证记录里先配置Aabefi再检查项目文档（VA-SPE-0109）。"
     },
     {
       "channel": "spelling",
@@ -6075,11 +6075,11 @@
       "family": "validation-ascii-011",
       "id": "VA-SPE-0110",
       "kind": "spelling_distance_2_transposition",
-      "query": "Meebfi",
+      "query": "eMbefi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Meebfi后打开插件说明（VA-SPE-0110）。"
+      "text": "验证步骤中安装eMbefi后打开插件说明（VA-SPE-0110）。"
     },
     {
       "channel": "spelling",
@@ -6094,11 +6094,11 @@
       "family": "validation-ascii-011",
       "id": "VA-SPE-0111",
       "kind": "spelling_distance_1_substitution",
-      "query": "Mabefi",
+      "query": "Aebefi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Mabefi并核对Mebefi的版本（VA-SPE-0111）。"
+      "text": "验证日志里记录Aebefi并核对Mebefi的版本（VA-SPE-0111）。"
     },
     {
       "channel": "spelling",
@@ -6113,11 +6113,11 @@
       "family": "validation-ascii-012",
       "id": "VA-SPE-0112",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Lbdabe",
+      "query": "Bbdane",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Lbdabe再检查项目文档（VA-SPE-0112）。"
+      "text": "验证记录里先配置Bbdane再检查项目文档（VA-SPE-0112）。"
     },
     {
       "channel": "spelling",
@@ -6132,11 +6132,11 @@
       "family": "validation-ascii-012",
       "id": "VA-SPE-0113",
       "kind": "spelling_distance_2_transposition",
-      "query": "Loadne",
+      "query": "oLdane",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Loadne后打开插件说明（VA-SPE-0113）。"
+      "text": "验证步骤中安装oLdane后打开插件说明（VA-SPE-0113）。"
     },
     {
       "channel": "spelling",
@@ -6151,11 +6151,11 @@
       "family": "validation-ascii-012",
       "id": "VA-SPE-0114",
       "kind": "spelling_distance_1_substitution",
-      "query": "Lbdane",
+      "query": "Bodane",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Lbdane并核对Lodane的版本（VA-SPE-0114）。"
+      "text": "验证日志里记录Bodane并核对Lodane的版本（VA-SPE-0114）。"
     },
     {
       "channel": "spelling",
@@ -6170,11 +6170,11 @@
       "family": "validation-ascii-013",
       "id": "VA-SPE-0115",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Kavoae",
+      "query": "Aavole",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Kavoae再检查项目文档（VA-SPE-0115）。"
+      "text": "验证记录里先配置Aavole再检查项目文档（VA-SPE-0115）。"
     },
     {
       "channel": "spelling",
@@ -6189,11 +6189,11 @@
       "family": "validation-ascii-013",
       "id": "VA-SPE-0116",
       "kind": "spelling_distance_2_transposition",
-      "query": "Kiovle",
+      "query": "iKvole",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Kiovle后打开插件说明（VA-SPE-0116）。"
+      "text": "验证步骤中安装iKvole后打开插件说明（VA-SPE-0116）。"
     },
     {
       "channel": "spelling",
@@ -6208,11 +6208,11 @@
       "family": "validation-ascii-013",
       "id": "VA-SPE-0117",
       "kind": "spelling_distance_1_substitution",
-      "query": "Kavole",
+      "query": "Aivole",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Kavole并核对Kivole的版本（VA-SPE-0117）。"
+      "text": "验证日志里记录Aivole并核对Kivole的版本（VA-SPE-0117）。"
     },
     {
       "channel": "spelling",
@@ -6227,11 +6227,11 @@
       "family": "validation-ascii-014",
       "id": "VA-SPE-0118",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Nadiai",
+      "query": "Aadiki",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Nadiai再检查项目文档（VA-SPE-0118）。"
+      "text": "验证记录里先配置Aadiki再检查项目文档（VA-SPE-0118）。"
     },
     {
       "channel": "spelling",
@@ -6246,11 +6246,11 @@
       "family": "validation-ascii-014",
       "id": "VA-SPE-0119",
       "kind": "spelling_distance_2_transposition",
-      "query": "Niidki",
+      "query": "iNdiki",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Niidki后打开插件说明（VA-SPE-0119）。"
+      "text": "验证步骤中安装iNdiki后打开插件说明（VA-SPE-0119）。"
     },
     {
       "channel": "spelling",
@@ -6265,11 +6265,11 @@
       "family": "validation-ascii-014",
       "id": "VA-SPE-0120",
       "kind": "spelling_distance_1_substitution",
-      "query": "Nadiki",
+      "query": "Aidiki",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Nadiki并核对Nidiki的版本（VA-SPE-0120）。"
+      "text": "验证日志里记录Aidiki并核对Nidiki的版本（VA-SPE-0120）。"
     },
     {
       "channel": "spelling",
@@ -6284,11 +6284,11 @@
       "family": "validation-ascii-015",
       "id": "VA-SPE-0121",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Dbkiba",
+      "query": "Bbkipa",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Dbkiba再检查项目文档（VA-SPE-0121）。"
+      "text": "验证记录里先配置Bbkipa再检查项目文档（VA-SPE-0121）。"
     },
     {
       "channel": "spelling",
@@ -6303,11 +6303,11 @@
       "family": "validation-ascii-015",
       "id": "VA-SPE-0122",
       "kind": "spelling_distance_2_transposition",
-      "query": "Diikpa",
+      "query": "iDkipa",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Diikpa后打开插件说明（VA-SPE-0122）。"
+      "text": "验证步骤中安装iDkipa后打开插件说明（VA-SPE-0122）。"
     },
     {
       "channel": "spelling",
@@ -6322,11 +6322,11 @@
       "family": "validation-ascii-015",
       "id": "VA-SPE-0123",
       "kind": "spelling_distance_1_substitution",
-      "query": "Dbkipa",
+      "query": "Bikipa",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Dbkipa并核对Dikipa的版本（VA-SPE-0123）。"
+      "text": "验证日志里记录Bikipa并核对Dikipa的版本（VA-SPE-0123）。"
     },
     {
       "channel": "spelling",
@@ -6341,11 +6341,11 @@
       "family": "validation-ascii-016",
       "id": "VA-SPE-0124",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Dabiai",
+      "query": "Aabisi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Dabiai再检查项目文档（VA-SPE-0124）。"
+      "text": "验证记录里先配置Aabisi再检查项目文档（VA-SPE-0124）。"
     },
     {
       "channel": "spelling",
@@ -6360,11 +6360,11 @@
       "family": "validation-ascii-016",
       "id": "VA-SPE-0125",
       "kind": "spelling_distance_2_transposition",
-      "query": "Deibsi",
+      "query": "eDbisi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Deibsi后打开插件说明（VA-SPE-0125）。"
+      "text": "验证步骤中安装eDbisi后打开插件说明（VA-SPE-0125）。"
     },
     {
       "channel": "spelling",
@@ -6379,11 +6379,11 @@
       "family": "validation-ascii-016",
       "id": "VA-SPE-0126",
       "kind": "spelling_distance_1_substitution",
-      "query": "Dabisi",
+      "query": "Aebisi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Dabisi并核对Debisi的版本（VA-SPE-0126）。"
+      "text": "验证日志里记录Aebisi并核对Debisi的版本（VA-SPE-0126）。"
     },
     {
       "channel": "spelling",
@@ -6398,11 +6398,11 @@
       "family": "validation-ascii-017",
       "id": "VA-SPE-0127",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Fcsice",
+      "query": "Ccsibe",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Fcsice再检查项目文档（VA-SPE-0127）。"
+      "text": "验证记录里先配置Ccsibe再检查项目文档（VA-SPE-0127）。"
     },
     {
       "channel": "spelling",
@@ -6417,11 +6417,11 @@
       "family": "validation-ascii-017",
       "id": "VA-SPE-0128",
       "kind": "spelling_distance_2_transposition",
-      "query": "Faisbe",
+      "query": "aFsibe",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Faisbe后打开插件说明（VA-SPE-0128）。"
+      "text": "验证步骤中安装aFsibe后打开插件说明（VA-SPE-0128）。"
     },
     {
       "channel": "spelling",
@@ -6436,11 +6436,11 @@
       "family": "validation-ascii-017",
       "id": "VA-SPE-0129",
       "kind": "spelling_distance_1_substitution",
-      "query": "Fcsibe",
+      "query": "Casibe",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Fcsibe并核对Fasibe的版本（VA-SPE-0129）。"
+      "text": "验证日志里记录Casibe并核对Fasibe的版本（VA-SPE-0129）。"
     },
     {
       "channel": "spelling",
@@ -6455,11 +6455,11 @@
       "family": "validation-ascii-018",
       "id": "VA-SPE-0130",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Kcbeca",
+      "query": "Ccbeda",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Kcbeca再检查项目文档（VA-SPE-0130）。"
+      "text": "验证记录里先配置Ccbeda再检查项目文档（VA-SPE-0130）。"
     },
     {
       "channel": "spelling",
@@ -6474,11 +6474,11 @@
       "family": "validation-ascii-018",
       "id": "VA-SPE-0131",
       "kind": "spelling_distance_2_transposition",
-      "query": "Koebda",
+      "query": "oKbeda",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Koebda后打开插件说明（VA-SPE-0131）。"
+      "text": "验证步骤中安装oKbeda后打开插件说明（VA-SPE-0131）。"
     },
     {
       "channel": "spelling",
@@ -6493,11 +6493,11 @@
       "family": "validation-ascii-018",
       "id": "VA-SPE-0132",
       "kind": "spelling_distance_1_substitution",
-      "query": "Kcbeda",
+      "query": "Cobeda",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Kcbeda并核对Kobeda的版本（VA-SPE-0132）。"
+      "text": "验证日志里记录Cobeda并核对Kobeda的版本（VA-SPE-0132）。"
     },
     {
       "channel": "spelling",
@@ -6512,11 +6512,11 @@
       "family": "validation-ascii-019",
       "id": "VA-SPE-0133",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Zameai",
+      "query": "Aameci",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Zameai再检查项目文档（VA-SPE-0133）。"
+      "text": "验证记录里先配置Aameci再检查项目文档（VA-SPE-0133）。"
     },
     {
       "channel": "spelling",
@@ -6531,11 +6531,11 @@
       "family": "validation-ascii-019",
       "id": "VA-SPE-0134",
       "kind": "spelling_distance_2_transposition",
-      "query": "Ziemci",
+      "query": "iZmeci",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Ziemci后打开插件说明（VA-SPE-0134）。"
+      "text": "验证步骤中安装iZmeci后打开插件说明（VA-SPE-0134）。"
     },
     {
       "channel": "spelling",
@@ -6550,11 +6550,11 @@
       "family": "validation-ascii-019",
       "id": "VA-SPE-0135",
       "kind": "spelling_distance_1_substitution",
-      "query": "Zameci",
+      "query": "Aimeci",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Zameci并核对Zimeci的版本（VA-SPE-0135）。"
+      "text": "验证日志里记录Aimeci并核对Zimeci的版本（VA-SPE-0135）。"
     },
     {
       "channel": "spelling",
@@ -6569,11 +6569,11 @@
       "family": "validation-ascii-020",
       "id": "VA-SPE-0136",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Nadoae",
+      "query": "Aadore",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Nadoae再检查项目文档（VA-SPE-0136）。"
+      "text": "验证记录里先配置Aadore再检查项目文档（VA-SPE-0136）。"
     },
     {
       "channel": "spelling",
@@ -6588,11 +6588,11 @@
       "family": "validation-ascii-020",
       "id": "VA-SPE-0137",
       "kind": "spelling_distance_2_transposition",
-      "query": "Noodre",
+      "query": "oNdore",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Noodre后打开插件说明（VA-SPE-0137）。"
+      "text": "验证步骤中安装oNdore后打开插件说明（VA-SPE-0137）。"
     },
     {
       "channel": "spelling",
@@ -6607,11 +6607,11 @@
       "family": "validation-ascii-020",
       "id": "VA-SPE-0138",
       "kind": "spelling_distance_1_substitution",
-      "query": "Nadore",
+      "query": "Aodore",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Nadore并核对Nodore的版本（VA-SPE-0138）。"
+      "text": "验证日志里记录Aodore并核对Nodore的版本（VA-SPE-0138）。"
     },
     {
       "channel": "spelling",
@@ -6626,11 +6626,11 @@
       "family": "validation-ascii-021",
       "id": "VA-SPE-0139",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Tbnabo",
+      "query": "Bbnago",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Tbnabo再检查项目文档（VA-SPE-0139）。"
+      "text": "验证记录里先配置Bbnago再检查项目文档（VA-SPE-0139）。"
     },
     {
       "channel": "spelling",
@@ -6645,11 +6645,11 @@
       "family": "validation-ascii-021",
       "id": "VA-SPE-0140",
       "kind": "spelling_distance_2_transposition",
-      "query": "Taango",
+      "query": "aTnago",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Taango后打开插件说明（VA-SPE-0140）。"
+      "text": "验证步骤中安装aTnago后打开插件说明（VA-SPE-0140）。"
     },
     {
       "channel": "spelling",
@@ -6664,11 +6664,11 @@
       "family": "validation-ascii-021",
       "id": "VA-SPE-0141",
       "kind": "spelling_distance_1_substitution",
-      "query": "Tbnago",
+      "query": "Banago",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Tbnago并核对Tanago的版本（VA-SPE-0141）。"
+      "text": "验证日志里记录Banago并核对Tanago的版本（VA-SPE-0141）。"
     },
     {
       "channel": "spelling",
@@ -6683,11 +6683,11 @@
       "family": "validation-ascii-022",
       "id": "VA-SPE-0142",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cbtabo",
+      "query": "Bbtago",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Cbtabo再检查项目文档（VA-SPE-0142）。"
+      "text": "验证记录里先配置Bbtago再检查项目文档（VA-SPE-0142）。"
     },
     {
       "channel": "spelling",
@@ -6702,11 +6702,11 @@
       "family": "validation-ascii-022",
       "id": "VA-SPE-0143",
       "kind": "spelling_distance_2_transposition",
-      "query": "Coatgo",
+      "query": "oCtago",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Coatgo后打开插件说明（VA-SPE-0143）。"
+      "text": "验证步骤中安装oCtago后打开插件说明（VA-SPE-0143）。"
     },
     {
       "channel": "spelling",
@@ -6721,11 +6721,11 @@
       "family": "validation-ascii-022",
       "id": "VA-SPE-0144",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cbtago",
+      "query": "Botago",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Cbtago并核对Cotago的版本（VA-SPE-0144）。"
+      "text": "验证日志里记录Botago并核对Cotago的版本（VA-SPE-0144）。"
     },
     {
       "channel": "spelling",
@@ -6740,11 +6740,11 @@
       "family": "validation-ascii-023",
       "id": "VA-SPE-0145",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Mbtebo",
+      "query": "Bbtefo",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Mbtebo再检查项目文档（VA-SPE-0145）。"
+      "text": "验证记录里先配置Bbtefo再检查项目文档（VA-SPE-0145）。"
     },
     {
       "channel": "spelling",
@@ -6759,11 +6759,11 @@
       "family": "validation-ascii-023",
       "id": "VA-SPE-0146",
       "kind": "spelling_distance_2_transposition",
-      "query": "Maetfo",
+      "query": "aMtefo",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Maetfo后打开插件说明（VA-SPE-0146）。"
+      "text": "验证步骤中安装aMtefo后打开插件说明（VA-SPE-0146）。"
     },
     {
       "channel": "spelling",
@@ -6778,11 +6778,11 @@
       "family": "validation-ascii-023",
       "id": "VA-SPE-0147",
       "kind": "spelling_distance_1_substitution",
-      "query": "Mbtefo",
+      "query": "Batefo",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Mbtefo并核对Matefo的版本（VA-SPE-0147）。"
+      "text": "验证日志里记录Batefo并核对Matefo的版本（VA-SPE-0147）。"
     },
     {
       "channel": "spelling",
@@ -6797,11 +6797,11 @@
       "family": "validation-ascii-024",
       "id": "VA-SPE-0148",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Gaziai",
+      "query": "Aazigi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证记录里先配置Gaziai再检查项目文档（VA-SPE-0148）。"
+      "text": "验证记录里先配置Aazigi再检查项目文档（VA-SPE-0148）。"
     },
     {
       "channel": "spelling",
@@ -6816,11 +6816,11 @@
       "family": "validation-ascii-024",
       "id": "VA-SPE-0149",
       "kind": "spelling_distance_2_transposition",
-      "query": "Giizgi",
+      "query": "iGzigi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证步骤中安装Giizgi后打开插件说明（VA-SPE-0149）。"
+      "text": "验证步骤中安装iGzigi后打开插件说明（VA-SPE-0149）。"
     },
     {
       "channel": "spelling",
@@ -6835,11 +6835,11 @@
       "family": "validation-ascii-024",
       "id": "VA-SPE-0150",
       "kind": "spelling_distance_1_substitution",
-      "query": "Gazigi",
+      "query": "Aizigi",
       "snapshot": "validation",
       "split": "validation",
       "suite": "validation",
-      "text": "验证日志里记录Gazigi并核对Gizigi的版本（VA-SPE-0150）。"
+      "text": "验证日志里记录Aizigi并核对Gizigi的版本（VA-SPE-0150）。"
     },
     {
       "channel": "pinyin",
@@ -14209,11 +14209,11 @@
       "family": "test-ascii-000",
       "id": "TE-SPE-0151",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Gamiai",
+      "query": "Aamini",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Gamiai时先检查插件列表（TE-SPE-0151）。"
+      "text": "测试记录：配置Aamini时先检查插件列表（TE-SPE-0151）。"
     },
     {
       "channel": "spelling",
@@ -14228,11 +14228,11 @@
       "family": "test-ascii-000",
       "id": "TE-SPE-0152",
       "kind": "spelling_distance_2_transposition",
-      "query": "Goimni",
+      "query": "oGmini",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Goimni后打开项目配置（TE-SPE-0152）。"
+      "text": "测试步骤中升级oGmini后打开项目配置（TE-SPE-0152）。"
     },
     {
       "channel": "spelling",
@@ -14247,11 +14247,11 @@
       "family": "test-ascii-000",
       "id": "TE-SPE-0153",
       "kind": "spelling_distance_1_substitution",
-      "query": "Gamini",
+      "query": "Aomini",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Gamini并核对Gomini的接口（TE-SPE-0153）。"
+      "text": "测试日志里记录Aomini并核对Gomini的接口（TE-SPE-0153）。"
     },
     {
       "channel": "spelling",
@@ -14266,11 +14266,11 @@
       "family": "test-ascii-001",
       "id": "TE-SPE-0154",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Zbmabe",
+      "query": "Bbmace",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Zbmabe时先检查插件列表（TE-SPE-0154）。"
+      "text": "测试记录：配置Bbmace时先检查插件列表（TE-SPE-0154）。"
     },
     {
       "channel": "spelling",
@@ -14285,11 +14285,11 @@
       "family": "test-ascii-001",
       "id": "TE-SPE-0155",
       "kind": "spelling_distance_2_transposition",
-      "query": "Zeamce",
+      "query": "eZmace",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Zeamce后打开项目配置（TE-SPE-0155）。"
+      "text": "测试步骤中升级eZmace后打开项目配置（TE-SPE-0155）。"
     },
     {
       "channel": "spelling",
@@ -14304,11 +14304,11 @@
       "family": "test-ascii-001",
       "id": "TE-SPE-0156",
       "kind": "spelling_distance_1_substitution",
-      "query": "Zbmace",
+      "query": "Bemace",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Zbmace并核对Zemace的接口（TE-SPE-0156）。"
+      "text": "测试日志里记录Bemace并核对Zemace的接口（TE-SPE-0156）。"
     },
     {
       "channel": "spelling",
@@ -14323,11 +14323,11 @@
       "family": "test-ascii-002",
       "id": "TE-SPE-0157",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Zbcabi",
+      "query": "Bbcami",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Zbcabi时先检查插件列表（TE-SPE-0157）。"
+      "text": "测试记录：配置Bbcami时先检查插件列表（TE-SPE-0157）。"
     },
     {
       "channel": "spelling",
@@ -14342,11 +14342,11 @@
       "family": "test-ascii-002",
       "id": "TE-SPE-0158",
       "kind": "spelling_distance_2_transposition",
-      "query": "Zoacmi",
+      "query": "oZcami",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Zoacmi后打开项目配置（TE-SPE-0158）。"
+      "text": "测试步骤中升级oZcami后打开项目配置（TE-SPE-0158）。"
     },
     {
       "channel": "spelling",
@@ -14361,11 +14361,11 @@
       "family": "test-ascii-002",
       "id": "TE-SPE-0159",
       "kind": "spelling_distance_1_substitution",
-      "query": "Zbcami",
+      "query": "Bocami",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Zbcami并核对Zocami的接口（TE-SPE-0159）。"
+      "text": "测试日志里记录Bocami并核对Zocami的接口（TE-SPE-0159）。"
     },
     {
       "channel": "spelling",
@@ -14380,11 +14380,11 @@
       "family": "test-ascii-003",
       "id": "TE-SPE-0160",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Zbcoba",
+      "query": "Bbcosa",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Zbcoba时先检查插件列表（TE-SPE-0160）。"
+      "text": "测试记录：配置Bbcosa时先检查插件列表（TE-SPE-0160）。"
     },
     {
       "channel": "spelling",
@@ -14399,11 +14399,11 @@
       "family": "test-ascii-003",
       "id": "TE-SPE-0161",
       "kind": "spelling_distance_2_transposition",
-      "query": "Zoocsa",
+      "query": "oZcosa",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Zoocsa后打开项目配置（TE-SPE-0161）。"
+      "text": "测试步骤中升级oZcosa后打开项目配置（TE-SPE-0161）。"
     },
     {
       "channel": "spelling",
@@ -14418,11 +14418,11 @@
       "family": "test-ascii-003",
       "id": "TE-SPE-0162",
       "kind": "spelling_distance_1_substitution",
-      "query": "Zbcosa",
+      "query": "Bocosa",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Zbcosa并核对Zocosa的接口（TE-SPE-0162）。"
+      "text": "测试日志里记录Bocosa并核对Zocosa的接口（TE-SPE-0162）。"
     },
     {
       "channel": "spelling",
@@ -14437,11 +14437,11 @@
       "family": "test-ascii-004",
       "id": "TE-SPE-0163",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Pameae",
+      "query": "Aameve",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Pameae时先检查插件列表（TE-SPE-0163）。"
+      "text": "测试记录：配置Aameve时先检查插件列表（TE-SPE-0163）。"
     },
     {
       "channel": "spelling",
@@ -14456,11 +14456,11 @@
       "family": "test-ascii-004",
       "id": "TE-SPE-0164",
       "kind": "spelling_distance_2_transposition",
-      "query": "Peemve",
+      "query": "ePmeve",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Peemve后打开项目配置（TE-SPE-0164）。"
+      "text": "测试步骤中升级ePmeve后打开项目配置（TE-SPE-0164）。"
     },
     {
       "channel": "spelling",
@@ -14475,11 +14475,11 @@
       "family": "test-ascii-004",
       "id": "TE-SPE-0165",
       "kind": "spelling_distance_1_substitution",
-      "query": "Pameve",
+      "query": "Aemeve",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Pameve并核对Pemeve的接口（TE-SPE-0165）。"
+      "text": "测试日志里记录Aemeve并核对Pemeve的接口（TE-SPE-0165）。"
     },
     {
       "channel": "spelling",
@@ -14494,11 +14494,11 @@
       "family": "test-ascii-005",
       "id": "TE-SPE-0166",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cbfibi",
+      "query": "Bbfiki",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Cbfibi时先检查插件列表（TE-SPE-0166）。"
+      "text": "测试记录：配置Bbfiki时先检查插件列表（TE-SPE-0166）。"
     },
     {
       "channel": "spelling",
@@ -14513,11 +14513,11 @@
       "family": "test-ascii-005",
       "id": "TE-SPE-0167",
       "kind": "spelling_distance_2_transposition",
-      "query": "Caifki",
+      "query": "aCfiki",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Caifki后打开项目配置（TE-SPE-0167）。"
+      "text": "测试步骤中升级aCfiki后打开项目配置（TE-SPE-0167）。"
     },
     {
       "channel": "spelling",
@@ -14532,11 +14532,11 @@
       "family": "test-ascii-005",
       "id": "TE-SPE-0168",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cbfiki",
+      "query": "Bafiki",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Cbfiki并核对Cafiki的接口（TE-SPE-0168）。"
+      "text": "测试日志里记录Bafiki并核对Cafiki的接口（TE-SPE-0168）。"
     },
     {
       "channel": "spelling",
@@ -14551,11 +14551,11 @@
       "family": "test-ascii-006",
       "id": "TE-SPE-0169",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Lcbici",
+      "query": "Ccbiri",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Lcbici时先检查插件列表（TE-SPE-0169）。"
+      "text": "测试记录：配置Ccbiri时先检查插件列表（TE-SPE-0169）。"
     },
     {
       "channel": "spelling",
@@ -14570,11 +14570,11 @@
       "family": "test-ascii-006",
       "id": "TE-SPE-0170",
       "kind": "spelling_distance_2_transposition",
-      "query": "Laibri",
+      "query": "aLbiri",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Laibri后打开项目配置（TE-SPE-0170）。"
+      "text": "测试步骤中升级aLbiri后打开项目配置（TE-SPE-0170）。"
     },
     {
       "channel": "spelling",
@@ -14589,11 +14589,11 @@
       "family": "test-ascii-006",
       "id": "TE-SPE-0171",
       "kind": "spelling_distance_1_substitution",
-      "query": "Lcbiri",
+      "query": "Cabiri",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Lcbiri并核对Labiri的接口（TE-SPE-0171）。"
+      "text": "测试日志里记录Cabiri并核对Labiri的接口（TE-SPE-0171）。"
     },
     {
       "channel": "spelling",
@@ -14608,11 +14608,11 @@
       "family": "test-ascii-007",
       "id": "TE-SPE-0172",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cbpebe",
+      "query": "Bbpefe",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Cbpebe时先检查插件列表（TE-SPE-0172）。"
+      "text": "测试记录：配置Bbpefe时先检查插件列表（TE-SPE-0172）。"
     },
     {
       "channel": "spelling",
@@ -14627,11 +14627,11 @@
       "family": "test-ascii-007",
       "id": "TE-SPE-0173",
       "kind": "spelling_distance_2_transposition",
-      "query": "Caepfe",
+      "query": "aCpefe",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Caepfe后打开项目配置（TE-SPE-0173）。"
+      "text": "测试步骤中升级aCpefe后打开项目配置（TE-SPE-0173）。"
     },
     {
       "channel": "spelling",
@@ -14646,11 +14646,11 @@
       "family": "test-ascii-007",
       "id": "TE-SPE-0174",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cbpefe",
+      "query": "Bapefe",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Cbpefe并核对Capefe的接口（TE-SPE-0174）。"
+      "text": "测试日志里记录Bapefe并核对Capefe的接口（TE-SPE-0174）。"
     },
     {
       "channel": "spelling",
@@ -14665,11 +14665,11 @@
       "family": "test-ascii-008",
       "id": "TE-SPE-0175",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Rafoae",
+      "query": "Aafose",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Rafoae时先检查插件列表（TE-SPE-0175）。"
+      "text": "测试记录：配置Aafose时先检查插件列表（TE-SPE-0175）。"
     },
     {
       "channel": "spelling",
@@ -14684,11 +14684,11 @@
       "family": "test-ascii-008",
       "id": "TE-SPE-0176",
       "kind": "spelling_distance_2_transposition",
-      "query": "Roofse",
+      "query": "oRfose",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Roofse后打开项目配置（TE-SPE-0176）。"
+      "text": "测试步骤中升级oRfose后打开项目配置（TE-SPE-0176）。"
     },
     {
       "channel": "spelling",
@@ -14703,11 +14703,11 @@
       "family": "test-ascii-008",
       "id": "TE-SPE-0177",
       "kind": "spelling_distance_1_substitution",
-      "query": "Rafose",
+      "query": "Aofose",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Rafose并核对Rofose的接口（TE-SPE-0177）。"
+      "text": "测试日志里记录Aofose并核对Rofose的接口（TE-SPE-0177）。"
     },
     {
       "channel": "spelling",
@@ -14722,11 +14722,11 @@
       "family": "test-ascii-009",
       "id": "TE-SPE-0178",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Tbmibo",
+      "query": "Bbmilo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Tbmibo时先检查插件列表（TE-SPE-0178）。"
+      "text": "测试记录：配置Bbmilo时先检查插件列表（TE-SPE-0178）。"
     },
     {
       "channel": "spelling",
@@ -14741,11 +14741,11 @@
       "family": "test-ascii-009",
       "id": "TE-SPE-0179",
       "kind": "spelling_distance_2_transposition",
-      "query": "Taimlo",
+      "query": "aTmilo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Taimlo后打开项目配置（TE-SPE-0179）。"
+      "text": "测试步骤中升级aTmilo后打开项目配置（TE-SPE-0179）。"
     },
     {
       "channel": "spelling",
@@ -14760,11 +14760,11 @@
       "family": "test-ascii-009",
       "id": "TE-SPE-0180",
       "kind": "spelling_distance_1_substitution",
-      "query": "Tbmilo",
+      "query": "Bamilo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Tbmilo并核对Tamilo的接口（TE-SPE-0180）。"
+      "text": "测试日志里记录Bamilo并核对Tamilo的接口（TE-SPE-0180）。"
     },
     {
       "channel": "spelling",
@@ -14779,11 +14779,11 @@
       "family": "test-ascii-010",
       "id": "TE-SPE-0181",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Scbeca",
+      "query": "Ccbepa",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Scbeca时先检查插件列表（TE-SPE-0181）。"
+      "text": "测试记录：配置Ccbepa时先检查插件列表（TE-SPE-0181）。"
     },
     {
       "channel": "spelling",
@@ -14798,11 +14798,11 @@
       "family": "test-ascii-010",
       "id": "TE-SPE-0182",
       "kind": "spelling_distance_2_transposition",
-      "query": "Saebpa",
+      "query": "aSbepa",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Saebpa后打开项目配置（TE-SPE-0182）。"
+      "text": "测试步骤中升级aSbepa后打开项目配置（TE-SPE-0182）。"
     },
     {
       "channel": "spelling",
@@ -14817,11 +14817,11 @@
       "family": "test-ascii-010",
       "id": "TE-SPE-0183",
       "kind": "spelling_distance_1_substitution",
-      "query": "Scbepa",
+      "query": "Cabepa",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Scbepa并核对Sabepa的接口（TE-SPE-0183）。"
+      "text": "测试日志里记录Cabepa并核对Sabepa的接口（TE-SPE-0183）。"
     },
     {
       "channel": "spelling",
@@ -14836,11 +14836,11 @@
       "family": "test-ascii-011",
       "id": "TE-SPE-0184",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Lcbaci",
+      "query": "Ccbaki",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Lcbaci时先检查插件列表（TE-SPE-0184）。"
+      "text": "测试记录：配置Ccbaki时先检查插件列表（TE-SPE-0184）。"
     },
     {
       "channel": "spelling",
@@ -14855,11 +14855,11 @@
       "family": "test-ascii-011",
       "id": "TE-SPE-0185",
       "kind": "spelling_distance_2_transposition",
-      "query": "Loabki",
+      "query": "oLbaki",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Loabki后打开项目配置（TE-SPE-0185）。"
+      "text": "测试步骤中升级oLbaki后打开项目配置（TE-SPE-0185）。"
     },
     {
       "channel": "spelling",
@@ -14874,11 +14874,11 @@
       "family": "test-ascii-011",
       "id": "TE-SPE-0186",
       "kind": "spelling_distance_1_substitution",
-      "query": "Lcbaki",
+      "query": "Cobaki",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Lcbaki并核对Lobaki的接口（TE-SPE-0186）。"
+      "text": "测试日志里记录Cobaki并核对Lobaki的接口（TE-SPE-0186）。"
     },
     {
       "channel": "spelling",
@@ -14893,11 +14893,11 @@
       "family": "test-ascii-012",
       "id": "TE-SPE-0187",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Kbgoba",
+      "query": "Bbgoga",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Kbgoba时先检查插件列表（TE-SPE-0187）。"
+      "text": "测试记录：配置Bbgoga时先检查插件列表（TE-SPE-0187）。"
     },
     {
       "channel": "spelling",
@@ -14912,11 +14912,11 @@
       "family": "test-ascii-012",
       "id": "TE-SPE-0188",
       "kind": "spelling_distance_2_transposition",
-      "query": "Keogga",
+      "query": "eKgoga",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Keogga后打开项目配置（TE-SPE-0188）。"
+      "text": "测试步骤中升级eKgoga后打开项目配置（TE-SPE-0188）。"
     },
     {
       "channel": "spelling",
@@ -14931,11 +14931,11 @@
       "family": "test-ascii-012",
       "id": "TE-SPE-0189",
       "kind": "spelling_distance_1_substitution",
-      "query": "Kbgoga",
+      "query": "Begoga",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Kbgoga并核对Kegoga的接口（TE-SPE-0189）。"
+      "text": "测试日志里记录Begoga并核对Kegoga的接口（TE-SPE-0189）。"
     },
     {
       "channel": "spelling",
@@ -14950,11 +14950,11 @@
       "family": "test-ascii-013",
       "id": "TE-SPE-0190",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Gbdabi",
+      "query": "Bbdali",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Gbdabi时先检查插件列表（TE-SPE-0190）。"
+      "text": "测试记录：配置Bbdali时先检查插件列表（TE-SPE-0190）。"
     },
     {
       "channel": "spelling",
@@ -14969,11 +14969,11 @@
       "family": "test-ascii-013",
       "id": "TE-SPE-0191",
       "kind": "spelling_distance_2_transposition",
-      "query": "Giadli",
+      "query": "iGdali",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Giadli后打开项目配置（TE-SPE-0191）。"
+      "text": "测试步骤中升级iGdali后打开项目配置（TE-SPE-0191）。"
     },
     {
       "channel": "spelling",
@@ -14988,11 +14988,11 @@
       "family": "test-ascii-013",
       "id": "TE-SPE-0192",
       "kind": "spelling_distance_1_substitution",
-      "query": "Gbdali",
+      "query": "Bidali",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Gbdali并核对Gidali的接口（TE-SPE-0192）。"
+      "text": "测试日志里记录Bidali并核对Gidali的接口（TE-SPE-0192）。"
     },
     {
       "channel": "spelling",
@@ -15007,11 +15007,11 @@
       "family": "test-ascii-014",
       "id": "TE-SPE-0193",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Vaciao",
+      "query": "Abcifo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Vaciao时先检查插件列表（TE-SPE-0193）。"
+      "text": "测试记录：配置Abcifo时先检查插件列表（TE-SPE-0193）。"
     },
     {
       "channel": "spelling",
@@ -15026,11 +15026,11 @@
       "family": "test-ascii-014",
       "id": "TE-SPE-0194",
       "kind": "spelling_distance_2_transposition",
-      "query": "Veicfo",
+      "query": "eVcifo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Veicfo后打开项目配置（TE-SPE-0194）。"
+      "text": "测试步骤中升级eVcifo后打开项目配置（TE-SPE-0194）。"
     },
     {
       "channel": "spelling",
@@ -15045,11 +15045,11 @@
       "family": "test-ascii-014",
       "id": "TE-SPE-0195",
       "kind": "spelling_distance_1_substitution",
-      "query": "Vacifo",
+      "query": "Aecifo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Vacifo并核对Vecifo的接口（TE-SPE-0195）。"
+      "text": "测试日志里记录Aecifo并核对Vecifo的接口（TE-SPE-0195）。"
     },
     {
       "channel": "spelling",
@@ -15064,11 +15064,11 @@
       "family": "test-ascii-015",
       "id": "TE-SPE-0196",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Rbzobe",
+      "query": "Bbzore",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Rbzobe时先检查插件列表（TE-SPE-0196）。"
+      "text": "测试记录：配置Bbzore时先检查插件列表（TE-SPE-0196）。"
     },
     {
       "channel": "spelling",
@@ -15083,11 +15083,11 @@
       "family": "test-ascii-015",
       "id": "TE-SPE-0197",
       "kind": "spelling_distance_2_transposition",
-      "query": "Raozre",
+      "query": "aRzore",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Raozre后打开项目配置（TE-SPE-0197）。"
+      "text": "测试步骤中升级aRzore后打开项目配置（TE-SPE-0197）。"
     },
     {
       "channel": "spelling",
@@ -15102,11 +15102,11 @@
       "family": "test-ascii-015",
       "id": "TE-SPE-0198",
       "kind": "spelling_distance_1_substitution",
-      "query": "Rbzore",
+      "query": "Bazore",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Rbzore并核对Razore的接口（TE-SPE-0198）。"
+      "text": "测试日志里记录Bazore并核对Razore的接口（TE-SPE-0198）。"
     },
     {
       "channel": "spelling",
@@ -15121,11 +15121,11 @@
       "family": "test-ascii-016",
       "id": "TE-SPE-0199",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Vavoai",
+      "query": "Aavozi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Vavoai时先检查插件列表（TE-SPE-0199）。"
+      "text": "测试记录：配置Aavozi时先检查插件列表（TE-SPE-0199）。"
     },
     {
       "channel": "spelling",
@@ -15140,11 +15140,11 @@
       "family": "test-ascii-016",
       "id": "TE-SPE-0200",
       "kind": "spelling_distance_2_transposition",
-      "query": "Veovzi",
+      "query": "eVvozi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Veovzi后打开项目配置（TE-SPE-0200）。"
+      "text": "测试步骤中升级eVvozi后打开项目配置（TE-SPE-0200）。"
     },
     {
       "channel": "spelling",
@@ -15159,11 +15159,11 @@
       "family": "test-ascii-016",
       "id": "TE-SPE-0201",
       "kind": "spelling_distance_1_substitution",
-      "query": "Vavozi",
+      "query": "Aevozi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Vavozi并核对Vevozi的接口（TE-SPE-0201）。"
+      "text": "测试日志里记录Aevozi并核对Vevozi的接口（TE-SPE-0201）。"
     },
     {
       "channel": "spelling",
@@ -15178,11 +15178,11 @@
       "family": "test-ascii-017",
       "id": "TE-SPE-0202",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Kapoae",
+      "query": "Abpoce",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Kapoae时先检查插件列表（TE-SPE-0202）。"
+      "text": "测试记录：配置Abpoce时先检查插件列表（TE-SPE-0202）。"
     },
     {
       "channel": "spelling",
@@ -15197,11 +15197,11 @@
       "family": "test-ascii-017",
       "id": "TE-SPE-0203",
       "kind": "spelling_distance_2_transposition",
-      "query": "Keopce",
+      "query": "eKpoce",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Keopce后打开项目配置（TE-SPE-0203）。"
+      "text": "测试步骤中升级eKpoce后打开项目配置（TE-SPE-0203）。"
     },
     {
       "channel": "spelling",
@@ -15216,11 +15216,11 @@
       "family": "test-ascii-017",
       "id": "TE-SPE-0204",
       "kind": "spelling_distance_1_substitution",
-      "query": "Kapoce",
+      "query": "Aepoce",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Kapoce并核对Kepoce的接口（TE-SPE-0204）。"
+      "text": "测试日志里记录Aepoce并核对Kepoce的接口（TE-SPE-0204）。"
     },
     {
       "channel": "spelling",
@@ -15235,11 +15235,11 @@
       "family": "test-ascii-018",
       "id": "TE-SPE-0205",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Pafoai",
+      "query": "Aafoci",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Pafoai时先检查插件列表（TE-SPE-0205）。"
+      "text": "测试记录：配置Aafoci时先检查插件列表（TE-SPE-0205）。"
     },
     {
       "channel": "spelling",
@@ -15254,11 +15254,11 @@
       "family": "test-ascii-018",
       "id": "TE-SPE-0206",
       "kind": "spelling_distance_2_transposition",
-      "query": "Poofci",
+      "query": "oPfoci",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Poofci后打开项目配置（TE-SPE-0206）。"
+      "text": "测试步骤中升级oPfoci后打开项目配置（TE-SPE-0206）。"
     },
     {
       "channel": "spelling",
@@ -15273,11 +15273,11 @@
       "family": "test-ascii-018",
       "id": "TE-SPE-0207",
       "kind": "spelling_distance_1_substitution",
-      "query": "Pafoci",
+      "query": "Aofoci",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Pafoci并核对Pofoci的接口（TE-SPE-0207）。"
+      "text": "测试日志里记录Aofoci并核对Pofoci的接口（TE-SPE-0207）。"
     },
     {
       "channel": "spelling",
@@ -15292,11 +15292,11 @@
       "family": "test-ascii-019",
       "id": "TE-SPE-0208",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Napeae",
+      "query": "Abpeze",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Napeae时先检查插件列表（TE-SPE-0208）。"
+      "text": "测试记录：配置Abpeze时先检查插件列表（TE-SPE-0208）。"
     },
     {
       "channel": "spelling",
@@ -15311,11 +15311,11 @@
       "family": "test-ascii-019",
       "id": "TE-SPE-0209",
       "kind": "spelling_distance_2_transposition",
-      "query": "Niepze",
+      "query": "iNpeze",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Niepze后打开项目配置（TE-SPE-0209）。"
+      "text": "测试步骤中升级iNpeze后打开项目配置（TE-SPE-0209）。"
     },
     {
       "channel": "spelling",
@@ -15330,11 +15330,11 @@
       "family": "test-ascii-019",
       "id": "TE-SPE-0210",
       "kind": "spelling_distance_1_substitution",
-      "query": "Napeze",
+      "query": "Aipeze",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Napeze并核对Nipeze的接口（TE-SPE-0210）。"
+      "text": "测试日志里记录Aipeze并核对Nipeze的接口（TE-SPE-0210）。"
     },
     {
       "channel": "spelling",
@@ -15349,11 +15349,11 @@
       "family": "test-ascii-020",
       "id": "TE-SPE-0211",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Kbtiba",
+      "query": "Bbtina",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Kbtiba时先检查插件列表（TE-SPE-0211）。"
+      "text": "测试记录：配置Bbtina时先检查插件列表（TE-SPE-0211）。"
     },
     {
       "channel": "spelling",
@@ -15368,11 +15368,11 @@
       "family": "test-ascii-020",
       "id": "TE-SPE-0212",
       "kind": "spelling_distance_2_transposition",
-      "query": "Kaitna",
+      "query": "aKtina",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Kaitna后打开项目配置（TE-SPE-0212）。"
+      "text": "测试步骤中升级aKtina后打开项目配置（TE-SPE-0212）。"
     },
     {
       "channel": "spelling",
@@ -15387,11 +15387,11 @@
       "family": "test-ascii-020",
       "id": "TE-SPE-0213",
       "kind": "spelling_distance_1_substitution",
-      "query": "Kbtina",
+      "query": "Batina",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Kbtina并核对Katina的接口（TE-SPE-0213）。"
+      "text": "测试日志里记录Batina并核对Katina的接口（TE-SPE-0213）。"
     },
     {
       "channel": "spelling",
@@ -15406,11 +15406,11 @@
       "family": "test-ascii-021",
       "id": "TE-SPE-0214",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Baviao",
+      "query": "Aavipo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Baviao时先检查插件列表（TE-SPE-0214）。"
+      "text": "测试记录：配置Aavipo时先检查插件列表（TE-SPE-0214）。"
     },
     {
       "channel": "spelling",
@@ -15425,11 +15425,11 @@
       "family": "test-ascii-021",
       "id": "TE-SPE-0215",
       "kind": "spelling_distance_2_transposition",
-      "query": "Biivpo",
+      "query": "iBvipo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Biivpo后打开项目配置（TE-SPE-0215）。"
+      "text": "测试步骤中升级iBvipo后打开项目配置（TE-SPE-0215）。"
     },
     {
       "channel": "spelling",
@@ -15444,11 +15444,11 @@
       "family": "test-ascii-021",
       "id": "TE-SPE-0216",
       "kind": "spelling_distance_1_substitution",
-      "query": "Bavipo",
+      "query": "Aivipo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Bavipo并核对Bivipo的接口（TE-SPE-0216）。"
+      "text": "测试日志里记录Aivipo并核对Bivipo的接口（TE-SPE-0216）。"
     },
     {
       "channel": "spelling",
@@ -15463,11 +15463,11 @@
       "family": "test-ascii-022",
       "id": "TE-SPE-0217",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Faceae",
+      "query": "Aacece",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Faceae时先检查插件列表（TE-SPE-0217）。"
+      "text": "测试记录：配置Aacece时先检查插件列表（TE-SPE-0217）。"
     },
     {
       "channel": "spelling",
@@ -15482,11 +15482,11 @@
       "family": "test-ascii-022",
       "id": "TE-SPE-0218",
       "kind": "spelling_distance_2_transposition",
-      "query": "Feecce",
+      "query": "eFcece",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Feecce后打开项目配置（TE-SPE-0218）。"
+      "text": "测试步骤中升级eFcece后打开项目配置（TE-SPE-0218）。"
     },
     {
       "channel": "spelling",
@@ -15501,11 +15501,11 @@
       "family": "test-ascii-022",
       "id": "TE-SPE-0219",
       "kind": "spelling_distance_1_substitution",
-      "query": "Facece",
+      "query": "Aecece",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Facece并核对Fecece的接口（TE-SPE-0219）。"
+      "text": "测试日志里记录Aecece并核对Fecece的接口（TE-SPE-0219）。"
     },
     {
       "channel": "spelling",
@@ -15520,11 +15520,11 @@
       "family": "test-ascii-023",
       "id": "TE-SPE-0220",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Gbgobe",
+      "query": "Bbgoce",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Gbgobe时先检查插件列表（TE-SPE-0220）。"
+      "text": "测试记录：配置Bbgoce时先检查插件列表（TE-SPE-0220）。"
     },
     {
       "channel": "spelling",
@@ -15539,11 +15539,11 @@
       "family": "test-ascii-023",
       "id": "TE-SPE-0221",
       "kind": "spelling_distance_2_transposition",
-      "query": "Gaogce",
+      "query": "aGgoce",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Gaogce后打开项目配置（TE-SPE-0221）。"
+      "text": "测试步骤中升级aGgoce后打开项目配置（TE-SPE-0221）。"
     },
     {
       "channel": "spelling",
@@ -15558,11 +15558,11 @@
       "family": "test-ascii-023",
       "id": "TE-SPE-0222",
       "kind": "spelling_distance_1_substitution",
-      "query": "Gbgoce",
+      "query": "Bagoce",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Gbgoce并核对Gagoce的接口（TE-SPE-0222）。"
+      "text": "测试日志里记录Bagoce并核对Gagoce的接口（TE-SPE-0222）。"
     },
     {
       "channel": "spelling",
@@ -15577,11 +15577,11 @@
       "family": "test-ascii-024",
       "id": "TE-SPE-0223",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Namoao",
+      "query": "Aamozo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Namoao时先检查插件列表（TE-SPE-0223）。"
+      "text": "测试记录：配置Aamozo时先检查插件列表（TE-SPE-0223）。"
     },
     {
       "channel": "spelling",
@@ -15596,11 +15596,11 @@
       "family": "test-ascii-024",
       "id": "TE-SPE-0224",
       "kind": "spelling_distance_2_transposition",
-      "query": "Neomzo",
+      "query": "eNmozo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Neomzo后打开项目配置（TE-SPE-0224）。"
+      "text": "测试步骤中升级eNmozo后打开项目配置（TE-SPE-0224）。"
     },
     {
       "channel": "spelling",
@@ -15615,11 +15615,11 @@
       "family": "test-ascii-024",
       "id": "TE-SPE-0225",
       "kind": "spelling_distance_1_substitution",
-      "query": "Namozo",
+      "query": "Aemozo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Namozo并核对Nemozo的接口（TE-SPE-0225）。"
+      "text": "测试日志里记录Aemozo并核对Nemozo的接口（TE-SPE-0225）。"
     },
     {
       "channel": "spelling",
@@ -15634,11 +15634,11 @@
       "family": "test-ascii-025",
       "id": "TE-SPE-0226",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cbkabi",
+      "query": "Bbkati",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Cbkabi时先检查插件列表（TE-SPE-0226）。"
+      "text": "测试记录：配置Bbkati时先检查插件列表（TE-SPE-0226）。"
     },
     {
       "channel": "spelling",
@@ -15653,11 +15653,11 @@
       "family": "test-ascii-025",
       "id": "TE-SPE-0227",
       "kind": "spelling_distance_2_transposition",
-      "query": "Ceakti",
+      "query": "eCkati",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Ceakti后打开项目配置（TE-SPE-0227）。"
+      "text": "测试步骤中升级eCkati后打开项目配置（TE-SPE-0227）。"
     },
     {
       "channel": "spelling",
@@ -15672,11 +15672,11 @@
       "family": "test-ascii-025",
       "id": "TE-SPE-0228",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cbkati",
+      "query": "Bekati",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Cbkati并核对Cekati的接口（TE-SPE-0228）。"
+      "text": "测试日志里记录Bekati并核对Cekati的接口（TE-SPE-0228）。"
     },
     {
       "channel": "spelling",
@@ -15691,11 +15691,11 @@
       "family": "test-ascii-026",
       "id": "TE-SPE-0229",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Gckace",
+      "query": "Cckabe",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Gckace时先检查插件列表（TE-SPE-0229）。"
+      "text": "测试记录：配置Cckabe时先检查插件列表（TE-SPE-0229）。"
     },
     {
       "channel": "spelling",
@@ -15710,11 +15710,11 @@
       "family": "test-ascii-026",
       "id": "TE-SPE-0230",
       "kind": "spelling_distance_2_transposition",
-      "query": "Gaakbe",
+      "query": "aGkabe",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Gaakbe后打开项目配置（TE-SPE-0230）。"
+      "text": "测试步骤中升级aGkabe后打开项目配置（TE-SPE-0230）。"
     },
     {
       "channel": "spelling",
@@ -15729,11 +15729,11 @@
       "family": "test-ascii-026",
       "id": "TE-SPE-0231",
       "kind": "spelling_distance_1_substitution",
-      "query": "Gckabe",
+      "query": "Cakabe",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Gckabe并核对Gakabe的接口（TE-SPE-0231）。"
+      "text": "测试日志里记录Cakabe并核对Gakabe的接口（TE-SPE-0231）。"
     },
     {
       "channel": "spelling",
@@ -15748,11 +15748,11 @@
       "family": "test-ascii-027",
       "id": "TE-SPE-0232",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Maveao",
+      "query": "Aavero",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Maveao时先检查插件列表（TE-SPE-0232）。"
+      "text": "测试记录：配置Aavero时先检查插件列表（TE-SPE-0232）。"
     },
     {
       "channel": "spelling",
@@ -15767,11 +15767,11 @@
       "family": "test-ascii-027",
       "id": "TE-SPE-0233",
       "kind": "spelling_distance_2_transposition",
-      "query": "Moevro",
+      "query": "oMvero",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Moevro后打开项目配置（TE-SPE-0233）。"
+      "text": "测试步骤中升级oMvero后打开项目配置（TE-SPE-0233）。"
     },
     {
       "channel": "spelling",
@@ -15786,11 +15786,11 @@
       "family": "test-ascii-027",
       "id": "TE-SPE-0234",
       "kind": "spelling_distance_1_substitution",
-      "query": "Mavero",
+      "query": "Aovero",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Mavero并核对Movero的接口（TE-SPE-0234）。"
+      "text": "测试日志里记录Aovero并核对Movero的接口（TE-SPE-0234）。"
     },
     {
       "channel": "spelling",
@@ -15805,11 +15805,11 @@
       "family": "test-ascii-028",
       "id": "TE-SPE-0235",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Basiae",
+      "query": "Aasice",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Basiae时先检查插件列表（TE-SPE-0235）。"
+      "text": "测试记录：配置Aasice时先检查插件列表（TE-SPE-0235）。"
     },
     {
       "channel": "spelling",
@@ -15824,11 +15824,11 @@
       "family": "test-ascii-028",
       "id": "TE-SPE-0236",
       "kind": "spelling_distance_2_transposition",
-      "query": "Beisce",
+      "query": "eBsice",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Beisce后打开项目配置（TE-SPE-0236）。"
+      "text": "测试步骤中升级eBsice后打开项目配置（TE-SPE-0236）。"
     },
     {
       "channel": "spelling",
@@ -15843,11 +15843,11 @@
       "family": "test-ascii-028",
       "id": "TE-SPE-0237",
       "kind": "spelling_distance_1_substitution",
-      "query": "Basice",
+      "query": "Aesice",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Basice并核对Besice的接口（TE-SPE-0237）。"
+      "text": "测试日志里记录Aesice并核对Besice的接口（TE-SPE-0237）。"
     },
     {
       "channel": "spelling",
@@ -15862,11 +15862,11 @@
       "family": "test-ascii-029",
       "id": "TE-SPE-0238",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Vapiai",
+      "query": "Aapili",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Vapiai时先检查插件列表（TE-SPE-0238）。"
+      "text": "测试记录：配置Aapili时先检查插件列表（TE-SPE-0238）。"
     },
     {
       "channel": "spelling",
@@ -15881,11 +15881,11 @@
       "family": "test-ascii-029",
       "id": "TE-SPE-0239",
       "kind": "spelling_distance_2_transposition",
-      "query": "Viipli",
+      "query": "iVpili",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Viipli后打开项目配置（TE-SPE-0239）。"
+      "text": "测试步骤中升级iVpili后打开项目配置（TE-SPE-0239）。"
     },
     {
       "channel": "spelling",
@@ -15900,11 +15900,11 @@
       "family": "test-ascii-029",
       "id": "TE-SPE-0240",
       "kind": "spelling_distance_1_substitution",
-      "query": "Vapili",
+      "query": "Aipili",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Vapili并核对Vipili的接口（TE-SPE-0240）。"
+      "text": "测试日志里记录Aipili并核对Vipili的接口（TE-SPE-0240）。"
     },
     {
       "channel": "spelling",
@@ -15919,11 +15919,11 @@
       "family": "test-ascii-030",
       "id": "TE-SPE-0241",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Casoao",
+      "query": "Aasoro",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Casoao时先检查插件列表（TE-SPE-0241）。"
+      "text": "测试记录：配置Aasoro时先检查插件列表（TE-SPE-0241）。"
     },
     {
       "channel": "spelling",
@@ -15938,11 +15938,11 @@
       "family": "test-ascii-030",
       "id": "TE-SPE-0242",
       "kind": "spelling_distance_2_transposition",
-      "query": "Ciosro",
+      "query": "iCsoro",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Ciosro后打开项目配置（TE-SPE-0242）。"
+      "text": "测试步骤中升级iCsoro后打开项目配置（TE-SPE-0242）。"
     },
     {
       "channel": "spelling",
@@ -15957,11 +15957,11 @@
       "family": "test-ascii-030",
       "id": "TE-SPE-0243",
       "kind": "spelling_distance_1_substitution",
-      "query": "Casoro",
+      "query": "Aisoro",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Casoro并核对Cisoro的接口（TE-SPE-0243）。"
+      "text": "测试日志里记录Aisoro并核对Cisoro的接口（TE-SPE-0243）。"
     },
     {
       "channel": "spelling",
@@ -15976,11 +15976,11 @@
       "family": "test-ascii-031",
       "id": "TE-SPE-0244",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cbroba",
+      "query": "Bbrola",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Cbroba时先检查插件列表（TE-SPE-0244）。"
+      "text": "测试记录：配置Bbrola时先检查插件列表（TE-SPE-0244）。"
     },
     {
       "channel": "spelling",
@@ -15995,11 +15995,11 @@
       "family": "test-ascii-031",
       "id": "TE-SPE-0245",
       "kind": "spelling_distance_2_transposition",
-      "query": "Coorla",
+      "query": "oCrola",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Coorla后打开项目配置（TE-SPE-0245）。"
+      "text": "测试步骤中升级oCrola后打开项目配置（TE-SPE-0245）。"
     },
     {
       "channel": "spelling",
@@ -16014,11 +16014,11 @@
       "family": "test-ascii-031",
       "id": "TE-SPE-0246",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cbrola",
+      "query": "Borola",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Cbrola并核对Corola的接口（TE-SPE-0246）。"
+      "text": "测试日志里记录Borola并核对Corola的接口（TE-SPE-0246）。"
     },
     {
       "channel": "spelling",
@@ -16033,11 +16033,11 @@
       "family": "test-ascii-032",
       "id": "TE-SPE-0247",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Pafoae",
+      "query": "Aafoze",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Pafoae时先检查插件列表（TE-SPE-0247）。"
+      "text": "测试记录：配置Aafoze时先检查插件列表（TE-SPE-0247）。"
     },
     {
       "channel": "spelling",
@@ -16052,11 +16052,11 @@
       "family": "test-ascii-032",
       "id": "TE-SPE-0248",
       "kind": "spelling_distance_2_transposition",
-      "query": "Peofze",
+      "query": "ePfoze",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Peofze后打开项目配置（TE-SPE-0248）。"
+      "text": "测试步骤中升级ePfoze后打开项目配置（TE-SPE-0248）。"
     },
     {
       "channel": "spelling",
@@ -16071,11 +16071,11 @@
       "family": "test-ascii-032",
       "id": "TE-SPE-0249",
       "kind": "spelling_distance_1_substitution",
-      "query": "Pafoze",
+      "query": "Aefoze",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Pafoze并核对Pefoze的接口（TE-SPE-0249）。"
+      "text": "测试日志里记录Aefoze并核对Pefoze的接口（TE-SPE-0249）。"
     },
     {
       "channel": "spelling",
@@ -16090,11 +16090,11 @@
       "family": "test-ascii-033",
       "id": "TE-SPE-0250",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Vbzabi",
+      "query": "Bbzafi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Vbzabi时先检查插件列表（TE-SPE-0250）。"
+      "text": "测试记录：配置Bbzafi时先检查插件列表（TE-SPE-0250）。"
     },
     {
       "channel": "spelling",
@@ -16109,11 +16109,11 @@
       "family": "test-ascii-033",
       "id": "TE-SPE-0251",
       "kind": "spelling_distance_2_transposition",
-      "query": "Veazfi",
+      "query": "eVzafi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Veazfi后打开项目配置（TE-SPE-0251）。"
+      "text": "测试步骤中升级eVzafi后打开项目配置（TE-SPE-0251）。"
     },
     {
       "channel": "spelling",
@@ -16128,11 +16128,11 @@
       "family": "test-ascii-033",
       "id": "TE-SPE-0252",
       "kind": "spelling_distance_1_substitution",
-      "query": "Vbzafi",
+      "query": "Bezafi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Vbzafi并核对Vezafi的接口（TE-SPE-0252）。"
+      "text": "测试日志里记录Bezafi并核对Vezafi的接口（TE-SPE-0252）。"
     },
     {
       "channel": "spelling",
@@ -16147,11 +16147,11 @@
       "family": "test-ascii-034",
       "id": "TE-SPE-0253",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Dafeao",
+      "query": "Aafeko",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Dafeao时先检查插件列表（TE-SPE-0253）。"
+      "text": "测试记录：配置Aafeko时先检查插件列表（TE-SPE-0253）。"
     },
     {
       "channel": "spelling",
@@ -16166,11 +16166,11 @@
       "family": "test-ascii-034",
       "id": "TE-SPE-0254",
       "kind": "spelling_distance_2_transposition",
-      "query": "Diefko",
+      "query": "iDfeko",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Diefko后打开项目配置（TE-SPE-0254）。"
+      "text": "测试步骤中升级iDfeko后打开项目配置（TE-SPE-0254）。"
     },
     {
       "channel": "spelling",
@@ -16185,11 +16185,11 @@
       "family": "test-ascii-034",
       "id": "TE-SPE-0255",
       "kind": "spelling_distance_1_substitution",
-      "query": "Dafeko",
+      "query": "Aifeko",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Dafeko并核对Difeko的接口（TE-SPE-0255）。"
+      "text": "测试日志里记录Aifeko并核对Difeko的接口（TE-SPE-0255）。"
     },
     {
       "channel": "spelling",
@@ -16204,11 +16204,11 @@
       "family": "test-ascii-035",
       "id": "TE-SPE-0256",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cbleba",
+      "query": "Bbleta",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Cbleba时先检查插件列表（TE-SPE-0256）。"
+      "text": "测试记录：配置Bbleta时先检查插件列表（TE-SPE-0256）。"
     },
     {
       "channel": "spelling",
@@ -16223,11 +16223,11 @@
       "family": "test-ascii-035",
       "id": "TE-SPE-0257",
       "kind": "spelling_distance_2_transposition",
-      "query": "Coelta",
+      "query": "oCleta",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Coelta后打开项目配置（TE-SPE-0257）。"
+      "text": "测试步骤中升级oCleta后打开项目配置（TE-SPE-0257）。"
     },
     {
       "channel": "spelling",
@@ -16242,11 +16242,11 @@
       "family": "test-ascii-035",
       "id": "TE-SPE-0258",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cbleta",
+      "query": "Boleta",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Cbleta并核对Coleta的接口（TE-SPE-0258）。"
+      "text": "测试日志里记录Boleta并核对Coleta的接口（TE-SPE-0258）。"
     },
     {
       "channel": "spelling",
@@ -16261,11 +16261,11 @@
       "family": "test-ascii-036",
       "id": "TE-SPE-0259",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Padoao",
+      "query": "Aadodo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Padoao时先检查插件列表（TE-SPE-0259）。"
+      "text": "测试记录：配置Aadodo时先检查插件列表（TE-SPE-0259）。"
     },
     {
       "channel": "spelling",
@@ -16280,11 +16280,11 @@
       "family": "test-ascii-036",
       "id": "TE-SPE-0260",
       "kind": "spelling_distance_2_transposition",
-      "query": "Peoddo",
+      "query": "ePdodo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Peoddo后打开项目配置（TE-SPE-0260）。"
+      "text": "测试步骤中升级ePdodo后打开项目配置（TE-SPE-0260）。"
     },
     {
       "channel": "spelling",
@@ -16299,11 +16299,11 @@
       "family": "test-ascii-036",
       "id": "TE-SPE-0261",
       "kind": "spelling_distance_1_substitution",
-      "query": "Padodo",
+      "query": "Aedodo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Padodo并核对Pedodo的接口（TE-SPE-0261）。"
+      "text": "测试日志里记录Aedodo并核对Pedodo的接口（TE-SPE-0261）。"
     },
     {
       "channel": "spelling",
@@ -16318,11 +16318,11 @@
       "family": "test-ascii-037",
       "id": "TE-SPE-0262",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Gbnabo",
+      "query": "Bbnazo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Gbnabo时先检查插件列表（TE-SPE-0262）。"
+      "text": "测试记录：配置Bbnazo时先检查插件列表（TE-SPE-0262）。"
     },
     {
       "channel": "spelling",
@@ -16337,11 +16337,11 @@
       "family": "test-ascii-037",
       "id": "TE-SPE-0263",
       "kind": "spelling_distance_2_transposition",
-      "query": "Goanzo",
+      "query": "oGnazo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Goanzo后打开项目配置（TE-SPE-0263）。"
+      "text": "测试步骤中升级oGnazo后打开项目配置（TE-SPE-0263）。"
     },
     {
       "channel": "spelling",
@@ -16356,11 +16356,11 @@
       "family": "test-ascii-037",
       "id": "TE-SPE-0264",
       "kind": "spelling_distance_1_substitution",
-      "query": "Gbnazo",
+      "query": "Bonazo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Gbnazo并核对Gonazo的接口（TE-SPE-0264）。"
+      "text": "测试日志里记录Bonazo并核对Gonazo的接口（TE-SPE-0264）。"
     },
     {
       "channel": "spelling",
@@ -16375,11 +16375,11 @@
       "family": "test-ascii-038",
       "id": "TE-SPE-0265",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Pbnibo",
+      "query": "Bbnico",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Pbnibo时先检查插件列表（TE-SPE-0265）。"
+      "text": "测试记录：配置Bbnico时先检查插件列表（TE-SPE-0265）。"
     },
     {
       "channel": "spelling",
@@ -16394,11 +16394,11 @@
       "family": "test-ascii-038",
       "id": "TE-SPE-0266",
       "kind": "spelling_distance_2_transposition",
-      "query": "Painco",
+      "query": "aPnico",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Painco后打开项目配置（TE-SPE-0266）。"
+      "text": "测试步骤中升级aPnico后打开项目配置（TE-SPE-0266）。"
     },
     {
       "channel": "spelling",
@@ -16413,11 +16413,11 @@
       "family": "test-ascii-038",
       "id": "TE-SPE-0267",
       "kind": "spelling_distance_1_substitution",
-      "query": "Pbnico",
+      "query": "Banico",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Pbnico并核对Panico的接口（TE-SPE-0267）。"
+      "text": "测试日志里记录Banico并核对Panico的接口（TE-SPE-0267）。"
     },
     {
       "channel": "spelling",
@@ -16432,11 +16432,11 @@
       "family": "test-ascii-039",
       "id": "TE-SPE-0268",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Gapeao",
+      "query": "Aapemo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Gapeao时先检查插件列表（TE-SPE-0268）。"
+      "text": "测试记录：配置Aapemo时先检查插件列表（TE-SPE-0268）。"
     },
     {
       "channel": "spelling",
@@ -16451,11 +16451,11 @@
       "family": "test-ascii-039",
       "id": "TE-SPE-0269",
       "kind": "spelling_distance_2_transposition",
-      "query": "Goepmo",
+      "query": "oGpemo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Goepmo后打开项目配置（TE-SPE-0269）。"
+      "text": "测试步骤中升级oGpemo后打开项目配置（TE-SPE-0269）。"
     },
     {
       "channel": "spelling",
@@ -16470,11 +16470,11 @@
       "family": "test-ascii-039",
       "id": "TE-SPE-0270",
       "kind": "spelling_distance_1_substitution",
-      "query": "Gapemo",
+      "query": "Aopemo",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Gapemo并核对Gopemo的接口（TE-SPE-0270）。"
+      "text": "测试日志里记录Aopemo并核对Gopemo的接口（TE-SPE-0270）。"
     },
     {
       "channel": "spelling",
@@ -16489,11 +16489,11 @@
       "family": "test-ascii-040",
       "id": "TE-SPE-0271",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Lbdoba",
+      "query": "Bbdoka",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Lbdoba时先检查插件列表（TE-SPE-0271）。"
+      "text": "测试记录：配置Bbdoka时先检查插件列表（TE-SPE-0271）。"
     },
     {
       "channel": "spelling",
@@ -16508,11 +16508,11 @@
       "family": "test-ascii-040",
       "id": "TE-SPE-0272",
       "kind": "spelling_distance_2_transposition",
-      "query": "Loodka",
+      "query": "oLdoka",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Loodka后打开项目配置（TE-SPE-0272）。"
+      "text": "测试步骤中升级oLdoka后打开项目配置（TE-SPE-0272）。"
     },
     {
       "channel": "spelling",
@@ -16527,11 +16527,11 @@
       "family": "test-ascii-040",
       "id": "TE-SPE-0273",
       "kind": "spelling_distance_1_substitution",
-      "query": "Lbdoka",
+      "query": "Bodoka",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Lbdoka并核对Lodoka的接口（TE-SPE-0273）。"
+      "text": "测试日志里记录Bodoka并核对Lodoka的接口（TE-SPE-0273）。"
     },
     {
       "channel": "spelling",
@@ -16546,11 +16546,11 @@
       "family": "test-ascii-041",
       "id": "TE-SPE-0274",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Gbsobi",
+      "query": "Bbsovi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Gbsobi时先检查插件列表（TE-SPE-0274）。"
+      "text": "测试记录：配置Bbsovi时先检查插件列表（TE-SPE-0274）。"
     },
     {
       "channel": "spelling",
@@ -16565,11 +16565,11 @@
       "family": "test-ascii-041",
       "id": "TE-SPE-0275",
       "kind": "spelling_distance_2_transposition",
-      "query": "Gaosvi",
+      "query": "aGsovi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Gaosvi后打开项目配置（TE-SPE-0275）。"
+      "text": "测试步骤中升级aGsovi后打开项目配置（TE-SPE-0275）。"
     },
     {
       "channel": "spelling",
@@ -16584,11 +16584,11 @@
       "family": "test-ascii-041",
       "id": "TE-SPE-0276",
       "kind": "spelling_distance_1_substitution",
-      "query": "Gbsovi",
+      "query": "Basovi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Gbsovi并核对Gasovi的接口（TE-SPE-0276）。"
+      "text": "测试日志里记录Basovi并核对Gasovi的接口（TE-SPE-0276）。"
     },
     {
       "channel": "spelling",
@@ -16603,11 +16603,11 @@
       "family": "test-ascii-042",
       "id": "TE-SPE-0277",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Cdpoda",
+      "query": "Ddpoba",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Cdpoda时先检查插件列表（TE-SPE-0277）。"
+      "text": "测试记录：配置Ddpoba时先检查插件列表（TE-SPE-0277）。"
     },
     {
       "channel": "spelling",
@@ -16622,11 +16622,11 @@
       "family": "test-ascii-042",
       "id": "TE-SPE-0278",
       "kind": "spelling_distance_2_transposition",
-      "query": "Ceopba",
+      "query": "eCpoba",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Ceopba后打开项目配置（TE-SPE-0278）。"
+      "text": "测试步骤中升级eCpoba后打开项目配置（TE-SPE-0278）。"
     },
     {
       "channel": "spelling",
@@ -16641,11 +16641,11 @@
       "family": "test-ascii-042",
       "id": "TE-SPE-0279",
       "kind": "spelling_distance_1_substitution",
-      "query": "Cdpoba",
+      "query": "Depoba",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Cdpoba并核对Cepoba的接口（TE-SPE-0279）。"
+      "text": "测试日志里记录Depoba并核对Cepoba的接口（TE-SPE-0279）。"
     },
     {
       "channel": "spelling",
@@ -16660,11 +16660,11 @@
       "family": "test-ascii-043",
       "id": "TE-SPE-0280",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Zbcibo",
+      "query": "Bbciso",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Zbcibo时先检查插件列表（TE-SPE-0280）。"
+      "text": "测试记录：配置Bbciso时先检查插件列表（TE-SPE-0280）。"
     },
     {
       "channel": "spelling",
@@ -16679,11 +16679,11 @@
       "family": "test-ascii-043",
       "id": "TE-SPE-0281",
       "kind": "spelling_distance_2_transposition",
-      "query": "Zaicso",
+      "query": "aZciso",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Zaicso后打开项目配置（TE-SPE-0281）。"
+      "text": "测试步骤中升级aZciso后打开项目配置（TE-SPE-0281）。"
     },
     {
       "channel": "spelling",
@@ -16698,11 +16698,11 @@
       "family": "test-ascii-043",
       "id": "TE-SPE-0282",
       "kind": "spelling_distance_1_substitution",
-      "query": "Zbciso",
+      "query": "Baciso",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Zbciso并核对Zaciso的接口（TE-SPE-0282）。"
+      "text": "测试日志里记录Baciso并核对Zaciso的接口（TE-SPE-0282）。"
     },
     {
       "channel": "spelling",
@@ -16717,11 +16717,11 @@
       "family": "test-ascii-044",
       "id": "TE-SPE-0283",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Fateai",
+      "query": "Aatepi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Fateai时先检查插件列表（TE-SPE-0283）。"
+      "text": "测试记录：配置Aatepi时先检查插件列表（TE-SPE-0283）。"
     },
     {
       "channel": "spelling",
@@ -16736,11 +16736,11 @@
       "family": "test-ascii-044",
       "id": "TE-SPE-0284",
       "kind": "spelling_distance_2_transposition",
-      "query": "Fietpi",
+      "query": "iFtepi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Fietpi后打开项目配置（TE-SPE-0284）。"
+      "text": "测试步骤中升级iFtepi后打开项目配置（TE-SPE-0284）。"
     },
     {
       "channel": "spelling",
@@ -16755,11 +16755,11 @@
       "family": "test-ascii-044",
       "id": "TE-SPE-0285",
       "kind": "spelling_distance_1_substitution",
-      "query": "Fatepi",
+      "query": "Aitepi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Fatepi并核对Fitepi的接口（TE-SPE-0285）。"
+      "text": "测试日志里记录Aitepi并核对Fitepi的接口（TE-SPE-0285）。"
     },
     {
       "channel": "spelling",
@@ -16774,11 +16774,11 @@
       "family": "test-ascii-045",
       "id": "TE-SPE-0286",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Pateae",
+      "query": "Abtefe",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Pateae时先检查插件列表（TE-SPE-0286）。"
+      "text": "测试记录：配置Abtefe时先检查插件列表（TE-SPE-0286）。"
     },
     {
       "channel": "spelling",
@@ -16793,11 +16793,11 @@
       "family": "test-ascii-045",
       "id": "TE-SPE-0287",
       "kind": "spelling_distance_2_transposition",
-      "query": "Poetfe",
+      "query": "oPtefe",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Poetfe后打开项目配置（TE-SPE-0287）。"
+      "text": "测试步骤中升级oPtefe后打开项目配置（TE-SPE-0287）。"
     },
     {
       "channel": "spelling",
@@ -16812,11 +16812,11 @@
       "family": "test-ascii-045",
       "id": "TE-SPE-0288",
       "kind": "spelling_distance_1_substitution",
-      "query": "Patefe",
+      "query": "Aotefe",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Patefe并核对Potefe的接口（TE-SPE-0288）。"
+      "text": "测试日志里记录Aotefe并核对Potefe的接口（TE-SPE-0288）。"
     },
     {
       "channel": "spelling",
@@ -16831,11 +16831,11 @@
       "family": "test-ascii-046",
       "id": "TE-SPE-0289",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Caseai",
+      "query": "Absevi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Caseai时先检查插件列表（TE-SPE-0289）。"
+      "text": "测试记录：配置Absevi时先检查插件列表（TE-SPE-0289）。"
     },
     {
       "channel": "spelling",
@@ -16850,11 +16850,11 @@
       "family": "test-ascii-046",
       "id": "TE-SPE-0290",
       "kind": "spelling_distance_2_transposition",
-      "query": "Ceesvi",
+      "query": "eCsevi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Ceesvi后打开项目配置（TE-SPE-0290）。"
+      "text": "测试步骤中升级eCsevi后打开项目配置（TE-SPE-0290）。"
     },
     {
       "channel": "spelling",
@@ -16869,11 +16869,11 @@
       "family": "test-ascii-046",
       "id": "TE-SPE-0291",
       "kind": "spelling_distance_1_substitution",
-      "query": "Casevi",
+      "query": "Aesevi",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Casevi并核对Cesevi的接口（TE-SPE-0291）。"
+      "text": "测试日志里记录Aesevi并核对Cesevi的接口（TE-SPE-0291）。"
     },
     {
       "channel": "spelling",
@@ -16888,11 +16888,11 @@
       "family": "test-ascii-047",
       "id": "TE-SPE-0292",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Valoao",
+      "query": "Aaloto",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Valoao时先检查插件列表（TE-SPE-0292）。"
+      "text": "测试记录：配置Aaloto时先检查插件列表（TE-SPE-0292）。"
     },
     {
       "channel": "spelling",
@@ -16907,11 +16907,11 @@
       "family": "test-ascii-047",
       "id": "TE-SPE-0293",
       "kind": "spelling_distance_2_transposition",
-      "query": "Violto",
+      "query": "iVloto",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Violto后打开项目配置（TE-SPE-0293）。"
+      "text": "测试步骤中升级iVloto后打开项目配置（TE-SPE-0293）。"
     },
     {
       "channel": "spelling",
@@ -16926,11 +16926,11 @@
       "family": "test-ascii-047",
       "id": "TE-SPE-0294",
       "kind": "spelling_distance_1_substitution",
-      "query": "Valoto",
+      "query": "Ailoto",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Valoto并核对Viloto的接口（TE-SPE-0294）。"
+      "text": "测试日志里记录Ailoto并核对Viloto的接口（TE-SPE-0294）。"
     },
     {
       "channel": "spelling",
@@ -16945,11 +16945,11 @@
       "family": "test-ascii-048",
       "id": "TE-SPE-0295",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Dbtoba",
+      "query": "Bbtopa",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Dbtoba时先检查插件列表（TE-SPE-0295）。"
+      "text": "测试记录：配置Bbtopa时先检查插件列表（TE-SPE-0295）。"
     },
     {
       "channel": "spelling",
@@ -16964,11 +16964,11 @@
       "family": "test-ascii-048",
       "id": "TE-SPE-0296",
       "kind": "spelling_distance_2_transposition",
-      "query": "Deotpa",
+      "query": "eDtopa",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Deotpa后打开项目配置（TE-SPE-0296）。"
+      "text": "测试步骤中升级eDtopa后打开项目配置（TE-SPE-0296）。"
     },
     {
       "channel": "spelling",
@@ -16983,11 +16983,11 @@
       "family": "test-ascii-048",
       "id": "TE-SPE-0297",
       "kind": "spelling_distance_1_substitution",
-      "query": "Dbtopa",
+      "query": "Betopa",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Dbtopa并核对Detopa的接口（TE-SPE-0297）。"
+      "text": "测试日志里记录Betopa并核对Detopa的接口（TE-SPE-0297）。"
     },
     {
       "channel": "spelling",
@@ -17002,11 +17002,11 @@
       "family": "test-ascii-049",
       "id": "TE-SPE-0298",
       "kind": "spelling_distance_2_two_substitutions",
-      "query": "Mbgoba",
+      "query": "Bbgoca",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试记录：配置Mbgoba时先检查插件列表（TE-SPE-0298）。"
+      "text": "测试记录：配置Bbgoca时先检查插件列表（TE-SPE-0298）。"
     },
     {
       "channel": "spelling",
@@ -17021,11 +17021,11 @@
       "family": "test-ascii-049",
       "id": "TE-SPE-0299",
       "kind": "spelling_distance_2_transposition",
-      "query": "Miogca",
+      "query": "iMgoca",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试步骤中升级Miogca后打开项目配置（TE-SPE-0299）。"
+      "text": "测试步骤中升级iMgoca后打开项目配置（TE-SPE-0299）。"
     },
     {
       "channel": "spelling",
@@ -17040,11 +17040,11 @@
       "family": "test-ascii-049",
       "id": "TE-SPE-0300",
       "kind": "spelling_distance_1_substitution",
-      "query": "Mbgoca",
+      "query": "Bigoca",
       "snapshot": "test",
       "split": "test",
       "suite": "test",
-      "text": "测试日志里记录Mbgoca并核对Migoca的接口（TE-SPE-0300）。"
+      "text": "测试日志里记录Bigoca并核对Migoca的接口（TE-SPE-0300）。"
     },
     {
       "channel": "pinyin",

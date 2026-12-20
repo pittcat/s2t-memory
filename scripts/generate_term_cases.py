@@ -373,40 +373,73 @@ class AliasBuilder:
         raise DatasetError("failed to build a unique alias variant")
 
 
-def spelling_variants(target: str, rng: random.Random) -> list[tuple[str, str, int]]:
-    """Return (variant_kind, surface, expected_levenshtein)."""
+def spelling_variants(
+    target: str, other_targets: list[str], rng: random.Random
+) -> list[tuple[str, str, int]]:
+    """Return variants whose nearest target is unambiguously `target`."""
+    del rng
     letters = "abcdefghijklmnopqrstuvwxyz"
     n = len(target)
+    lower = target.lower()
+    unused = [c for c in letters if c not in lower]
+    others = [t.lower() for t in other_targets if t != target]
+
+    def unique_winner(variant: str, expected_distance: int) -> bool:
+        if levenshtein(target.lower(), variant.lower()) != expected_distance:
+            return False
+        return all(levenshtein(other, variant.lower()) > expected_distance for other in others)
+
     # 1) two substitutions -> distance 2
-    positions = [1, max(2, n - 2)]
-    chars = list(target)
-    for pos in positions:
-        lower = chars[pos].lower()
-        alt = next(
-            c
-            for c in letters
-            if c != lower and c not in target.lower()
-        )
-        chars[pos] = alt.upper() if chars[pos].isupper() else alt
-    two_sub = "".join(chars)
-    if levenshtein(target.lower(), two_sub.lower()) != 2:
-        raise DatasetError(f"two-substitution distance is not 2: {target} -> {two_sub}")
+    two_sub = None
+    for i in range(n):
+        for j in range(i + 1, n):
+            for alt_i in unused:
+                for alt_j in unused:
+                    chars = list(target)
+                    chars[i] = alt_i.upper() if chars[i].isupper() else alt_i
+                    chars[j] = alt_j.upper() if chars[j].isupper() else alt_j
+                    candidate = "".join(chars)
+                    if unique_winner(candidate, 2):
+                        two_sub = candidate
+                        break
+                if two_sub:
+                    break
+            if two_sub:
+                break
+        if two_sub:
+            break
+    if not two_sub:
+        raise DatasetError(f"no unique two-substitution variant for {target}")
+
     # 2) adjacent transposition -> standard Levenshtein distance 2
-    mid = 2 if n > 4 else 1
-    chars = list(target)
-    chars[mid], chars[mid + 1] = chars[mid + 1], chars[mid]
-    transposed = "".join(chars)
-    if transposed == target or levenshtein(target.lower(), transposed.lower()) != 2:
-        raise DatasetError(f"transposition distance is not 2: {target} -> {transposed}")
+    transposed = None
+    for i in range(n - 1):
+        if target[i] == target[i + 1]:
+            continue
+        chars = list(target)
+        chars[i], chars[i + 1] = chars[i + 1], chars[i]
+        candidate = "".join(chars)
+        if candidate != target and unique_winner(candidate, 2):
+            transposed = candidate
+            break
+    if not transposed:
+        raise DatasetError(f"no unique transposition variant for {target}")
+
     # 3) single substitution -> distance 1 (legacy control)
-    chars = list(target)
-    pos = 1
-    lower = chars[pos].lower()
-    alt = next(c for c in letters if c != lower and c not in target.lower())
-    chars[pos] = alt.upper() if chars[pos].isupper() else alt
-    one_sub = "".join(chars)
-    if levenshtein(target.lower(), one_sub.lower()) != 1:
-        raise DatasetError(f"one-substitution distance is not 1: {target} -> {one_sub}")
+    one_sub = None
+    for i in range(n):
+        for alt in unused:
+            chars = list(target)
+            chars[i] = alt.upper() if chars[i].isupper() else alt
+            candidate = "".join(chars)
+            if unique_winner(candidate, 1):
+                one_sub = candidate
+                break
+        if one_sub:
+            break
+    if not one_sub:
+        raise DatasetError(f"no unique one-substitution variant for {target}")
+
     return [
         ("spelling_distance_2_two_substitutions", two_sub, 2),
         ("spelling_distance_2_transposition", transposed, 2),
@@ -568,15 +601,11 @@ def build_split(seed: int, split: str, cfg: dict, names: list[str], accented_nam
         if not family["spelling_families"]:
             continue
         assert family["target"].isascii()
-        variants = spelling_variants(family["target"], alias_builder.rng)
+        other_targets = [
+            other["target"] for other in families if other["target"] != family["target"]
+        ]
+        variants = spelling_variants(family["target"], other_targets, alias_builder.rng)
         for kind, wrong, _distance in variants:
-            for other in families:
-                if other["target"] == family["target"]:
-                    continue
-                if levenshtein(wrong.lower(), other["target"].lower()) <= 1:
-                    raise DatasetError(
-                        f"spelling variant {wrong} collides with target {other['target']}"
-                    )
             template = POSITIVE_TEMPLATES[split][seq % len(POSITIVE_TEMPLATES[split])]
             add_positive(kind, "spelling", template, family["target"], wrong, family["id"])
 
