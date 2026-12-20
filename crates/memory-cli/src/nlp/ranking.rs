@@ -271,6 +271,7 @@ pub(crate) fn build_exclusion_zones(
     text: &str,
     lexicon: &PersonalLexicon,
     protected: &[ProtectedSpan],
+    mode: crate::nlp::known_index::ScannerMode,
 ) -> Vec<ByteRange> {
     let mut zones: Vec<ByteRange> = protected.iter().map(|p| p.range).collect();
     // Existing exact active hits are reserved for the exact matcher and must
@@ -282,17 +283,9 @@ pub(crate) fn build_exclusion_zones(
     // Confirmed reliable words (targets and alias forms) are anchors, not
     // candidate spans. This excludes Google Cloud-style mentions and exact
     // alias hits before fuzzy matching.
-    for form in lexicon.all_known_forms() {
-        if form.form.is_empty() {
-            continue;
-        }
-        for (start, _) in text.match_indices(&form.form) {
-            let end = start + form.form.len();
-            if complete_ascii_edges(text, start, end, &form.form) {
-                zones.push(ByteRange::new(start, end));
-            }
-        }
-    }
+    zones.extend(crate::nlp::known_index::known_form_zones(
+        text, lexicon, mode,
+    ));
     zones.sort();
     zones.dedup();
     zones
@@ -332,7 +325,12 @@ impl<'a> RequestContext<'a> {
         protected: &'a [ProtectedSpan],
         cfg: &'a SuggestionConfig,
     ) -> Self {
-        let zones = build_exclusion_zones(text, lexicon, protected);
+        let scanner_mode = if cfg.enhancements.index && cfg.index_enabled {
+            crate::nlp::known_index::ScannerMode::Auto
+        } else {
+            crate::nlp::known_index::ScannerMode::Legacy
+        };
+        let zones = build_exclusion_zones(text, lexicon, protected, scanner_mode);
         let spans = grapheme_spans(text);
         Self {
             text,

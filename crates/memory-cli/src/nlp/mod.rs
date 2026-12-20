@@ -5,6 +5,7 @@ pub mod confusion;
 pub mod context;
 pub mod evaluation;
 pub mod interception;
+pub mod known_index;
 pub mod model;
 pub mod normalization;
 pub mod personal;
