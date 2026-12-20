@@ -294,3 +294,88 @@ fn full_phrase_example_with_polish_stage_shape() {
     let polish = analyze("请使用Neovim。", "请使用Neovim。", &[]).unwrap();
     assert!(polish.decisions.is_empty());
 }
+
+#[test]
+fn protection_spans_cover_inline_commands_fences_and_emoji_boundaries() {
+    // AE2: prose before the inline command is learnable, the command token and
+    // the rest of that line contribute no candidate.
+    let got = candidates(
+        "含普通“派森”和行内命令 $ 派森 启动。",
+        "含普通“Python”和行内命令 $ Python 启动。",
+    );
+    assert_eq!(
+        got,
+        vec![(
+            "派森".to_string(),
+            "Python".to_string(),
+            "term_like".to_string()
+        )]
+    );
+
+    let path = analyze("/tmp/harness.git", "/tmp/Harness.Git", &[]).unwrap();
+    assert!(path
+        .decisions
+        .iter()
+        .all(|d| d.kind != DecisionKind::Candidate));
+    assert!(path
+        .decisions
+        .iter()
+        .any(|d| d.reason == reasons::PROTECTED_PATH));
+
+    for (before, after, expected) in [
+        (
+            "说明\n```\n派森\n```\n结束",
+            "说明\n```\nPython\n```\n结束",
+            reasons::PROTECTED_CODE,
+        ),
+        ("```\n派森", "```\nPython", reasons::PROTECTED_CODE),
+        (
+            "联系 alice@example.com 处理",
+            "联系 bob@example.org 处理",
+            reasons::PROTECTED_EMAIL,
+        ),
+        ("👩🏽‍💻 /tmp/派森", "👩🏽‍💻 /tmp/Python", reasons::PROTECTED_PATH),
+    ] {
+        let analysis = analyze(before, after, &[]).unwrap();
+        assert!(
+            analysis
+                .decisions
+                .iter()
+                .all(|d| d.kind != DecisionKind::Candidate),
+            "{before:?} -> {after:?}"
+        );
+        assert!(
+            analysis.decisions.iter().any(|d| d.reason == expected),
+            "{before:?} -> {after:?} expected {expected}, got {:?}",
+            analysis
+                .decisions
+                .iter()
+                .map(|d| &d.reason)
+                .collect::<Vec<_>>()
+        );
+        for decision in &analysis.decisions {
+            for change_id in &decision.change_ids {
+                let raw = &analysis.raw_changes[*change_id];
+                assert!(before.is_char_boundary(raw.before_bytes.start));
+                assert!(before.is_char_boundary(raw.before_bytes.end));
+                assert!(after.is_char_boundary(raw.after_bytes.start));
+                assert!(after.is_char_boundary(raw.after_bytes.end));
+            }
+        }
+    }
+}
+
+#[test]
+fn protection_blocks_both_before_and_after_sides() {
+    // Path on the after side only: a harmless-looking before token must not
+    // become learnable when the edit turns it into a path.
+    let analysis = analyze("打开 harness.git", "打开 /tmp/Harness.Git", &[]).unwrap();
+    assert!(analysis
+        .decisions
+        .iter()
+        .all(|d| d.kind != DecisionKind::Candidate));
+    assert!(analysis
+        .decisions
+        .iter()
+        .any(|d| d.reason == reasons::PROTECTED_PATH));
+}

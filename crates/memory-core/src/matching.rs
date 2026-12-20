@@ -1,10 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::boundary::{
-    grapheme_count, is_identifier_char, line_at, looks_like_command, looks_like_parameter,
-    looks_like_path, looks_like_secret, looks_like_url, token_at,
-};
+use crate::boundary::{grapheme_count, is_identifier_char};
 use crate::model::{AppliedRef, ByteRange};
+use crate::protection::{find_protected_spans, occurrence_protected};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ActiveRule {
@@ -35,6 +33,7 @@ struct Candidate<'a> {
 /// - Replacements are assembled in one pass from original byte positions, so
 ///   replacement output is never matched recursively.
 pub fn correct(text: &str, rules: &[ActiveRule]) -> Corrected {
+    let spans = find_protected_spans(text);
     let mut candidates: Vec<Candidate<'_>> = Vec::new();
     for rule in rules {
         if rule.source.is_empty() || rule.source == rule.target {
@@ -50,7 +49,7 @@ pub fn correct(text: &str, rules: &[ActiveRule]) -> Corrected {
             if !has_complete_boundary(text, start, end, &rule.source) {
                 continue;
             }
-            if is_protected_occurrence(text, start, end) {
+            if occurrence_protected(text, ByteRange::new(start, end), &spans) {
                 continue;
             }
             candidates.push(Candidate { start, end, rule });
@@ -102,19 +101,6 @@ pub fn correct(text: &str, rules: &[ActiveRule]) -> Corrected {
     out.push_str(&text[cursor..]);
 
     Corrected { text: out, applied }
-}
-
-fn is_protected_occurrence(text: &str, start: usize, end: usize) -> bool {
-    let range = ByteRange::new(start, end);
-    let token = token_at(text, range);
-    let line = line_at(text, range);
-    looks_like_path(token)
-        || looks_like_url(token)
-        || looks_like_secret(token)
-        || looks_like_parameter(token)
-        || looks_like_parameter(line)
-        || looks_like_command(line)
-        || looks_like_secret(line)
 }
 
 fn has_complete_boundary(text: &str, start: usize, end: usize, source: &str) -> bool {

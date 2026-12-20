@@ -5,6 +5,7 @@ pub mod learning;
 pub mod matching;
 pub mod model;
 pub mod policy;
+pub mod protection;
 
 pub use features::{
     extract_candidates, extract_pair_features, Category, FeatureCandidate, FeatureDetails,
@@ -17,3 +18,7 @@ pub use model::{
     DetailedAnalysis, RawChange, PROTOCOL_VERSION,
 };
 pub use policy::{all_strategies, strategy_labels, Outcome, Strategy, CURRENT_POLICY_VERSION};
+pub use protection::{
+    find_protected_spans, occurrence_protected, protected_reason_for_range,
+    protected_reason_for_ranges, ProtectedSpan,
+};

@@ -9,6 +9,7 @@ use crate::model::{
     reasons, Analysis, AppliedRef, ByteRange, CoreError, Decision, DecisionKind, DecisionRange,
     DetailedAnalysis, RawChange,
 };
+use crate::protection::{find_protected_spans, protected_reason_for_ranges};
 use similar::Algorithm;
 
 pub fn analyze(before: &str, after: &str, applied: &[AppliedRef]) -> Result<Analysis, CoreError> {
@@ -58,6 +59,11 @@ fn analyze_detailed_with_algorithm(
     };
     verify_reconstruction(before, after, &raw)?;
 
+    // Protection spans are computed once for both snapshots before any
+    // candidate branch, including Latin normalization groups.
+    let before_spans = find_protected_spans(before);
+    let after_spans = find_protected_spans(after);
+
     let mut decisions = Vec::new();
     let mut ranges = Vec::new();
     let mut consumed = vec![false; raw.len()];
@@ -92,8 +98,28 @@ fn analyze_detailed_with_algorithm(
                     if !ranges_overlap_others(&raw, &consumed, &ids, b_range, a_range) {
                         let from = before[b_range.as_range()].to_string();
                         let to = after[a_range.as_range()].to_string();
-                        if let Some(reason) = latin_normalization(&from, &to) {
-                            best = Some((j, ids.clone(), from, to, reason, b_range, a_range));
+                        let protected = protected_reason_for_ranges(
+                            &before_spans,
+                            &after_spans,
+                            b_range,
+                            a_range,
+                        );
+                        let reason = if let Some(reason) = protected {
+                            Some((reason, true))
+                        } else {
+                            latin_normalization(&from, &to).map(|reason| (reason, false))
+                        };
+                        if let Some((reason, protected)) = reason {
+                            best = Some((
+                                j,
+                                ids.clone(),
+                                from,
+                                to,
+                                reason,
+                                protected,
+                                b_range,
+                                a_range,
+                            ));
                         }
                     }
                 }
@@ -107,15 +133,19 @@ fn analyze_detailed_with_algorithm(
                 break;
             }
         }
-        if let Some((last_j, ids, from, to, reason, b_range, a_range)) = best {
+        if let Some((last_j, ids, from, to, reason, protected, b_range, a_range)) = best {
             for id in &ids {
                 consumed[*id] = true;
             }
-            decisions.push(Decision::candidate(ids, from, to, reason));
+            if protected {
+                decisions.push(Decision::skip(ids, from, to, reason));
+            } else {
+                decisions.push(Decision::candidate(ids, from, to, reason));
+            }
             ranges.push(DecisionRange {
                 before: b_range,
                 after: a_range,
-                protected: false,
+                protected,
             });
             if last_j >= i {
                 i = last_j + 1;
@@ -165,6 +195,20 @@ fn analyze_detailed_with_algorithm(
             .get(after_range.as_range())
             .ok_or(CoreError::InvalidRange)?
             .to_string();
+
+        if let Some(reason) =
+            protected_reason_for_ranges(&before_spans, &after_spans, before_range, after_range)
+        {
+            let ids = vec![idx];
+            consumed[idx] = true;
+            decisions.push(Decision::skip(ids, from, to, reason));
+            ranges.push(DecisionRange {
+                before: before_range,
+                after: after_range,
+                protected: true,
+            });
+            continue;
+        }
 
         let token_context = format!(
             "{}\n{}",
@@ -222,6 +266,8 @@ pub fn is_protected_reason(reason: &str) -> bool {
             | reasons::PROTECTED_URL
             | reasons::PROTECTED_COMMAND
             | reasons::PROTECTED_SECRET
+            | reasons::PROTECTED_CODE
+            | reasons::PROTECTED_EMAIL
     )
 }
 
@@ -462,6 +508,7 @@ type LatinGroupMatch = (
     String,
     String,
     &'static str,
+    bool,
     ByteRange,
     ByteRange,
 );

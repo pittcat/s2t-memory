@@ -114,3 +114,24 @@ fn multiple_occurrences_and_display_offsets() {
         result.applied[1].occurrence_id
     );
 }
+
+#[test]
+fn matcher_protects_inline_commands_fences_paths_inside_commands_and_email() {
+    let rules = vec![
+        rule("term", "派森", "Python"),
+        rule("vim", "牛维姆", "Neovim"),
+        rule("mail", "a@b.com", "x@y.org"),
+    ];
+    assert_eq!(
+        correct("普通派森和行内命令 $ 派森 启动。", &rules).text,
+        "普通Python和行内命令 $ 派森 启动。"
+    );
+    assert_eq!(correct("```\n派森\n```", &rules).text, "```\n派森\n```");
+    assert_eq!(
+        correct("用牛维姆编辑 /tmp/牛维姆.txt", &rules).text,
+        "用Neovim编辑 /tmp/牛维姆.txt"
+    );
+    let email = correct("联系 a@b.com 或 x@y.org", &rules);
+    assert_eq!(email.text, "联系 a@b.com 或 x@y.org");
+    assert!(email.applied.is_empty());
+}

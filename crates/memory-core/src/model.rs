@@ -19,6 +19,8 @@ pub mod reasons {
     pub const PROTECTED_URL: &str = "protected_url";
     pub const PROTECTED_COMMAND: &str = "protected_command";
     pub const PROTECTED_SECRET: &str = "protected_secret";
+    pub const PROTECTED_CODE: &str = "protected_code";
+    pub const PROTECTED_EMAIL: &str = "protected_email";
     pub const LONG_REWRITE: &str = "long_rewrite";
     pub const PURE_INSERT: &str = "pure_insert";
     pub const PURE_DELETE: &str = "pure_delete";

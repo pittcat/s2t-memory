@@ -7,142 +7,218 @@
       "before": "用牛维姆。",
       "after": "用Neovim。",
       "raw": [
-        {"before_bytes": [3, 12], "after_bytes": [3, 9], "from": "牛维姆", "to": "Neovim"}
+        {
+          "before_bytes": [
+            3,
+            12
+          ],
+          "after_bytes": [
+            3,
+            9
+          ],
+          "from": "牛维姆",
+          "to": "Neovim"
+        }
       ],
       "candidates": [
-        {"from": "牛维姆", "to": "Neovim", "reason": "term_like"}
+        {
+          "from": "牛维姆",
+          "to": "Neovim",
+          "reason": "term_like"
+        }
       ],
-      "reasons_any": ["term_like"]
+      "reasons_any": [
+        "term_like"
+      ]
     },
     {
       "name": "two_independent_terms",
       "before": "克劳德扣和牛维姆",
       "after": "Claude Code和Neovim",
       "candidates": [
-        {"from": "克劳德扣", "to": "Claude Code", "reason": "term_like"},
-        {"from": "牛维姆", "to": "Neovim", "reason": "term_like"}
+        {
+          "from": "克劳德扣",
+          "to": "Claude Code",
+          "reason": "term_like"
+        },
+        {
+          "from": "牛维姆",
+          "to": "Neovim",
+          "reason": "term_like"
+        }
       ],
-      "reasons_any": ["term_like"]
+      "reasons_any": [
+        "term_like"
+      ]
     },
     {
       "name": "single_char_shared_prefix",
       "before": "Claude 扣",
       "after": "Claude Code",
       "candidates": [
-        {"from": "Claude 扣", "to": "Claude Code", "reason": "term_like"}
+        {
+          "from": "Claude 扣",
+          "to": "Claude Code",
+          "reason": "term_like"
+        }
       ],
-      "reasons_any": ["term_like"]
+      "reasons_any": [
+        "term_like"
+      ]
     },
     {
       "name": "single_char_without_prefix",
       "before": "扣",
       "after": "Code",
       "candidates": [],
-      "reasons_any": ["single_grapheme"]
+      "reasons_any": [
+        "single_grapheme"
+      ]
     },
     {
       "name": "separator_normalization",
       "before": "neo vim",
       "after": "Neovim",
       "candidates": [
-        {"from": "neo vim", "to": "Neovim", "reason": "separator_normalization"}
+        {
+          "from": "neo vim",
+          "to": "Neovim",
+          "reason": "separator_normalization"
+        }
       ],
-      "reasons_any": ["separator_normalization"]
+      "reasons_any": [
+        "separator_normalization"
+      ]
     },
     {
       "name": "case_normalization",
       "before": "github",
       "after": "GitHub",
       "candidates": [
-        {"from": "github", "to": "GitHub", "reason": "case_normalization"}
+        {
+          "from": "github",
+          "to": "GitHub",
+          "reason": "case_normalization"
+        }
       ],
-      "reasons_any": ["case_normalization"]
+      "reasons_any": [
+        "case_normalization"
+      ]
     },
     {
       "name": "number_protected_but_term_kept",
       "before": "用牛维姆跑十次",
       "after": "用Neovim跑二十次",
       "candidates": [
-        {"from": "牛维姆", "to": "Neovim", "reason": "term_like"}
+        {
+          "from": "牛维姆",
+          "to": "Neovim",
+          "reason": "term_like"
+        }
       ],
-      "reasons_any": ["term_like", "protected_number"]
+      "reasons_any": [
+        "term_like",
+        "protected_number"
+      ]
     },
     {
       "name": "english_to_english_skipped",
       "before": "Python",
       "after": "Rust",
       "candidates": [],
-      "reasons_any": ["english_to_english"]
+      "reasons_any": [
+        "english_to_english"
+      ]
     },
     {
       "name": "negation_skipped",
       "before": "不需要",
       "after": "需要",
       "candidates": [],
-      "reasons_any": ["protected_negation"]
+      "reasons_any": [
+        "protected_negation"
+      ]
     },
     {
       "name": "number_only_skipped",
       "before": "100",
       "after": "1000",
       "candidates": [],
-      "reasons_any": ["protected_number"]
+      "reasons_any": [
+        "protected_number"
+      ]
     },
     {
       "name": "added_sentence_skipped",
       "before": "",
       "after": "添加整句",
       "candidates": [],
-      "reasons_any": ["pure_insert"]
+      "reasons_any": [
+        "pure_insert"
+      ]
     },
     {
       "name": "parameter_skipped",
       "before": "--port 8080",
       "after": "--port 9090",
       "candidates": [],
-      "reasons_any": ["protected_parameter"]
+      "reasons_any": [
+        "protected_parameter"
+      ]
     },
     {
       "name": "path_skipped",
       "before": "/tmp/a.txt",
       "after": "/tmp/b.txt",
       "candidates": [],
-      "reasons_any": ["protected_path"]
+      "reasons_any": [
+        "protected_path"
+      ]
     },
     {
       "name": "url_skipped",
       "before": "https://a.example",
       "after": "https://b.example",
       "candidates": [],
-      "reasons_any": ["protected_url"]
+      "reasons_any": [
+        "protected_url"
+      ]
     },
     {
       "name": "command_skipped",
       "before": "cat a.txt",
       "after": "cat b.txt",
       "candidates": [],
-      "reasons_any": ["protected_command"]
+      "reasons_any": [
+        "protected_command"
+      ]
     },
     {
       "name": "secret_skipped",
       "before": "token=abc123",
       "after": "token=xyz789",
       "candidates": [],
-      "reasons_any": ["protected_secret"]
+      "reasons_any": [
+        "protected_secret"
+      ]
     },
     {
       "name": "ambiguous_single_grapheme_go",
       "before": "狗",
       "after": "Go",
       "candidates": [],
-      "reasons_any": ["single_grapheme"]
+      "reasons_any": [
+        "single_grapheme"
+      ]
     },
     {
       "name": "whitespace_only",
       "before": "a b",
       "after": "a  b",
       "candidates": [],
-      "reasons_any": ["whitespace_only"]
+      "reasons_any": [
+        "whitespace_only"
+      ]
     },
     {
       "name": "identical_text",
@@ -156,21 +232,85 @@
       "before": "牛维姆牛维姆",
       "after": "牛维姆",
       "candidates": [],
-      "reasons_any": ["ambiguous_alignment"]
+      "reasons_any": [
+        "ambiguous_alignment"
+      ]
     },
     {
       "name": "adjacent_camel_target_ambiguous",
       "before": "牛维姆维尤",
       "after": "NeovimVue",
       "candidates": [],
-      "reasons_any": ["ambiguous_split"]
+      "reasons_any": [
+        "ambiguous_split"
+      ]
     },
     {
       "name": "emoji_combining_crlf_no_candidates",
-      "before": "👩🏽‍💻e\u0301\r\n",
+      "before": "👩🏽‍💻é\r\n",
       "after": "👩🏽‍💻é\n",
       "candidates": [],
       "reasons_any": []
+    },
+    {
+      "name": "path_identifier_group_skipped",
+      "before": "/tmp/harness.git",
+      "after": "/tmp/Harness.Git",
+      "candidates": [],
+      "reasons_any": [
+        "protected_path"
+      ]
+    },
+    {
+      "name": "inline_command_mixed_prose_kept",
+      "before": "含普通“派森”和行内命令 $ 派森 启动。",
+      "after": "含普通“Python”和行内命令 $ Python 启动。",
+      "candidates": [
+        {
+          "from": "派森",
+          "to": "Python",
+          "reason": "term_like"
+        }
+      ],
+      "reasons_any": [
+        "protected_command"
+      ]
+    },
+    {
+      "name": "fenced_code_skipped",
+      "before": "说明\n```\n派森\n```\n结束",
+      "after": "说明\n```\nPython\n```\n结束",
+      "candidates": [],
+      "reasons_any": [
+        "protected_code"
+      ]
+    },
+    {
+      "name": "unclosed_fence_skipped",
+      "before": "```\n派森",
+      "after": "```\nPython",
+      "candidates": [],
+      "reasons_any": [
+        "protected_code"
+      ]
+    },
+    {
+      "name": "email_skipped",
+      "before": "联系 alice@example.com 处理",
+      "after": "联系 bob@example.org 处理",
+      "candidates": [],
+      "reasons_any": [
+        "protected_email"
+      ]
+    },
+    {
+      "name": "emoji_adjacent_protected_path",
+      "before": "👩🏽‍💻 /tmp/派森",
+      "after": "👩🏽‍💻 /tmp/Python",
+      "candidates": [],
+      "reasons_any": [
+        "protected_path"
+      ]
     }
   ]
 }

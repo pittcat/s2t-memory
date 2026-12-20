@@ -75,6 +75,7 @@ fn chinese_homophones_are_bounded_and_polyphones_are_unknown() {
 fn protected_and_polish_like_changes_never_become_features() {
     for (before, after) in [
         ("/tmp/Cmax", "/tmp/Cmux"),
+        ("/tmp/harness.git", "/tmp/Harness.Git"),
         ("token=Cmax", "token=Cmux"),
         ("Cmax1", "Cmux2"),
         ("不需要", "需要"),
