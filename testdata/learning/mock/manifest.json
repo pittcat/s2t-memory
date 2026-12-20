@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "duplicate_ids": "pass",
+    "duplicate_sentences": "pass",
+    "lexicon_leakage": "pass",
+    "validation_test_text_overlap": "pass",
+    "validation_test_unseen_overlap": "pass"
+  },
+  "counts": {
+    "test": {
+      "ambiguity": 50,
+      "negative": 300,
+      "positive_known": 150,
+      "positive_unseen": 150,
+      "protection": 50
+    },
+    "validation": {
+      "ambiguity": 40,
+      "negative": 120,
+      "positive_known": 60,
+      "positive_unseen": 60,
+      "protection": 20
+    }
+  },
+  "description": "Deterministic synthetic mock dataset; no real speech or personal data.",
+  "files": {
+    "splits.json": "33044e96a2f881ecb29a778133d2e537fb25a2eef2eaa37dc54a73ad4c67f4aa",
+    "terms.json": "905e01a902af3132d2a60945c33db16f9c027d61346912478c7a79411dfec2a6"
+  },
+  "generator": "scripts/generate_mock.py",
+  "notes": "Validation (300) is for tuning only. Test (700) is held out and must not be used for tuning.",
+  "seed": 20261220,
+  "terms": 100,
+  "version": 1
+}

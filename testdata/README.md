@@ -6,3 +6,7 @@
 
 - `learning/sequences.json`：U1 合成学习序列，覆盖 AE1/AE2、中文同音、受保护内容、润色推翻、重复事件、无修改与跨 UTC 日。所有录音编号、时间与文本均为虚构；供 `crates/memory-core/tests/sequences.rs` 与存储回放测试使用。
 - `learning/sequences.json` 不得加入真实转写、真实录音编号或用户观察数据；生成模式只能输出同结构的虚构草稿。
+
+- `learning/mock/{terms,splits,manifest}.json`：U1/U9 固定种子（20261220）合成 mock 数据。`terms.json` 含 100 个公开技术词与自造中文别名；`splits.json` 含 300 条 validation 与 700 条 test（known/unseen/negative/ambiguity/protection），由 `scripts/generate_mock.py` 生成并做重复、词典泄漏与交叉重叠校验；`manifest.json` 记录计数与文件 SHA-256。不要把真实转写或私有词形写回这些文件。
+- `learning/mock` 的验证集只用于调参，test 为锁定后一次性评估；生成脚本与 `scripts/replay_memory.py` 都不得引入真实文本。
+- `learning/feedback.json`：U4 合成反馈夹具（同录音去重、十次保留后精确撤销、第三词竞争、保护/润色/旧 revision），规则引用在测试中解析，不含真实录音编号或规则正文历史。

@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "description": "Synthetic feedback fixtures for transactional learn/feedback attribution. All utterance IDs, times, and texts are fictional; no real speech data. Rule references are resolved by the test harness so random rule IDs never appear in fixtures.",
+  "cases": [
+    {
+      "name": "ae3_same_utterance_counts_one_and_duplicate_does_not_add",
+      "policy_mode": "shadow",
+      "rules": [
+        {"ref": "r1", "source": "牛维姆", "target": "Neovim", "state": "active", "origin": "manual", "confirmed": true}
+      ],
+      "events": [
+        {
+          "event_id": "fb-ae3-e1",
+          "utterance_id": "fb-ae3-u1",
+          "created_at": "2026-12-20T02:00:00Z",
+          "received_at": "2026-12-20T02:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用Neovim和Neovim打开",
+              "after": "用牛维姆和Neovim打开",
+              "applied": [
+                {
+                  "rule_ref": "r1",
+                  "occurrence_id": "occ-fb-ae3-1",
+                  "from": "牛维姆",
+                  "to": "Neovim",
+                  "source_bytes": [3, 12],
+                  "display_bytes": [3, 9]
+                }
+              ]
+            }
+          ],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 0, "reverted": 1, "competing": 0, "unknown": 0},
+          "expect_rules": [{"ref": "r1", "state": "paused"}]
+        },
+        {
+          "event_id": "fb-ae3-e2",
+          "utterance_id": "fb-ae3-u1",
+          "created_at": "2026-12-20T02:02:00Z",
+          "received_at": "2026-12-20T02:03:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用Neovim用Neovim打开",
+              "after": "用牛维姆用牛维姆打开",
+              "applied": [
+                {
+                  "rule_ref": "r1",
+                  "occurrence_id": "occ-fb-ae3-1",
+                  "from": "牛维姆",
+                  "to": "Neovim",
+                  "source_bytes": [3, 12],
+                  "display_bytes": [3, 9]
+                }
+              ]
+            }
+          ],
+          "expect_duplicate": true
+        }
+      ]
+    },
+    {
+      "name": "ae4_ten_kept_then_exact_revert_pauses_without_reverse_rule",
+      "policy_mode": "shadow",
+      "rules": [
+        {"ref": "r1", "source": "牛维姆", "target": "Neovim", "state": "active", "origin": "manual", "confirmed": true}
+      ],
+      "events": [
+        {
+          "event_id": "fb-ae4-e0", "utterance_id": "fb-ae4-u0",
+          "created_at": "2026-12-20T02:00:00Z", "received_at": "2026-12-20T02:01:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用Neovim打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-0", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 1, "reverted": 0, "competing": 0, "unknown": 0},
+          "expect_rules": [{"ref": "r1", "state": "active"}]
+        },
+        {
+          "event_id": "fb-ae4-e1", "utterance_id": "fb-ae4-u1",
+          "created_at": "2026-12-20T02:02:00Z", "received_at": "2026-12-20T02:03:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用Neovim打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-1", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 1, "reverted": 0, "competing": 0, "unknown": 0}
+        },
+        {
+          "event_id": "fb-ae4-e2", "utterance_id": "fb-ae4-u2",
+          "created_at": "2026-12-20T02:04:00Z", "received_at": "2026-12-20T02:05:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用Neovim打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-2", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 1, "reverted": 0, "competing": 0, "unknown": 0}
+        },
+        {
+          "event_id": "fb-ae4-e3", "utterance_id": "fb-ae4-u3",
+          "created_at": "2026-12-20T02:06:00Z", "received_at": "2026-12-20T02:07:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用Neovim打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-3", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 1, "reverted": 0, "competing": 0, "unknown": 0}
+        },
+        {
+          "event_id": "fb-ae4-e4", "utterance_id": "fb-ae4-u4",
+          "created_at": "2026-12-20T02:08:00Z", "received_at": "2026-12-20T02:09:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用Neovim打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-4", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 1, "reverted": 0, "competing": 0, "unknown": 0}
+        },
+        {
+          "event_id": "fb-ae4-e5", "utterance_id": "fb-ae4-u5",
+          "created_at": "2026-12-20T02:10:00Z", "received_at": "2026-12-20T02:11:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用Neovim打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-5", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 1, "reverted": 0, "competing": 0, "unknown": 0}
+        },
+        {
+          "event_id": "fb-ae4-e6", "utterance_id": "fb-ae4-u6",
+          "created_at": "2026-12-20T02:12:00Z", "received_at": "2026-12-20T02:13:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用Neovim打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-6", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 1, "reverted": 0, "competing": 0, "unknown": 0}
+        },
+        {
+          "event_id": "fb-ae4-e7", "utterance_id": "fb-ae4-u7",
+          "created_at": "2026-12-20T02:14:00Z", "received_at": "2026-12-20T02:15:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用Neovim打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-7", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 1, "reverted": 0, "competing": 0, "unknown": 0}
+        },
+        {
+          "event_id": "fb-ae4-e8", "utterance_id": "fb-ae4-u8",
+          "created_at": "2026-12-20T02:16:00Z", "received_at": "2026-12-20T02:17:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用Neovim打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-8", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 1, "reverted": 0, "competing": 0, "unknown": 0}
+        },
+        {
+          "event_id": "fb-ae4-e9", "utterance_id": "fb-ae4-u9",
+          "created_at": "2026-12-20T02:18:00Z", "received_at": "2026-12-20T02:19:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用Neovim打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-9", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 1, "reverted": 0, "competing": 0, "unknown": 0}
+        },
+        {
+          "event_id": "fb-ae4-e10", "utterance_id": "fb-ae4-u10",
+          "created_at": "2026-12-20T02:20:00Z", "received_at": "2026-12-20T02:21:00Z",
+          "segments": [{"stage": "asr", "before": "用Neovim打开", "after": "用牛维姆打开", "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-ae4-10", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]}],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 0, "reverted": 1, "competing": 0, "unknown": 0},
+          "expect_rules": [{"ref": "r1", "state": "paused"}]
+        }
+      ]
+    },
+    {
+      "name": "manual_rule_third_word_is_conflict_not_reverse_learning",
+      "policy_mode": "shadow",
+      "rules": [
+        {"ref": "r1", "source": "牛维姆", "target": "Neovim", "state": "active", "origin": "manual", "confirmed": true}
+      ],
+      "events": [
+        {
+          "event_id": "fb-comp-e1", "utterance_id": "fb-comp-u1",
+          "created_at": "2026-12-20T03:00:00Z", "received_at": "2026-12-20T03:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "用Neovim打开",
+              "after": "用Claude打开",
+              "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-comp-1", "from": "牛维姆", "to": "Neovim", "source_bytes": [3, 12], "display_bytes": [3, 9]}]
+            }
+          ],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 0, "reverted": 0, "competing": 1, "unknown": 0},
+          "expect_rules": [{"ref": "r1", "state": "active"}],
+          "expect_no_reverse_rule": true
+        }
+      ]
+    },
+    {
+      "name": "protected_polish_and_stale_applied_do_not_add_votes",
+      "policy_mode": "shadow",
+      "rules": [
+        {"ref": "r1", "source": "牛维姆", "target": "Neovim", "state": "active", "origin": "manual", "confirmed": true}
+      ],
+      "events": [
+        {
+          "event_id": "fb-prot-e1", "utterance_id": "fb-prot-u1",
+          "created_at": "2026-12-20T04:00:00Z", "received_at": "2026-12-20T04:01:00Z",
+          "segments": [
+            {
+              "stage": "asr",
+              "before": "打开 /tmp/牛维姆 和 Neovim",
+              "after": "打开 /tmp/Neovim 和 Claude",
+              "applied": [{"rule_ref": "r1", "occurrence_id": "occ-fb-prot-1", "from": "牛维姆", "to": "Neovim", "revision_delta": -1, "source_bytes": [15, 24], "display_bytes": [6, 15]}]
+            },
+            {
+              "stage": "polish_1",
+              "before": "打开 /tmp/Neovim 和 Claude",
+              "after": "打开 /tmp/Neovim 和 Claude。",
+              "applied": []
+            }
+          ],
+          "expect_duplicate": false,
+          "expect_feedback": {"kept": 0, "reverted": 0, "competing": 0, "unknown": 0},
+          "expect_no_positive_votes": true
+        }
+      ]
+    }
+  ]
+}

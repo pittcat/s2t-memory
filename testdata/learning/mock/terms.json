@@ -1,0 +1,907 @@
+{
+  "provenance": "self-authored synthetic aliases and public technical names; no real speech data",
+  "seed": 20261220,
+  "terms": [
+    {
+      "aliases": [
+        "艾福泥",
+        "机词"
+      ],
+      "context": "写代码和改配置时",
+      "domain": "editor",
+      "term": "Neovim"
+    },
+    {
+      "aliases": [
+        "威达各",
+        "夫日"
+      ],
+      "context": "写代码和改配置时",
+      "domain": "editor",
+      "term": "Vim"
+    },
+    {
+      "aliases": [
+        "北德祖",
+        "批约"
+      ],
+      "context": "写代码和改配置时",
+      "domain": "editor",
+      "term": "Emacs"
+    },
+    {
+      "aliases": [
+        "速图德",
+        "八亚"
+      ],
+      "context": "写代码和改配置时",
+      "domain": "editor",
+      "term": "VS Code"
+    },
+    {
+      "aliases": [
+        "美利每",
+        "福日"
+      ],
+      "context": "写代码和改配置时",
+      "domain": "editor",
+      "term": "Sublime Text"
+    },
+    {
+      "aliases": [
+        "姆尤澳",
+        "怕图"
+      ],
+      "context": "写代码和改配置时",
+      "domain": "editor",
+      "term": "Cursor"
+    },
+    {
+      "aliases": [
+        "日发萨",
+        "组他"
+      ],
+      "context": "整理项目记录时",
+      "domain": "notes",
+      "term": "Obsidian"
+    },
+    {
+      "aliases": [
+        "步洒特",
+        "无独"
+      ],
+      "context": "整理项目记录时",
+      "domain": "notes",
+      "term": "Notion"
+    },
+    {
+      "aliases": [
+        "妹压路",
+        "八梅"
+      ],
+      "context": "整理项目记录时",
+      "domain": "notes",
+      "term": "Jira"
+    },
+    {
+      "aliases": [
+        "怕阿杜",
+        "八热"
+      ],
+      "context": "整理项目记录时",
+      "domain": "notes",
+      "term": "Confluence"
+    },
+    {
+      "aliases": [
+        "匹萨可",
+        "则部"
+      ],
+      "context": "团队沟通时",
+      "domain": "chat",
+      "term": "Slack"
+    },
+    {
+      "aliases": [
+        "如密妹",
+        "奥非"
+      ],
+      "context": "团队沟通时",
+      "domain": "chat",
+      "term": "Discord"
+    },
+    {
+      "aliases": [
+        "日我阿",
+        "泥泽"
+      ],
+      "context": "提交和合并代码时",
+      "domain": "vcs",
+      "term": "GitHub"
+    },
+    {
+      "aliases": [
+        "美部机",
+        "入热"
+      ],
+      "context": "提交和合并代码时",
+      "domain": "vcs",
+      "term": "GitLab"
+    },
+    {
+      "aliases": [
+        "匹阿傲",
+        "怕压"
+      ],
+      "context": "提交和合并代码时",
+      "domain": "vcs",
+      "term": "Git"
+    },
+    {
+      "aliases": [
+        "利若微",
+        "被杜"
+      ],
+      "context": "部署服务时",
+      "domain": "infra",
+      "term": "Docker"
+    },
+    {
+      "aliases": [
+        "我亚物",
+        "魔里"
+      ],
+      "context": "部署服务时",
+      "domain": "infra",
+      "term": "Kubernetes"
+    },
+    {
+      "aliases": [
+        "日安塔",
+        "歌发"
+      ],
+      "context": "部署服务时",
+      "domain": "infra",
+      "term": "Podman"
+    },
+    {
+      "aliases": [
+        "素以非",
+        "基图"
+      ],
+      "context": "部署服务时",
+      "domain": "infra",
+      "term": "Terraform"
+    },
+    {
+      "aliases": [
+        "默次五",
+        "读打"
+      ],
+      "context": "部署服务时",
+      "domain": "infra",
+      "term": "Ansible"
+    },
+    {
+      "aliases": [
+        "笔末毕",
+        "阿按"
+      ],
+      "context": "部署服务时",
+      "domain": "infra",
+      "term": "Jenkins"
+    },
+    {
+      "aliases": [
+        "巴乌暗",
+        "独阿"
+      ],
+      "context": "配置工作站时",
+      "domain": "os",
+      "term": "Linux"
+    },
+    {
+      "aliases": [
+        "贝你个",
+        "每夫"
+      ],
+      "context": "配置工作站时",
+      "domain": "os",
+      "term": "macOS"
+    },
+    {
+      "aliases": [
+        "我哀里",
+        "波皮"
+      ],
+      "context": "配置工作站时",
+      "domain": "os",
+      "term": "Windows"
+    },
+    {
+      "aliases": [
+        "塔记怕",
+        "歌暗"
+      ],
+      "context": "配置工作站时",
+      "domain": "os",
+      "term": "Ubuntu"
+    },
+    {
+      "aliases": [
+        "美他皮",
+        "威义"
+      ],
+      "context": "配置工作站时",
+      "domain": "os",
+      "term": "Debian"
+    },
+    {
+      "aliases": [
+        "突记匹",
+        "乌笔"
+      ],
+      "context": "配置工作站时",
+      "domain": "os",
+      "term": "Fedora"
+    },
+    {
+      "aliases": [
+        "乳飞握",
+        "若握"
+      ],
+      "context": "配置工作站时",
+      "domain": "os",
+      "term": "Arch Linux"
+    },
+    {
+      "aliases": [
+        "则目飞",
+        "若达"
+      ],
+      "context": "终端里执行脚本时",
+      "domain": "shell",
+      "term": "Bash"
+    },
+    {
+      "aliases": [
+        "安贝把",
+        "思你"
+      ],
+      "context": "终端里执行脚本时",
+      "domain": "shell",
+      "term": "Zsh"
+    },
+    {
+      "aliases": [
+        "部牙笔",
+        "热末"
+      ],
+      "context": "终端里执行脚本时",
+      "domain": "shell",
+      "term": "PowerShell"
+    },
+    {
+      "aliases": [
+        "德约福",
+        "萨素"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Python"
+    },
+    {
+      "aliases": [
+        "物替梅",
+        "那第"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Rust"
+    },
+    {
+      "aliases": [
+        "把围图",
+        "铺日"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Go"
+    },
+    {
+      "aliases": [
+        "素每我",
+        "土词"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Java"
+    },
+    {
+      "aliases": [
+        "次微安",
+        "拿萨"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "JavaScript"
+    },
+    {
+      "aliases": [
+        "四突惹",
+        "每铺"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "TypeScript"
+    },
+    {
+      "aliases": [
+        "目则亚",
+        "若次"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Kotlin"
+    },
+    {
+      "aliases": [
+        "替威母",
+        "组纳"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Swift"
+    },
+    {
+      "aliases": [
+        "弱服福",
+        "八洒"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Ruby"
+    },
+    {
+      "aliases": [
+        "力乌录",
+        "亚足"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "PHP"
+    },
+    {
+      "aliases": [
+        "魔若巴",
+        "力姆"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Elixir"
+    },
+    {
+      "aliases": [
+        "把博如",
+        "乌歌"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Erlang"
+    },
+    {
+      "aliases": [
+        "母飞热",
+        "大日"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Haskell"
+    },
+    {
+      "aliases": [
+        "非机日",
+        "以弟"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "Scala"
+    },
+    {
+      "aliases": [
+        "博诺机",
+        "日部"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "C++"
+    },
+    {
+      "aliases": [
+        "路母我",
+        "拿末"
+      ],
+      "context": "实现功能和调试时",
+      "domain": "language",
+      "term": "C#"
+    },
+    {
+      "aliases": [
+        "题词默",
+        "惹组"
+      ],
+      "context": "启动本地服务时",
+      "domain": "runtime",
+      "term": ".NET"
+    },
+    {
+      "aliases": [
+        "挪大付",
+        "萨格"
+      ],
+      "context": "启动本地服务时",
+      "domain": "runtime",
+      "term": "Node.js"
+    },
+    {
+      "aliases": [
+        "读飞付",
+        "录沃"
+      ],
+      "context": "启动本地服务时",
+      "domain": "runtime",
+      "term": "Deno"
+    },
+    {
+      "aliases": [
+        "四弱苏",
+        "可日"
+      ],
+      "context": "启动本地服务时",
+      "domain": "runtime",
+      "term": "Bun"
+    },
+    {
+      "aliases": [
+        "格末责",
+        "法笔"
+      ],
+      "context": "开发页面时",
+      "domain": "web",
+      "term": "React"
+    },
+    {
+      "aliases": [
+        "打罚土",
+        "科突"
+      ],
+      "context": "开发页面时",
+      "domain": "web",
+      "term": "Vue"
+    },
+    {
+      "aliases": [
+        "你尤迷",
+        "日大"
+      ],
+      "context": "开发页面时",
+      "domain": "web",
+      "term": "Angular"
+    },
+    {
+      "aliases": [
+        "那毕独",
+        "西奥"
+      ],
+      "context": "开发页面时",
+      "domain": "web",
+      "term": "Svelte"
+    },
+    {
+      "aliases": [
+        "拿弟以",
+        "物把"
+      ],
+      "context": "开发页面时",
+      "domain": "web",
+      "term": "Next.js"
+    },
+    {
+      "aliases": [
+        "非美非",
+        "约福"
+      ],
+      "context": "开发页面时",
+      "domain": "web",
+      "term": "Vite"
+    },
+    {
+      "aliases": [
+        "祖播热",
+        "每把"
+      ],
+      "context": "开发页面时",
+      "domain": "web",
+      "term": "Webpack"
+    },
+    {
+      "aliases": [
+        "默德克",
+        "贝立"
+      ],
+      "context": "开发页面时",
+      "domain": "web",
+      "term": "Tailwind"
+    },
+    {
+      "aliases": [
+        "木挪词",
+        "普法"
+      ],
+      "context": "查询和备份数据时",
+      "domain": "database",
+      "term": "PostgreSQL"
+    },
+    {
+      "aliases": [
+        "付罚惹",
+        "迷特"
+      ],
+      "context": "查询和备份数据时",
+      "domain": "database",
+      "term": "MySQL"
+    },
+    {
+      "aliases": [
+        "达刻四",
+        "洒诺"
+      ],
+      "context": "查询和备份数据时",
+      "domain": "database",
+      "term": "SQLite"
+    },
+    {
+      "aliases": [
+        "读洒祖",
+        "萨威"
+      ],
+      "context": "查询和备份数据时",
+      "domain": "database",
+      "term": "Redis"
+    },
+    {
+      "aliases": [
+        "匹五则",
+        "铺则"
+      ],
+      "context": "查询和备份数据时",
+      "domain": "database",
+      "term": "MongoDB"
+    },
+    {
+      "aliases": [
+        "发速日",
+        "罚巴"
+      ],
+      "context": "处理消息队列时",
+      "domain": "messaging",
+      "term": "Kafka"
+    },
+    {
+      "aliases": [
+        "突必步",
+        "卢死"
+      ],
+      "context": "处理消息队列时",
+      "domain": "messaging",
+      "term": "RabbitMQ"
+    },
+    {
+      "aliases": [
+        "机机祖",
+        "日握"
+      ],
+      "context": "排查日志时",
+      "domain": "search",
+      "term": "Elasticsearch"
+    },
+    {
+      "aliases": [
+        "以尤四",
+        "默纳"
+      ],
+      "context": "查询和备份数据时",
+      "domain": "database",
+      "term": "ClickHouse"
+    },
+    {
+      "aliases": [
+        "博日物",
+        "日日"
+      ],
+      "context": "查询和备份数据时",
+      "domain": "database",
+      "term": "DuckDB"
+    },
+    {
+      "aliases": [
+        "题立牙",
+        "日迷"
+      ],
+      "context": "发布线上环境时",
+      "domain": "cloud",
+      "term": "AWS"
+    },
+    {
+      "aliases": [
+        "图立母",
+        "奥布"
+      ],
+      "context": "发布线上环境时",
+      "domain": "cloud",
+      "term": "Azure"
+    },
+    {
+      "aliases": [
+        "妹帕米",
+        "级案"
+      ],
+      "context": "发布线上环境时",
+      "domain": "cloud",
+      "term": "Google Cloud"
+    },
+    {
+      "aliases": [
+        "亚安拿",
+        "力莫"
+      ],
+      "context": "发布线上环境时",
+      "domain": "cloud",
+      "term": "Cloudflare"
+    },
+    {
+      "aliases": [
+        "死纳笔",
+        "诺挨"
+      ],
+      "context": "发布线上环境时",
+      "domain": "cloud",
+      "term": "Vercel"
+    },
+    {
+      "aliases": [
+        "伊底德",
+        "入福"
+      ],
+      "context": "发布线上环境时",
+      "domain": "cloud",
+      "term": "Netlify"
+    },
+    {
+      "aliases": [
+        "此把发",
+        "萨迷"
+      ],
+      "context": "配置反向代理时",
+      "domain": "server",
+      "term": "Nginx"
+    },
+    {
+      "aliases": [
+        "夫卢八",
+        "部普"
+      ],
+      "context": "配置反向代理时",
+      "domain": "server",
+      "term": "Apache"
+    },
+    {
+      "aliases": [
+        "罚我录",
+        "责体"
+      ],
+      "context": "查看监控指标时",
+      "domain": "observability",
+      "term": "Prometheus"
+    },
+    {
+      "aliases": [
+        "特突体",
+        "刻利"
+      ],
+      "context": "查看监控指标时",
+      "domain": "observability",
+      "term": "Grafana"
+    },
+    {
+      "aliases": [
+        "阿若末",
+        "约德"
+      ],
+      "context": "查看监控指标时",
+      "domain": "observability",
+      "term": "Datadog"
+    },
+    {
+      "aliases": [
+        "部澳德",
+        "卢各"
+      ],
+      "context": "查看监控指标时",
+      "domain": "observability",
+      "term": "Sentry"
+    },
+    {
+      "aliases": [
+        "傲此替",
+        "阿德"
+      ],
+      "context": "调试接口时",
+      "domain": "api",
+      "term": "Postman"
+    },
+    {
+      "aliases": [
+        "尼目费",
+        "案阿"
+      ],
+      "context": "画界面原型时",
+      "domain": "design",
+      "term": "Figma"
+    },
+    {
+      "aliases": [
+        "那足诺",
+        "她铺"
+      ],
+      "context": "制作三维素材时",
+      "domain": "graphics",
+      "term": "Blender"
+    },
+    {
+      "aliases": [
+        "挪牙各",
+        "日达"
+      ],
+      "context": "做游戏原型时",
+      "domain": "engine",
+      "term": "Unity"
+    },
+    {
+      "aliases": [
+        "怕立米",
+        "飞牙"
+      ],
+      "context": "做游戏原型时",
+      "domain": "engine",
+      "term": "Unreal Engine"
+    },
+    {
+      "aliases": [
+        "部速铺",
+        "八惹"
+      ],
+      "context": "做游戏原型时",
+      "domain": "engine",
+      "term": "Godot"
+    },
+    {
+      "aliases": [
+        "必每刻",
+        "步突"
+      ],
+      "context": "处理音视频时",
+      "domain": "media",
+      "term": "FFmpeg"
+    },
+    {
+      "aliases": [
+        "个巴匹",
+        "立约"
+      ],
+      "context": "处理音视频时",
+      "domain": "media",
+      "term": "OBS Studio"
+    },
+    {
+      "aliases": [
+        "你乳个",
+        "日博"
+      ],
+      "context": "训练模型时",
+      "domain": "ml",
+      "term": "PyTorch"
+    },
+    {
+      "aliases": [
+        "那铺机",
+        "尼批"
+      ],
+      "context": "训练模型时",
+      "domain": "ml",
+      "term": "TensorFlow"
+    },
+    {
+      "aliases": [
+        "她密德",
+        "阿陆"
+      ],
+      "context": "训练模型时",
+      "domain": "ml",
+      "term": "Jupyter"
+    },
+    {
+      "aliases": [
+        "牙乳乳",
+        "拿弟"
+      ],
+      "context": "训练模型时",
+      "domain": "ml",
+      "term": "Pandas"
+    },
+    {
+      "aliases": [
+        "德阿迷",
+        "普特"
+      ],
+      "context": "写提示词和调用模型时",
+      "domain": "ai",
+      "term": "OpenAI"
+    },
+    {
+      "aliases": [
+        "图莫尤",
+        "挪末"
+      ],
+      "context": "写提示词和调用模型时",
+      "domain": "ai",
+      "term": "ChatGPT"
+    },
+    {
+      "aliases": [
+        "挪伊纳",
+        "记批"
+      ],
+      "context": "写提示词和调用模型时",
+      "domain": "ai",
+      "term": "GPT"
+    },
+    {
+      "aliases": [
+        "苏飞特",
+        "铺铺"
+      ],
+      "context": "写提示词和调用模型时",
+      "domain": "ai",
+      "term": "Anthropic"
+    },
+    {
+      "aliases": [
+        "他末哀",
+        "木发"
+      ],
+      "context": "写提示词和调用模型时",
+      "domain": "ai",
+      "term": "Claude"
+    },
+    {
+      "aliases": [
+        "次她罚",
+        "挪八"
+      ],
+      "context": "写提示词和调用模型时",
+      "domain": "ai",
+      "term": "Gemini"
+    },
+    {
+      "aliases": [
+        "挪热案",
+        "责步"
+      ],
+      "context": "写提示词和调用模型时",
+      "domain": "ai",
+      "term": "Copilot"
+    }
+  ],
+  "version": 1
+}
