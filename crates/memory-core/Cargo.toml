@@ -1,0 +1,23 @@
+[package]
+name = "memory-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Pure diff, learning, and matching logic for s2t-memory"
+
+[dependencies]
+serde = { workspace = true }
+similar = { workspace = true }
+thiserror = { workspace = true }
+unicode-segmentation = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+insta = { workspace = true }
+proptest = { workspace = true }
+serde_json = { workspace = true }
+
+[[bench]]
+name = "engine"
+harness = false

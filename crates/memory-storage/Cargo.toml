@@ -1,0 +1,17 @@
+[package]
+name = "memory-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "SQLite persistence and review workflow for s2t-memory"
+
+[dependencies]
+memory-core = { path = "../memory-core" }
+rusqlite = { workspace = true }
+serde = { workspace = true }
+thiserror = { workspace = true }
+time = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }

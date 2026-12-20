@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+
+version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -1)"
+triple="$(rustc -vV | awk '/^host:/ {print $2}')"
+name="s2t-memory-${version}-${triple}"
+out="dist/${name}"
+
+cargo build --release --locked -p memory-cli --bin s2t-memory
+rm -rf "$out"
+mkdir -p "$out/docs"
+install -m 0755 target/release/s2t-memory "$out/s2t-memory"
+install -m 0644 README.md LICENSE "$out/"
+install -m 0644 docs/protocol-v1.md docs/operations.md "$out/docs/"
+
+tar -C dist -czf "dist/${name}.tar.gz" "$name"
+if command -v shasum >/dev/null 2>&1; then
+  shasum -a 256 "dist/${name}.tar.gz" > "dist/${name}.tar.gz.sha256"
+else
+  sha256sum "dist/${name}.tar.gz" > "dist/${name}.tar.gz.sha256"
+fi
+cat "dist/${name}.tar.gz.sha256"

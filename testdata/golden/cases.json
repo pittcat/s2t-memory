@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "description": "Synthetic golden cases derived from s2t-memory-rust-development-plan.md section 3.3 and 7.",
+  "cases": [
+    {
+      "name": "niuweimu_exact_bytes",
+      "before": "用牛维姆。",
+      "after": "用Neovim。",
+      "raw": [
+        {"before_bytes": [3, 12], "after_bytes": [3, 9], "from": "牛维姆", "to": "Neovim"}
+      ],
+      "candidates": [
+        {"from": "牛维姆", "to": "Neovim", "reason": "term_like"}
+      ],
+      "reasons_any": ["term_like"]
+    },
+    {
+      "name": "two_independent_terms",
+      "before": "克劳德扣和牛维姆",
+      "after": "Claude Code和Neovim",
+      "candidates": [
+        {"from": "克劳德扣", "to": "Claude Code", "reason": "term_like"},
+        {"from": "牛维姆", "to": "Neovim", "reason": "term_like"}
+      ],
+      "reasons_any": ["term_like"]
+    },
+    {
+      "name": "single_char_shared_prefix",
+      "before": "Claude 扣",
+      "after": "Claude Code",
+      "candidates": [
+        {"from": "Claude 扣", "to": "Claude Code", "reason": "term_like"}
+      ],
+      "reasons_any": ["term_like"]
+    },
+    {
+      "name": "single_char_without_prefix",
+      "before": "扣",
+      "after": "Code",
+      "candidates": [],
+      "reasons_any": ["single_grapheme"]
+    },
+    {
+      "name": "separator_normalization",
+      "before": "neo vim",
+      "after": "Neovim",
+      "candidates": [
+        {"from": "neo vim", "to": "Neovim", "reason": "separator_normalization"}
+      ],
+      "reasons_any": ["separator_normalization"]
+    },
+    {
+      "name": "case_normalization",
+      "before": "github",
+      "after": "GitHub",
+      "candidates": [
+        {"from": "github", "to": "GitHub", "reason": "case_normalization"}
+      ],
+      "reasons_any": ["case_normalization"]
+    },
+    {
+      "name": "number_protected_but_term_kept",
+      "before": "用牛维姆跑十次",
+      "after": "用Neovim跑二十次",
+      "candidates": [
+        {"from": "牛维姆", "to": "Neovim", "reason": "term_like"}
+      ],
+      "reasons_any": ["term_like", "protected_number"]
+    },
+    {
+      "name": "english_to_english_skipped",
+      "before": "Python",
+      "after": "Rust",
+      "candidates": [],
+      "reasons_any": ["english_to_english"]
+    },
+    {
+      "name": "negation_skipped",
+      "before": "不需要",
+      "after": "需要",
+      "candidates": [],
+      "reasons_any": ["protected_negation"]
+    },
+    {
+      "name": "number_only_skipped",
+      "before": "100",
+      "after": "1000",
+      "candidates": [],
+      "reasons_any": ["protected_number"]
+    },
+    {
+      "name": "added_sentence_skipped",
+      "before": "",
+      "after": "添加整句",
+      "candidates": [],
+      "reasons_any": ["pure_insert"]
+    },
+    {
+      "name": "parameter_skipped",
+      "before": "--port 8080",
+      "after": "--port 9090",
+      "candidates": [],
+      "reasons_any": ["protected_parameter"]
+    },
+    {
+      "name": "path_skipped",
+      "before": "/tmp/a.txt",
+      "after": "/tmp/b.txt",
+      "candidates": [],
+      "reasons_any": ["protected_path"]
+    },
+    {
+      "name": "url_skipped",
+      "before": "https://a.example",
+      "after": "https://b.example",
+      "candidates": [],
+      "reasons_any": ["protected_url"]
+    },
+    {
+      "name": "command_skipped",
+      "before": "cat a.txt",
+      "after": "cat b.txt",
+      "candidates": [],
+      "reasons_any": ["protected_command"]
+    },
+    {
+      "name": "secret_skipped",
+      "before": "token=abc123",
+      "after": "token=xyz789",
+      "candidates": [],
+      "reasons_any": ["protected_secret"]
+    },
+    {
+      "name": "ambiguous_single_grapheme_go",
+      "before": "狗",
+      "after": "Go",
+      "candidates": [],
+      "reasons_any": ["single_grapheme"]
+    },
+    {
+      "name": "whitespace_only",
+      "before": "a b",
+      "after": "a  b",
+      "candidates": [],
+      "reasons_any": ["whitespace_only"]
+    },
+    {
+      "name": "identical_text",
+      "before": "同一个文本",
+      "after": "同一个文本",
+      "candidates": [],
+      "reasons_any": []
+    },
+    {
+      "name": "repeated_deletion_ambiguous",
+      "before": "牛维姆牛维姆",
+      "after": "牛维姆",
+      "candidates": [],
+      "reasons_any": ["ambiguous_alignment"]
+    },
+    {
+      "name": "adjacent_camel_target_ambiguous",
+      "before": "牛维姆维尤",
+      "after": "NeovimVue",
+      "candidates": [],
+      "reasons_any": ["ambiguous_split"]
+    },
+    {
+      "name": "emoji_combining_crlf_no_candidates",
+      "before": "👩🏽‍💻e\u0301\r\n",
+      "after": "👩🏽‍💻é\n",
+      "candidates": [],
+      "reasons_any": []
+    }
+  ]
+}

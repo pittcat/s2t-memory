@@ -1,0 +1,504 @@
+use crate::boundary::{
+    contains_cjk, contains_negation, contains_numeric, expand_identifier_bounds, grapheme_count,
+    has_camel_boundary, is_latin_term, is_whitespace_only, line_at, looks_like_command,
+    looks_like_parameter, looks_like_path, looks_like_secret, looks_like_url,
+    shared_term_prefix_extension, token_at,
+};
+use crate::diff::{diff_raw, diff_raw_with, validate_side, verify_reconstruction};
+use crate::model::{
+    reasons, Analysis, AppliedRef, ByteRange, CoreError, Decision, DecisionKind, RawChange,
+};
+use similar::Algorithm;
+
+pub fn analyze(before: &str, after: &str, applied: &[AppliedRef]) -> Result<Analysis, CoreError> {
+    analyze_with_algorithm(before, after, applied, Algorithm::Myers)
+}
+
+/// Diagnostic entry point used by the Myers/Patience baseline comparison.
+/// Production learning always calls [`analyze`] (Myers).
+pub fn analyze_with_algorithm(
+    before: &str,
+    after: &str,
+    applied: &[AppliedRef],
+    algorithm: Algorithm,
+) -> Result<Analysis, CoreError> {
+    validate_side(before, "before")?;
+    validate_side(after, "after")?;
+    if before == after {
+        return Ok(Analysis::empty());
+    }
+    let raw = if algorithm == Algorithm::Myers {
+        diff_raw(before, after)?
+    } else {
+        diff_raw_with(before, after, algorithm)?
+    };
+    verify_reconstruction(before, after, &raw)?;
+
+    let mut decisions = Vec::new();
+    let mut consumed = vec![false; raw.len()];
+
+    // 1. Applied rule feedback (revert detection) runs first.
+    for app in applied {
+        handle_applied(app, before, raw.as_slice(), &mut consumed, &mut decisions);
+    }
+
+    // 2. Latin normalization groups: merge adjacent partial changes within a
+    // shared phrase, e.g. `neo vim` -> `Neovim` or `github` -> `GitHub`.
+    let mut i = 0usize;
+    while i < raw.len() {
+        if consumed[i] {
+            i += 1;
+            continue;
+        }
+        let mut best: Option<(usize, Vec<usize>, String, String, &'static str)> = None;
+        let mut j = i;
+        loop {
+            let ids: Vec<usize> = (i..=j).filter(|idx| !consumed[*idx]).collect();
+            if ids.len() == j - i + 1 {
+                if let Some((b_range, a_range)) = combined_expanded_range(before, after, &raw, i, j)
+                {
+                    if !ranges_overlap_others(&raw, &consumed, &ids, b_range, a_range) {
+                        let from = before[b_range.as_range()].to_string();
+                        let to = after[a_range.as_range()].to_string();
+                        if let Some(reason) = latin_normalization(&from, &to) {
+                            best = Some((j, ids.clone(), from, to, reason));
+                        }
+                    }
+                }
+            }
+            if j + 1 < raw.len()
+                && !consumed[j + 1]
+                && changes_are_adjacent(before, after, &raw[j], &raw[j + 1])
+            {
+                j += 1;
+            } else {
+                break;
+            }
+        }
+        if let Some((last_j, ids, from, to, reason)) = best {
+            for id in &ids {
+                consumed[*id] = true;
+            }
+            decisions.push(Decision::candidate(ids, from, to, reason));
+            if last_j >= i {
+                i = last_j + 1;
+                continue;
+            }
+        }
+        i += 1;
+    }
+
+    // 3. Remaining raw changes: expand, protect, classify.
+    for (idx, change) in raw.iter().enumerate() {
+        if consumed[idx] {
+            continue;
+        }
+        let mut before_range = change.before_bytes;
+        let mut after_range = change.after_bytes;
+        let (wb, wa) = expand_identifier_bounds(before, after, before_range, after_range);
+        before_range = wb;
+        after_range = wa;
+
+        let from_initial = before
+            .get(before_range.as_range())
+            .ok_or(CoreError::InvalidRange)?;
+        let to_initial = after
+            .get(after_range.as_range())
+            .ok_or(CoreError::InvalidRange)?;
+        let gf = grapheme_count(from_initial);
+        let gt = grapheme_count(to_initial);
+        if (gf == 1 && gt > 1) || (gt == 1 && gf > 1) {
+            let delta =
+                shared_term_prefix_extension(before, after, before_range.start, after_range.start);
+            if delta > 0 && before_range.start >= delta && after_range.start >= delta {
+                let expanded_b = ByteRange::new(before_range.start - delta, before_range.end);
+                let expanded_a = ByteRange::new(after_range.start - delta, after_range.end);
+                if !ranges_overlap_others(&raw, &consumed, &[idx], expanded_b, expanded_a) {
+                    before_range = expanded_b;
+                    after_range = expanded_a;
+                }
+            }
+        }
+
+        let from = before
+            .get(before_range.as_range())
+            .ok_or(CoreError::InvalidRange)?
+            .to_string();
+        let to = after
+            .get(after_range.as_range())
+            .ok_or(CoreError::InvalidRange)?
+            .to_string();
+
+        let token_context = format!(
+            "{}\n{}",
+            token_at(before, before_range),
+            token_at(after, after_range)
+        );
+        let line_context = format!(
+            "{}\n{}",
+            line_at(before, before_range),
+            line_at(after, after_range)
+        );
+        let (kind, reason) = classify_change(ChangeContext {
+            before,
+            after,
+            from: &from,
+            to: &to,
+            before_range,
+            after_range,
+            token_context: &token_context,
+            line_context: &line_context,
+        });
+        let ids = vec![idx];
+        consumed[idx] = true;
+        decisions.push(match kind {
+            DecisionKind::Candidate => Decision::candidate(ids, from, to, reason),
+            DecisionKind::Skip => Decision::skip(ids, from, to, reason),
+            DecisionKind::Uncertain => Decision::uncertain(ids, from, to, reason),
+            DecisionKind::Ambiguous => Decision::ambiguous(ids, from, to, reason),
+            DecisionKind::Reverted => Decision::uncertain(ids, from, to, reason),
+        });
+    }
+
+    Ok(Analysis {
+        raw_changes: raw,
+        decisions,
+    })
+}
+
+fn handle_applied(
+    app: &AppliedRef,
+    before: &str,
+    raw: &[RawChange],
+    consumed: &mut [bool],
+    decisions: &mut Vec<Decision>,
+) {
+    let display = app.display_bytes;
+    if display.start > display.end || display.end > before.len() {
+        return;
+    }
+    if !before.is_char_boundary(display.start) || !before.is_char_boundary(display.end) {
+        return;
+    }
+    let Some(display_text) = before.get(display.as_range()) else {
+        return;
+    };
+
+    let overlapping: Vec<usize> = raw
+        .iter()
+        .enumerate()
+        .filter(|(_, change)| {
+            change.before_bytes.overlaps(display)
+                || (change.before_bytes.is_empty()
+                    && change.before_bytes.start >= display.start
+                    && change.before_bytes.start <= display.end)
+        })
+        .map(|(idx, _)| idx)
+        .collect();
+    if overlapping.is_empty() {
+        return;
+    }
+
+    if display_text != app.to {
+        for idx in overlapping {
+            if consumed[idx] {
+                continue;
+            }
+            consumed[idx] = true;
+            decisions.push(Decision::uncertain(
+                vec![idx],
+                raw[idx].from.clone(),
+                raw[idx].to.clone(),
+                reasons::STALE_APPLIED_REF,
+            ));
+        }
+        return;
+    }
+
+    let exact = raw
+        .iter()
+        .enumerate()
+        .find(|(idx, change)| !consumed[*idx] && change.before_bytes == display);
+    if let Some((idx, change)) = exact {
+        consumed[idx] = true;
+        if change.to == app.from && change.from == app.to {
+            if unique_occurrence_context(before, display, &app.to) {
+                decisions.push(Decision::reverted(
+                    vec![idx],
+                    change.from.clone(),
+                    change.to.clone(),
+                    app.rule_id.clone(),
+                    app.revision,
+                ));
+            } else {
+                decisions.push(Decision::uncertain(
+                    vec![idx],
+                    change.from.clone(),
+                    change.to.clone(),
+                    reasons::AMBIGUOUS_ALIGNMENT,
+                ));
+            }
+        } else if change.to.is_empty() {
+            decisions.push(Decision::uncertain(
+                vec![idx],
+                change.from.clone(),
+                change.to.clone(),
+                reasons::APPLIED_DELETED,
+            ));
+        } else {
+            decisions.push(Decision::uncertain(
+                vec![idx],
+                change.from.clone(),
+                change.to.clone(),
+                reasons::REVERT_UNCERTAIN,
+            ));
+        }
+        return;
+    }
+
+    for idx in overlapping {
+        if consumed[idx] {
+            continue;
+        }
+        let change = &raw[idx];
+        consumed[idx] = true;
+        let reason = if change.to.is_empty() && change.before_bytes.contains_range(display) {
+            reasons::APPLIED_DELETED
+        } else {
+            reasons::REVERT_UNCERTAIN
+        };
+        decisions.push(Decision::uncertain(
+            vec![idx],
+            change.from.clone(),
+            change.to.clone(),
+            reason,
+        ));
+    }
+}
+
+fn unique_occurrence_context(text: &str, target: ByteRange, needle: &str) -> bool {
+    if needle.is_empty() {
+        return false;
+    }
+    let occurrences: Vec<usize> = text.match_indices(needle).map(|(idx, _)| idx).collect();
+    if occurrences.len() <= 1 {
+        return true;
+    }
+    let target_context = context_window(text, target.start, target.end);
+    for start in occurrences {
+        let end = start + needle.len();
+        if start == target.start && end == target.end {
+            continue;
+        }
+        if context_window(text, start, end) == target_context {
+            return false;
+        }
+    }
+    true
+}
+
+fn context_window(text: &str, start: usize, end: usize) -> (String, String) {
+    let left: Vec<char> = text[..start].chars().rev().take(8).collect();
+    let left: String = left.into_iter().rev().collect();
+    let right: String = text[end..].chars().take(8).collect();
+    (left, right)
+}
+
+fn combined_expanded_range(
+    before: &str,
+    after: &str,
+    raw: &[RawChange],
+    start_idx: usize,
+    end_idx: usize,
+) -> Option<(ByteRange, ByteRange)> {
+    let first = &raw[start_idx];
+    let last = &raw[end_idx];
+    let raw_b = ByteRange::new(first.before_bytes.start, last.before_bytes.end);
+    let raw_a = ByteRange::new(first.after_bytes.start, last.after_bytes.end);
+    if raw_b.end > before.len() || raw_a.end > after.len() {
+        return None;
+    }
+    let (b, a) = expand_identifier_bounds(before, after, raw_b, raw_a);
+    if !before.is_char_boundary(b.start)
+        || !before.is_char_boundary(b.end)
+        || !after.is_char_boundary(a.start)
+        || !after.is_char_boundary(a.end)
+    {
+        return None;
+    }
+    Some((b, a))
+}
+
+fn changes_are_adjacent(before: &str, after: &str, prev: &RawChange, next: &RawChange) -> bool {
+    if next.before_bytes.start < prev.before_bytes.end
+        || next.after_bytes.start < prev.after_bytes.end
+    {
+        return false;
+    }
+    let Some(bgap) = before.get(prev.before_bytes.end..next.before_bytes.start) else {
+        return false;
+    };
+    let Some(agap) = after.get(prev.after_bytes.end..next.after_bytes.start) else {
+        return false;
+    };
+    gap_all_identifier_chars(bgap) && gap_all_identifier_chars(agap)
+}
+
+fn gap_all_identifier_chars(gap: &str) -> bool {
+    gap.chars()
+        .all(|c| c.is_ascii() && crate::boundary::is_ascii_term_char(c))
+}
+
+fn range_conflicts(a: ByteRange, b: ByteRange) -> bool {
+    if a.is_empty() && b.is_empty() {
+        a.start == b.start
+    } else if a.is_empty() {
+        b.start <= a.start && a.start <= b.end
+    } else if b.is_empty() {
+        a.start <= b.start && b.start <= a.end
+    } else {
+        a.overlaps(b)
+    }
+}
+
+fn ranges_overlap_others(
+    raw: &[RawChange],
+    _consumed: &[bool],
+    group_ids: &[usize],
+    before_range: ByteRange,
+    after_range: ByteRange,
+) -> bool {
+    for (idx, change) in raw.iter().enumerate() {
+        if group_ids.contains(&idx) {
+            continue;
+        }
+        if range_conflicts(before_range, change.before_bytes)
+            || range_conflicts(after_range, change.after_bytes)
+        {
+            return true;
+        }
+    }
+    false
+}
+
+fn latin_normalization(from: &str, to: &str) -> Option<&'static str> {
+    if from == to || !is_latin_term(from) || !is_latin_term(to) {
+        return None;
+    }
+    if from.eq_ignore_ascii_case(to) {
+        return Some(reasons::CASE_NORMALIZATION);
+    }
+    let norm = |s: &str| -> String {
+        s.chars()
+            .filter(|c| !matches!(c, ' ' | '.' | '-' | '_'))
+            .flat_map(char::to_lowercase)
+            .collect()
+    };
+    if norm(from) == norm(to) {
+        return Some(reasons::SEPARATOR_NORMALIZATION);
+    }
+    None
+}
+
+struct ChangeContext<'a> {
+    before: &'a str,
+    after: &'a str,
+    from: &'a str,
+    to: &'a str,
+    before_range: ByteRange,
+    after_range: ByteRange,
+    token_context: &'a str,
+    line_context: &'a str,
+}
+
+fn classify_change(ctx: ChangeContext<'_>) -> (DecisionKind, &'static str) {
+    let ChangeContext {
+        before,
+        after,
+        from,
+        to,
+        before_range,
+        after_range,
+        token_context,
+        line_context,
+    } = ctx;
+    if (from.trim().is_empty() && to.trim().is_empty())
+        || (is_whitespace_only(from) && is_whitespace_only(to))
+    {
+        return (DecisionKind::Skip, reasons::WHITESPACE_ONLY);
+    }
+
+    // Protected material takes priority over other skips. Structural context
+    // (token and line) catches small changes inside paths, flags, commands or
+    // URLs even when only one character was edited.
+    let combined_changed = format!("{from}\n{to}");
+    let with_token = format!("{combined_changed}\n{token_context}");
+    let with_line = format!("{combined_changed}\n{line_context}");
+    if looks_like_secret(&with_token) {
+        return (DecisionKind::Skip, reasons::PROTECTED_SECRET);
+    }
+    if looks_like_url(&with_token) || looks_like_url(line_context) {
+        return (DecisionKind::Skip, reasons::PROTECTED_URL);
+    }
+    if looks_like_path(&with_token) {
+        return (DecisionKind::Skip, reasons::PROTECTED_PATH);
+    }
+    if looks_like_command(&combined_changed) || looks_like_command(line_context) {
+        return (DecisionKind::Skip, reasons::PROTECTED_COMMAND);
+    }
+    if looks_like_parameter(&combined_changed) || looks_like_parameter(&with_line) {
+        return (DecisionKind::Skip, reasons::PROTECTED_PARAMETER);
+    }
+    if contains_numeric(from) || contains_numeric(to) {
+        return (DecisionKind::Skip, reasons::PROTECTED_NUMBER);
+    }
+    if contains_negation(from) || contains_negation(to) {
+        return (DecisionKind::Skip, reasons::PROTECTED_NEGATION);
+    }
+
+    let max_graphemes = grapheme_count(from).max(grapheme_count(to));
+    let max_bytes = from.len().max(to.len());
+    if max_graphemes > 24 || max_bytes > 80 {
+        return (DecisionKind::Skip, reasons::LONG_REWRITE);
+    }
+
+    // Pure insertions/deletions need unambiguous alignment.
+    if before_range.is_empty() && !after_range.is_empty() {
+        if after.match_indices(to).count() > 1 {
+            return (DecisionKind::Ambiguous, reasons::AMBIGUOUS_ALIGNMENT);
+        }
+        return (DecisionKind::Skip, reasons::PURE_INSERT);
+    }
+    if !before_range.is_empty() && after_range.is_empty() {
+        if before.match_indices(from).count() > 1 {
+            return (DecisionKind::Ambiguous, reasons::AMBIGUOUS_ALIGNMENT);
+        }
+        return (DecisionKind::Skip, reasons::PURE_DELETE);
+    }
+
+    if grapheme_count(from) <= 1 || grapheme_count(to) <= 1 {
+        return (DecisionKind::Skip, reasons::SINGLE_GRAPHEME);
+    }
+
+    if contains_cjk(from)
+        && is_latin_term(to)
+        && !to.contains(' ')
+        && has_camel_boundary(to)
+        && grapheme_count(from) >= 4
+    {
+        return (DecisionKind::Ambiguous, reasons::AMBIGUOUS_SPLIT);
+    }
+
+    if is_latin_term(from) && is_latin_term(to) {
+        if let Some(reason) = latin_normalization(from, to) {
+            return (DecisionKind::Candidate, reason);
+        }
+        return (DecisionKind::Skip, reasons::ENGLISH_TO_ENGLISH);
+    }
+
+    if contains_cjk(from) && is_latin_term(to) {
+        return (DecisionKind::Candidate, reasons::TERM_LIKE);
+    }
+
+    (DecisionKind::Skip, reasons::NON_TERM_REPLACEMENT)
+}

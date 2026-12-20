@@ -1,0 +1,296 @@
+use memory_core::model::{reasons, AppliedRef, ByteRange, DecisionKind};
+use memory_core::{analyze, PROTOCOL_VERSION};
+
+fn candidates(before: &str, after: &str) -> Vec<(String, String, String)> {
+    let analysis = analyze(before, after, &[]).expect("analysis should succeed");
+    analysis
+        .decisions
+        .iter()
+        .filter(|d| d.kind == DecisionKind::Candidate)
+        .map(|d| {
+            (
+                d.from.clone().unwrap_or_default(),
+                d.to.clone().unwrap_or_default(),
+                d.reason.clone(),
+            )
+        })
+        .collect()
+}
+
+fn reasons_set(before: &str, after: &str) -> Vec<String> {
+    let analysis = analyze(before, after, &[]).expect("analysis should succeed");
+    analysis
+        .decisions
+        .iter()
+        .map(|d| d.reason.clone())
+        .collect()
+}
+
+#[test]
+fn protocol_version_is_one() {
+    assert_eq!(PROTOCOL_VERSION, 1);
+}
+
+#[test]
+fn golden_niuweimu_gives_exact_bytes_and_candidate() {
+    let analysis = analyze("用牛维姆。", "用Neovim。", &[]).unwrap();
+    assert_eq!(analysis.raw_changes.len(), 1);
+    let change = &analysis.raw_changes[0];
+    assert_eq!(change.before_bytes, ByteRange::new(3, 12));
+    assert_eq!(change.after_bytes, ByteRange::new(3, 9));
+    assert_eq!(change.from, "牛维姆");
+    assert_eq!(change.to, "Neovim");
+    assert_eq!(analysis.decisions.len(), 1);
+    let decision = &analysis.decisions[0];
+    assert_eq!(decision.kind, DecisionKind::Candidate);
+    assert_eq!(decision.change_ids, vec![0]);
+    assert_eq!(decision.from.as_deref(), Some("牛维姆"));
+    assert_eq!(decision.to.as_deref(), Some("Neovim"));
+    assert_eq!(decision.reason, "term_like");
+}
+
+#[test]
+fn two_independent_terms_are_kept() {
+    let got = candidates("克劳德扣和牛维姆", "Claude Code和Neovim");
+    assert_eq!(
+        got,
+        vec![
+            (
+                "克劳德扣".to_string(),
+                "Claude Code".to_string(),
+                "term_like".to_string()
+            ),
+            (
+                "牛维姆".to_string(),
+                "Neovim".to_string(),
+                "term_like".to_string()
+            ),
+        ]
+    );
+}
+
+#[test]
+fn single_character_uses_shared_prefix() {
+    let got = candidates("Claude 扣", "Claude Code");
+    assert_eq!(
+        got,
+        vec![(
+            "Claude 扣".to_string(),
+            "Claude Code".to_string(),
+            "term_like".to_string()
+        )]
+    );
+    // With no reliable prefix the single-character mapping is dropped.
+    let bare = candidates("扣", "Code");
+    assert!(bare.is_empty());
+    let report = reasons_set("扣", "Code");
+    assert!(report.contains(&reasons::SINGLE_GRAPHEME.to_string()));
+}
+
+#[test]
+fn latin_case_and_separator_normalization() {
+    let got = candidates("neo vim", "Neovim");
+    assert_eq!(
+        got,
+        vec![(
+            "neo vim".to_string(),
+            "Neovim".to_string(),
+            "separator_normalization".to_string()
+        )]
+    );
+    let got = candidates("github", "GitHub");
+    assert_eq!(
+        got,
+        vec![(
+            "github".to_string(),
+            "GitHub".to_string(),
+            "case_normalization".to_string()
+        )]
+    );
+}
+
+#[test]
+fn sentence_with_number_change_only_collects_term() {
+    let analysis = analyze("用牛维姆跑十次", "用Neovim跑二十次", &[]).unwrap();
+    let cands: Vec<_> = analysis
+        .decisions
+        .iter()
+        .filter(|d| d.kind == DecisionKind::Candidate)
+        .collect();
+    assert_eq!(cands.len(), 1);
+    assert_eq!(cands[0].from.as_deref(), Some("牛维姆"));
+    assert_eq!(cands[0].to.as_deref(), Some("Neovim"));
+    assert!(analysis
+        .decisions
+        .iter()
+        .any(|d| d.reason == reasons::PROTECTED_NUMBER));
+}
+
+#[test]
+fn protected_and_unwanted_changes_are_skipped() {
+    let cases = [
+        ("Python", "Rust", reasons::ENGLISH_TO_ENGLISH),
+        ("不需要", "需要", reasons::PROTECTED_NEGATION),
+        ("100", "1000", reasons::PROTECTED_NUMBER),
+        ("--port", "--host", reasons::PROTECTED_PARAMETER),
+        ("/tmp/a.txt", "/tmp/b.txt", reasons::PROTECTED_PATH),
+        (
+            "https://a.example",
+            "https://b.example",
+            reasons::PROTECTED_URL,
+        ),
+        ("cat a.txt", "cat b.txt", reasons::PROTECTED_COMMAND),
+        ("token=abcdef", "token=ghijkl", reasons::PROTECTED_SECRET),
+        ("狗", "Go", reasons::SINGLE_GRAPHEME),
+    ];
+    for (before, after, expected) in cases {
+        let reasons_found = reasons_set(before, after);
+        assert!(
+            reasons_found.contains(&expected.to_string()),
+            "{before:?} -> {after:?} expected {expected}, got {reasons_found:?}"
+        );
+    }
+    let analysis = analyze("", "这是一整段新增的说明文字内容非常长", &[]).unwrap();
+    assert!(analysis
+        .decisions
+        .iter()
+        .all(|d| d.kind != DecisionKind::Candidate));
+    let decisions = analyze("新的整句话", "完全不同的另一整句话", &[]).unwrap();
+    assert!(decisions
+        .decisions
+        .iter()
+        .all(|d| d.kind != DecisionKind::Candidate));
+}
+
+#[test]
+fn whitespace_only_and_empty_changes() {
+    assert!(candidates("a b", "a  b").is_empty());
+    let analysis = analyze("同一个文本", "同一个文本", &[]).unwrap();
+    assert!(analysis.raw_changes.is_empty());
+    assert!(analysis.decisions.is_empty());
+}
+
+#[test]
+fn emoji_combining_crlf_roundtrip_without_candidates() {
+    for (before, after) in [
+        ("👩🏽‍💻", "👩🏽‍💻!"),
+        ("e\u{301}", "é"),
+        ("a\r\nb", "a\nb"),
+        ("", "x"),
+    ] {
+        let analysis = analyze(before, after, &[]).unwrap();
+        assert!(analysis
+            .decisions
+            .iter()
+            .all(|d| d.kind != DecisionKind::Candidate));
+    }
+}
+
+#[test]
+fn revert_is_detected_only_for_exact_full_revert() {
+    let before = "用Neovim打开";
+    let after = "用牛维姆打开";
+    let applied = AppliedRef {
+        occurrence_id: "occ-1".into(),
+        rule_id: "rule-1".into(),
+        revision: 3,
+        from: "牛维姆".into(),
+        to: "Neovim".into(),
+        source_bytes: ByteRange::new(3, 9),
+        display_bytes: ByteRange::new(3, 9),
+    };
+    let analysis = analyze(before, after, std::slice::from_ref(&applied)).unwrap();
+    assert_eq!(analysis.decisions.len(), 1);
+    let decision = &analysis.decisions[0];
+    assert_eq!(decision.kind, DecisionKind::Reverted);
+    assert_eq!(decision.rule_id.as_deref(), Some("rule-1"));
+    assert_eq!(decision.revision, Some(3));
+    assert!(analysis
+        .decisions
+        .iter()
+        .all(|d| !(d.kind == DecisionKind::Candidate && d.from.as_deref() == Some("牛维姆"))));
+
+    // Partial rewrite is uncertain, never a reverse candidate.
+    let partial = analyze("用Neovim打开", "用Neo打开", std::slice::from_ref(&applied)).unwrap();
+    assert!(partial
+        .decisions
+        .iter()
+        .all(|d| d.kind != DecisionKind::Candidate));
+    assert!(partial
+        .decisions
+        .iter()
+        .any(|d| d.kind == DecisionKind::Uncertain && d.reason == reasons::REVERT_UNCERTAIN));
+
+    // Whole deletion of the applied output is uncertain.
+    let deleted = analyze("用Neovim打开", "用打开", std::slice::from_ref(&applied)).unwrap();
+    assert!(deleted
+        .decisions
+        .iter()
+        .any(|d| d.kind == DecisionKind::Uncertain && d.reason == reasons::APPLIED_DELETED));
+
+    // Stale display range that no longer matches the displayed text.
+    let stale = analyze("用Neovim打开", "Neovim", std::slice::from_ref(&applied)).unwrap();
+    assert!(stale
+        .decisions
+        .iter()
+        .all(|d| d.kind != DecisionKind::Candidate));
+}
+
+#[test]
+fn ambiguous_duplicate_revert_is_uncertain() {
+    let before = "aaaaaaaaNeovimbbbbbbbb aaaaaaaaNeovimbbbbbbbb";
+    let after = "aaaaaaaa牛维姆bbbbbbbb aaaaaaaaNeovimbbbbbbbb";
+    let first_start = before.find("Neovim").unwrap();
+    let applied = AppliedRef {
+        occurrence_id: "occ-1".into(),
+        rule_id: "rule-1".into(),
+        revision: 1,
+        from: "牛维姆".into(),
+        to: "Neovim".into(),
+        source_bytes: ByteRange::new(first_start, first_start + "Neovim".len()),
+        display_bytes: ByteRange::new(first_start, first_start + "Neovim".len()),
+    };
+    let analysis = analyze(before, after, &[applied]).unwrap();
+    let revert = analysis
+        .decisions
+        .iter()
+        .find(|d| d.kind == DecisionKind::Reverted || d.kind == DecisionKind::Uncertain);
+    assert!(revert.is_some());
+    assert_eq!(revert.unwrap().kind, DecisionKind::Uncertain);
+    assert!(analysis
+        .decisions
+        .iter()
+        .all(|d| d.kind != DecisionKind::Candidate));
+}
+
+#[test]
+fn repeated_deletion_alignment_is_ambiguous() {
+    let analysis = analyze("牛维姆牛维姆", "牛维姆", &[]).unwrap();
+    assert!(analysis
+        .decisions
+        .iter()
+        .all(|d| d.kind != DecisionKind::Candidate));
+    assert!(analysis
+        .decisions
+        .iter()
+        .any(|d| d.kind == DecisionKind::Ambiguous && d.reason == reasons::AMBIGUOUS_ALIGNMENT));
+}
+
+#[test]
+fn adjacent_terms_with_camel_target_are_ambiguous() {
+    let analysis = analyze("牛维姆维尤", "NeovimVue", &[]).unwrap();
+    assert!(analysis
+        .decisions
+        .iter()
+        .any(|d| d.kind == DecisionKind::Ambiguous && d.reason == reasons::AMBIGUOUS_SPLIT));
+}
+
+#[test]
+fn full_phrase_example_with_polish_stage_shape() {
+    // This mirrors section 5's request; only the ASR edit is a candidate.
+    let analysis = analyze("用牛维姆。", "用Neovim。", &[]).unwrap();
+    assert_eq!(analysis.decisions.len(), 1);
+    assert_eq!(analysis.decisions[0].from.as_deref(), Some("牛维姆"));
+    let polish = analyze("请使用Neovim。", "请使用Neovim。", &[]).unwrap();
+    assert!(polish.decisions.is_empty());
+}

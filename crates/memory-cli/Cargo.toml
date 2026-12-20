@@ -1,0 +1,23 @@
+[package]
+name = "memory-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "Command line interface for s2t-memory"
+
+[[bin]]
+name = "s2t-memory"
+path = "src/main.rs"
+
+[dependencies]
+clap = { workspace = true }
+memory-core = { path = "../memory-core" }
+memory-storage = { path = "../memory-storage" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+assert_cmd = { workspace = true }
+rusqlite = { workspace = true }
+tempfile = { workspace = true }

@@ -1,0 +1,193 @@
+# 安装、迁移、清空与回滚
+
+## 1. 安装
+
+### 1.1 构建 CLI
+
+```bash
+# macOS / Linux，需要 C 编译器（bundled SQLite 编译）
+cargo build --release --locked -p memory-cli --bin s2t-memory
+install -d "$HOME/.local/bin"
+install -m 0755 target/release/s2t-memory "$HOME/.local/bin/s2t-memory"
+s2t-memory --version   # 0.1.0 (protocol 1, schema 1)
+```
+
+`scripts/package_release.sh` 可生成 `dist/s2t-memory-<version>-<host-triple>.tar.gz` 与 `.sha256`（内含二进制、README、LICENSE、协议与运维文档）。`scripts/bench_cli.py` 与测试脚本默认在工作区里找 release 二进制；插件配置 `memory.bin` 可填绝对路径或 PATH 中的名字。
+
+### 1.2 配置 S2T.nvim
+
+在 S2T 配置文件（默认 `stdpath("data")/s2t/config.json`；本机 macOS Neovim 实测为 `~/.local/share/nvim/s2t/config.json`，Linux 按 XDG 通常为 `~/.local/share/nvim/s2t/config.json`）加入：
+
+```json
+{
+  "memory": {
+    "mode": "off",
+    "bin": "s2t-memory",
+    "data_dir": "~/Library/Application Support/s2t-memory",
+    "timeout_ms": 100,
+    "learn_timeout_ms": 2000,
+    "manage_timeout_ms": 5000,
+    "highlight": true
+  }
+}
+```
+
+默认 `mode=off`，不启动任何记忆进程，原行为完全不变。上线顺序固定：`off → observe → active`。首次显式启用时，需向用户说明：已批准的纠错文字可能随既有润色或投递流程发送到原目标。
+
+- `observe`：在确认窗前异步调用 `correct`（`observe=true`）只读库代次，永不修改展示文本，终态成功仍收集待审项。若库未初始化/超时/响应无效，本次不学习，保持原流程。
+- `active`：调用 `correct` 应用已批准规则，可选高亮命中范围并在行尾显示 `← 原别名`；同时收集新的待审项。
+- 启用后初始化：S2T.nvim 在 `bootstrap/setup` 异步调用一次 `memory init`；失败只写非敏感错误码日志，不阻塞转写。也可手动 `:S2TMemory init`。
+- **默认不会创建数据库**：只有显式把 `memory.mode` 设为 `observe`/`active` 后重启 Neovim、或手动执行 `:S2TMemory init` / `s2t-memory memory init`，才会创建数据目录和数据库。实现自身的测试全部使用 `tempfile` 临时目录，不会污染默认目录。
+- 管理入口：`:S2TMemory init|list|review|approve|reject|disable|delete|clear|add|edit|export|import|cleanup`。`delete`/`clear` 交互确认范围后才加 `--yes` 调 CLI；无 UI 场景直接以 CLI `--yes` 为准。
+
+### 1.3 数据目录、权限与文件清单
+
+| 平台 | 默认记忆目录 |
+|---|---|
+| macOS | `~/Library/Application Support/s2t-memory/` |
+| Linux | `${XDG_DATA_HOME:-~/.local/share}/s2t-memory/` |
+
+目录权限 `0700`；`memory.sqlite3`、导出文件与迁移备份权限 `0600`。该目录独立于 S2T.nvim 的 `s2t/history.json` 与音频目录，不清空也不复用插件历史。
+
+| 文件 | 说明 |
+|---|---|
+| `memory.sqlite3` | 唯一本地记忆库：`rules`、`commits`、`evidence`、`meta` 与 `PRAGMA user_version` |
+| `memory.sqlite3.bak.v<旧版本>` | schema 升级前自动备份；失败回滚时用于恢复 |
+| 用户指定导出文件 | `memory export --output PATH` 写出仅含规则与版本的 JSON（`0600`），不含证据、历史正文或 ID |
+| `<S2T data>/s2t/config.json` | S2T 配置，`memory.mode/bin/data_dir/timeout_ms/...` 在这里修改；与记忆目录分离 |
+| `<S2T data>/s2t/logs/s2t.log` | S2T 日志；记忆相关只记录状态、长度、错误码，不记录正文 |
+| `<S2T data>/s2t/history.json` | 插件原有 ASR 历史；与记忆库独立，清空记忆不会删除它 |
+
+路径覆盖规则：
+
+- 插件调用 CLI 时使用配置里的 `memory.data_dir`，通过全局参数 `--data-dir <DIR>` 传入；手动排查、导出、初始化请使用同一个目录（含空格的 macOS 路径务必加引号）。
+- CLI 的优先级为 `--data-dir` > 环境变量 `S2T_MEMORY_DATA_DIR` > 平台默认目录。
+- CLI 默认安装位置（见 §1.1）为 `~/.local/bin/s2t-memory`；插件默认 `memory.bin = "s2t-memory"`，因此该目录需在 PATH 中。
+
+### 1.4 第一次启用与查看效果
+
+推荐顺序：
+
+1. 确认 `s2t-memory --version` 输出 `s2t-memory 0.1.0 (protocol 1, schema 1)` 且 `command -v s2t-memory` 能找到二进制。
+2. 配置先写 `"mode": "observe"`，重启 Neovim，或执行 `:S2TMemory init`；`observe` 只读库代次、不改展示文本，但终态成功会收集待审项。
+3. 用真实流程说一句包含目标术语的话并在确认窗人工修改后确认；打开 `:S2TMemory review` 查看是否出现待审候选，并用 §5 的命令核对 SQLite。
+4. 在 `review` 中批准一条规则后改 `"mode": "active"`，再运行一次相同输入，确认显示被替换；`highlight = true` 时确认窗高亮替换范围并在行尾显示 `← 原别名`。
+5. 如只想验证不落地，使用单独的临时 `--data-dir` 与 `analyze`/`correct` 非敏感测试句，不要使用真实个人样本目录。
+
+数据表与排查用途：
+
+| 表 | 关键列 | 排查时看什么 |
+|---|---|---|
+| `rules` | `id, scope, source, target, state, origin, revision, created_at, updated_at` | 候选/正式规则状态、来源（`learned/manual/imported`）、版本号；状态为 `pending/active/paused/rejected/disabled` |
+| `commits` | `event_id, utterance_id, committed_at` | 一次录音只应有一条；重复回调返回 `duplicate`；查看最近提交时间 |
+| `evidence` | `rule_id, utterance_id, kind, occurrences, stage, created_at` | 同句出现多次时 `occurrences` 记录次数但每个录音只有一行独立证据；`kind` 区分 `correction`/`reverted`；`stage` 区分 `asr` 与 `polish_*` |
+| `meta` | `key, value` | `db_generation`：清空后会变化；旧代次事件会被拒绝 |
+| `PRAGMA user_version` | schema 版本 | 当前为 `1`；高于二进制支持值时返回 `schema_too_new` |
+
+## 2. 迁移与版本握手
+
+- 迁移前若数据库非空且 `user_version` 低于当前版本，先复制为 `memory.sqlite3.bak.v<old>`（`0600`）。每个迁移在独立事务中执行；失败回滚，数据库保持旧版本，损坏文件按 `db_corrupt` 报错且不被覆盖。
+- `memory init` 成功响应与插件客户端校验 `protocol_version == 1`、`schema_version <= 1`；更高 schema 返回 `schema_too_new`，旧二进制停止写入，`correct` 降级原文。
+- 升级顺序：切 `off` → 备份数据目录（至少 `memory.sqlite3`）→ 替换二进制 → 运行 `s2t-memory --data-dir <DIR> memory init` 完成迁移 → 校验 `--version`/`memory review` → 切 `observe` 观察 → 切 `active`。
+- 迁移失败恢复：保留失败现场日志/错误码，停止新写入，将二进制与数据库回退到备份版本（先移走当前失败库，再复制 `memory.sqlite3.bak.v<old>` 为 `memory.sqlite3`，保持 `0600`），确认无误后再重试升级。
+
+## 3. 数据生命周期与隐私
+
+- 默认不持久化整句、左右上下文、音频、目标参数或模型提示词；`rules` 保存必要候选片段，`evidence` 保存规则/录音标识/次数/阶段/时间，`commits` 保存录音级去重标识。
+- `learn` 在接收时核对录音 `created_at`：接受窗口 24 小时；插件提交成功后不重试（尽力提交，突然退出允许漏记一次，不为补偿持久化正文）。
+- 未审/暂停规则及相关证据、过期非 active 证据、无证据的旧去重记录在 30 天后清理；active 规则保留至用户显式删除；去重记录保留 30 天，长于 24 小时接收窗口。
+- 拒绝（`rejected`）保留抑制记录，重复观察不复活；删除清除关联证据，之后允许重新学习。禁用（`disabled`）同样抑制新观察。
+- 清空（`memory clear --yes`）在事务内删除全部规则/证据/去重记录并更换 `db_generation`；正在处理的旧事件带旧代次，写入时核对失败返回 `stale_generation`，不会恢复已删/停用规则。
+- 导出仅含规则与版本/时间，不含证据、ID、历史正文；导入先整体校验、预览重复与冲突，默认进入 `pending`。
+- 清空记忆不会删除 S2T.nvim 原有 ASR 历史。
+
+## 4. 回滚
+
+1. 将 S2T.nvim 配置的 `memory.mode` 设为 `off`，重载/重启 Neovim，确认不再启动 `s2t-memory` 子进程。
+2. 停止待处理的转写/学习；关闭未解决的确认窗口（插件会丢弃内存快照）。
+3. 如需回退二进制，先保存当前数据目录副本；只有在确认需要恢复旧数据时，才从匹配版本的备份恢复 `memory.sqlite3`。不要把高 schema 库交给旧二进制写入（旧二进制会以 `schema_too_new` 拒绝）。
+4. 保持 S2T.nvim 原历史与接收端数据不动。验证 `nvim --headless -u tests/minimal_init.lua -l tests/run.lua` 或手动确认流程正常。
+
+## 5. 查看数据、效果与故障排查
+
+### 5.1 Neovim 内查看
+
+```vim
+:S2TMemory review              " 列出 pending/paused 规则
+:S2TMemory list --state active " 查看当前会自动替换的规则
+:S2TMemory list --state paused " 查看因精确改回而暂停的规则
+:S2TMemory list                " 全部规则
+```
+
+`active` 模式下确认窗会对命中范围高亮（`memory.highlight=false` 可关），并在行尾显示 `← 原别名` 作为原文对照。配置 `off` 时这些行为均不生效。
+
+### 5.2 CLI 管理命令查看（不直接改库）
+
+以下命令与插件使用同一个 `--data-dir`；macOS 路径含空格，变量和参数都要加引号：
+
+```bash
+MEM="$HOME/Library/Application Support/s2t-memory"
+s2t-memory --data-dir "$MEM" memory review
+s2t-memory --data-dir "$MEM" memory list --state active
+s2t-memory --data-dir "$MEM" memory list --state pending
+s2t-memory --data-dir "$MEM" memory list --state paused
+s2t-memory --data-dir "$MEM" memory list --state disabled
+s2t-memory --data-dir "$MEM" memory list --state rejected
+
+# 导出规则与版本，便于人工查看或备份（导出文件 0600）
+s2t-memory --data-dir "$MEM" memory export --output "$HOME/Desktop/s2t-memory-rules.json"
+```
+
+### 5.3 直接只读查询 SQLite
+
+`memory.sqlite3` 是标准 SQLite；优先用只读查询排查，不要在插件运行中并发写入或手改表：
+
+```bash
+DB="$HOME/Library/Application Support/s2t-memory/memory.sqlite3"
+
+sqlite3 -readonly "$DB" "PRAGMA user_version;"
+sqlite3 -readonly "$DB" "SELECT * FROM meta;"
+sqlite3 -readonly "$DB" "SELECT id,state,origin,revision,source,target,created_at,updated_at FROM rules ORDER BY created_at DESC;"
+sqlite3 -readonly "$DB" "SELECT r.source,r.target,e.utterance_id,e.kind,e.occurrences,e.stage,e.created_at FROM evidence e JOIN rules r ON r.id=e.rule_id ORDER BY e.created_at DESC LIMIT 50;"
+sqlite3 -readonly "$DB" "SELECT event_id,utterance_id,committed_at FROM commits ORDER BY committed_at DESC LIMIT 20;"
+```
+
+若 `sqlite3` 报无权打开：检查目录是否 `0700`、库是否 `0600`，并确认当前用户拥有该目录。若库损坏，按 §2 使用备份恢复，不要删除后默默重建。
+
+### 5.4 手动调用 CLI 验证行为
+
+查看某句话在 `active` 下会被如何替换（不写库；库未初始化时返回原文与 `not_ready:true`）：
+
+```bash
+MEM="$HOME/Library/Application Support/s2t-memory"
+printf '%s\n' '{"v":1,"text":"用牛维姆打开"}' |
+  s2t-memory --data-dir "$MEM" correct
+
+# observe 只读库代次，不改文本
+printf '%s\n' '{"v":1,"text":"用牛维姆打开","observe":true}' |
+  s2t-memory --data-dir "$MEM" correct
+```
+
+查看任意 before/after 会提取什么候选、为什么跳过（完全不需要数据库，可用不可写目录）：
+
+```bash
+printf '%s\n' '{"v":1,"before":"用牛维姆。","after":"用Neovim。","applied":[]}' |
+  s2t-memory analyze
+```
+
+`correct` 的 stdout 包含 `text`、`applied`（每项带 `occurrence_id/rule_id/revision/from/to/source_bytes/display_bytes`）、`db_generation`、`not_ready`；`analyze` 包含 `raw_changes` 与 `decisions`（`candidate/skip/reverted/uncertain/ambiguous` 及原因码）。
+
+### 5.5 日志、错误码与常见现象
+
+- S2T 日志位置：`~/.local/share/nvim/s2t/logs/s2t.log`（一般由 `stdpath("data")/s2t/logs/s2t.log` 推导，可用 `vim.fn.stdpath("data")` 确认）。`tail -f` 观察，搜索模块名 `Memory` 与错误码；日志不记录正文。若发现正文出现在日志中视为缺陷需修复。
+- 常见错误码：
+  - `not_ready`：数据目录未初始化或 `memory.data_dir`/`--data-dir` 不一致；执行 `:S2TMemory init` 或 `s2t-memory --data-dir "$MEM" memory init` 后重试。
+  - `timeout` / `cli_unavailable` / `cli_failed` / `invalid_response`：`correct` 按设计回退原文并丢弃迟到返回，编辑不受影响；检查 `command -v s2t-memory`、`memory.bin`、协议版本和耗时。
+  - `db_corrupt` / `schema_too_new` / `migration_failed`：停止写入，检查备份与二进制版本；`correct` 仍回退原文。
+  - `stale_generation`：事件来自 `memory clear` 之前的旧代次，属预期隔离；`stale_event`：录音超出 24 小时接收窗口或时钟异常。
+  - `conflict`：同一 `source` 已有另一条 `active`；在 `:S2TMemory review` 确认目标后显式带 `--confirm-conflict` 批准并切换，或先禁用旧规则。
+- 新规则首次只进入 `pending`；单字素（如 `狗 → Go`）、保护原因、英译英、标识符子串不会自动替换。验证某条规则用 `memory review` 与 `correct` 输入非敏感测试句。
+
+### 5.6 Linux 补跑
+
+- Linux 使用相同 CLI 回归命令（`cargo fmt/clippy/test`、roundtrip、engine bench、release build）；平台目录按 XDG 规则。当前本机为 macOS arm64，原生 Linux runner 构建/测试需在 Linux 环境补跑，细节见 `REPORT.md`。
