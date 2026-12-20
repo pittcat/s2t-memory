@@ -532,7 +532,9 @@ pub fn generate_candidates(
         return Vec::new();
     }
     let ctx = RequestContext::new(text, lexicon, confusion, protected, cfg);
-    ctx.legacy_candidates()
+    let mut candidates = ctx.legacy_candidates();
+    candidates.extend(crate::nlp::normalization::generate_candidates(&ctx));
+    candidates
 }
 
 pub(crate) fn cmp_score_desc(a: &Candidate, b: &Candidate) -> Ordering {

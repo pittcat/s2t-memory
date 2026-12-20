@@ -614,6 +614,7 @@ dependencies = [
  "memory-core",
  "memory-storage",
  "pinyin",
+ "proptest",
  "rapidfuzz",
  "rusqlite",
  "serde",

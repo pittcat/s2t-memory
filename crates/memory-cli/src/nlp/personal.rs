@@ -183,6 +183,45 @@ impl PersonalLexicon {
         false
     }
 
+    /// Suppression check for normalized comparison channels. Both the raw
+    /// surface/alias and their normalization comparison keys are checked so a
+    /// fullwidth or compatibility spelling cannot bypass a rejected mapping.
+    #[allow(clippy::too_many_arguments)]
+    pub fn is_suppressed_normalized(
+        &self,
+        raw_surface: &str,
+        normalized_surface: &str,
+        target: &str,
+        matched_alias: Option<&str>,
+        normalized_alias: Option<&str>,
+    ) -> bool {
+        let surfaces = [raw_surface, normalized_surface];
+        let aliases = [matched_alias, normalized_alias];
+        for surface in surfaces {
+            if self
+                .suppressed_pairs
+                .contains(&(surface.to_string(), target.to_string()))
+            {
+                return true;
+            }
+            if self.paused_sources.contains(surface) {
+                return true;
+            }
+        }
+        for alias in aliases.into_iter().flatten() {
+            if self
+                .suppressed_pairs
+                .contains(&(alias.to_string(), target.to_string()))
+            {
+                return true;
+            }
+            if self.paused_sources.contains(alias) {
+                return true;
+            }
+        }
+        false
+    }
+
     pub fn suppressed_pairs(&self) -> &BTreeSet<(String, String)> {
         &self.suppressed_pairs
     }

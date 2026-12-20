@@ -6,6 +6,7 @@ pub mod context;
 pub mod evaluation;
 pub mod interception;
 pub mod model;
+pub mod normalization;
 pub mod personal;
 pub mod ranking;
 pub mod segment;
