@@ -474,3 +474,34 @@ fn phrase_candidates_use_review_reason_and_skip_reasons_stay_explicit() {
     let long_after = "BCDEFGHIJKLMNOPQRSTUVWXYZa";
     assert!(reasons_set(long, long_after).contains(&reasons::LONG_REWRITE.to_string()));
 }
+
+#[test]
+fn exact_revert_split_by_myers_is_still_reverted() {
+    let before = "用Cmux打开";
+    let after = "用Cmax打开";
+    let display = ByteRange::new(3, 3 + "Cmux".len());
+    let applied = AppliedRef {
+        occurrence_id: "occ-split-revert".into(),
+        rule_id: "rule-cmux".into(),
+        revision: 4,
+        from: "Cmax".into(),
+        to: "Cmux".into(),
+        source_bytes: display,
+        display_bytes: display,
+    };
+    let analysis = analyze(before, after, &[applied]).unwrap();
+    assert!(
+        analysis
+            .decisions
+            .iter()
+            .any(|d| d.kind == DecisionKind::Reverted
+                && d.rule_id.as_deref() == Some("rule-cmux")
+                && d.revision == Some(4)),
+        "{:?}",
+        analysis.decisions
+    );
+    assert!(analysis
+        .decisions
+        .iter()
+        .all(|d| d.kind != DecisionKind::Candidate));
+}

@@ -40,7 +40,18 @@ pub struct StatsReport {
     pub recordings: u64,
     pub skipped: BTreeMap<String, u64>,
     pub observations: ObservationTotals,
+    pub feedback: FeedbackTotals,
     pub rules: RuleCounts,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct FeedbackTotals {
+    pub kept: u64,
+    pub reverted: u64,
+    pub competing: u64,
+    pub unknown: u64,
+    pub attributable: u64,
+    pub explicit_negative_rate: Option<f64>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -136,6 +147,7 @@ pub struct ExplainRule {
     pub revision: u64,
     pub auto: bool,
     pub confirmed: bool,
+    pub feedback: FeedbackTotals,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -147,6 +159,7 @@ pub struct ExplainPair {
     pub days: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub feature: Option<FeatureDetails>,
+    pub feedback: FeedbackTotals,
     pub review_votes_needed: u32,
     pub auto_allowed: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -182,6 +195,7 @@ pub(crate) struct PairAggregate {
     pub votes: u32,
     pub occurrences: u32,
     pub days: u32,
+    pub extra_hits: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -508,7 +522,7 @@ pub(crate) fn load_prior_aggregates(
     let cutoff = cutoff_time(now, RETENTION_DAYS);
     let mut stmt = conn
         .prepare(
-            "SELECT scope, source, target, category, occurrences, received_date
+            "SELECT scope, source, target, category, occurrences, received_date, extra_hits
              FROM observations
              WHERE received_at >= ?1
              ORDER BY received_at ASC, id ASC",
@@ -523,6 +537,7 @@ pub(crate) fn load_prior_aggregates(
                 row.get::<_, String>(3)?,
                 row.get::<_, i64>(4)? as u32,
                 row.get::<_, String>(5)?,
+                row.get::<_, i64>(6)? != 0,
             ))
         })
         .map_err(map_sqlite_error)?;
@@ -531,10 +546,12 @@ pub(crate) fn load_prior_aggregates(
         votes: u32,
         occurrences: u32,
         days: BTreeSet<String>,
+        extra_hits: bool,
     }
     let mut map: BTreeMap<(String, String), Acc> = BTreeMap::new();
     for row in rows {
-        let (scope, source, target, category, occurrences, day) = row.map_err(map_sqlite_error)?;
+        let (scope, source, target, category, occurrences, day, extra_hits) =
+            row.map_err(map_sqlite_error)?;
         if scope != "personal" {
             continue;
         }
@@ -546,11 +563,13 @@ pub(crate) fn load_prior_aggregates(
             votes: 0,
             occurrences: 0,
             days: BTreeSet::new(),
+            extra_hits: false,
         });
         entry.category = category;
         entry.votes += 1;
         entry.occurrences += occurrences;
         entry.days.insert(day);
+        entry.extra_hits |= extra_hits;
     }
     Ok(map
         .into_iter()
@@ -561,6 +580,7 @@ pub(crate) fn load_prior_aggregates(
             votes: acc.votes,
             occurrences: acc.occurrences,
             days: acc.days.len() as u32,
+            extra_hits: acc.extra_hits,
         })
         .collect())
 }
@@ -614,6 +634,7 @@ pub(crate) fn pair_stats(
     Ok(row)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn insert_observation(
     conn: &Connection,
     source: &str,
@@ -621,14 +642,15 @@ pub(crate) fn insert_observation(
     utterance_id: &str,
     category: Category,
     occurrences: u32,
+    extra_hits: bool,
     received_at: &str,
 ) -> Result<(), StorageError> {
     let received_date = received_at.get(..10).unwrap_or("1970-01-01");
     conn.execute(
         "INSERT OR IGNORE INTO observations(
            scope, source, target, utterance_id, category, occurrences,
-           feature_version, received_at, received_date
-         ) VALUES ('personal', ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+           feature_version, received_at, received_date, extra_hits
+         ) VALUES ('personal', ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         params![
             source,
             target,
@@ -637,11 +659,33 @@ pub(crate) fn insert_observation(
             occurrences as i64,
             memory_core::features::FEATURE_VERSION,
             received_at,
-            received_date
+            received_date,
+            i64::from(extra_hits)
         ],
     )
     .map_err(map_sqlite_error)?;
     Ok(())
+}
+
+pub(crate) fn pair_has_extra_hits(
+    conn: &Connection,
+    source: &str,
+    target: &str,
+    now: OffsetDateTime,
+) -> Result<bool, StorageError> {
+    let cutoff = cutoff_time(now, RETENTION_DAYS);
+    let exists: bool = conn
+        .query_row(
+            "SELECT EXISTS(
+               SELECT 1 FROM observations
+               WHERE scope = 'personal' AND source = ?1 AND target = ?2
+                 AND received_at >= ?3 AND extra_hits != 0
+             )",
+            params![source, target, cutoff],
+            |row| row.get(0),
+        )
+        .map_err(map_sqlite_error)?;
+    Ok(exists)
 }
 
 pub(crate) fn insert_competition(
@@ -818,7 +862,7 @@ pub(crate) fn strategy_candidates(
 }
 
 fn strategy_allows_pair(strategy: Strategy, pair: &PairAggregate, snapshot: &RuleSnapshot) -> bool {
-    if !strategy.allows_category(pair.category) {
+    if !strategy.allows_category(pair.category) || pair.extra_hits {
         return false;
     }
     let confirmed = snapshot.target_confirmed(&pair.target);
@@ -922,6 +966,7 @@ pub(crate) fn stats_report(
         }
     }
 
+    let feedback = feedback_totals_in_window(conn, &window.start_date, &window.end_date)?;
     Ok(StatsReport {
         policy,
         window,
@@ -932,6 +977,7 @@ pub(crate) fn stats_report(
             occurrences: occurrences.max(0) as u64,
             pairs: pairs.max(0) as u64,
         },
+        feedback,
         rules: counts,
     })
 }
@@ -1004,6 +1050,75 @@ pub(crate) fn observations_report(
         show_words,
         observations: records.into_iter().map(|(_, _, record)| record).collect(),
     })
+}
+
+pub(crate) fn feedback_totals_in_window(
+    conn: &Connection,
+    start_date: &str,
+    end_date: &str,
+) -> Result<FeedbackTotals, StorageError> {
+    let mut totals = FeedbackTotals::default();
+    let mut stmt = conn
+        .prepare(
+            "SELECT outcome, COALESCE(SUM(count), 0) FROM feedback_daily
+             WHERE day >= ?1 AND day <= ?2 GROUP BY outcome",
+        )
+        .map_err(map_sqlite_error)?;
+    let rows = stmt
+        .query_map(params![start_date, end_date], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+        })
+        .map_err(map_sqlite_error)?;
+    for row in rows {
+        let (outcome, count) = row.map_err(map_sqlite_error)?;
+        let count = count.max(0) as u64;
+        match outcome.as_str() {
+            "kept" => totals.kept = count,
+            "reverted" => totals.reverted = count,
+            "competing" => totals.competing = count,
+            "unknown" => totals.unknown = count,
+            _ => {}
+        }
+    }
+    totals.attributable = totals.kept + totals.reverted + totals.competing;
+    totals.explicit_negative_rate = ratio(totals.reverted + totals.competing, totals.attributable);
+    Ok(totals)
+}
+
+pub(crate) fn feedback_for_rule(
+    conn: &Connection,
+    rule_id: &str,
+    _revision: u64,
+    start_date: &str,
+    end_date: &str,
+) -> Result<FeedbackTotals, StorageError> {
+    let mut totals = FeedbackTotals::default();
+    let mut stmt = conn
+        .prepare(
+            "SELECT outcome, COALESCE(SUM(count), 0) FROM feedback_daily
+             WHERE rule_id = ?1 AND day >= ?2 AND day <= ?3
+             GROUP BY outcome",
+        )
+        .map_err(map_sqlite_error)?;
+    let rows = stmt
+        .query_map(params![rule_id, start_date, end_date], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+        })
+        .map_err(map_sqlite_error)?;
+    for row in rows {
+        let (outcome, count) = row.map_err(map_sqlite_error)?;
+        let count = count.max(0) as u64;
+        match outcome.as_str() {
+            "kept" => totals.kept = count,
+            "reverted" => totals.reverted = count,
+            "competing" => totals.competing = count,
+            "unknown" => totals.unknown = count,
+            _ => {}
+        }
+    }
+    totals.attributable = totals.kept + totals.reverted + totals.competing;
+    totals.explicit_negative_rate = ratio(totals.reverted + totals.competing, totals.attributable);
+    Ok(totals)
 }
 
 fn ratio(numerator: u64, denominator: u64) -> Option<f64> {
@@ -1243,17 +1358,25 @@ pub(crate) fn explain_report(
         out
     };
 
-    let rules: Vec<ExplainRule> = snapshot
-        .for_source(source)
-        .map(|rule| ExplainRule {
+    let mut rules: Vec<ExplainRule> = Vec::new();
+    for rule in snapshot.for_source(source) {
+        let feedback = feedback_for_rule(
+            conn,
+            &rule.id,
+            rule.revision,
+            &window.start_date,
+            &window.end_date,
+        )?;
+        rules.push(ExplainRule {
             id: rule.id.clone(),
             state: rule.state.clone(),
             origin: rule.origin.clone(),
             revision: rule.revision,
             auto: rule.is_auto_at_current_revision(),
             confirmed: rule.is_confirmed_at_current_revision(),
-        })
-        .collect();
+            feedback,
+        });
+    }
 
     let targets_for_source = window_targets.get(source);
     let has_window_competition = targets_for_source
@@ -1312,6 +1435,17 @@ pub(crate) fn explain_report(
                 ),
                 None => (None, None, None, None),
             };
+        let pair_feedback = match rule {
+            Some(r) => feedback_for_rule(
+                conn,
+                &r.id,
+                r.revision,
+                &window.start_date,
+                &window.end_date,
+            )?,
+            None => FeedbackTotals::default(),
+        };
+        let nested_rule_feedback = pair_feedback.clone();
         explain_pairs.push(ExplainPair {
             target,
             category: category.as_str().to_string(),
@@ -1319,6 +1453,7 @@ pub(crate) fn explain_report(
             occurrences,
             days,
             feature,
+            feedback: pair_feedback,
             review_votes_needed: category.review_votes().saturating_sub(votes),
             auto_allowed: category.auto_threshold().is_some(),
             auto_votes_needed,
@@ -1333,6 +1468,7 @@ pub(crate) fn explain_report(
                 revision: r.revision,
                 auto: r.is_auto_at_current_revision(),
                 confirmed: r.is_confirmed_at_current_revision(),
+                feedback: nested_rule_feedback,
             }),
         });
     }

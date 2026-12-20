@@ -74,7 +74,7 @@ fn init_is_idempotent_private_and_readonly_snapshot_works() {
     let dir = TempDir::new().unwrap();
     let first = init(dir.path(), Some("g-test")).unwrap();
     assert!(first.created);
-    assert_eq!(first.schema_version, 2);
+    assert_eq!(first.schema_version, 3);
     assert_eq!(first.db_generation, "g-test");
     assert_eq!(first.migrated_from, None);
     assert_eq!(mode(dir.path()), 0o700);
@@ -161,7 +161,7 @@ fn old_schema_backup_is_created_before_migration() {
             .unwrap();
     }
     let result = init(dir.path(), Some("g-migrated")).unwrap();
-    assert_eq!(result.schema_version, 2);
+    assert_eq!(result.schema_version, 3);
     assert_eq!(result.db_generation, "g-migrated");
     let backup = db_path.with_file_name("memory.sqlite3.bak.v0");
     assert!(backup.exists());
@@ -791,7 +791,7 @@ fn schema_one_upgrade_backs_up_and_preserves_rules_without_implicit_confirmation
         .unwrap();
     }
     let result = init(dir.path(), Some("ignored")).unwrap();
-    assert_eq!(result.schema_version, 2);
+    assert_eq!(result.schema_version, 3);
     assert_eq!(result.migrated_from, Some(1));
     assert_eq!(result.db_generation, "g-v1");
     assert_eq!(
@@ -1017,4 +1017,723 @@ fn paused_expiry_clears_votes_and_relearning_starts_at_zero() {
     assert_eq!(observations.observations[0].votes, 1);
     assert_eq!(observations.observations[0].occurrences, 1);
     assert!(reopened.list_rules(None).unwrap().is_empty());
+}
+
+fn applied_ref(
+    occurrence: &str,
+    rule: &memory_storage::RuleRecord,
+    revision: u64,
+    from: &str,
+    to: &str,
+    display_start: usize,
+) -> AppliedRef {
+    AppliedRef {
+        occurrence_id: occurrence.to_string(),
+        rule_id: rule.id.clone(),
+        revision,
+        from: from.to_string(),
+        to: to.to_string(),
+        source_bytes: ByteRange::new(display_start, display_start + to.len()),
+        display_bytes: ByteRange::new(display_start, display_start + to.len()),
+    }
+}
+
+#[test]
+fn feedback_keep_is_display_only_and_revert_pauses_current_revision() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let generation = store.db_generation().to_string();
+    let rule = store
+        .add_rule("牛维姆", "Neovim", STATE_ACTIVE, false)
+        .unwrap();
+    let start = "用Neovim打开".find("Neovim").unwrap();
+    for i in 0..10 {
+        let outcome = store
+            .learn(&LearnRequest {
+                event_id: format!("fb-keep-{i}"),
+                created_at: "2026-12-20T02:00:00Z".into(),
+                utterance_id: format!("fb-keep-u{i}"),
+                db_generation: generation.clone(),
+                segments: vec![LearnSegment {
+                    stage: "asr".into(),
+                    before: "用Neovim打开".into(),
+                    after: "用Neovim打开".into(),
+                    applied: vec![applied_ref(
+                        &format!("occ-keep-{i}"),
+                        &rule,
+                        1,
+                        "牛维姆",
+                        "Neovim",
+                        start,
+                    )],
+                }],
+            })
+            .unwrap();
+        assert_eq!(outcome.feedback.kept, 1);
+        assert_eq!(outcome.feedback.reverted, 0);
+        assert_eq!(outcome.paused, 0);
+    }
+    let stats = store.stats(fixed_now()).unwrap();
+    assert_eq!(stats.feedback.kept, 10);
+    assert_eq!(stats.feedback.reverted, 0);
+    assert_eq!(stats.feedback.attributable, 10);
+    assert_eq!(stats.feedback.explicit_negative_rate, Some(0.0));
+    assert_eq!(
+        store
+            .observations(fixed_now(), true, None, None)
+            .unwrap()
+            .observations
+            .len(),
+        0,
+        "kept feedback is display-only and never adds manual votes"
+    );
+    let active = store.active_rules().unwrap();
+    assert_eq!(
+        memory_core::correct("用Neovim打开", &active).text,
+        "用Neovim打开"
+    );
+
+    // Re-sending the same applied occurrence under a new event/utterance is
+    // deduplicated by occurrence id + rule + revision + display range.
+    let replay = store
+        .learn(&LearnRequest {
+            event_id: "fb-keep-replay".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "fb-keep-replay-u".into(),
+            db_generation: generation.clone(),
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用Neovim打开".into(),
+                applied: vec![applied_ref(
+                    "occ-keep-0",
+                    &rule,
+                    1,
+                    "牛维姆",
+                    "Neovim",
+                    start,
+                )],
+            }],
+        })
+        .unwrap();
+    assert_eq!(replay.feedback.kept, 0);
+    assert_eq!(store.stats(fixed_now()).unwrap().feedback.kept, 10);
+
+    let revert = store
+        .learn(&LearnRequest {
+            event_id: "fb-revert".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "fb-revert-u".into(),
+            db_generation: generation,
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用牛维姆打开".into(),
+                applied: vec![applied_ref(
+                    "occ-revert",
+                    &rule,
+                    1,
+                    "牛维姆",
+                    "Neovim",
+                    start,
+                )],
+            }],
+        })
+        .unwrap();
+    assert_eq!(revert.feedback.reverted, 1);
+    assert_eq!(revert.paused, 1);
+    let rules = store.list_rules(None).unwrap();
+    assert_eq!(rules.len(), 1, "revert must not create a reverse rule");
+    assert_eq!(rules[0].state, STATE_PAUSED);
+    assert_eq!(rules[0].revision, 2);
+    let stats = store.stats(fixed_now()).unwrap();
+    assert_eq!(stats.feedback.kept, 10);
+    assert_eq!(stats.feedback.reverted, 1);
+    assert_eq!(stats.feedback.attributable, 11);
+    let rate = stats.feedback.explicit_negative_rate.unwrap();
+    assert!((rate - 1.0 / 11.0).abs() < 1e-9);
+    let explain = store.explain(fixed_now(), "牛维姆").unwrap();
+    assert_eq!(explain.rules[0].feedback.reverted, 1);
+    assert_eq!(explain.rules[0].feedback.kept, 10);
+}
+
+#[test]
+fn feedback_third_word_is_attributed_to_original_source_and_pauses_only_auto_rules() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let generation = store.db_generation().to_string();
+    let manual = store
+        .add_rule("牛维姆", "Neovim", STATE_ACTIVE, false)
+        .unwrap();
+    let start = "用Neovim打开".find("Neovim").unwrap();
+    let outcome = store
+        .learn(&LearnRequest {
+            event_id: "fb-manual-comp".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "fb-manual-comp-u".into(),
+            db_generation: generation.clone(),
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用Claude打开".into(),
+                applied: vec![applied_ref(
+                    "occ-manual-comp",
+                    &manual,
+                    1,
+                    "牛维姆",
+                    "Neovim",
+                    start,
+                )],
+            }],
+        })
+        .unwrap();
+    assert_eq!(outcome.feedback.competing, 1);
+    assert_eq!(outcome.conflicts, 1);
+    let rules = store.list_rules(None).unwrap();
+    assert_eq!(rules.len(), 1, "no reverse rule or Claude human source");
+    assert_eq!(rules[0].state, STATE_ACTIVE);
+    let explain = store.explain(fixed_now(), "牛维姆").unwrap();
+    assert!(explain.competing_targets.contains(&"Claude".to_string()));
+    assert!(explain.rules[0].feedback.competing == 1);
+
+    // Mark the same rule as auto-attributed; a new third-word change pauses it.
+    {
+        let conn = Connection::open(db_path_in(dir.path())).unwrap();
+        conn.execute(
+            "UPDATE rule_meta SET auto_policy_version = 'dynamic-v1', auto_revision = 1 WHERE rule_id = ?1",
+            [&manual.id],
+        )
+        .unwrap();
+    }
+    let outcome = store
+        .learn(&LearnRequest {
+            event_id: "fb-auto-comp".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "fb-auto-comp-u".into(),
+            db_generation: generation,
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用Rust打开".into(),
+                applied: vec![applied_ref(
+                    "occ-auto-comp",
+                    &manual,
+                    1,
+                    "牛维姆",
+                    "Neovim",
+                    start,
+                )],
+            }],
+        })
+        .unwrap();
+    assert_eq!(outcome.feedback.competing, 1);
+    assert_eq!(outcome.paused, 1);
+    assert_eq!(outcome.conflicts, 0);
+    let rules = store.list_rules(None).unwrap();
+    assert_eq!(rules.len(), 1);
+    assert_eq!(rules[0].state, STATE_PAUSED);
+    assert_eq!(rules[0].revision, 2);
+    assert_eq!(
+        store
+            .observations(fixed_now(), true, None, None)
+            .unwrap()
+            .observations
+            .len(),
+        0
+    );
+}
+
+#[test]
+fn stale_occurrences_and_failed_transaction_do_not_write_feedback() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let generation = store.db_generation().to_string();
+    let rule = store
+        .add_rule("牛维姆", "Neovim", STATE_ACTIVE, false)
+        .unwrap();
+    let start = "用Neovim打开".find("Neovim").unwrap();
+
+    // Stale revision is excluded from feedback and never pauses the new version.
+    let approved = store.edit_rule(&rule.id, None, None, false).unwrap();
+    assert_eq!(approved.revision, 2);
+    let stale = store
+        .learn(&LearnRequest {
+            event_id: "fb-stale".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "fb-stale-u".into(),
+            db_generation: generation.clone(),
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用牛维姆打开".into(),
+                applied: vec![applied_ref(
+                    "occ-stale",
+                    &approved,
+                    1,
+                    "牛维姆",
+                    "Neovim",
+                    start,
+                )],
+            }],
+        })
+        .unwrap();
+    assert_eq!(
+        stale.feedback,
+        memory_storage::FeedbackEventCounts::default()
+    );
+    assert_eq!(
+        store.list_rules(None).unwrap()[0].state,
+        STATE_ACTIVE,
+        "stale revision must not pause current rule"
+    );
+    assert_eq!(store.stats(fixed_now()).unwrap().feedback.attributable, 0);
+
+    // Inject a failure at the very end of the write transaction: all writes,
+    // including feedback and commit markers, roll back so a retry is clean.
+    {
+        let conn = Connection::open(db_path_in(dir.path())).unwrap();
+        conn.execute_batch(
+            "CREATE TRIGGER fail_feedback_daily BEFORE INSERT ON feedback_daily
+             BEGIN SELECT RAISE(ABORT, 'injected failure'); END;",
+        )
+        .unwrap();
+    }
+    let failed = store.learn(&LearnRequest {
+        event_id: "fb-retry".into(),
+        created_at: "2026-12-20T02:00:00Z".into(),
+        utterance_id: "fb-retry-u".into(),
+        db_generation: generation.clone(),
+        segments: vec![LearnSegment {
+            stage: "asr".into(),
+            before: "用Neovim打开".into(),
+            after: "用Neovim打开".into(),
+            applied: vec![applied_ref(
+                "occ-retry",
+                &approved,
+                approved.revision,
+                "牛维姆",
+                "Neovim",
+                start,
+            )],
+        }],
+    });
+    assert!(failed.is_err());
+    assert_eq!(
+        query_count(&dir, "SELECT COUNT(*) FROM commits"),
+        1,
+        "failed learn must roll back its commit marker (stale event kept 1)"
+    );
+    assert_eq!(
+        query_count(&dir, "SELECT COUNT(*) FROM feedback_occurrences"),
+        0
+    );
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM feedback_daily"), 0);
+    {
+        let conn = Connection::open(db_path_in(dir.path())).unwrap();
+        conn.execute_batch("DROP TRIGGER fail_feedback_daily;")
+            .unwrap();
+    }
+    let retried = store
+        .learn(&LearnRequest {
+            event_id: "fb-retry".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "fb-retry-u".into(),
+            db_generation: generation,
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用Neovim打开".into(),
+                applied: vec![applied_ref(
+                    "occ-retry",
+                    &approved,
+                    approved.revision,
+                    "牛维姆",
+                    "Neovim",
+                    start,
+                )],
+            }],
+        })
+        .unwrap();
+    assert_eq!(retried.feedback.kept, 1);
+    assert_eq!(store.stats(fixed_now()).unwrap().feedback.kept, 1);
+}
+
+#[test]
+fn cleanup_clear_and_delete_remove_feedback_history() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let generation = store.db_generation().to_string();
+    let rule = store
+        .add_rule("牛维姆", "Neovim", STATE_ACTIVE, false)
+        .unwrap();
+    let start = "用Neovim打开".find("Neovim").unwrap();
+    let keep = store
+        .learn(&LearnRequest {
+            event_id: "fb-clean-e".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "fb-clean-u".into(),
+            db_generation: generation.clone(),
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用Neovim打开".into(),
+                applied: vec![applied_ref(
+                    "occ-clean",
+                    &rule,
+                    1,
+                    "牛维姆",
+                    "Neovim",
+                    start,
+                )],
+            }],
+        })
+        .unwrap();
+    assert_eq!(keep.feedback.kept, 1);
+    // Age feedback rows beyond retention (without aging the active rule).
+    {
+        let conn = Connection::open(db_path_in(dir.path())).unwrap();
+        conn.execute(
+            "UPDATE feedback_occurrences SET received_at = '2026-01-01T00:00:00Z'",
+            [],
+        )
+        .unwrap();
+        conn.execute("UPDATE feedback_daily SET day = '2026-01-01'", [])
+            .unwrap();
+    }
+    let report = store.cleanup().unwrap();
+    assert_eq!(report.removed_feedback, 2);
+    assert_eq!(
+        query_count(&dir, "SELECT COUNT(*) FROM feedback_occurrences"),
+        0
+    );
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM feedback_daily"), 0);
+    assert_eq!(
+        store.list_rules(None).unwrap().len(),
+        1,
+        "active rule stays"
+    );
+
+    // A new feedback row is removed by clear and by rule deletion cascade.
+    store
+        .learn(&LearnRequest {
+            event_id: "fb-clean-e2".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "fb-clean-u2".into(),
+            db_generation: generation.clone(),
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用Neovim打开".into(),
+                applied: vec![applied_ref(
+                    "occ-clean-2",
+                    &rule,
+                    1,
+                    "牛维姆",
+                    "Neovim",
+                    start,
+                )],
+            }],
+        })
+        .unwrap();
+    store.delete_rule(&rule.id, true).unwrap();
+    assert_eq!(
+        query_count(&dir, "SELECT COUNT(*) FROM feedback_occurrences"),
+        0
+    );
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM feedback_daily"), 0);
+
+    let rule2 = store
+        .add_rule("牛维姆", "Neovim", STATE_ACTIVE, false)
+        .unwrap();
+    store
+        .learn(&LearnRequest {
+            event_id: "fb-clean-e3".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "fb-clean-u3".into(),
+            db_generation: generation,
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用Neovim打开".into(),
+                applied: vec![applied_ref(
+                    "occ-clean-3",
+                    &rule2,
+                    1,
+                    "牛维姆",
+                    "Neovim",
+                    start,
+                )],
+            }],
+        })
+        .unwrap();
+    store.clear(true).unwrap();
+    assert_eq!(
+        query_count(&dir, "SELECT COUNT(*) FROM feedback_occurrences"),
+        0
+    );
+    assert_eq!(query_count(&dir, "SELECT COUNT(*) FROM feedback_daily"), 0);
+    assert_eq!(store.stats(fixed_now()).unwrap().feedback.attributable, 0);
+}
+
+#[test]
+fn schema_two_upgrade_backs_up_and_creates_schema_three_feedback_tables() {
+    let dir = TempDir::new().unwrap();
+    let db_path = db_path_in(dir.path());
+    {
+        let conn = Connection::open(&db_path).unwrap();
+        conn.execute_batch(include_str!("../migrations/0001_init.sql"))
+            .unwrap();
+        conn.execute_batch(include_str!("../migrations/0002_learning.sql"))
+            .unwrap();
+        conn.pragma_update(None, "user_version", 2).unwrap();
+        conn.execute(
+            "INSERT INTO meta(key, value) VALUES ('db_generation', 'g-v2')",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
+             VALUES ('r-v2', 'personal', '旧词', 'OldTerm', 'pending', 'manual', 1, '2026-12-19T00:00:00Z', '2026-12-19T00:00:00Z')",
+            [],
+        )
+        .unwrap();
+    }
+    let result = init(dir.path(), Some("ignored")).unwrap();
+    assert_eq!(result.schema_version, 3);
+    assert_eq!(result.migrated_from, Some(2));
+    assert_eq!(
+        mode(&db_path.with_file_name("memory.sqlite3.bak.v2")),
+        0o600
+    );
+    assert_eq!(mode(&db_path), 0o600);
+    let conn = Connection::open(&db_path).unwrap();
+    let version: i64 = conn
+        .query_row("PRAGMA user_version", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(version, 3);
+    assert_eq!(
+        conn.query_row("SELECT COUNT(*) FROM feedback_daily", [], |row| row
+            .get::<_, i64>(0))
+            .unwrap(),
+        0
+    );
+    assert_eq!(
+        conn.query_row("SELECT COUNT(*) FROM feedback_occurrences", [], |row| row
+            .get::<_, i64>(
+            0
+        ))
+        .unwrap(),
+        0
+    );
+    assert!(conn
+        .prepare("SELECT extra_hits FROM observations LIMIT 1")
+        .is_ok());
+    let ro = open_readonly(dir.path()).unwrap().unwrap();
+    assert_eq!(ro.active_snapshot().unwrap().1.len(), 0);
+    let store = open_store(dir.path(), fixed_now()).unwrap();
+    assert_eq!(store.list_rules(None).unwrap().len(), 1);
+}
+
+#[test]
+fn synthetic_feedback_fixture_replays_all_declared_outcomes() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../testdata/learning/feedback.json"
+    );
+    let text = std::fs::read_to_string(path).expect("read feedback fixture");
+    let file: serde_json::Value = serde_json::from_str(&text).expect("parse feedback fixture");
+    assert_eq!(file["version"], 1);
+    let cases = file["cases"].as_array().unwrap();
+    assert!(cases.len() >= 3);
+    for case in cases {
+        let dir = TempDir::new().unwrap();
+        init(dir.path(), Some("g-test")).unwrap();
+        {
+            let store = open_store(dir.path(), fixed_now()).unwrap();
+            let mode = case["policy_mode"].as_str().unwrap_or("shadow");
+            if mode != "legacy" {
+                store.set_policy_mode(mode, None).unwrap();
+            }
+        }
+        let mut refs: std::collections::BTreeMap<String, memory_storage::RuleRecord> =
+            std::collections::BTreeMap::new();
+        {
+            let store = open_store(dir.path(), fixed_now()).unwrap();
+            for rule in case["rules"].as_array().unwrap() {
+                let state = rule["state"].as_str().unwrap();
+                let created = store
+                    .add_rule(
+                        rule["source"].as_str().unwrap(),
+                        rule["target"].as_str().unwrap(),
+                        state,
+                        false,
+                    )
+                    .unwrap();
+                refs.insert(rule["ref"].as_str().unwrap().to_string(), created);
+            }
+        }
+        for event in case["events"].as_array().unwrap() {
+            let now = parse_time(event["received_at"].as_str().unwrap()).unwrap();
+            let store = open_store(dir.path(), now).unwrap();
+            let mut segments = Vec::new();
+            for segment in event["segments"].as_array().unwrap() {
+                let mut applied = Vec::new();
+                for app in segment["applied"].as_array().unwrap() {
+                    let rule = refs
+                        .get(app["rule_ref"].as_str().unwrap())
+                        .expect("rule ref")
+                        .clone();
+                    let delta = app
+                        .get("revision_delta")
+                        .and_then(|v| v.as_i64())
+                        .unwrap_or(0);
+                    let revision = (rule.revision as i64 + delta).max(0) as u64;
+                    let source_bytes = app["source_bytes"].as_array().unwrap();
+                    let display_bytes = app["display_bytes"].as_array().unwrap();
+                    applied.push(AppliedRef {
+                        occurrence_id: app["occurrence_id"].as_str().unwrap().to_string(),
+                        rule_id: rule.id.clone(),
+                        revision,
+                        from: app["from"].as_str().unwrap().to_string(),
+                        to: app["to"].as_str().unwrap().to_string(),
+                        source_bytes: ByteRange::new(
+                            source_bytes[0].as_u64().unwrap() as usize,
+                            source_bytes[1].as_u64().unwrap() as usize,
+                        ),
+                        display_bytes: ByteRange::new(
+                            display_bytes[0].as_u64().unwrap() as usize,
+                            display_bytes[1].as_u64().unwrap() as usize,
+                        ),
+                    });
+                }
+                segments.push(LearnSegment {
+                    stage: segment["stage"].as_str().unwrap().to_string(),
+                    before: segment["before"].as_str().unwrap().to_string(),
+                    after: segment["after"].as_str().unwrap().to_string(),
+                    applied,
+                });
+            }
+            let outcome = store
+                .learn(&LearnRequest {
+                    event_id: event["event_id"].as_str().unwrap().to_string(),
+                    created_at: event["created_at"].as_str().unwrap().to_string(),
+                    utterance_id: event["utterance_id"].as_str().unwrap().to_string(),
+                    db_generation: "g-test".to_string(),
+                    segments,
+                })
+                .unwrap_or_else(|err| panic!("{}: learn failed: {err}", case["name"]));
+            assert_eq!(
+                outcome.duplicate,
+                event["expect_duplicate"].as_bool().unwrap(),
+                "{} / {} duplicate",
+                case["name"],
+                event["event_id"]
+            );
+            if let Some(expected) = event.get("expect_feedback") {
+                assert_eq!(
+                    outcome.feedback.kept as u64,
+                    expected["kept"].as_u64().unwrap(),
+                    "{} / {} kept",
+                    case["name"],
+                    event["event_id"]
+                );
+                assert_eq!(
+                    outcome.feedback.reverted as u64,
+                    expected["reverted"].as_u64().unwrap(),
+                    "{} / {} reverted",
+                    case["name"],
+                    event["event_id"]
+                );
+                assert_eq!(
+                    outcome.feedback.competing as u64,
+                    expected["competing"].as_u64().unwrap(),
+                    "{} / {} competing",
+                    case["name"],
+                    event["event_id"]
+                );
+                assert_eq!(
+                    outcome.feedback.unknown as u64,
+                    expected["unknown"].as_u64().unwrap(),
+                    "{} / {} unknown",
+                    case["name"],
+                    event["event_id"]
+                );
+            }
+        }
+        let store = open_store(dir.path(), fixed_now()).unwrap();
+        let rules = store.list_rules(None).unwrap();
+        if let Some(expected_rules) = case["events"]
+            .as_array()
+            .unwrap()
+            .last()
+            .and_then(|e| e.get("expect_rules"))
+        {
+            for expected in expected_rules.as_array().unwrap() {
+                let rule = refs
+                    .get(expected["ref"].as_str().unwrap())
+                    .expect("rule ref");
+                let current = rules.iter().find(|r| r.id == rule.id).unwrap();
+                assert_eq!(
+                    current.state,
+                    expected["state"].as_str().unwrap(),
+                    "{} rule state",
+                    case["name"]
+                );
+            }
+        }
+        if case["events"].as_array().unwrap().iter().any(|e| {
+            e.get("expect_no_positive_votes")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false)
+        }) {
+            assert_eq!(store.stats(fixed_now()).unwrap().observations.votes, 0);
+        }
+        if let Some(first) = case["events"].as_array().unwrap().first() {
+            if first
+                .get("expect_no_reverse_rule")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false)
+            {
+                assert!(!rules
+                    .iter()
+                    .any(|r| r.source == "Neovim" || r.target == "牛维姆"));
+            }
+        }
+    }
+}
+
+#[test]
+fn protected_paths_and_inline_commands_produce_zero_observations() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    store
+        .set_policy_mode(memory_storage::MODE_SHADOW, None)
+        .unwrap();
+    let generation = store.db_generation().to_string();
+    let outcome = store
+        .learn(&request(
+            "prot-e1",
+            "prot-u1",
+            &generation,
+            vec![segment(
+                "asr",
+                "打开 /tmp/派森 和 $ 派森 启动",
+                "打开 /tmp/Python 和 $ Python 启动",
+            )],
+        ))
+        .unwrap();
+    assert_eq!(outcome.candidates, 0);
+    assert_eq!(store.stats(fixed_now()).unwrap().observations.votes, 0);
+    assert_eq!(
+        store
+            .observations(fixed_now(), true, None, None)
+            .unwrap()
+            .observations
+            .len(),
+        0
+    );
+    let skipped = store.stats(fixed_now()).unwrap().skipped;
+    assert!(skipped
+        .keys()
+        .any(|reason| reason.starts_with("protected_")));
 }

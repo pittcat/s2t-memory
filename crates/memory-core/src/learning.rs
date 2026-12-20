@@ -373,6 +373,88 @@ fn handle_applied(
         return;
     }
 
+    // Myers may split a whole-word replacement into several small raw changes
+    // (`Neovim -> Claude` or `Cmux -> Cmax`) when letters are shared. Rebuild
+    // the full replacement over the applied display range when every raw change
+    // is contained inside it; this preserves exact-revert priority and avoids
+    // mistaking a full revert for an uncertain partial edit.
+    let all_unconsumed = overlapping.iter().all(|idx| !consumed[*idx]);
+    if all_unconsumed {
+        let mut ordered = overlapping.clone();
+        ordered.sort_by_key(|idx| raw[*idx].before_bytes.start);
+        let mut rebuilt = String::new();
+        let mut cursor = display.start;
+        let mut contained = true;
+        for idx in &ordered {
+            let change = &raw[*idx];
+            if !display.contains_range(change.before_bytes)
+                || change.before_bytes.start < cursor
+                || change.before_bytes.end > display.end
+            {
+                contained = false;
+                break;
+            }
+            let Some(gap) = before.get(cursor..change.before_bytes.start) else {
+                contained = false;
+                break;
+            };
+            rebuilt.push_str(gap);
+            rebuilt.push_str(&change.to);
+            cursor = change.before_bytes.end;
+        }
+        if contained {
+            if let Some(tail) = before.get(cursor..display.end) {
+                rebuilt.push_str(tail);
+            } else {
+                contained = false;
+            }
+        }
+        if contained && rebuilt == app.from {
+            for idx in &overlapping {
+                consumed[*idx] = true;
+            }
+            if unique_occurrence_context(before, display, &app.to) {
+                decisions.push(Decision::reverted(
+                    overlapping.clone(),
+                    display_text.to_string(),
+                    rebuilt.clone(),
+                    app.rule_id.clone(),
+                    app.revision,
+                ));
+            } else {
+                decisions.push(Decision::uncertain(
+                    overlapping.clone(),
+                    display_text.to_string(),
+                    rebuilt.clone(),
+                    reasons::AMBIGUOUS_ALIGNMENT,
+                ));
+            }
+            ranges.push(DecisionRange {
+                before: display,
+                after: ByteRange::new(display.start, display.start + rebuilt.len()),
+                protected: false,
+            });
+            return;
+        }
+        if contained && rebuilt.is_empty() {
+            for idx in &overlapping {
+                consumed[*idx] = true;
+            }
+            decisions.push(Decision::uncertain(
+                overlapping,
+                display_text.to_string(),
+                rebuilt,
+                reasons::APPLIED_DELETED,
+            ));
+            ranges.push(DecisionRange {
+                before: display,
+                after: ByteRange::new(display.start, display.start),
+                protected: false,
+            });
+            return;
+        }
+    }
+
     for idx in overlapping {
         if consumed[idx] {
             continue;

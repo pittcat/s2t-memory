@@ -237,7 +237,7 @@ fn protocol_errors_and_help_are_stable_and_do_not_leak_body() {
     assert!(version.status.success());
     let version_text = String::from_utf8_lossy(&version.stdout);
     assert!(version_text.contains("protocol 1"), "{version_text}");
-    assert!(version_text.contains("schema 2"), "{version_text}");
+    assert!(version_text.contains("schema 3"), "{version_text}");
 
     let bad_args = run_cli(None, &["unknown-command"], None, None);
     assert_eq!(bad_args.status.code(), Some(2));
@@ -740,7 +740,7 @@ fn diagnostics_require_init_and_ae3_explains_one_vote_vs_no_record() {
 
     let dir = TempDir::new().unwrap();
     let init = init_dir(dir.path());
-    assert_eq!(init["schema_version"], 2);
+    assert_eq!(init["schema_version"], 3);
     assert_eq!(init["policy_version"], "dynamic-v1");
     let shadow = ok_json(
         Some(dir.path()),
@@ -867,7 +867,7 @@ fn auto_policy_cli_flow_promotes_corrects_reverts_and_exits_auto() {
         Some(GEN),
         &day(20),
     );
-    assert_eq!(init["schema_version"], 2);
+    assert_eq!(init["schema_version"], 3);
     ok_json_at(
         Some(dir.path()),
         &["memory", "policy", "--mode", "shadow"],
@@ -1061,7 +1061,7 @@ fn policy_version_change_exits_auto_and_v1_database_degrades_without_implicit_mi
     // Version upgrade: auto-active rules return to pending and mode returns to shadow.
     let dir = TempDir::new().unwrap();
     let init = init_dir(dir.path());
-    assert_eq!(init["schema_version"], 2);
+    assert_eq!(init["schema_version"], 3);
     ok_json(
         Some(dir.path()),
         &["memory", "policy", "--mode", "shadow"],
@@ -1180,7 +1180,7 @@ fn policy_version_change_exits_auto_and_v1_database_degrades_without_implicit_mi
     assert!(!v1_dir.path().join("memory.sqlite3.bak.v1").exists());
 
     let migrated = ok_json(Some(v1_dir.path()), &["memory", "init"], None, None);
-    assert_eq!(migrated["schema_version"], 2);
+    assert_eq!(migrated["schema_version"], 3);
     assert_eq!(migrated["migrated_from"], 1);
     assert_eq!(migrated["db_generation"], GEN);
     assert!(v1_dir.path().join("memory.sqlite3.bak.v1").exists());
@@ -1227,7 +1227,7 @@ fn setup_command_exposes_agent_install_instructions_without_touching_database() 
     assert!(value["setup"]["binary"]["version"]
         .as_str()
         .unwrap()
-        .contains("schema 2"));
+        .contains("schema 3"));
     assert!(value["setup"]["binary"]["install_command"]
         .as_str()
         .unwrap()
@@ -1259,4 +1259,118 @@ fn setup_command_exposes_agent_install_instructions_without_touching_database() 
         !missing.exists(),
         "setup must not create the data directory"
     );
+}
+
+#[test]
+fn feedback_cli_reports_keep_revert_and_cleanup_fields() {
+    let dir = TempDir::new().unwrap();
+    let generation = init_dir(dir.path())["db_generation"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let added = ok_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "add",
+            "--source",
+            "牛维姆",
+            "--target",
+            "Neovim",
+            "--state",
+            "active",
+        ],
+        None,
+        None,
+    );
+    let rule_id = added["rule"]["id"].as_str().unwrap().to_string();
+    let start = "用Neovim打开".find("Neovim").unwrap();
+    let applied = |occ: &str| {
+        json!([{
+            "occurrence_id": occ,
+            "rule_id": rule_id,
+            "revision": 1,
+            "from": "牛维姆",
+            "to": "Neovim",
+            "source_bytes": [start, start + 6],
+            "display_bytes": [start, start + 6]
+        }])
+    };
+    let keep = ok_json(
+        Some(dir.path()),
+        &["learn"],
+        Some(
+            &json!({
+                "v": 1,
+                "event_id": "fb-cli-keep",
+                "created_at": "2026-12-20T02:00:00Z",
+                "utterance_id": "fb-cli-keep-u",
+                "db_generation": generation,
+                "segments": [{
+                    "stage": "asr",
+                    "before": "用Neovim打开",
+                    "after": "用Neovim打开",
+                    "applied": applied("occ-cli-keep")
+                }]
+            })
+            .to_string(),
+        ),
+        None,
+    );
+    assert_eq!(keep["feedback"]["kept"], 1);
+    assert_eq!(keep["feedback"]["reverted"], 0);
+    assert_eq!(keep["conflicts"], 0);
+    let corrected = ok_json(
+        Some(dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"text":"用牛维姆打开"}"#),
+        None,
+    );
+    assert_eq!(corrected["text"], "用Neovim打开");
+
+    let revert = ok_json(
+        Some(dir.path()),
+        &["learn"],
+        Some(
+            &json!({
+                "v": 1,
+                "event_id": "fb-cli-revert",
+                "created_at": "2026-12-20T02:00:00Z",
+                "utterance_id": "fb-cli-revert-u",
+                "db_generation": generation,
+                "segments": [{
+                    "stage": "asr",
+                    "before": "用Neovim打开",
+                    "after": "用牛维姆打开",
+                    "applied": applied("occ-cli-revert")
+                }]
+            })
+            .to_string(),
+        ),
+        None,
+    );
+    assert_eq!(revert["feedback"]["reverted"], 1);
+    assert_eq!(revert["paused"], 1);
+    let after_revert = ok_json(
+        Some(dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"text":"用牛维姆打开"}"#),
+        None,
+    );
+    assert_eq!(after_revert["text"], "用牛维姆打开");
+    let stats = ok_json(Some(dir.path()), &["stats"], None, None);
+    assert_eq!(stats["feedback"]["kept"], 1);
+    assert_eq!(stats["feedback"]["reverted"], 1);
+    assert_eq!(stats["feedback"]["attributable"], 2);
+    assert_eq!(stats["feedback"]["explicit_negative_rate"], 0.5);
+    let explain = ok_json(
+        Some(dir.path()),
+        &["explain", "--source", "牛维姆"],
+        None,
+        None,
+    );
+    assert_eq!(explain["rules"][0]["state"], "paused");
+    assert_eq!(explain["rules"][0]["feedback"]["reverted"], 1);
+    let cleanup = ok_json(Some(dir.path()), &["memory", "cleanup"], None, None);
+    assert_eq!(cleanup["removed_feedback"], 0);
 }

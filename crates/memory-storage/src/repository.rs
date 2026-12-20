@@ -8,8 +8,8 @@ use time::OffsetDateTime;
 use memory_core::features::{extract_candidates, Category};
 use memory_core::policy::{all_strategies, target_eligible, Outcome, CURRENT_POLICY_VERSION};
 use memory_core::{
-    analyze, analyze_detailed, correct, ActiveRule, AppliedRef, ByteRange, DecisionKind,
-    PROTOCOL_VERSION,
+    analyze, analyze_detailed, correct, find_protected_spans, protected_reason_for_ranges,
+    ActiveRule, AppliedRef, ByteRange, DecisionKind, PROTOCOL_VERSION,
 };
 
 use crate::db::{
@@ -19,8 +19,8 @@ use crate::error::StorageError;
 use crate::experiment::{
     bump_daily_outcome, bump_skip_daily, bump_telemetry, insert_competition, insert_observation,
     load_policy_state, load_prior_aggregates, load_rules_snapshot, load_window_competitions,
-    load_window_targets_by_source, pair_stats, strategy_candidates, PolicyState, MODE_AUTO,
-    MODE_LEGACY,
+    load_window_targets_by_source, pair_has_extra_hits, pair_stats, strategy_candidates,
+    PolicyState, MODE_AUTO, MODE_LEGACY,
 };
 
 pub const SCOPE_PERSONAL: &str = "personal";
@@ -73,7 +73,17 @@ pub struct LearnOutcome {
     pub stale_event: bool,
     pub candidates: u32,
     pub paused: u32,
+    pub conflicts: u32,
+    pub feedback: FeedbackEventCounts,
     pub skipped: BTreeMap<String, u32>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
+pub struct FeedbackEventCounts {
+    pub kept: u32,
+    pub reverted: u32,
+    pub competing: u32,
+    pub unknown: u32,
 }
 
 impl LearnOutcome {
@@ -84,6 +94,8 @@ impl LearnOutcome {
             stale_event: false,
             candidates: 0,
             paused: 0,
+            conflicts: 0,
+            feedback: FeedbackEventCounts::default(),
             skipped: BTreeMap::new(),
         }
     }
@@ -95,6 +107,7 @@ pub struct CleanupReport {
     pub removed_evidence: usize,
     pub removed_observations: usize,
     pub removed_competitions: usize,
+    pub removed_feedback: usize,
     pub removed_commits: usize,
 }
 
@@ -783,6 +796,10 @@ impl Store {
             .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM telemetry_daily", [])
             .map_err(map_sqlite_error)?;
+        tx.execute("DELETE FROM feedback_occurrences", [])
+            .map_err(map_sqlite_error)?;
+        tx.execute("DELETE FROM feedback_daily", [])
+            .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM rule_meta", [])
             .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM evidence", [])
@@ -875,11 +892,13 @@ impl Store {
         }
 
         let policy = load_policy_state(&tx)?;
+        let feedback_records = collect_feedback_records(&tx, request, &self.now_str)?;
         if policy.mode != MODE_LEGACY {
-            let outcome = self.learn_experiment(&tx, request, &policy)?;
+            let outcome = self.learn_experiment(&tx, request, &policy, feedback_records)?;
             tx.commit().map_err(map_sqlite_error)?;
             return Ok(outcome);
         }
+        let day = format_date(self.now);
 
         // 4. Analyze all stages in memory.
         let mut skipped: BTreeMap<String, u32> = BTreeMap::new();
@@ -955,6 +974,13 @@ impl Store {
             params![request.event_id, request.utterance_id, self.now_str],
         )
         .map_err(map_sqlite_error)?;
+        let inserted_feedback = write_feedback_records(
+            &tx,
+            &feedback_records,
+            &request.utterance_id,
+            &self.now_str,
+            &day,
+        )?;
 
         let mut candidate_count: u32 = 0;
         for ((from, to), occurrences) in candidates {
@@ -1046,6 +1072,18 @@ impl Store {
             paused_count += 1;
         }
 
+        let feedback_effects = apply_feedback_rule_effects(
+            &tx,
+            &inserted_feedback,
+            &request.utterance_id,
+            &self.now_str,
+            &day,
+            &mut skipped,
+        )?;
+        paused_count += feedback_effects.paused;
+        let conflicts = feedback_effects.conflicts;
+        let feedback = feedback_event_counts(&inserted_feedback);
+
         cleanup_in_tx(&tx, self.now)?;
         tx.commit().map_err(map_sqlite_error)?;
 
@@ -1055,6 +1093,8 @@ impl Store {
             stale_event: false,
             candidates: candidate_count,
             paused: paused_count,
+            conflicts,
+            feedback,
             skipped,
         })
     }
@@ -1064,13 +1104,15 @@ impl Store {
         tx: &Transaction<'_>,
         request: &LearnRequest,
         policy: &PolicyState,
+        feedback_records: Vec<FeedbackRecord>,
     ) -> Result<LearnOutcome, StorageError> {
         let day = format_date(self.now);
         let mut skipped: BTreeMap<String, u32> = BTreeMap::new();
         let mut reverts: Vec<(String, u64)> = Vec::new();
         let mut eval_segments: Vec<Option<EvalSegment>> =
             Vec::with_capacity(request.segments.len());
-        let mut proposed: BTreeMap<(String, String, Category), u32> = BTreeMap::new();
+        let mut proposed: BTreeMap<(String, String, Category), (u32, bool)> = BTreeMap::new();
+        let mut proposed_review: BTreeMap<(String, String), u32> = BTreeMap::new();
         let final_text = request
             .segments
             .last()
@@ -1117,6 +1159,7 @@ impl Store {
                 .iter()
                 .map(|candidate| candidate.decision_index)
                 .collect();
+            let review_candidates = extracted.review_candidates.clone();
             let mut spans: Vec<EvalSpan> = Vec::new();
             let mut span_by_range: BTreeMap<(usize, usize, usize, usize), usize> = BTreeMap::new();
             let mut decision_to_span: Vec<usize> =
@@ -1187,9 +1230,27 @@ impl Store {
                     }
                     continue;
                 }
-                *proposed
+                let entry = proposed
                     .entry((candidate.from, candidate.to, candidate.details.category))
-                    .or_insert(0) += 1;
+                    .or_insert((0, false));
+                entry.0 += 1;
+                entry.1 |= candidate.extra_hits;
+            }
+            for review in review_candidates {
+                let mut overturned = !final_text.contains(&review.to);
+                if !overturned {
+                    for later in request.segments.iter().skip(idx + 1) {
+                        if later.before.contains(&review.to) && !later.after.contains(&review.to) {
+                            overturned = true;
+                            break;
+                        }
+                    }
+                }
+                if overturned {
+                    bump(&mut skipped, "overturned");
+                    continue;
+                }
+                *proposed_review.entry((review.from, review.to)).or_insert(0) += 1;
             }
             let applied_ranges = segment
                 .applied
@@ -1291,7 +1352,8 @@ impl Store {
         }
 
         // Filter observations suppressed by existing user decisions.
-        let mut kept_observations: BTreeMap<(String, String, Category), u32> = BTreeMap::new();
+        let mut kept_observations: BTreeMap<(String, String, Category), (u32, bool)> =
+            BTreeMap::new();
         for (key, occurrences) in proposed {
             if let Some(rule) = snapshot.find(&key.0, &key.1) {
                 match rule.state.as_str() {
@@ -1312,17 +1374,45 @@ impl Store {
             }
             kept_observations.insert(key, occurrences);
         }
-        let candidate_count = kept_observations.len() as u32;
+        let mut kept_review: BTreeMap<(String, String), u32> = BTreeMap::new();
+        for ((source, target), occurrences) in proposed_review {
+            if let Some(rule) = snapshot.find(&source, &target) {
+                match rule.state.as_str() {
+                    STATE_REJECTED => {
+                        bump(&mut skipped, "rejected_suppressed");
+                        continue;
+                    }
+                    STATE_DISABLED => {
+                        bump(&mut skipped, "disabled_suppressed");
+                        continue;
+                    }
+                    STATE_PAUSED => {
+                        bump(&mut skipped, "paused_suppressed");
+                        continue;
+                    }
+                    _ => {}
+                }
+            }
+            kept_review.insert((source, target), occurrences);
+        }
+        let candidate_count = (kept_observations.len() + kept_review.len()) as u32;
 
-        // Persist the commit marker first so observations satisfy their FK.
+        // Persist the commit marker first so observations/feedback satisfy FKs.
         tx.execute(
             "INSERT INTO commits(event_id, utterance_id, committed_at) VALUES (?1, ?2, ?3)",
             params![request.event_id, request.utterance_id, self.now_str],
         )
         .map_err(map_sqlite_error)?;
+        let inserted_feedback = write_feedback_records(
+            tx,
+            &feedback_records,
+            &request.utterance_id,
+            &self.now_str,
+            &day,
+        )?;
 
-        let mut new_positive_pairs: Vec<(String, String, Category, u32)> = Vec::new();
-        for ((source, target, category), occurrences) in &kept_observations {
+        let mut new_positive_pairs: Vec<(String, String, Category, u32, bool)> = Vec::new();
+        for ((source, target, category), (occurrences, extra_hits)) in &kept_observations {
             insert_observation(
                 tx,
                 source,
@@ -1330,6 +1420,7 @@ impl Store {
                 &request.utterance_id,
                 *category,
                 *occurrences,
+                *extra_hits,
                 &self.now_str,
             )?;
             if let Some(rule) = snapshot.find(source, target) {
@@ -1350,12 +1441,63 @@ impl Store {
                     .map_err(map_sqlite_error)?;
                 }
             }
-            new_positive_pairs.push((source.clone(), target.clone(), *category, *occurrences));
+            new_positive_pairs.push((
+                source.clone(),
+                target.clone(),
+                *category,
+                *occurrences,
+                *extra_hits,
+            ));
         }
 
         // Forward pairs that reached their category review threshold.
         let mut created_rule_ids: BTreeSet<String> = BTreeSet::new();
-        for (source, target, category, current_occurrences) in &new_positive_pairs {
+        // Safe phrase/review-only candidates are sent to manual review on the
+        // first occurrence and never enter the observation category table.
+        for ((source, target), occurrences) in &kept_review {
+            if validate_rule_text(source, target).is_err() {
+                bump(&mut skipped, "invalid_rule");
+                continue;
+            }
+            if let Some(rule) = snapshot.find(source, target) {
+                if matches!(rule.state.as_str(), STATE_PENDING | STATE_ACTIVE) {
+                    insert_evidence(
+                        tx,
+                        &rule.id,
+                        &request.utterance_id,
+                        "correction",
+                        *occurrences,
+                        "asr",
+                        &self.now_str,
+                    )?;
+                    tx.execute(
+                        "UPDATE rules SET updated_at = ?2 WHERE id = ?1",
+                        params![rule.id, self.now_str],
+                    )
+                    .map_err(map_sqlite_error)?;
+                }
+                continue;
+            }
+            let id = new_rule_id();
+            tx.execute(
+                "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, 'pending', 'learned', 1, ?5, ?5)",
+                params![id, SCOPE_PERSONAL, source, target, self.now_str],
+            )
+            .map_err(map_sqlite_error)?;
+            set_experiment_policy_version(tx, &id, &policy.version)?;
+            insert_evidence(
+                tx,
+                &id,
+                &request.utterance_id,
+                "correction",
+                *occurrences,
+                "asr",
+                &self.now_str,
+            )?;
+            created_rule_ids.insert(id);
+        }
+        for (source, target, category, current_occurrences, _extra_hits) in &new_positive_pairs {
             if snapshot.find(source, target).is_some() {
                 continue;
             }
@@ -1421,13 +1563,28 @@ impl Store {
             paused_count += 1;
         }
 
+        let feedback_effects = apply_feedback_rule_effects(
+            tx,
+            &inserted_feedback,
+            &request.utterance_id,
+            &self.now_str,
+            &day,
+            &mut skipped,
+        )?;
+        paused_count += feedback_effects.paused;
+        let conflicts = feedback_effects.conflicts;
+        for source in &feedback_effects.paused_sources {
+            paused_sources.insert(source.clone());
+        }
+        let feedback = feedback_event_counts(&inserted_feedback);
+
         // Record competition markers for explicit replacements of sources that
         // are observed or newly appearing in this batch.
         let mut observed_sources: BTreeSet<String> = prior_aggregates
             .iter()
             .map(|pair| pair.source.clone())
             .collect();
-        for (source, _, _, _) in &new_positive_pairs {
+        for (source, _, _, _, _) in &new_positive_pairs {
             observed_sources.insert(source.clone());
         }
         for rule in &snapshot.entries {
@@ -1437,7 +1594,7 @@ impl Store {
         }
         let mut known_obs_targets: BTreeMap<String, BTreeSet<String>> =
             prior_window_targets.clone();
-        for (source, target, _, _) in &new_positive_pairs {
+        for (source, target, _, _, _) in &new_positive_pairs {
             known_obs_targets
                 .entry(source.clone())
                 .or_default()
@@ -1445,6 +1602,16 @@ impl Store {
         }
         let mut current_event_targets: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
         let mut new_competition_targets: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+        for (source, targets) in &feedback_effects.competition_targets {
+            current_event_targets
+                .entry(source.clone())
+                .or_default()
+                .extend(targets.iter().cloned());
+            new_competition_targets
+                .entry(source.clone())
+                .or_default()
+                .extend(targets.iter().cloned());
+        }
         for eval in eval_segments.iter().flatten() {
             for span in &eval.spans {
                 if span.protected
@@ -1482,7 +1649,7 @@ impl Store {
                 }
             }
         }
-        for (source, target, _, _) in &new_positive_pairs {
+        for (source, target, _, _, _) in &new_positive_pairs {
             current_event_targets
                 .entry(source.clone())
                 .or_default()
@@ -1564,7 +1731,7 @@ impl Store {
             && policy.version == CURRENT_POLICY_VERSION
             && policy.auto_confirmed_version.as_deref() == Some(CURRENT_POLICY_VERSION)
         {
-            for (source, target, category, _occurrences) in &new_positive_pairs {
+            for (source, target, category, _occurrences, extra_hits) in &new_positive_pairs {
                 if paused_sources.contains(source) {
                     continue;
                 }
@@ -1581,6 +1748,10 @@ impl Store {
                     .find(source, target)
                     .and_then(|entry| entry.experiment_policy_version.as_deref());
                 if experiment_version != Some(CURRENT_POLICY_VERSION) {
+                    continue;
+                }
+                if *extra_hits || pair_has_extra_hits(tx, source, target, self.now)? {
+                    bump(&mut skipped, "extra_hits_review_only");
                     continue;
                 }
                 let Some((need_votes, need_days)) = category.auto_threshold() else {
@@ -1648,6 +1819,8 @@ impl Store {
             stale_event: false,
             candidates: candidate_count,
             paused: paused_count,
+            conflicts,
+            feedback,
             skipped,
         })
     }
@@ -1897,6 +2070,435 @@ fn ranges_conflict(a: ByteRange, b: ByteRange) -> bool {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct FeedbackRecord {
+    occurrence_id: String,
+    rule_id: String,
+    revision: u64,
+    source: String,
+    target: String,
+    display: ByteRange,
+    outcome: &'static str,
+    changed_target: Option<String>,
+}
+
+#[derive(Debug, Clone, Default)]
+struct FeedbackEffects {
+    paused: u32,
+    conflicts: u32,
+    paused_sources: BTreeSet<String>,
+    competition_targets: BTreeMap<String, BTreeSet<String>>,
+}
+
+fn feedback_event_counts(records: &[FeedbackRecord]) -> FeedbackEventCounts {
+    let mut counts = FeedbackEventCounts::default();
+    for record in records {
+        match record.outcome {
+            "kept" => counts.kept += 1,
+            "reverted" => counts.reverted += 1,
+            "competing" => counts.competing += 1,
+            _ => counts.unknown += 1,
+        }
+    }
+    counts
+}
+
+fn valid_feedback_ref(before: &str, app: &AppliedRef) -> bool {
+    if app.occurrence_id.is_empty()
+        || app.occurrence_id.len() > 256
+        || app.rule_id.is_empty()
+        || app.rule_id.len() > 256
+    {
+        return false;
+    }
+    if app.from.is_empty() || app.to.is_empty() || app.from == app.to {
+        return false;
+    }
+    if app.source_bytes.start > app.source_bytes.end
+        || app.source_bytes.end > memory_core::model::MAX_SIDE_BYTES
+    {
+        return false;
+    }
+    let display = app.display_bytes;
+    if display.start > display.end || display.end > before.len() {
+        return false;
+    }
+    if !before.is_char_boundary(display.start) || !before.is_char_boundary(display.end) {
+        return false;
+    }
+    before.get(display.as_range()) == Some(app.to.as_str())
+}
+
+fn outcome_overturned(later_segments: &[LearnSegment], final_text: &str, token: &str) -> bool {
+    if token.is_empty() || !final_text.contains(token) {
+        return true;
+    }
+    for later in later_segments {
+        if later.before.contains(token) && !later.after.contains(token) {
+            return true;
+        }
+    }
+    false
+}
+
+fn feedback_change_overlaps_display(change: &memory_core::RawChange, display: ByteRange) -> bool {
+    if change.before_bytes.is_empty() {
+        display.start < change.before_bytes.start && change.before_bytes.start < display.end
+    } else {
+        change.before_bytes.overlaps(display)
+    }
+}
+
+/// Reconstruct the text that replaced the whole applied display range when
+/// every overlapping raw change is contained inside it. Returns `None` when an
+/// edit extends outside the applied occurrence (alignment unclear).
+fn reconstruct_feedback_display(
+    before: &str,
+    detailed: &memory_core::DetailedAnalysis,
+    display: ByteRange,
+) -> Option<String> {
+    let slice = before.get(display.as_range())?;
+    let mut changes: Vec<&memory_core::RawChange> = detailed
+        .analysis
+        .raw_changes
+        .iter()
+        .filter(|change| feedback_change_overlaps_display(change, display))
+        .collect();
+    if changes.is_empty() {
+        return Some(slice.to_string());
+    }
+    changes.sort_by_key(|change| change.before_bytes.start);
+    let mut rebuilt = String::new();
+    let mut cursor = display.start;
+    for change in changes {
+        if !display.contains_range(change.before_bytes)
+            || change.before_bytes.start < cursor
+            || change.before_bytes.end > display.end
+        {
+            return None;
+        }
+        rebuilt.push_str(before.get(cursor..change.before_bytes.start)?);
+        rebuilt.push_str(&change.to);
+        cursor = change.before_bytes.end;
+    }
+    rebuilt.push_str(before.get(cursor..display.end)?);
+    Some(rebuilt)
+}
+
+fn classify_feedback_outcome(
+    app: &AppliedRef,
+    before: &str,
+    detailed: &memory_core::DetailedAnalysis,
+    before_spans: &[memory_core::ProtectedSpan],
+    after_spans: &[memory_core::ProtectedSpan],
+    later_segments: &[LearnSegment],
+    final_text: &str,
+) -> (&'static str, Option<String>) {
+    let display = app.display_bytes;
+    let reverted_decision = detailed.analysis.decisions.iter().any(|decision| {
+        decision.kind == DecisionKind::Reverted
+            && decision.rule_id.as_deref() == Some(app.rule_id.as_str())
+            && decision.revision == Some(app.revision)
+    });
+    if reverted_decision {
+        if outcome_overturned(later_segments, final_text, &app.from) {
+            return ("unknown", None);
+        }
+        return ("reverted", None);
+    }
+
+    let overlaps: Vec<&memory_core::RawChange> = detailed
+        .analysis
+        .raw_changes
+        .iter()
+        .filter(|change| feedback_change_overlaps_display(change, display))
+        .collect();
+
+    if overlaps.is_empty() {
+        if outcome_overturned(later_segments, final_text, &app.to) {
+            return ("unknown", None);
+        }
+        return ("kept", None);
+    }
+
+    // A change inside a protected context is never trusted as competition or
+    // retention evidence.
+    if overlaps.iter().any(|change| {
+        protected_reason_for_ranges(
+            before_spans,
+            after_spans,
+            change.before_bytes,
+            change.after_bytes,
+        )
+        .is_some()
+    }) {
+        return ("unknown", None);
+    }
+
+    let Some(rebuilt) = reconstruct_feedback_display(before, detailed, display) else {
+        return ("unknown", None);
+    };
+    if rebuilt.is_empty() {
+        // Deleting the applied output (or the whole sentence) is unknown.
+        return ("unknown", None);
+    }
+    if rebuilt == app.to {
+        if outcome_overturned(later_segments, final_text, &app.to) {
+            return ("unknown", None);
+        }
+        return ("kept", None);
+    }
+    if rebuilt == app.from {
+        // Exact revert that did not qualify as a unique Reverted decision
+        // (duplicate context) is unknown, never a competing target.
+        return ("unknown", None);
+    }
+    // A partial truncation/prefix edit (`Neovim -> Neo`) is alignment
+    // unclear; an explicit different word/term is a competition.
+    if app.to.starts_with(&rebuilt) || rebuilt.starts_with(&app.to) {
+        return ("unknown", None);
+    }
+    if outcome_overturned(later_segments, final_text, &rebuilt) {
+        return ("unknown", None);
+    }
+    ("competing", Some(rebuilt))
+}
+
+/// Validate, deduplicate, and classify applied references from one learn
+/// request against the pre-event rule snapshot. No writes happen here.
+fn collect_feedback_records(
+    tx: &Transaction<'_>,
+    request: &LearnRequest,
+    _now_str: &str,
+) -> Result<Vec<FeedbackRecord>, StorageError> {
+    let snapshot = load_rules_snapshot(tx)?;
+    let final_text = request
+        .segments
+        .last()
+        .map(|segment| segment.after.as_str())
+        .unwrap_or("");
+    let mut seen: BTreeSet<(String, String, u64, usize, usize)> = BTreeSet::new();
+    let mut records = Vec::new();
+
+    for (seg_idx, segment) in request.segments.iter().enumerate() {
+        if segment.stage != "asr" || segment.applied.is_empty() {
+            continue;
+        }
+        let detailed = analyze_detailed(&segment.before, &segment.after, &segment.applied)?;
+        let before_spans = find_protected_spans(&segment.before);
+        let after_spans = find_protected_spans(&segment.after);
+        let later_segments = &request.segments[seg_idx + 1..];
+        for app in &segment.applied {
+            if !valid_feedback_ref(&segment.before, app) {
+                continue;
+            }
+            let Some(rule) = snapshot
+                .entries
+                .iter()
+                .find(|entry| entry.id == app.rule_id)
+            else {
+                // Stale/deleted rule reference is excluded.
+                continue;
+            };
+            if rule.state != STATE_ACTIVE
+                || rule.revision != app.revision
+                || rule.source != app.from
+                || rule.target != app.to
+            {
+                // Old revision or non-active rule: never affects the current
+                // rule version and does not add feedback counts.
+                continue;
+            }
+            let key = (
+                app.occurrence_id.clone(),
+                app.rule_id.clone(),
+                app.revision,
+                app.display_bytes.start,
+                app.display_bytes.end,
+            );
+            if !seen.insert(key.clone()) {
+                continue;
+            }
+            let exists: bool = tx
+                .query_row(
+                    "SELECT EXISTS(
+                       SELECT 1 FROM feedback_occurrences
+                       WHERE occurrence_id = ?1 AND rule_id = ?2 AND revision = ?3
+                         AND display_start = ?4 AND display_end = ?5
+                     )",
+                    params![
+                        app.occurrence_id,
+                        app.rule_id,
+                        app.revision as i64,
+                        app.display_bytes.start as i64,
+                        app.display_bytes.end as i64
+                    ],
+                    |row| row.get(0),
+                )
+                .map_err(map_sqlite_error)?;
+            if exists {
+                continue;
+            }
+            let (outcome, changed_target) = classify_feedback_outcome(
+                app,
+                &segment.before,
+                &detailed,
+                &before_spans,
+                &after_spans,
+                later_segments,
+                final_text,
+            );
+            records.push(FeedbackRecord {
+                occurrence_id: app.occurrence_id.clone(),
+                rule_id: app.rule_id.clone(),
+                revision: app.revision,
+                source: app.from.clone(),
+                target: app.to.clone(),
+                display: app.display_bytes,
+                outcome,
+                changed_target,
+            });
+        }
+    }
+    Ok(records)
+}
+
+fn write_feedback_records(
+    tx: &Transaction<'_>,
+    records: &[FeedbackRecord],
+    utterance_id: &str,
+    now_str: &str,
+    day: &str,
+) -> Result<Vec<FeedbackRecord>, StorageError> {
+    let mut inserted = Vec::new();
+    for record in records {
+        let changed = tx
+            .execute(
+                "INSERT OR IGNORE INTO feedback_occurrences(
+                   occurrence_id, rule_id, revision, source, target,
+                   display_start, display_end, utterance_id, outcome, received_at
+                 ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                params![
+                    record.occurrence_id,
+                    record.rule_id,
+                    record.revision as i64,
+                    record.source,
+                    record.target,
+                    record.display.start as i64,
+                    record.display.end as i64,
+                    utterance_id,
+                    record.outcome,
+                    now_str
+                ],
+            )
+            .map_err(map_sqlite_error)?;
+        if changed == 0 {
+            continue;
+        }
+        tx.execute(
+            "INSERT INTO feedback_daily(day, rule_id, revision, source, target, outcome, count)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)
+             ON CONFLICT(day, rule_id, revision, source, target, outcome)
+             DO UPDATE SET count = count + 1",
+            params![
+                day,
+                record.rule_id,
+                record.revision as i64,
+                record.source,
+                record.target,
+                record.outcome
+            ],
+        )
+        .map_err(map_sqlite_error)?;
+        inserted.push(record.clone());
+    }
+    Ok(inserted)
+}
+
+fn rule_is_auto_at_revision(
+    conn: &Connection,
+    rule_id: &str,
+    revision: u64,
+) -> Result<bool, StorageError> {
+    let row: Option<(Option<String>, Option<i64>)> = conn
+        .query_row(
+            "SELECT auto_policy_version, auto_revision FROM rule_meta WHERE rule_id = ?1",
+            [rule_id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()
+        .map_err(map_sqlite_error)?;
+    Ok(matches!(
+        row,
+        Some((Some(version), Some(rev))) if !version.is_empty() && rev as u64 == revision
+    ))
+}
+
+fn apply_feedback_rule_effects(
+    tx: &Transaction<'_>,
+    inserted: &[FeedbackRecord],
+    utterance_id: &str,
+    now_str: &str,
+    day: &str,
+    skipped: &mut BTreeMap<String, u32>,
+) -> Result<FeedbackEffects, StorageError> {
+    let mut effects = FeedbackEffects::default();
+    for record in inserted.iter().filter(|r| r.outcome == "competing") {
+        let Some(changed_target) = record.changed_target.as_ref() else {
+            continue;
+        };
+        if changed_target.is_empty() || changed_target == &record.target {
+            continue;
+        }
+        // Competition is attributed to the original source, never to the
+        // automatically produced target as a new human source.
+        insert_competition(
+            tx,
+            &record.source,
+            changed_target,
+            utterance_id,
+            now_str,
+            day,
+        )?;
+        effects
+            .competition_targets
+            .entry(record.source.clone())
+            .or_default()
+            .insert(changed_target.clone());
+
+        let Some(rule) = find_rule_by_id(tx, &record.rule_id)? else {
+            continue;
+        };
+        if rule.state != STATE_ACTIVE || rule.revision != record.revision {
+            continue;
+        }
+        if rule_is_auto_at_revision(tx, &rule.id, rule.revision)? {
+            let new_revision = rule.revision + 1;
+            let changed = tx
+                .execute(
+                    "UPDATE rules
+                     SET state = 'paused', revision = ?2, updated_at = ?3
+                     WHERE id = ?1 AND state = 'active' AND revision = ?4",
+                    params![rule.id, new_revision as i64, now_str, rule.revision as i64],
+                )
+                .map_err(map_sqlite_error)?;
+            if changed == 0 {
+                continue;
+            }
+            insert_evidence(tx, &rule.id, utterance_id, "paused", 1, "asr", now_str)?;
+            clear_experiment_and_auto(tx, &rule.id)?;
+            clear_observations_for_source(tx, &rule.source)?;
+            effects.paused_sources.insert(rule.source.clone());
+            effects.paused += 1;
+            bump(skipped, "auto_competition_paused");
+        } else {
+            effects.conflicts += 1;
+            bump(skipped, "manual_rule_conflict");
+        }
+    }
+    Ok(effects)
+}
+
 fn cleanup_in_tx(conn: &Connection, now: OffsetDateTime) -> Result<CleanupReport, StorageError> {
     let cutoff = cutoff_time(now, crate::db::RETENTION_DAYS);
     let date_cutoff = crate::db::date_cutoff(now, crate::db::RETENTION_DAYS);
@@ -1920,12 +2522,23 @@ fn cleanup_in_tx(conn: &Connection, now: OffsetDateTime) -> Result<CleanupReport
     let removed_competitions = conn
         .execute("DELETE FROM competitions WHERE created_at < ?1", [&cutoff])
         .map_err(map_sqlite_error)?;
+    let removed_feedback_occurrences = conn
+        .execute(
+            "DELETE FROM feedback_occurrences WHERE received_at < ?1",
+            [&cutoff],
+        )
+        .map_err(map_sqlite_error)?;
+    let removed_feedback_daily = conn
+        .execute("DELETE FROM feedback_daily WHERE day < ?1", [&date_cutoff])
+        .map_err(map_sqlite_error)?;
+    let removed_feedback = removed_feedback_occurrences + removed_feedback_daily;
     let removed_commits = conn
         .execute(
             "DELETE FROM commits
              WHERE committed_at < ?1
                AND utterance_id NOT IN (SELECT utterance_id FROM evidence)
-               AND utterance_id NOT IN (SELECT utterance_id FROM observations)",
+               AND utterance_id NOT IN (SELECT utterance_id FROM observations)
+               AND utterance_id NOT IN (SELECT utterance_id FROM feedback_occurrences)",
             [&cutoff],
         )
         .map_err(map_sqlite_error)?;
@@ -1940,6 +2553,7 @@ fn cleanup_in_tx(conn: &Connection, now: OffsetDateTime) -> Result<CleanupReport
         removed_evidence,
         removed_observations,
         removed_competitions,
+        removed_feedback,
         removed_commits,
     })
 }
