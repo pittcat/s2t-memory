@@ -17,8 +17,9 @@ pub use experiment::{
     WindowInfo, MODE_AUTO, MODE_LEGACY, MODE_SHADOW,
 };
 pub use repository::{
-    CleanupReport, ExportDocument, ExportRule, FeedbackEventCounts, ImportIssue, ImportReport,
-    LearnOutcome, LearnRequest, LearnSegment, ReadOnlyStore, ReviewAlias, ReviewTermGroup,
-    RuleRecord, Store, EXPORT_KIND, ORIGIN_IMPORTED, ORIGIN_LEARNED, ORIGIN_MANUAL, SCOPE_PERSONAL,
-    STATE_ACTIVE, STATE_DISABLED, STATE_PAUSED, STATE_PENDING, STATE_REJECTED,
+    CleanupReport, ExportDocument, ExportRule, FeedbackEventCounts, HotwordExport, ImportIssue,
+    ImportReport, LearnOutcome, LearnRequest, LearnSegment, ReadOnlyStore, ReviewAlias,
+    ReviewTermGroup, RuleRecord, Store, EXPORT_KIND, ORIGIN_IMPORTED, ORIGIN_LEARNED,
+    ORIGIN_MANUAL, SCOPE_PERSONAL, STATE_ACTIVE, STATE_DISABLED, STATE_PAUSED, STATE_PENDING,
+    STATE_REJECTED,
 };

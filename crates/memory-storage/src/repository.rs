@@ -112,6 +112,11 @@ pub struct CleanupReport {
     pub removed_commits: usize,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct HotwordExport {
+    pub targets: Vec<String>,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ExportRule {
     pub scope: String,
@@ -2091,6 +2096,100 @@ impl Store {
             kind: EXPORT_KIND.to_string(),
             exported_at: self.now_str.clone(),
             rules,
+        })
+    }
+
+    /// Export deduplicated, explicitly confirmed active target terms for ASR
+    /// hotword use. Wrong forms, counts, evidence and history never leave the
+    /// database; ordering is independent votes desc, recent use desc, term asc.
+    pub fn export_hotwords(&self) -> Result<HotwordExport, StorageError> {
+        let cutoff = cutoff_time(self.now, crate::db::RETENTION_DAYS);
+        let mut stmt = self
+            .conn
+            .prepare(
+                "SELECT r.id, r.source, r.target, r.revision, r.updated_at, m.confirmed_revision
+                 FROM rules r LEFT JOIN rule_meta m ON m.rule_id = r.id
+                 WHERE r.scope = 'personal' AND r.state = 'active'
+                 ORDER BY r.id ASC",
+            )
+            .map_err(map_sqlite_error)?;
+        let rows = stmt
+            .query_map([], |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, i64>(3)? as u64,
+                    row.get::<_, String>(4)?,
+                    row.get::<_, Option<i64>>(5)?.map(|v| v as u64),
+                ))
+            })
+            .map_err(map_sqlite_error)?;
+        let mut aggregates: BTreeMap<String, (u64, String)> = BTreeMap::new();
+        for row in rows {
+            let (rule_id, source, target, revision, updated_at, confirmed_revision) =
+                row.map_err(map_sqlite_error)?;
+            if confirmed_revision != Some(revision) {
+                continue;
+            }
+            if target.is_empty() || target.contains('\n') || target.contains('\r') {
+                continue;
+            }
+            let votes: i64 = self
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM observations
+                     WHERE scope = 'personal' AND source = ?1 AND target = ?2
+                       AND received_at >= ?3 AND feature_version = ?4",
+                    params![
+                        source,
+                        target,
+                        cutoff,
+                        memory_core::features::FEATURE_VERSION
+                    ],
+                    |row| row.get(0),
+                )
+                .map_err(map_sqlite_error)?;
+            let last_observation: Option<String> = self
+                .conn
+                .query_row(
+                    "SELECT MAX(received_at) FROM observations
+                     WHERE scope = 'personal' AND source = ?1 AND target = ?2
+                       AND feature_version = ?3",
+                    params![source, target, memory_core::features::FEATURE_VERSION],
+                    |row| row.get(0),
+                )
+                .map_err(map_sqlite_error)?;
+            let last_evidence: Option<String> = self
+                .conn
+                .query_row(
+                    "SELECT MAX(created_at) FROM evidence WHERE rule_id = ?1",
+                    [&rule_id],
+                    |row| row.get(0),
+                )
+                .map_err(map_sqlite_error)?;
+            let last_used = [Some(updated_at), last_observation, last_evidence]
+                .into_iter()
+                .flatten()
+                .max()
+                .unwrap_or_default();
+            let entry = aggregates.entry(target).or_insert((0, String::new()));
+            entry.0 += votes.max(0) as u64;
+            if last_used > entry.1 {
+                entry.1 = last_used;
+            }
+        }
+        let mut entries: Vec<(String, u64, String)> = aggregates
+            .into_iter()
+            .map(|(target, (votes, last_used))| (target, votes, last_used))
+            .collect();
+        entries.sort_by(|a, b| {
+            b.1.cmp(&a.1)
+                .then_with(|| b.2.cmp(&a.2))
+                .then_with(|| a.0.cmp(&b.0))
+        });
+        Ok(HotwordExport {
+            targets: entries.into_iter().map(|(target, _, _)| target).collect(),
         })
     }
 

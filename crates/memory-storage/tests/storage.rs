@@ -1953,3 +1953,100 @@ fn concurrent_batch_approve_never_leaves_dual_active() {
     );
     assert_eq!(rules[0].revision, 2);
 }
+
+#[test]
+fn hotword_export_deduplicates_sorts_and_excludes_unconfirmed_and_newline_targets() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    store
+        .add_rule("牛维姆", "Neovim", STATE_ACTIVE, false)
+        .unwrap();
+    store
+        .add_rule("纽维姆", "Neovim", STATE_ACTIVE, false)
+        .unwrap();
+    store
+        .add_rule("ZedSrc", "Zed", STATE_ACTIVE, false)
+        .unwrap();
+    store
+        .add_rule("AlphaSrc", "AlphaTerm", STATE_ACTIVE, false)
+        .unwrap();
+    let bad = store
+        .add_rule("BadSrc", "Bad\nTarget", STATE_ACTIVE, false)
+        .unwrap();
+    let auto = store
+        .add_rule("AutoSrc", "AutoTerm", STATE_ACTIVE, false)
+        .unwrap();
+    let paused = store
+        .add_rule("PausedSrc", "PausedTerm", STATE_ACTIVE, false)
+        .unwrap();
+    let disabled = store
+        .add_rule("DisabledSrc", "DisabledTerm", STATE_ACTIVE, false)
+        .unwrap();
+    {
+        let conn = Connection::open(db_path_in(dir.path())).unwrap();
+        conn.execute(
+            "INSERT INTO rule_meta(rule_id, auto_policy_version, auto_revision, confirmed_revision)
+             VALUES (?1, 'dynamic-v2', 1, NULL)
+             ON CONFLICT(rule_id) DO UPDATE SET
+               auto_policy_version = excluded.auto_policy_version,
+               auto_revision = excluded.auto_revision,
+               confirmed_revision = excluded.confirmed_revision",
+            [&auto.id],
+        )
+        .unwrap();
+        conn.execute(
+            "UPDATE rules SET state = 'paused' WHERE id = ?1",
+            [&paused.id],
+        )
+        .unwrap();
+        conn.execute(
+            "UPDATE rules SET state = 'disabled' WHERE id = ?1",
+            [&disabled.id],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO commits(event_id, utterance_id, committed_at)
+             VALUES ('h-e1','h-u1','2026-12-20T02:00:00Z'),
+                    ('h-e2','h-u2','2026-12-20T02:00:00Z'),
+                    ('h-e3','h-u3','2026-12-20T02:00:00Z')",
+            [],
+        )
+        .unwrap();
+        for (source, target, utterance) in [
+            ("牛维姆", "Neovim", "h-u1"),
+            ("牛维姆", "Neovim", "h-u2"),
+            ("纽维姆", "Neovim", "h-u3"),
+            ("ZedSrc", "Zed", "h-u1"),
+        ] {
+            conn.execute(
+                "INSERT INTO observations(
+                   scope, source, target, utterance_id, category, occurrences,
+                   feature_version, received_at, received_date, extra_hits
+                 ) VALUES ('personal', ?1, ?2, ?3, 'term_like', 1, ?4,
+                           '2026-12-20T02:00:00Z', '2026-12-20', 0)",
+                rusqlite::params![
+                    source,
+                    target,
+                    utterance,
+                    memory_core::features::FEATURE_VERSION
+                ],
+            )
+            .unwrap();
+        }
+    }
+    let export = store.export_hotwords().unwrap();
+    assert_eq!(
+        export.targets,
+        vec![
+            "Neovim".to_string(),
+            "Zed".to_string(),
+            "AlphaTerm".to_string()
+        ],
+        "votes desc, then recent use desc, then term asc; bad=excluded"
+    );
+    assert!(!export.targets.iter().any(|t| t.contains("AutoTerm")));
+    assert!(!export.targets.iter().any(|t| t.contains("PausedTerm")));
+    assert!(!export.targets.iter().any(|t| t.contains("DisabledTerm")));
+    assert!(!export.targets.iter().any(|t| t.contains('\n')));
+    let _ = bad;
+}

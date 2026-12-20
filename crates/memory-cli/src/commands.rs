@@ -152,6 +152,12 @@ pub enum MemoryCommand {
         #[arg(long)]
         output: PathBuf,
     },
+    /// Export deduplicated confirmed active target terms as a hotword text file
+    #[command(alias = "hotwords")]
+    ExportHotwords {
+        #[arg(long)]
+        output: PathBuf,
+    },
     /// Validate an export and preview conflicts; --apply imports as pending
     Import {
         #[arg(long)]
@@ -577,6 +583,22 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 "path": output.to_string_lossy(),
                 "rules": document.rules.len(),
                 "export_version": document.v,
+            }))
+        }
+        MemoryCommand::ExportHotwords { output } => {
+            let store = open_write_store(cli)?;
+            let export = store.export_hotwords()?;
+            let mut bytes = Vec::new();
+            for target in &export.targets {
+                bytes.extend_from_slice(target.as_bytes());
+                bytes.push(b'\n');
+            }
+            write_private_file(output, &bytes)?;
+            Ok(json!({
+                "v": PROTOCOL_VERSION,
+                "ok": true,
+                "path": output.to_string_lossy(),
+                "terms": export.targets.len(),
             }))
         }
         MemoryCommand::Import { input, apply } => {

@@ -1599,3 +1599,95 @@ fn grouped_review_and_batch_approve_cli_preserve_default_json() {
     assert_eq!(old_rule["state"], "disabled");
     assert_eq!(old_rule["revision"], 2);
 }
+
+#[test]
+fn export_hotwords_writes_private_deduplicated_confirmed_targets_only() {
+    let dir = TempDir::new().unwrap();
+    init_dir(dir.path());
+    for (source, target) in [("S1", "Neovim"), ("S2", "Neovim"), ("S3", "Zed")] {
+        ok_json(
+            Some(dir.path()),
+            &[
+                "memory", "add", "--source", source, "--target", target, "--state", "active",
+            ],
+            None,
+            None,
+        );
+    }
+    let auto = ok_json(
+        Some(dir.path()),
+        &[
+            "memory", "add", "--source", "Auto", "--target", "AutoTerm", "--state", "active",
+        ],
+        None,
+        None,
+    );
+    let disabled = ok_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "add",
+            "--source",
+            "Dis",
+            "--target",
+            "DisabledTerm",
+            "--state",
+            "active",
+        ],
+        None,
+        None,
+    );
+    ok_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "disable",
+            disabled["rule"]["id"].as_str().unwrap(),
+        ],
+        None,
+        None,
+    );
+    {
+        let conn = rusqlite::Connection::open(dir.path().join("memory.sqlite3")).unwrap();
+        conn.execute(
+            "UPDATE rule_meta SET auto_policy_version = 'dynamic-v2', auto_revision = 1,
+                    confirmed_revision = NULL WHERE rule_id = ?1",
+            [auto["rule"]["id"].as_str().unwrap()],
+        )
+        .unwrap();
+    }
+    let out = dir.path().join("hotwords.txt");
+    let exported = ok_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "export-hotwords",
+            "--output",
+            out.to_str().unwrap(),
+        ],
+        None,
+        None,
+    );
+    assert_eq!(exported["ok"], true);
+    assert_eq!(exported["terms"], 2);
+    assert_eq!(
+        fs::metadata(&out).unwrap().permissions().mode() & 0o777,
+        0o600
+    );
+    assert_eq!(fs::read_to_string(&out).unwrap(), "Neovim\nZed\n");
+    // The explicit hotword file contains no wrong forms, counts, or history.
+    let text = fs::read_to_string(&out).unwrap();
+    assert!(!text.contains("S1") && !text.contains("S2"));
+    // Regular memory export keeps its versioned JSON format.
+    let regular = dir.path().join("rules.json");
+    ok_json(
+        Some(dir.path()),
+        &["memory", "export", "--output", regular.to_str().unwrap()],
+        None,
+        None,
+    );
+    let doc: Value = serde_json::from_str(&fs::read_to_string(regular).unwrap()).unwrap();
+    assert_eq!(doc["kind"], "s2t-memory-export");
+    assert!(doc["rules"].is_array());
+    assert!(doc.get("hotwords").is_none());
+}
