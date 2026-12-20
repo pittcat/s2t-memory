@@ -1194,3 +1194,69 @@ fn policy_version_change_exits_auto_and_v1_database_degrades_without_implicit_mi
     assert_eq!(compatible["not_ready"], false);
     assert_eq!(compatible["applied"][0]["rule_id"], "r-v1");
 }
+
+#[test]
+fn setup_command_exposes_agent_install_instructions_without_touching_database() {
+    let help = run_cli(None, &["--help"], None, None);
+    assert!(help.status.success());
+    let help_text = String::from_utf8_lossy(&help.stdout);
+    assert!(help_text.contains("setup"), "{help_text}");
+    assert!(
+        help_text.contains("Agent install quick start"),
+        "{help_text}"
+    );
+    assert!(help_text.contains("s2t-memory-setup"), "{help_text}");
+
+    let setup_help = run_cli(None, &["help", "setup"], None, None);
+    assert!(setup_help.status.success());
+    let setup_help_text = String::from_utf8_lossy(&setup_help.stdout);
+    assert!(
+        setup_help_text.contains("agent-friendly"),
+        "{setup_help_text}"
+    );
+    assert!(
+        setup_help_text.contains("Print agent-friendly installation and setup instructions"),
+        "{setup_help_text}"
+    );
+
+    let root = TempDir::new().unwrap();
+    let missing = root.path().join("never-created");
+    let value = ok_json(Some(&missing), &["setup"], None, None);
+    assert_eq!(value["v"], 1);
+    assert_eq!(value["ok"], true);
+    assert!(value["setup"]["binary"]["version"]
+        .as_str()
+        .unwrap()
+        .contains("schema 2"));
+    assert!(value["setup"]["binary"]["install_command"]
+        .as_str()
+        .unwrap()
+        .contains("install -m 0755"));
+    let skills = value["setup"]["skills"].as_array().unwrap();
+    assert_eq!(skills.len(), 2);
+    let names: Vec<&str> = skills.iter().map(|s| s["name"].as_str().unwrap()).collect();
+    assert!(names.contains(&"s2t-memory-analyze"));
+    assert!(names.contains(&"s2t-memory-setup"));
+    let commands = value["setup"]["skill_install_commands"].as_array().unwrap();
+    assert!(commands
+        .iter()
+        .any(|c| c.as_str().unwrap().contains("s2t-memory-analyze")));
+    assert!(commands
+        .iter()
+        .any(|c| c.as_str().unwrap().contains("s2t-memory-setup")));
+    assert!(commands
+        .iter()
+        .any(|c| c.as_str().unwrap().contains(".agents/skills")));
+    assert!(commands
+        .iter()
+        .any(|c| c.as_str().unwrap().contains(".claude/skills")));
+    let database = value["setup"]["database"].as_array().unwrap();
+    assert!(database
+        .iter()
+        .any(|step| step["command"].as_str().unwrap().contains("memory init")));
+    assert!(value["setup"]["safety"].as_array().unwrap().len() >= 3);
+    assert!(
+        !missing.exists(),
+        "setup must not create the data directory"
+    );
+}
