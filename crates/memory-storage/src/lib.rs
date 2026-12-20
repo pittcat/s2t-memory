@@ -11,10 +11,10 @@ pub use db::{
 };
 pub use error::StorageError;
 pub use experiment::{
-    CategoryEvaluation, EvaluateReport, ExcludedBreakdown, ExplainPair, ExplainReport, ExplainRule,
-    FeedbackTotals, ObservationRecord, ObservationTotals, ObservationsReport, PolicyChange,
-    PolicyState, RuleCounts, StatsReport, StrategyEvaluation, WindowInfo, MODE_AUTO, MODE_LEGACY,
-    MODE_SHADOW,
+    CategoryEvaluation, CategoryQualification, EvaluateReport, ExcludedBreakdown, ExplainPair,
+    ExplainReport, ExplainRule, FeedbackTotals, ObservationRecord, ObservationTotals,
+    ObservationsReport, PolicyChange, PolicyState, RuleCounts, StatsReport, StrategyEvaluation,
+    WindowInfo, MODE_AUTO, MODE_LEGACY, MODE_SHADOW,
 };
 pub use repository::{
     CleanupReport, ExportDocument, ExportRule, FeedbackEventCounts, ImportIssue, ImportReport,

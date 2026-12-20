@@ -18,9 +18,9 @@ use crate::db::{
 use crate::error::StorageError;
 use crate::experiment::{
     bump_daily_outcome, bump_skip_daily, bump_telemetry, insert_competition, insert_observation,
-    load_policy_state, load_prior_aggregates, load_rules_snapshot, load_window_competitions,
-    load_window_targets_by_source, pair_has_extra_hits, pair_stats, strategy_candidates,
-    PolicyState, MODE_AUTO, MODE_LEGACY,
+    load_policy_state, load_prior_aggregates, load_qualifications, load_rules_snapshot,
+    load_window_competitions, load_window_targets_by_source, pair_has_extra_hits, pair_stats,
+    strategy_candidates, PolicyState, MODE_AUTO, MODE_LEGACY,
 };
 
 pub const SCOPE_PERSONAL: &str = "personal";
@@ -1264,14 +1264,24 @@ impl Store {
             }));
         }
 
-        // Snapshot prior evidence before any writes for this utterance.
+        // Snapshot prior evidence and category qualification before any writes
+        // for this utterance. The current event cannot provide its own history,
+        // and qualification uses the event-before window.
         let snapshot = load_rules_snapshot(tx)?;
         let prior_aggregates = load_prior_aggregates(tx, self.now)?;
         let prior_competitions = load_window_competitions(tx, self.now)?;
         let prior_window_targets = load_window_targets_by_source(tx, self.now)?;
+        let prior_qualifications = load_qualifications(
+            tx,
+            CURRENT_POLICY_VERSION,
+            &crate::db::date_cutoff(self.now, crate::db::RETENTION_DAYS),
+            &format_date(self.now),
+        )?;
 
         // Shadow predictions: compare each strategy's prior-evidence rules
-        // against the human edits in this utterance.
+        // against the human edits in this utterance. Each recording contributes
+        // at most one prediction judgment per category; conflict wins over
+        // consistent over unknown. Excluded predictions are counted separately.
         for strategy in all_strategies() {
             let label = strategy.label(&policy.version);
             let candidates =
@@ -1279,6 +1289,7 @@ impl Store {
             if candidates.is_empty() {
                 continue;
             }
+            let mut recording_outcomes: BTreeMap<Category, (bool, bool, bool)> = BTreeMap::new();
             for eval in eval_segments.iter().flatten() {
                 let mut active_rules = Vec::new();
                 let mut pair_by_id: BTreeMap<String, (Category, String)> = BTreeMap::new();
@@ -1346,8 +1357,33 @@ impl Store {
                             }
                         }
                     };
-                    bump_daily_outcome(tx, &day, &label, *category, outcome, 1)?;
+                    match outcome {
+                        Outcome::Consistent => {
+                            recording_outcomes.entry(*category).or_default().0 = true;
+                        }
+                        Outcome::Conflict => {
+                            recording_outcomes.entry(*category).or_default().1 = true;
+                        }
+                        Outcome::Unknown => {
+                            recording_outcomes.entry(*category).or_default().2 = true;
+                        }
+                        excluded => {
+                            bump_daily_outcome(tx, &day, &label, *category, excluded, 1)?;
+                        }
+                    }
                 }
+            }
+            for (category, (consistent, conflict, unknown)) in recording_outcomes {
+                let chosen = if conflict {
+                    Outcome::Conflict
+                } else if consistent {
+                    Outcome::Consistent
+                } else if unknown {
+                    Outcome::Unknown
+                } else {
+                    continue;
+                };
+                bump_daily_outcome(tx, &day, &label, category, chosen, 1)?;
             }
         }
 
@@ -1761,6 +1797,14 @@ impl Store {
                 let confirmed = snapshot.target_confirmed(target);
                 if !target_eligible(*category, target, confirmed) {
                     bump(&mut skipped, "auto_blocked_target");
+                    continue;
+                }
+                let qualified = prior_qualifications
+                    .get(category)
+                    .map(|stats| stats.qualified)
+                    .unwrap_or(false);
+                if !qualified {
+                    bump(&mut skipped, "category_not_qualified");
                     continue;
                 }
                 let (votes, _occurrences, days) = pair_stats(tx, source, target, self.now)?;

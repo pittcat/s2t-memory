@@ -720,6 +720,16 @@ fn learn_body(
     .to_string()
 }
 
+fn seed_qualified_category(dir: &Path, strategy: &str, category: &str, day: &str) {
+    let conn = rusqlite::Connection::open(dir.join("memory.sqlite3")).unwrap();
+    conn.execute(
+        "INSERT OR REPLACE INTO daily_stats(day, strategy, category, outcome, count)
+         VALUES (?1, ?2, ?3, 'consistent', 20)",
+        rusqlite::params![day, strategy, category],
+    )
+    .unwrap();
+}
+
 #[test]
 fn diagnostics_require_init_and_ae3_explains_one_vote_vs_no_record() {
     let missing_root = TempDir::new().unwrap();
@@ -741,7 +751,7 @@ fn diagnostics_require_init_and_ae3_explains_one_vote_vs_no_record() {
     let dir = TempDir::new().unwrap();
     let init = init_dir(dir.path());
     assert_eq!(init["schema_version"], 3);
-    assert_eq!(init["policy_version"], "dynamic-v1");
+    assert_eq!(init["policy_version"], "dynamic-v2");
     let shadow = ok_json(
         Some(dir.path()),
         &["memory", "policy", "--mode", "shadow"],
@@ -829,14 +839,34 @@ fn diagnostics_require_init_and_ae3_explains_one_vote_vs_no_record() {
     assert_eq!(stats["recordings"], 2);
     assert!(stats["skipped"]["protected_negation"].as_u64().unwrap() >= 1);
     assert_eq!(stats["policy"]["mode"], "shadow");
+    let qualifications = stats["qualifications"].as_array().unwrap();
+    assert_eq!(qualifications.len(), 4);
+    let latin_qual = qualifications
+        .iter()
+        .find(|q| q["category"] == "latin_near")
+        .unwrap();
+    assert_eq!(latin_qual["qualified"], false);
+    assert_eq!(latin_qual["decided"], 0);
+    assert_eq!(latin_qual["consistent_ratio"], Value::Null);
+    assert!(latin_qual["blockers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|b| b == "insufficient_decided_samples"));
+    assert_eq!(explain["pairs"][0]["category_qualified"], false);
+    assert_eq!(explain["pairs"][0]["qualification_decided"], 0);
+    assert_eq!(
+        explain["pairs"][0]["qualification_consistent_ratio"],
+        Value::Null
+    );
 
     let report = ok_json(Some(dir.path()), &["evaluate"], None, None);
     assert_eq!(report["active_policy"]["mode"], "shadow");
     let strategies = report["strategies"].as_array().unwrap();
-    assert_eq!(strategies.len(), 4);
+    assert_eq!(strategies.len(), 5);
     let dynamic = strategies
         .iter()
-        .find(|s| s["strategy"] == "dynamic-v1")
+        .find(|s| s["strategy"] == "dynamic-v2")
         .unwrap();
     assert_eq!(dynamic["coverage"], 0);
     assert_eq!(dynamic["conflict_ratio"], Value::Null);
@@ -896,6 +926,7 @@ fn auto_policy_cli_flow_promotes_corrects_reverts_and_exits_auto() {
         );
         ok_json_at(Some(dir.path()), &["learn"], Some(&body), None, &day(d));
     }
+    seed_qualified_category(dir.path(), "dynamic-v2", "term_like", "2026-12-20");
     error_json(
         Some(dir.path()),
         &["memory", "policy", "--mode", "auto"],
@@ -929,7 +960,7 @@ fn auto_policy_cli_flow_promotes_corrects_reverts_and_exits_auto() {
             "--mode",
             "auto",
             "--confirm-version",
-            "dynamic-v1",
+            "dynamic-v2",
         ],
         None,
         None,
@@ -1051,7 +1082,7 @@ fn auto_policy_cli_flow_promotes_corrects_reverts_and_exits_auto() {
         .as_array()
         .unwrap()
         .iter()
-        .find(|s| s["strategy"] == "dynamic-v1")
+        .find(|s| s["strategy"] == "dynamic-v2")
         .unwrap();
     assert!(dynamic["consistent"].as_u64().unwrap() >= 1);
 }
@@ -1079,6 +1110,7 @@ fn policy_version_change_exits_auto_and_v1_database_degrades_without_implicit_mi
         );
         ok_json(Some(dir.path()), &["learn"], Some(&body), None);
     }
+    seed_qualified_category(dir.path(), "dynamic-v2", "case_separator", "2026-12-20");
     ok_json(
         Some(dir.path()),
         &[
@@ -1087,7 +1119,7 @@ fn policy_version_change_exits_auto_and_v1_database_degrades_without_implicit_mi
             "--mode",
             "auto",
             "--confirm-version",
-            "dynamic-v1",
+            "dynamic-v2",
         ],
         None,
         None,
@@ -1130,7 +1162,7 @@ fn policy_version_change_exits_auto_and_v1_database_degrades_without_implicit_mi
     assert_eq!(rule["revision"], 3);
     let policy = ok_json(Some(dir.path()), &["memory", "policy"], None, None);
     assert_eq!(policy["policy"]["mode"], "shadow");
-    assert_eq!(policy["policy"]["version"], "dynamic-v1");
+    assert_eq!(policy["policy"]["version"], "dynamic-v2");
     assert_eq!(policy["policy"]["auto_confirmed_version"], Value::Null);
     let explain = ok_json(
         Some(dir.path()),

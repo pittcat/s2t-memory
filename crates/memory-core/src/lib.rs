@@ -17,7 +17,10 @@ pub use model::{
     reasons, Analysis, AppliedRef, ByteRange, CoreError, Decision, DecisionKind, DecisionRange,
     DetailedAnalysis, RawChange, PROTOCOL_VERSION,
 };
-pub use policy::{all_strategies, strategy_labels, Outcome, Strategy, CURRENT_POLICY_VERSION};
+pub use policy::{
+    all_strategies, qualification_from_counts, strategy_labels, wilson_interval, Outcome,
+    QualificationStats, Strategy, CURRENT_POLICY_VERSION, LEGACY_POLICY_VERSION,
+};
 pub use protection::{
     find_protected_spans, occurrence_protected, protected_reason_for_range,
     protected_reason_for_ranges, ProtectedSpan,

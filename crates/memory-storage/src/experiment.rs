@@ -6,7 +6,8 @@ use time::OffsetDateTime;
 
 use memory_core::features::{extract_pair_features, is_technical_target, Category, FeatureDetails};
 use memory_core::policy::{
-    meets_threshold, strategy_labels, Outcome, Strategy, CURRENT_POLICY_VERSION,
+    meets_threshold, qualification_from_counts, strategy_labels, Outcome, QualificationStats,
+    Strategy, CURRENT_POLICY_VERSION,
 };
 
 use crate::db::{cutoff_time, date_cutoff, format_date, map_sqlite_error, RETENTION_DAYS};
@@ -41,6 +42,7 @@ pub struct StatsReport {
     pub skipped: BTreeMap<String, u64>,
     pub observations: ObservationTotals,
     pub feedback: FeedbackTotals,
+    pub qualifications: Vec<CategoryQualification>,
     pub rules: RuleCounts,
 }
 
@@ -51,7 +53,26 @@ pub struct FeedbackTotals {
     pub competing: u64,
     pub unknown: u64,
     pub attributable: u64,
+    pub samples: u64,
     pub explicit_negative_rate: Option<f64>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CategoryQualification {
+    pub category: String,
+    pub qualified: bool,
+    pub decided: u64,
+    pub consistent: u64,
+    pub conflict: u64,
+    pub unknown: u64,
+    pub consistent_ratio: Option<f64>,
+    pub consistent_ci_lower: Option<f64>,
+    pub consistent_ci_upper: Option<f64>,
+    pub unknown_ratio: Option<f64>,
+    pub unknown_ci_lower: Option<f64>,
+    pub unknown_ci_upper: Option<f64>,
+    pub samples: u64,
+    pub blockers: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -105,11 +126,20 @@ pub struct CategoryEvaluation {
     pub consistent: u64,
     pub conflict: u64,
     pub unknown: u64,
+    pub decided: u64,
     pub coverage: u64,
+    pub coverage_ratio: Option<f64>,
     pub excluded: u64,
     pub excluded_breakdown: ExcludedBreakdown,
     pub conflict_ratio: Option<f64>,
     pub unknown_ratio: Option<f64>,
+    pub consistent_ratio: Option<f64>,
+    pub consistent_ci_lower: Option<f64>,
+    pub consistent_ci_upper: Option<f64>,
+    pub unknown_ci_lower: Option<f64>,
+    pub unknown_ci_upper: Option<f64>,
+    pub qualified: bool,
+    pub blockers: Vec<String>,
     pub samples: u64,
     pub observation_votes: u64,
 }
@@ -123,11 +153,19 @@ pub struct StrategyEvaluation {
     pub conflict: u64,
     pub unknown: u64,
     pub coverage: u64,
+    pub coverage_ratio: Option<f64>,
     pub excluded: u64,
     pub excluded_breakdown: ExcludedBreakdown,
     pub conflict_ratio: Option<f64>,
     pub unknown_ratio: Option<f64>,
+    pub consistent_ratio: Option<f64>,
+    pub consistent_ci_lower: Option<f64>,
+    pub consistent_ci_upper: Option<f64>,
+    pub unknown_ci_lower: Option<f64>,
+    pub unknown_ci_upper: Option<f64>,
     pub has_decided_samples: bool,
+    pub qualified_categories: Vec<String>,
+    pub has_qualified_category: bool,
     pub categories: Vec<CategoryEvaluation>,
 }
 
@@ -136,6 +174,7 @@ pub struct EvaluateReport {
     pub window: WindowInfo,
     pub active_policy: PolicyState,
     pub recordings: u64,
+    pub feedback: FeedbackTotals,
     pub strategies: Vec<StrategyEvaluation>,
 }
 
@@ -170,6 +209,16 @@ pub struct ExplainPair {
     pub auto_votes_gap: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub auto_days_gap: Option<u32>,
+    pub category_qualified: bool,
+    pub qualification_blockers: Vec<String>,
+    pub qualification_decided: u64,
+    pub qualification_consistent: u64,
+    pub qualification_conflict: u64,
+    pub qualification_unknown: u64,
+    pub qualification_consistent_ratio: Option<f64>,
+    pub qualification_consistent_ci_lower: Option<f64>,
+    pub qualification_consistent_ci_upper: Option<f64>,
+    pub qualification_unknown_ratio: Option<f64>,
     pub veto_reasons: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rule: Option<ExplainRule>,
@@ -185,6 +234,7 @@ pub struct ExplainReport {
     pub pairs: Vec<ExplainPair>,
     pub rules: Vec<ExplainRule>,
     pub competing_targets: Vec<String>,
+    pub qualifications: Vec<CategoryQualification>,
 }
 
 #[derive(Debug, Clone)]
@@ -377,7 +427,7 @@ pub(crate) fn set_policy_mode(
                 }
                 Some(_) => {}
             }
-            if !has_decided_samples(&tx, CURRENT_POLICY_VERSION, now)? {
+            if !qualified_category_exists(&tx, CURRENT_POLICY_VERSION, now)? {
                 return Err(StorageError::PolicyNotEvaluated);
             }
             tx.execute(
@@ -463,22 +513,92 @@ pub(crate) fn clear_auto_attribution(conn: &Connection, rule_id: &str) -> Result
     Ok(())
 }
 
-pub(crate) fn has_decided_samples(
+pub(crate) fn load_qualifications(
+    conn: &Connection,
+    strategy: &str,
+    start_date: &str,
+    end_date: &str,
+) -> Result<BTreeMap<Category, QualificationStats>, StorageError> {
+    let mut counts: BTreeMap<Category, (u64, u64, u64)> = BTreeMap::new();
+    for category in Category::ALL {
+        counts.insert(category, (0, 0, 0));
+    }
+    let mut stmt = conn
+        .prepare(
+            "SELECT category, outcome, COALESCE(SUM(count), 0) FROM daily_stats
+             WHERE strategy = ?1 AND day >= ?2 AND day <= ?3
+               AND outcome IN ('consistent', 'conflict', 'unknown')
+             GROUP BY category, outcome",
+        )
+        .map_err(map_sqlite_error)?;
+    let rows = stmt
+        .query_map(params![strategy, start_date, end_date], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, i64>(2)?,
+            ))
+        })
+        .map_err(map_sqlite_error)?;
+    for row in rows {
+        let (category, outcome, count) = row.map_err(map_sqlite_error)?;
+        let Some(category) = Category::parse(&category) else {
+            continue;
+        };
+        let Some(outcome) = Outcome::parse(&outcome) else {
+            continue;
+        };
+        let count = count.max(0) as u64;
+        let entry = counts.entry(category).or_insert((0, 0, 0));
+        match outcome {
+            Outcome::Consistent => entry.0 += count,
+            Outcome::Conflict => entry.1 += count,
+            Outcome::Unknown => entry.2 += count,
+            _ => {}
+        }
+    }
+    Ok(counts
+        .into_iter()
+        .map(|(category, (consistent, conflict, unknown))| {
+            (
+                category,
+                qualification_from_counts(consistent, conflict, unknown),
+            )
+        })
+        .collect())
+}
+
+pub(crate) fn qualified_category_exists(
     conn: &Connection,
     strategy: &str,
     now: OffsetDateTime,
 ) -> Result<bool, StorageError> {
     let start_date = date_cutoff(now, RETENTION_DAYS);
-    let decided: i64 = conn
-        .query_row(
-            "SELECT COALESCE(SUM(count), 0) FROM daily_stats
-             WHERE strategy = ?1 AND day >= ?2
-               AND outcome IN ('consistent', 'conflict')",
-            params![strategy, start_date],
-            |row| row.get(0),
-        )
-        .map_err(map_sqlite_error)?;
-    Ok(decided > 0)
+    let end_date = format_date(now);
+    let qualifications = load_qualifications(conn, strategy, &start_date, &end_date)?;
+    Ok(qualifications.values().any(|stats| stats.qualified))
+}
+
+pub(crate) fn category_qualification(
+    category: Category,
+    stats: &QualificationStats,
+) -> CategoryQualification {
+    CategoryQualification {
+        category: category.as_str().to_string(),
+        qualified: stats.qualified,
+        decided: stats.decided,
+        consistent: stats.consistent,
+        conflict: stats.conflict,
+        unknown: stats.unknown,
+        consistent_ratio: stats.consistent_rate,
+        consistent_ci_lower: stats.consistent_lower,
+        consistent_ci_upper: stats.consistent_upper,
+        unknown_ratio: stats.unknown_rate,
+        unknown_ci_lower: stats.unknown_lower,
+        unknown_ci_upper: stats.unknown_upper,
+        samples: stats.decided + stats.unknown,
+        blockers: stats.blockers.clone(),
+    }
 }
 
 pub(crate) fn load_rules_snapshot(conn: &Connection) -> Result<RuleSnapshot, StorageError> {
@@ -524,22 +644,25 @@ pub(crate) fn load_prior_aggregates(
         .prepare(
             "SELECT scope, source, target, category, occurrences, received_date, extra_hits
              FROM observations
-             WHERE received_at >= ?1
+             WHERE received_at >= ?1 AND feature_version = ?2
              ORDER BY received_at ASC, id ASC",
         )
         .map_err(map_sqlite_error)?;
     let rows = stmt
-        .query_map([&cutoff], |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, String>(2)?,
-                row.get::<_, String>(3)?,
-                row.get::<_, i64>(4)? as u32,
-                row.get::<_, String>(5)?,
-                row.get::<_, i64>(6)? != 0,
-            ))
-        })
+        .query_map(
+            params![&cutoff, memory_core::features::FEATURE_VERSION],
+            |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, String>(3)?,
+                    row.get::<_, i64>(4)? as u32,
+                    row.get::<_, String>(5)?,
+                    row.get::<_, i64>(6)? != 0,
+                ))
+            },
+        )
         .map_err(map_sqlite_error)?;
     struct Acc {
         category: Category,
@@ -593,13 +716,14 @@ pub(crate) fn load_window_targets_by_source(
     let mut stmt = conn
         .prepare(
             "SELECT DISTINCT source, target FROM observations
-             WHERE scope = 'personal' AND received_at >= ?1",
+             WHERE scope = 'personal' AND received_at >= ?1 AND feature_version = ?2",
         )
         .map_err(map_sqlite_error)?;
     let rows = stmt
-        .query_map([&cutoff], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-        })
+        .query_map(
+            params![&cutoff, memory_core::features::FEATURE_VERSION],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?)),
+        )
         .map_err(map_sqlite_error)?;
     let mut out: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
     for row in rows {
@@ -620,8 +744,14 @@ pub(crate) fn pair_stats(
         .query_row(
             "SELECT COUNT(*), COALESCE(SUM(occurrences), 0), COUNT(DISTINCT received_date)
              FROM observations
-             WHERE scope = 'personal' AND source = ?1 AND target = ?2 AND received_at >= ?3",
-            params![source, target, cutoff],
+             WHERE scope = 'personal' AND source = ?1 AND target = ?2
+               AND received_at >= ?3 AND feature_version = ?4",
+            params![
+                source,
+                target,
+                cutoff,
+                memory_core::features::FEATURE_VERSION
+            ],
             |row| {
                 Ok((
                     row.get::<_, i64>(0)? as u32,
@@ -680,8 +810,14 @@ pub(crate) fn pair_has_extra_hits(
                SELECT 1 FROM observations
                WHERE scope = 'personal' AND source = ?1 AND target = ?2
                  AND received_at >= ?3 AND extra_hits != 0
+                 AND feature_version = ?4
              )",
-            params![source, target, cutoff],
+            params![
+                source,
+                target,
+                cutoff,
+                memory_core::features::FEATURE_VERSION
+            ],
             |row| row.get(0),
         )
         .map_err(map_sqlite_error)?;
@@ -914,8 +1050,8 @@ pub(crate) fn stats_report(
         .query_row(
             "SELECT COUNT(*), COALESCE(SUM(occurrences), 0),
                     COUNT(DISTINCT source || char(31) || target)
-             FROM observations WHERE received_at >= ?1",
-            [cutoff],
+             FROM observations WHERE received_at >= ?1 AND feature_version = ?2",
+            params![cutoff, memory_core::features::FEATURE_VERSION],
             |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
         )
         .map_err(map_sqlite_error)?;
@@ -967,6 +1103,16 @@ pub(crate) fn stats_report(
     }
 
     let feedback = feedback_totals_in_window(conn, &window.start_date, &window.end_date)?;
+    let qualification_map =
+        load_qualifications(conn, &policy.version, &window.start_date, &window.end_date)?;
+    let qualifications = Category::ALL
+        .iter()
+        .filter_map(|category| {
+            qualification_map
+                .get(category)
+                .map(|stats| category_qualification(*category, stats))
+        })
+        .collect();
     Ok(StatsReport {
         policy,
         window,
@@ -978,6 +1124,7 @@ pub(crate) fn stats_report(
             pairs: pairs.max(0) as u64,
         },
         feedback,
+        qualifications,
         rules: counts,
     })
 }
@@ -1081,6 +1228,7 @@ pub(crate) fn feedback_totals_in_window(
         }
     }
     totals.attributable = totals.kept + totals.reverted + totals.competing;
+    totals.samples = totals.attributable;
     totals.explicit_negative_rate = ratio(totals.reverted + totals.competing, totals.attributable);
     Ok(totals)
 }
@@ -1117,6 +1265,7 @@ pub(crate) fn feedback_for_rule(
         }
     }
     totals.attributable = totals.kept + totals.reverted + totals.competing;
+    totals.samples = totals.attributable;
     totals.explicit_negative_rate = ratio(totals.reverted + totals.competing, totals.attributable);
     Ok(totals)
 }
@@ -1186,13 +1335,14 @@ pub(crate) fn evaluate_report(
         let mut stmt = conn
             .prepare(
                 "SELECT category, COUNT(*) FROM observations
-                 WHERE received_at >= ?1 GROUP BY category",
+                 WHERE received_at >= ?1 AND feature_version = ?2 GROUP BY category",
             )
             .map_err(map_sqlite_error)?;
         let rows = stmt
-            .query_map([cutoff], |row| {
-                Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
-            })
+            .query_map(
+                params![cutoff, memory_core::features::FEATURE_VERSION],
+                |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)),
+            )
             .map_err(map_sqlite_error)?;
         for row in rows {
             let (category, count) = row.map_err(map_sqlite_error)?;
@@ -1202,6 +1352,7 @@ pub(crate) fn evaluate_report(
         }
     }
 
+    let recordings_u64 = recordings.max(0) as u64;
     let mut labels = strategy_labels(&policy.version);
     for label in stats.keys() {
         if !labels.contains(label) {
@@ -1239,6 +1390,7 @@ pub(crate) fn evaluate_report(
             {
                 continue;
             }
+            let qualification = qualification_from_counts(consistent, conflict, unknown);
             total_consistent += consistent;
             total_conflict += conflict;
             total_unknown += unknown;
@@ -1251,17 +1403,32 @@ pub(crate) fn evaluate_report(
                 consistent,
                 conflict,
                 unknown,
+                decided: qualification.decided,
                 coverage,
+                coverage_ratio: ratio(coverage, recordings_u64),
                 excluded,
                 excluded_breakdown: breakdown,
                 conflict_ratio: ratio(conflict, consistent + conflict),
-                unknown_ratio: ratio(unknown, coverage),
+                unknown_ratio: qualification.unknown_rate,
+                consistent_ratio: qualification.consistent_rate,
+                consistent_ci_lower: qualification.consistent_lower,
+                consistent_ci_upper: qualification.consistent_upper,
+                unknown_ci_lower: qualification.unknown_lower,
+                unknown_ci_upper: qualification.unknown_upper,
+                qualified: qualification.qualified,
+                blockers: qualification.blockers,
                 samples: coverage,
                 observation_votes: observation_votes.get(&category).copied().unwrap_or(0),
             });
         }
         let coverage = total_consistent + total_conflict + total_unknown;
-        let decided = total_consistent + total_conflict;
+        let totals = qualification_from_counts(total_consistent, total_conflict, total_unknown);
+        let decided = totals.decided;
+        let qualified_categories: Vec<String> = categories
+            .iter()
+            .filter(|category| category.qualified)
+            .map(|category| category.category.clone())
+            .collect();
         strategies.push(StrategyEvaluation {
             strategy: strategy.clone(),
             active: strategy == policy.version,
@@ -1270,19 +1437,29 @@ pub(crate) fn evaluate_report(
             conflict: total_conflict,
             unknown: total_unknown,
             coverage,
+            coverage_ratio: ratio(coverage, recordings_u64),
             excluded: total_excluded,
             excluded_breakdown: total_breakdown,
             conflict_ratio: ratio(total_conflict, decided),
-            unknown_ratio: ratio(total_unknown, coverage),
+            unknown_ratio: totals.unknown_rate,
+            consistent_ratio: totals.consistent_rate,
+            consistent_ci_lower: totals.consistent_lower,
+            consistent_ci_upper: totals.consistent_upper,
+            unknown_ci_lower: totals.unknown_lower,
+            unknown_ci_upper: totals.unknown_upper,
             has_decided_samples: decided > 0,
+            has_qualified_category: !qualified_categories.is_empty(),
+            qualified_categories,
             categories,
         });
     }
 
+    let feedback = feedback_totals_in_window(conn, &window.start_date, &window.end_date)?;
     Ok(EvaluateReport {
         window,
         active_policy: policy,
-        recordings: recordings.max(0) as u64,
+        recordings: recordings_u64,
+        feedback,
         strategies,
     })
 }
@@ -1299,6 +1476,16 @@ pub(crate) fn explain_report(
     let window = window_info(now);
     let snapshot = load_rules_snapshot(conn)?;
     let window_targets = load_window_targets_by_source(conn, now)?;
+    let qualification_map =
+        load_qualifications(conn, &policy.version, &window.start_date, &window.end_date)?;
+    let qualifications: Vec<CategoryQualification> = Category::ALL
+        .iter()
+        .filter_map(|category| {
+            qualification_map
+                .get(category)
+                .map(|stats| category_qualification(*category, stats))
+        })
+        .collect();
     let cutoff = &window.start_time;
 
     let pairs: Vec<(String, String, Category, u32, u32, u32)> = {
@@ -1308,20 +1495,24 @@ pub(crate) fn explain_report(
                         COUNT(DISTINCT received_date)
                  FROM observations
                  WHERE scope = 'personal' AND source = ?1 AND received_at >= ?2
+                   AND feature_version = ?3
                  GROUP BY target, category
                  ORDER BY target ASC",
             )
             .map_err(map_sqlite_error)?;
         let rows = stmt
-            .query_map(params![source, cutoff], |row| {
-                Ok((
-                    row.get::<_, String>(0)?,
-                    row.get::<_, String>(1)?,
-                    row.get::<_, i64>(2)? as u32,
-                    row.get::<_, i64>(3)? as u32,
-                    row.get::<_, i64>(4)? as u32,
-                ))
-            })
+            .query_map(
+                params![source, cutoff, memory_core::features::FEATURE_VERSION],
+                |row| {
+                    Ok((
+                        row.get::<_, String>(0)?,
+                        row.get::<_, String>(1)?,
+                        row.get::<_, i64>(2)? as u32,
+                        row.get::<_, i64>(3)? as u32,
+                        row.get::<_, i64>(4)? as u32,
+                    ))
+                },
+            )
             .map_err(map_sqlite_error)?;
         let mut out = Vec::new();
         for row in rows {
@@ -1445,6 +1636,15 @@ pub(crate) fn explain_report(
             )?,
             None => FeedbackTotals::default(),
         };
+        let qual = qualification_map
+            .get(&category)
+            .cloned()
+            .unwrap_or_else(|| memory_core::policy::qualification_from_counts(0, 0, 0));
+        for blocker in &qual.blockers {
+            if !veto_reasons.contains(blocker) {
+                veto_reasons.push(blocker.clone());
+            }
+        }
         let nested_rule_feedback = pair_feedback.clone();
         explain_pairs.push(ExplainPair {
             target,
@@ -1460,6 +1660,16 @@ pub(crate) fn explain_report(
             auto_days_needed,
             auto_votes_gap,
             auto_days_gap,
+            category_qualified: qual.qualified,
+            qualification_blockers: qual.blockers.clone(),
+            qualification_decided: qual.decided,
+            qualification_consistent: qual.consistent,
+            qualification_conflict: qual.conflict,
+            qualification_unknown: qual.unknown,
+            qualification_consistent_ratio: qual.consistent_rate,
+            qualification_consistent_ci_lower: qual.consistent_lower,
+            qualification_consistent_ci_upper: qual.consistent_upper,
+            qualification_unknown_ratio: qual.unknown_rate,
             veto_reasons,
             rule: rule.map(|r| ExplainRule {
                 id: r.id.clone(),
@@ -1514,6 +1724,7 @@ pub(crate) fn explain_report(
         pairs: explain_pairs,
         rules,
         competing_targets,
+        qualifications,
     })
 }
 

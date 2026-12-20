@@ -1,17 +1,27 @@
 use memory_core::features::{extract_pair_features, Category};
 use memory_core::policy::{
-    all_strategies, compare_target, meets_threshold, strategy_labels, target_eligible, Outcome,
-    Strategy, CURRENT_POLICY_VERSION,
+    all_strategies, compare_target, meets_threshold, qualification_from_counts, strategy_labels,
+    target_eligible, wilson_interval, Outcome, Strategy, CURRENT_POLICY_VERSION,
+    LEGACY_POLICY_VERSION,
 };
 
 #[test]
 fn thresholds_follow_strategy_and_category_tables() {
     assert_eq!(
         strategy_labels(CURRENT_POLICY_VERSION),
+        vec!["fixed-1", "fixed-2", "fixed-3", "dynamic-v1", "dynamic-v2"]
+    );
+    assert_eq!(CURRENT_POLICY_VERSION, "dynamic-v2");
+    assert_eq!(LEGACY_POLICY_VERSION, "dynamic-v1");
+    assert_eq!(
+        strategy_labels(LEGACY_POLICY_VERSION),
         vec!["fixed-1", "fixed-2", "fixed-3", "dynamic-v1"]
     );
     let strategies = all_strategies();
-    assert_eq!(strategies.len(), 4);
+    assert_eq!(strategies.len(), 5);
+    assert!(Strategy::DynamicV2.requires_category_qualification());
+    assert!(!Strategy::DynamicV1.requires_category_qualification());
+    assert!(!Strategy::Fixed(2).requires_category_qualification());
     for strategy in strategies {
         assert!(!meets_threshold(
             strategy,
@@ -49,7 +59,7 @@ fn thresholds_follow_strategy_and_category_tables() {
     ));
     // Dynamic requires both votes and independent days, plus eligible target.
     assert!(!meets_threshold(
-        Strategy::Dynamic,
+        Strategy::DynamicV2,
         Category::LatinNear,
         3,
         1,
@@ -57,7 +67,7 @@ fn thresholds_follow_strategy_and_category_tables() {
         false
     ));
     assert!(meets_threshold(
-        Strategy::Dynamic,
+        Strategy::DynamicV2,
         Category::LatinNear,
         3,
         2,
@@ -65,7 +75,7 @@ fn thresholds_follow_strategy_and_category_tables() {
         false
     ));
     assert!(!meets_threshold(
-        Strategy::Dynamic,
+        Strategy::DynamicV2,
         Category::LatinNear,
         3,
         2,
@@ -73,7 +83,7 @@ fn thresholds_follow_strategy_and_category_tables() {
         false
     ));
     assert!(meets_threshold(
-        Strategy::Dynamic,
+        Strategy::DynamicV2,
         Category::LatinNear,
         3,
         2,
@@ -81,7 +91,7 @@ fn thresholds_follow_strategy_and_category_tables() {
         true
     ));
     assert!(meets_threshold(
-        Strategy::Dynamic,
+        Strategy::DynamicV2,
         Category::CaseSeparator,
         2,
         1,
@@ -114,4 +124,55 @@ fn feature_categories_match_policy_expectations() {
     assert_eq!(homophone.category, Category::CjkHomophone);
     let normalized = extract_pair_features("github", "GitHub").unwrap();
     assert_eq!(normalized.category, Category::CaseSeparator);
+}
+
+#[test]
+fn qualification_thresholds_intervals_and_empty_denominators() {
+    // 20/20 qualifies; 19/20 does not because the Wilson lower bound is ~76.4%.
+    let perfect = qualification_from_counts(20, 0, 0);
+    assert!(perfect.qualified, "{perfect:?}");
+    let lower = perfect.consistent_lower.unwrap();
+    assert!((lower - 0.839).abs() < 0.002, "20/20 lower={lower}");
+    let almost = qualification_from_counts(19, 1, 0);
+    assert!(!almost.qualified);
+    assert!(almost
+        .blockers
+        .contains(&"consistent_lower_bound_below_threshold".to_string()));
+    assert!((almost.consistent_lower.unwrap() - 0.764).abs() < 0.002);
+
+    // Unknown-rate boundary: exactly 50% passes; >50% blocks.
+    let ok_unknown = qualification_from_counts(20, 0, 20);
+    assert!(ok_unknown.qualified, "{ok_unknown:?}");
+    let too_unknown = qualification_from_counts(20, 0, 21);
+    assert!(!too_unknown.qualified);
+    assert!(too_unknown
+        .blockers
+        .contains(&"unknown_rate_above_threshold".to_string()));
+
+    // Empty, pure conflict, and pure unknown never qualify; zero denominators
+    // return None rather than NaN.
+    let empty = qualification_from_counts(0, 0, 0);
+    assert!(!empty.qualified);
+    assert_eq!(empty.consistent_rate, None);
+    assert_eq!(empty.unknown_rate, None);
+    assert_eq!(wilson_interval(0, 0, 1.96), None);
+    let conflict = qualification_from_counts(0, 25, 0);
+    assert!(!conflict.qualified);
+    assert!(!conflict.consistent_lower.unwrap().is_nan());
+    let unknown = qualification_from_counts(0, 0, 25);
+    assert!(!unknown.qualified);
+    assert_eq!(unknown.consistent_ci_lower(), None);
+
+    // Interval bounds stay inside [0, 1] at extremes.
+    let (low, high) = wilson_interval(20, 20, 1.96).unwrap();
+    assert!(low > 0.0 && low < 1.0 && high == 1.0);
+}
+
+trait CiLowerExt {
+    fn consistent_ci_lower(&self) -> Option<f64>;
+}
+impl CiLowerExt for memory_core::QualificationStats {
+    fn consistent_ci_lower(&self) -> Option<f64> {
+        self.consistent_lower
+    }
 }

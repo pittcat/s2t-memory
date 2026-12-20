@@ -274,6 +274,16 @@ fn learn_req(
     }
 }
 
+fn seed_category_qualification(dir: &TempDir, category: &str) {
+    let conn = rusqlite::Connection::open(memory_storage::db_path_in(dir.path())).unwrap();
+    conn.execute(
+        "INSERT OR REPLACE INTO daily_stats(day, strategy, category, outcome, count)
+         VALUES ('2026-12-20', ?1, ?2, 'consistent', 20)",
+        rusqlite::params![CURRENT_POLICY_VERSION, category],
+    )
+    .unwrap();
+}
+
 #[test]
 fn auto_policy_requires_confirmation_version_and_decided_samples() {
     let dir = TempDir::new().unwrap();
@@ -363,6 +373,7 @@ fn auto_policy_requires_confirmation_version_and_decided_samples() {
             vec![("用 neo vim 打开", "用 Neovim 打开")],
         ))
         .unwrap();
+    seed_category_qualification(&dir, "case_separator");
     let change = store
         .set_policy_mode(MODE_AUTO, Some(CURRENT_POLICY_VERSION))
         .unwrap();
@@ -466,7 +477,9 @@ fn auto_rule_pauses_on_new_competition_and_conflict_vetoes_promotion() {
             ))
             .unwrap();
     }
-    // Event 4's dynamic prediction was consistent, so auto can be enabled.
+    // Event 4's dynamic prediction was consistent, so auto can be enabled once
+    // the category has enough per-recording decided samples.
+    seed_category_qualification(&dir, "latin_near");
     let t4 = parse_time("2026-12-24T02:01:00Z").unwrap();
     let store = open_store(dir.path(), t4).unwrap();
     store
@@ -612,6 +625,7 @@ fn auto_blocks_unconfirmed_near_word_target_and_policy_version_upgrade_leaves_au
     }
     // Day 4: enable auto, then promote the case-separator rule while the
     // unconfirmed near-word target is blocked.
+    seed_category_qualification(&dir, "case_separator");
     let t4 = parse_time("2026-12-23T02:01:00Z").unwrap();
     let store = open_store(dir.path(), t4).unwrap();
     store
@@ -859,6 +873,7 @@ fn auto_promotion_does_not_override_manual_or_suppressed_decisions() {
     let rules = store.list_rules(None).unwrap();
     let near = rules.iter().find(|r| r.source == "Tmax").unwrap();
     store.reject_rule(&near.id).unwrap();
+    seed_category_qualification(&dir, "case_separator");
     store
         .set_policy_mode(MODE_AUTO, Some(CURRENT_POLICY_VERSION))
         .unwrap();
@@ -924,6 +939,7 @@ fn same_batch_competing_targets_veto_auto_promotion() {
             ))
             .unwrap();
     }
+    seed_category_qualification(&dir, "case_separator");
     store
         .set_policy_mode(MODE_AUTO, Some(CURRENT_POLICY_VERSION))
         .unwrap();
@@ -978,6 +994,7 @@ fn auto_never_promotes_manual_or_historical_pending_rules() {
     store.add_rule("Kmax", "Cmux", "active", true).unwrap();
     let manual = store.add_rule("Cmax", "Cmux", "pending", true).unwrap();
     assert_eq!(manual.origin, "manual");
+    seed_category_qualification(&dir, "case_separator");
     store
         .set_policy_mode(MODE_AUTO, Some(CURRENT_POLICY_VERSION))
         .unwrap();
@@ -1000,4 +1017,397 @@ fn auto_never_promotes_manual_or_historical_pending_rules() {
         .iter()
         .filter(|r| r.source == "Cmax" && r.target == "Cmux")
         .all(|r| r.state != "active"));
+}
+
+fn seed_daily_outcome(
+    dir: &TempDir,
+    strategy: &str,
+    category: &str,
+    outcome: &str,
+    count: i64,
+    day: &str,
+) {
+    let conn = rusqlite::Connection::open(memory_storage::db_path_in(dir.path())).unwrap();
+    conn.execute(
+        "INSERT INTO daily_stats(day, strategy, category, outcome, count)
+         VALUES (?1, ?2, ?3, ?4, ?5)
+         ON CONFLICT(day, strategy, category, outcome)
+         DO UPDATE SET count = excluded.count",
+        rusqlite::params![day, strategy, category, outcome, count],
+    )
+    .unwrap();
+}
+
+#[test]
+fn ae5_one_conflict_does_not_qualify_and_explain_shows_samples_and_blockers() {
+    let dir = TempDir::new().unwrap();
+    let t = parse_time("2026-12-20T02:01:00Z").unwrap();
+    let store = init_shadow(&dir, t);
+    // Establish a latin_near observation pair for explain.
+    store
+        .learn(&learn_req(
+            &store,
+            "ae5-e1",
+            "ae5-u1",
+            "2026-12-20T02:00:00Z",
+            vec![("用Tmax测试", "用Tmux测试")],
+        ))
+        .unwrap();
+    seed_daily_outcome(
+        &dir,
+        CURRENT_POLICY_VERSION,
+        "latin_near",
+        "conflict",
+        1,
+        "2026-12-01",
+    );
+    let explain = store.explain(t, "Tmax").unwrap();
+    let pair = explain.pairs.first().expect("pair");
+    assert_eq!(pair.qualification_decided, 1);
+    assert_eq!(pair.qualification_conflict, 1);
+    assert!(!pair.category_qualified);
+    assert!(pair
+        .qualification_blockers
+        .contains(&"insufficient_decided_samples".to_string()));
+    assert!(pair
+        .qualification_blockers
+        .contains(&"consistent_lower_bound_below_threshold".to_string()));
+    for blocker in &pair.qualification_blockers {
+        assert!(
+            pair.veto_reasons.contains(blocker),
+            "{:?}",
+            pair.veto_reasons
+        );
+    }
+    let qualifications = explain.qualifications;
+    let latin = qualifications
+        .iter()
+        .find(|q| q.category == "latin_near")
+        .unwrap();
+    assert_eq!(latin.conflict, 1);
+    assert!(!latin.qualified);
+    assert_eq!(
+        store
+            .set_policy_mode(MODE_AUTO, Some(CURRENT_POLICY_VERSION))
+            .unwrap_err()
+            .code(),
+        "policy_not_evaluated"
+    );
+    let stats = store.stats(t).unwrap();
+    let latin = stats
+        .qualifications
+        .iter()
+        .find(|q| q.category == "latin_near")
+        .unwrap();
+    assert_eq!(latin.decision_samples_for_test(), 1);
+    assert!(!latin.qualified);
+}
+
+trait DecisionSamplesTest {
+    fn decision_samples_for_test(&self) -> u64;
+}
+impl DecisionSamplesTest for memory_storage::experiment::CategoryQualification {
+    fn decision_samples_for_test(&self) -> u64 {
+        self.decided
+    }
+}
+
+#[test]
+fn per_recording_category_prediction_is_one_with_conflict_priority() {
+    let dir = TempDir::new().unwrap();
+    let t = parse_time("2026-12-20T02:01:00Z").unwrap();
+    let store = init_shadow(&dir, t);
+    seed_cmax_vote(&store);
+    // One recording edits two occurrences consistently: fixed-1 contributes
+    // one category judgment, not two.
+    store
+        .learn(&learn_req(
+            &store,
+            "dedup-e1",
+            "dedup-u1",
+            "2026-12-20T02:00:00Z",
+            vec![("用Cmax和Cmax打开", "用Cmux和Cmux打开")],
+        ))
+        .unwrap();
+    let report = store.evaluate(t).unwrap();
+    let fixed1 = report
+        .strategies
+        .iter()
+        .find(|s| s.strategy == "fixed-1")
+        .unwrap();
+    let latin = fixed1
+        .categories
+        .iter()
+        .find(|c| c.category == "latin_near")
+        .unwrap();
+    assert_eq!(latin.consistent, 1);
+    assert_eq!(latin.conflict, 0);
+    // A recording with one consistent and one conflicting prediction is
+    // counted once as conflict (conflict priority) and never as consistent.
+    store
+        .learn(&learn_req(
+            &store,
+            "dedup-e2",
+            "dedup-u2",
+            "2026-12-20T02:00:30Z",
+            vec![("用Cmax和Cmax打开", "用Cmux和CMake打开")],
+        ))
+        .unwrap();
+    let report = store.evaluate(t).unwrap();
+    let fixed1 = report
+        .strategies
+        .iter()
+        .find(|s| s.strategy == "fixed-1")
+        .unwrap();
+    let latin = fixed1
+        .categories
+        .iter()
+        .find(|c| c.category == "latin_near")
+        .unwrap();
+    assert_eq!(latin.consistent, 1);
+    assert_eq!(latin.conflict, 1);
+    assert_eq!(latin.decided, 2);
+}
+
+#[test]
+fn qualification_uses_event_before_history_and_cross_category_does_not_open_auto() {
+    let dir = TempDir::new().unwrap();
+    init(dir.path(), Some("g-test")).unwrap();
+    {
+        let t0 = parse_time("2026-12-20T02:01:00Z").unwrap();
+        let store = open_store(dir.path(), t0).unwrap();
+        store.set_policy_mode(MODE_SHADOW, None).unwrap();
+        // Confirm both near-word targets via independent manual active rules.
+        store.add_rule("Kmax", "Cmux", "active", false).unwrap();
+        store.add_rule("Old", "Tmux", "active", false).unwrap();
+    }
+    let events = [
+        ("2026-12-20", "e1"),
+        ("2026-12-21", "e2"),
+        ("2026-12-21", "e3"),
+    ];
+    for (day, event) in events {
+        let store =
+            open_store(dir.path(), parse_time(&format!("{day}T02:01:00Z")).unwrap()).unwrap();
+        store
+            .learn(&learn_req(
+                &store,
+                event,
+                &format!("{event}-u"),
+                &format!("{day}T02:00:00Z"),
+                vec![("用Cmax和Tmax打开", "用Cmux和Tmux打开")],
+            ))
+            .unwrap();
+    }
+    // category A (case_separator) is qualified; category B (latin_near) has
+    // only 19 consistent samples before the next event.
+    seed_daily_outcome(
+        &dir,
+        CURRENT_POLICY_VERSION,
+        "case_separator",
+        "consistent",
+        20,
+        "2026-12-01",
+    );
+    seed_daily_outcome(
+        &dir,
+        CURRENT_POLICY_VERSION,
+        "latin_near",
+        "consistent",
+        19,
+        "2026-12-01",
+    );
+    let t4 = parse_time("2026-12-22T02:01:00Z").unwrap();
+    let store = open_store(dir.path(), t4).unwrap();
+    store
+        .set_policy_mode(MODE_AUTO, Some(CURRENT_POLICY_VERSION))
+        .unwrap();
+    // Event 4 predicts both near-word pairs consistently (one per-recording
+    // category judgment) but event-before qualification still has 19, so
+    // neither pending rule may promote in this event.
+    store
+        .learn(&learn_req(
+            &store,
+            "e4",
+            "e4-u",
+            "2026-12-22T02:00:00Z",
+            vec![("用Cmax和Tmax打开", "用Cmux和Tmux打开")],
+        ))
+        .unwrap();
+    let rules = store.list_rules(None).unwrap();
+    assert_eq!(
+        rules
+            .iter()
+            .find(|r| r.source == "Cmax" && r.target == "Cmux")
+            .unwrap()
+            .state,
+        "pending"
+    );
+    assert_eq!(
+        rules
+            .iter()
+            .find(|r| r.source == "Tmax" && r.target == "Tmux")
+            .unwrap()
+            .state,
+        "pending"
+    );
+    let report = store.evaluate(t4).unwrap();
+    let dynamic = report
+        .strategies
+        .iter()
+        .find(|s| s.strategy == CURRENT_POLICY_VERSION)
+        .unwrap();
+    let latin = dynamic
+        .categories
+        .iter()
+        .find(|c| c.category == "latin_near")
+        .unwrap();
+    assert_eq!(latin.consistent, 20, "19 seeded + one recording judgment");
+    assert_eq!(latin.conflict, 0);
+
+    // Event 5 adds new evidence and now the previous event's judgment is part
+    // of history: category B qualifies and only the edited pending rule promotes.
+    store
+        .learn(&learn_req(
+            &store,
+            "e5",
+            "e5-u",
+            "2026-12-22T02:00:30Z",
+            vec![("用Cmax打开", "用Cmux打开")],
+        ))
+        .unwrap();
+    let rules = store.list_rules(None).unwrap();
+    let cmax = rules
+        .iter()
+        .find(|r| r.source == "Cmax" && r.target == "Cmux")
+        .unwrap();
+    assert_eq!(cmax.state, "active");
+    assert_eq!(
+        rules
+            .iter()
+            .find(|r| r.source == "Tmax" && r.target == "Tmux")
+            .unwrap()
+            .state,
+        "pending"
+    );
+    assert!(store.explain(t4, "Cmax").unwrap().rules[0].auto);
+
+    // Qualification expiry stops only new promotions: existing auto and manual
+    // active rules remain active.
+    {
+        let conn = rusqlite::Connection::open(memory_storage::db_path_in(dir.path())).unwrap();
+        conn.execute(
+            "DELETE FROM daily_stats
+             WHERE strategy = ?1 AND category = 'latin_near'",
+            [CURRENT_POLICY_VERSION],
+        )
+        .unwrap();
+    }
+    store
+        .learn(&learn_req(
+            &store,
+            "e6",
+            "e6-u",
+            "2026-12-22T02:01:00Z",
+            vec![("用Tmax测试", "用Tmux测试")],
+        ))
+        .unwrap();
+    let rules = store.list_rules(None).unwrap();
+    assert_eq!(
+        rules
+            .iter()
+            .find(|r| r.source == "Tmax" && r.target == "Tmux")
+            .unwrap()
+            .state,
+        "pending",
+        "expired qualification blocks new promotion"
+    );
+    assert_eq!(
+        rules
+            .iter()
+            .find(|r| r.source == "Cmax" && r.target == "Cmux")
+            .unwrap()
+            .state,
+        "active",
+        "existing auto rule stays active after qualification expiry"
+    );
+    assert_eq!(
+        rules
+            .iter()
+            .find(|r| r.source == "Kmax" && r.target == "Cmux")
+            .unwrap()
+            .state,
+        "active",
+        "manual rule remains active"
+    );
+    let stats = store.stats(t4).unwrap();
+    assert!(
+        stats
+            .skipped
+            .get("category_not_qualified")
+            .copied()
+            .unwrap_or(0)
+            >= 1
+    );
+}
+
+#[test]
+fn old_feature_version_votes_are_isolated_and_old_policy_history_stays_separate() {
+    let dir = TempDir::new().unwrap();
+    let t = parse_time("2026-12-20T02:01:00Z").unwrap();
+    let store = init_shadow(&dir, t);
+    {
+        let conn = rusqlite::Connection::open(memory_storage::db_path_in(dir.path())).unwrap();
+        conn.execute(
+            "INSERT INTO commits(event_id, utterance_id, committed_at)
+             VALUES ('old-event', 'old-utterance', '2026-12-20T02:00:00Z')",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO observations(
+               scope, source, target, utterance_id, category, occurrences,
+               feature_version, received_at, received_date, extra_hits
+             ) VALUES ('personal', 'OldSource', 'OldTarget', 'old-utterance', 'term_like', 1,
+                       1, '2026-12-20T02:00:00Z', '2026-12-20', 0)",
+            [],
+        )
+        .unwrap();
+        conn.execute(
+            "INSERT INTO daily_stats(day, strategy, category, outcome, count)
+             VALUES ('2026-12-01', 'dynamic-v1', 'term_like', 'consistent', 5)",
+            [],
+        )
+        .unwrap();
+    }
+    let stats = store.stats(t).unwrap();
+    assert_eq!(
+        stats.observations.votes, 0,
+        "old feature votes are isolated"
+    );
+    assert!(store
+        .observations(t, true, None, None)
+        .unwrap()
+        .observations
+        .is_empty());
+    let explain = store.explain(t, "OldSource").unwrap();
+    assert_eq!(explain.status, "no_record");
+    assert!(explain.pairs.is_empty());
+
+    let report = store.evaluate(t).unwrap();
+    let old = report
+        .strategies
+        .iter()
+        .find(|s| s.strategy == "dynamic-v1")
+        .unwrap();
+    assert_eq!(
+        old.consistent, 5,
+        "old strategy history stays listed separately"
+    );
+    let current = report
+        .strategies
+        .iter()
+        .find(|s| s.strategy == CURRENT_POLICY_VERSION)
+        .unwrap();
+    assert_eq!(current.consistent, 0);
 }

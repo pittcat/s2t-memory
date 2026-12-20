@@ -343,7 +343,7 @@ fn setup_command() -> Result<Value, CliError> {
                 },
                 {
                     "step": "enable_auto_only_after_review",
-                    "command": "s2t-memory --data-dir <DIR> memory policy --mode auto --confirm-version dynamic-v1",
+                    "command": "s2t-memory --data-dir <DIR> memory policy --mode auto --confirm-version dynamic-v2",
                     "notes": "Requires decided shadow samples and explicit version confirmation; observe mode still does not change displayed text."
                 }
             ],

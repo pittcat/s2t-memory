@@ -5,7 +5,7 @@ use crate::learning::latin_normalization;
 use crate::matching::{correct, ActiveRule};
 use crate::model::{reasons, ByteRange, CoreError, DecisionKind, DetailedAnalysis};
 
-pub const FEATURE_VERSION: i64 = 1;
+pub const FEATURE_VERSION: i64 = 2;
 
 /// Experimental categories used only by shadow evaluation and promotion.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
