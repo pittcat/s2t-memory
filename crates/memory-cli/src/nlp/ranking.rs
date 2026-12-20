@@ -1,4 +1,5 @@
 #![allow(clippy::needless_range_loop)]
+use std::cell::RefCell;
 use std::cmp::Ordering;
 use std::collections::BTreeMap;
 
@@ -8,7 +9,9 @@ use unicode_segmentation::UnicodeSegmentation;
 
 use crate::nlp::config::SuggestionConfig;
 use crate::nlp::confusion::{normalized_pair, ConfusionModel, SubstitutionPair};
-use crate::nlp::context::{assess_context, complete_ascii_edges, ContextSupport};
+use crate::nlp::context::{
+    assess_context, complete_ascii_edges, ContextAssessment, ContextSupport,
+};
 use crate::nlp::personal::{FormKind, PersonalLexicon};
 
 #[derive(Debug, Clone)]
@@ -54,14 +57,14 @@ pub struct SuggestionOutcome {
     pub candidates: Vec<Candidate>,
 }
 
-#[derive(Debug, Clone)]
-struct GraphemeSpan<'a> {
-    byte_start: usize,
-    byte_end: usize,
-    text: &'a str,
+#[derive(Debug, Clone, Copy)]
+pub(crate) struct GraphemeSpan<'a> {
+    pub(crate) byte_start: usize,
+    pub(crate) byte_end: usize,
+    pub(crate) text: &'a str,
 }
 
-fn grapheme_spans(text: &str) -> Vec<GraphemeSpan<'_>> {
+pub(crate) fn grapheme_spans(text: &str) -> Vec<GraphemeSpan<'_>> {
     let items: Vec<(usize, &str)> = text.grapheme_indices(true).collect();
     let mut out = Vec::with_capacity(items.len());
     for (idx, (start, grapheme)) in items.iter().enumerate() {
@@ -78,15 +81,15 @@ fn grapheme_spans(text: &str) -> Vec<GraphemeSpan<'_>> {
     out
 }
 
-fn grapheme_slice<'a>(
-    spans: &'a [GraphemeSpan<'a>],
+pub(crate) fn grapheme_slice<'s, 'a>(
+    spans: &'s [GraphemeSpan<'a>],
     start: usize,
     end: usize,
-) -> &'a [GraphemeSpan<'a>] {
+) -> &'s [GraphemeSpan<'a>] {
     &spans[start..end]
 }
 
-fn form_graphemes(form: &str) -> Vec<&str> {
+pub(crate) fn form_graphemes(form: &str) -> Vec<&str> {
     form.graphemes(true).collect()
 }
 
@@ -264,7 +267,7 @@ fn overlaps_any(span: ByteRange, zones: &[ByteRange]) -> bool {
     zones.iter().any(|zone| zone.overlaps(span))
 }
 
-fn build_exclusion_zones(
+pub(crate) fn build_exclusion_zones(
     text: &str,
     lexicon: &PersonalLexicon,
     protected: &[ProtectedSpan],
@@ -295,7 +298,7 @@ fn build_exclusion_zones(
     zones
 }
 
-fn support_bonus(cfg: &SuggestionConfig, support: ContextSupport) -> f64 {
+pub(crate) fn support_bonus(cfg: &SuggestionConfig, support: ContextSupport) -> f64 {
     match support {
         ContextSupport::None => 0.0,
         ContextSupport::Technical => cfg.technical_support_bonus,
@@ -303,8 +306,218 @@ fn support_bonus(cfg: &SuggestionConfig, support: ContextSupport) -> f64 {
     }
 }
 
-fn base_score(cfg: &SuggestionConfig, cost: f64) -> f64 {
+pub(crate) fn base_score(cfg: &SuggestionConfig, cost: f64) -> f64 {
     1.0 / (1.0 + cfg.base_cost_weight * cost.max(0.0))
+}
+
+/// Per-request shared state: one grapheme table, one exclusion-zone set and
+/// one context cache reused by the legacy matcher and every enhancement
+/// channel. Nothing in this structure is persisted.
+pub(crate) struct RequestContext<'a> {
+    pub(crate) text: &'a str,
+    pub(crate) lexicon: &'a PersonalLexicon,
+    pub(crate) confusion: &'a ConfusionModel,
+    pub(crate) protected: &'a [ProtectedSpan],
+    pub(crate) cfg: &'a SuggestionConfig,
+    pub(crate) spans: Vec<GraphemeSpan<'a>>,
+    pub(crate) zones: Vec<ByteRange>,
+    context_cache: RefCell<BTreeMap<(usize, usize, String), ContextAssessment>>,
+}
+
+impl<'a> RequestContext<'a> {
+    pub(crate) fn new(
+        text: &'a str,
+        lexicon: &'a PersonalLexicon,
+        confusion: &'a ConfusionModel,
+        protected: &'a [ProtectedSpan],
+        cfg: &'a SuggestionConfig,
+    ) -> Self {
+        let zones = build_exclusion_zones(text, lexicon, protected);
+        let spans = grapheme_spans(text);
+        Self {
+            text,
+            lexicon,
+            confusion,
+            protected,
+            cfg,
+            spans,
+            zones,
+            context_cache: RefCell::new(BTreeMap::new()),
+        }
+    }
+
+    pub(crate) fn overlaps_zone(&self, span: ByteRange) -> bool {
+        overlaps_any(span, &self.zones)
+    }
+
+    pub(crate) fn span_range(&self, start: usize, end: usize) -> ByteRange {
+        ByteRange::new(self.spans[start].byte_start, self.spans[end - 1].byte_end)
+    }
+
+    pub(crate) fn surface(&self, start: usize, end: usize) -> &'a str {
+        let range = self.span_range(start, end);
+        &self.text[range.start..range.end]
+    }
+
+    pub(crate) fn window_words(&self, start: usize, end: usize) -> Vec<&'a str> {
+        self.spans[start..end].iter().map(|g| g.text).collect()
+    }
+
+    pub(crate) fn total_graphemes(&self) -> usize {
+        self.spans.len()
+    }
+
+    pub(crate) fn assess(&self, span: ByteRange, target: &str) -> ContextAssessment {
+        if !self.cfg.context_enabled {
+            return ContextAssessment {
+                support: ContextSupport::None,
+                reasons: Vec::new(),
+                negative: None,
+            };
+        }
+        let key = (span.start, span.end, target.to_string());
+        if let Some(existing) = self.context_cache.borrow().get(&key) {
+            return existing.clone();
+        }
+        let assessment = assess_context(self.text, span, target, self.lexicon, self.protected);
+        self.context_cache
+            .borrow_mut()
+            .insert(key, assessment.clone());
+        assessment
+    }
+
+    fn legacy_candidates(&self) -> Vec<Candidate> {
+        let total_graphemes = self.total_graphemes();
+        let mut candidates = Vec::new();
+        for known in self.lexicon.all_known_forms() {
+            let form_chars = form_graphemes(&known.form);
+            let form_len = form_chars.len();
+            if form_len < 2 {
+                continue;
+            }
+            let max_len_diff = if self.cfg.extended_candidates {
+                self.cfg.extended_max_len_diff
+            } else {
+                self.cfg.common_max_len_diff
+            };
+            if form_len <= max_len_diff && total_graphemes < 2 {
+                continue;
+            }
+            let min_window_len = form_len.saturating_sub(max_len_diff).max(2);
+            let max_window_len = (form_len + max_len_diff).min(total_graphemes);
+            if min_window_len > max_window_len {
+                continue;
+            }
+            for window_len in min_window_len..=max_window_len {
+                if window_len > total_graphemes {
+                    continue;
+                }
+                for start in 0..=(total_graphemes - window_len) {
+                    let end = start + window_len;
+                    let span_range = self.span_range(start, end);
+                    if self.overlaps_zone(span_range) {
+                        continue;
+                    }
+                    let window_words = self.window_words(start, end);
+                    let unit_distance = if self.cfg.extended_candidates {
+                        lehmer_unit_distance(&form_chars, &window_words)
+                    } else {
+                        match unit_distance_bounded(
+                            &form_chars,
+                            &window_words,
+                            self.cfg.common_max_distance,
+                        ) {
+                            Some(d) => d,
+                            None => continue,
+                        }
+                    };
+                    if unit_distance == 0 {
+                        continue;
+                    }
+                    let (weighted_cost, substitutions) = weighted_alignment(
+                        &form_chars,
+                        &window_words,
+                        &known.target,
+                        self.confusion,
+                        self.cfg,
+                    );
+                    if self.cfg.extended_candidates {
+                        if weighted_cost > self.cfg.extended_max_cost {
+                            continue;
+                        }
+                    } else if unit_distance > self.cfg.common_max_distance {
+                        continue;
+                    }
+                    let surface = self.surface(start, end).to_string();
+                    let byte_start = span_range.start;
+                    let byte_end = span_range.end;
+                    if surface == known.form || surface == known.target {
+                        continue;
+                    }
+                    if !complete_ascii_edges(self.text, byte_start, byte_end, &surface) {
+                        continue;
+                    }
+                    if self.lexicon.is_suppressed(
+                        &surface,
+                        &known.target,
+                        known.source_alias.as_deref(),
+                    ) {
+                        continue;
+                    }
+                    let confusion_pairs: Vec<SubstitutionPair> = if self.cfg.confusion_enabled {
+                        substitutions
+                            .iter()
+                            .filter(|pair| self.confusion.is_observed(&known.target, **pair))
+                            .copied()
+                            .collect()
+                    } else {
+                        Vec::new()
+                    };
+                    let assessment = self.assess(span_range, &known.target);
+                    if self.cfg.context_enabled {
+                        if assessment.negative.is_some() {
+                            continue;
+                        }
+                        if self.cfg.require_context_support
+                            && assessment.support == ContextSupport::None
+                        {
+                            continue;
+                        }
+                    }
+                    let mut reasons = Vec::new();
+                    reasons.push(match known.kind {
+                        FormKind::Alias => format!("personal_alias_edit_distance_{unit_distance}"),
+                        FormKind::Target => {
+                            format!("personal_target_edit_distance_{unit_distance}")
+                        }
+                    });
+                    for pair in &confusion_pairs {
+                        reasons.push(format!("confusion_observed:{}{}", pair.0, pair.1));
+                    }
+                    reasons.extend(assessment.reasons.clone());
+                    let score = base_score(self.cfg, weighted_cost)
+                        + support_bonus(self.cfg, assessment.support);
+                    candidates.push(Candidate {
+                        start: byte_start,
+                        end: byte_end,
+                        surface,
+                        target: known.target.clone(),
+                        matched_form: known.form.clone(),
+                        matched_kind: known.kind,
+                        source_alias: known.source_alias.clone(),
+                        unit_distance,
+                        weighted_cost,
+                        substitutions,
+                        confusion_pairs,
+                        support: assessment.support,
+                        reasons,
+                        score,
+                    });
+                }
+            }
+        }
+        candidates
+    }
 }
 
 /// Generate and score all candidates for one text without selecting them.
@@ -318,144 +531,11 @@ pub fn generate_candidates(
     if !cfg.personal_enabled {
         return Vec::new();
     }
-    let zones = build_exclusion_zones(text, lexicon, protected);
-    let spans = grapheme_spans(text);
-    let total_graphemes = spans.len();
-    let mut candidates = Vec::new();
-    let mut context_cache: BTreeMap<
-        (usize, usize, String),
-        crate::nlp::context::ContextAssessment,
-    > = BTreeMap::new();
-
-    for known in lexicon.all_known_forms() {
-        let form_chars = form_graphemes(&known.form);
-        let form_len = form_chars.len();
-        if form_len < 2 {
-            continue;
-        }
-        let max_len_diff = if cfg.extended_candidates {
-            cfg.extended_max_len_diff
-        } else {
-            cfg.common_max_len_diff
-        };
-        if form_len <= max_len_diff && total_graphemes < 2 {
-            continue;
-        }
-        let min_window_len = form_len.saturating_sub(max_len_diff).max(2);
-        let max_window_len = (form_len + max_len_diff).min(total_graphemes);
-        if min_window_len > max_window_len {
-            continue;
-        }
-        for window_len in min_window_len..=max_window_len {
-            if window_len > total_graphemes {
-                continue;
-            }
-            for start in 0..=(total_graphemes - window_len) {
-                let end = start + window_len;
-                let byte_start = spans[start].byte_start;
-                let byte_end = spans[end - 1].byte_end;
-                let span_range = ByteRange::new(byte_start, byte_end);
-                if overlaps_any(span_range, &zones) {
-                    continue;
-                }
-                let window_slice = grapheme_slice(&spans, start, end);
-                let window_words: Vec<&str> = window_slice.iter().map(|g| g.text).collect();
-                let unit_distance = if cfg.extended_candidates {
-                    lehmer_unit_distance(&form_chars, &window_words)
-                } else {
-                    match unit_distance_bounded(&form_chars, &window_words, cfg.common_max_distance)
-                    {
-                        Some(d) => d,
-                        None => continue,
-                    }
-                };
-                if unit_distance == 0 {
-                    continue;
-                }
-                let (weighted_cost, substitutions) =
-                    weighted_alignment(&form_chars, &window_words, &known.target, confusion, cfg);
-                if cfg.extended_candidates {
-                    if weighted_cost > cfg.extended_max_cost {
-                        continue;
-                    }
-                } else if unit_distance > cfg.common_max_distance {
-                    continue;
-                }
-                let surface = text[byte_start..byte_end].to_string();
-                if surface == known.form || surface == known.target {
-                    continue;
-                }
-                if !complete_ascii_edges(text, byte_start, byte_end, &surface) {
-                    continue;
-                }
-                if lexicon.is_suppressed(&surface, &known.target, known.source_alias.as_deref()) {
-                    continue;
-                }
-                let confusion_pairs: Vec<SubstitutionPair> = if cfg.confusion_enabled {
-                    substitutions
-                        .iter()
-                        .filter(|pair| confusion.is_observed(&known.target, **pair))
-                        .copied()
-                        .collect()
-                } else {
-                    Vec::new()
-                };
-                let context_key = (byte_start, byte_end, known.target.clone());
-                let assessment = if cfg.context_enabled {
-                    context_cache
-                        .entry(context_key)
-                        .or_insert_with(|| {
-                            assess_context(text, span_range, &known.target, lexicon, protected)
-                        })
-                        .clone()
-                } else {
-                    crate::nlp::context::ContextAssessment {
-                        support: ContextSupport::None,
-                        reasons: Vec::new(),
-                        negative: None,
-                    }
-                };
-                if cfg.context_enabled {
-                    if assessment.negative.is_some() {
-                        continue;
-                    }
-                    if cfg.require_context_support && assessment.support == ContextSupport::None {
-                        continue;
-                    }
-                }
-                let mut reasons = Vec::new();
-                reasons.push(match known.kind {
-                    FormKind::Alias => format!("personal_alias_edit_distance_{unit_distance}"),
-                    FormKind::Target => format!("personal_target_edit_distance_{unit_distance}"),
-                });
-                for pair in &confusion_pairs {
-                    reasons.push(format!("confusion_observed:{}{}", pair.0, pair.1));
-                }
-                reasons.extend(assessment.reasons.clone());
-                let score = base_score(cfg, weighted_cost) + support_bonus(cfg, assessment.support);
-                candidates.push(Candidate {
-                    start: byte_start,
-                    end: byte_end,
-                    surface,
-                    target: known.target.clone(),
-                    matched_form: known.form.clone(),
-                    matched_kind: known.kind,
-                    source_alias: known.source_alias.clone(),
-                    unit_distance,
-                    weighted_cost,
-                    substitutions,
-                    confusion_pairs,
-                    support: assessment.support,
-                    reasons,
-                    score,
-                });
-            }
-        }
-    }
-    candidates
+    let ctx = RequestContext::new(text, lexicon, confusion, protected, cfg);
+    ctx.legacy_candidates()
 }
 
-fn cmp_score_desc(a: &Candidate, b: &Candidate) -> Ordering {
+pub(crate) fn cmp_score_desc(a: &Candidate, b: &Candidate) -> Ordering {
     b.score
         .partial_cmp(&a.score)
         .unwrap_or(Ordering::Equal)
