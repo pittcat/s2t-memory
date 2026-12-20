@@ -6,8 +6,8 @@ pub mod repository;
 
 pub use db::{
     date_cutoff, db_path_in, env_clock, env_generation_override, format_date, format_time, init,
-    open_readonly, open_store, parse_time, resolve_data_dir, write_private_file, InitResult,
-    DB_FILE_NAME,
+    open_readonly, open_store, open_store_without_cleanup, parse_time, resolve_data_dir,
+    write_private_file, InitResult, DB_FILE_NAME,
 };
 pub use error::StorageError;
 pub use experiment::{

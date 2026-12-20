@@ -250,6 +250,84 @@ fn private_dir(path: &Path) -> Result<(), PackError> {
         .map_err(|_| PackError::new("io_error"))
 }
 
+/// Return whether `root` exists, rejecting symlinks and non-directories. A
+/// missing root is valid for read-only operations (empty pack set).
+fn existing_root(root: &Path) -> Result<bool, PackError> {
+    match fs::symlink_metadata(root) {
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(_) => Err(PackError::new("io_error")),
+        Ok(meta) => {
+            if meta.file_type().is_symlink() {
+                return Err(PackError::new("symlink_rejected"));
+            }
+            if !meta.is_dir() {
+                return Err(PackError::new("invalid_root"));
+            }
+            Ok(true)
+        }
+    }
+}
+
+fn acquire_state_lock(root: &Path) -> Result<fs::File, PackError> {
+    private_dir(root)?;
+    let lock_path = root.join(".state.lock");
+    if let Ok(meta) = fs::symlink_metadata(&lock_path) {
+        if meta.file_type().is_symlink() {
+            return Err(PackError::new("symlink_rejected"));
+        }
+        if !meta.is_file() {
+            return Err(PackError::new("invalid_root"));
+        }
+    }
+    let mut options = OpenOptions::new();
+    options.read(true).write(true).create(true).mode(0o600);
+    let file = options
+        .open(&lock_path)
+        .map_err(|_| PackError::new("io_error"))?;
+    fs::set_permissions(&lock_path, fs::Permissions::from_mode(0o600))
+        .map_err(|_| PackError::new("io_error"))?;
+    file.lock().map_err(|_| PackError::new("io_error"))?;
+    Ok(file)
+}
+
+fn validate_store_dir(root: &Path) -> Result<(), PackError> {
+    let store = root.join("store");
+    match fs::symlink_metadata(&store) {
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(_) => Err(PackError::new("io_error")),
+        Ok(meta) => {
+            if meta.file_type().is_symlink() {
+                return Err(PackError::new("symlink_rejected"));
+            }
+            if !meta.is_dir() {
+                return Err(PackError::new("invalid_root"));
+            }
+            Ok(())
+        }
+    }
+}
+
+fn validate_pack_dirs(root: &Path, name: &str, version: &str) -> Result<(), PackError> {
+    validate_store_dir(root)?;
+    let name_dir = root.join("store").join(name);
+    let version_dir = name_dir.join(version);
+    for dir in [&name_dir, &version_dir] {
+        match fs::symlink_metadata(dir) {
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+            Err(_) => return Err(PackError::new("io_error")),
+            Ok(meta) => {
+                if meta.file_type().is_symlink() {
+                    return Err(PackError::new("symlink_rejected"));
+                }
+                if !meta.is_dir() {
+                    return Err(PackError::new("pack_corrupt"));
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 fn write_private_file(path: &Path, bytes: &[u8]) -> Result<(), PackError> {
     if let Ok(meta) = fs::symlink_metadata(path) {
         if meta.file_type().is_symlink() {
@@ -296,6 +374,12 @@ fn state_path(root: &Path) -> PathBuf {
 }
 
 fn load_state(root: &Path) -> Result<PackState, PackError> {
+    if !existing_root(root)? {
+        return Ok(PackState {
+            format_version: STATE_FORMAT_VERSION,
+            packs: BTreeMap::new(),
+        });
+    }
     let path = state_path(root);
     match fs::symlink_metadata(&path) {
         Ok(meta) => {
@@ -350,16 +434,8 @@ fn pack_file_path(root: &Path, name: &str, version: &str) -> PathBuf {
 }
 
 pub fn list_packs(root: &Path) -> Result<Vec<PackMeta>, PackError> {
-    if !root.exists() {
+    if !existing_root(root)? {
         return Ok(Vec::new());
-    }
-    if let Ok(meta) = fs::symlink_metadata(root) {
-        if meta.file_type().is_symlink() {
-            return Err(PackError::new("symlink_rejected"));
-        }
-        if !meta.is_dir() {
-            return Err(PackError::new("invalid_root"));
-        }
     }
     let state = load_state(root)?;
     Ok(state.packs.into_values().collect())
@@ -384,6 +460,8 @@ pub fn install_pack(root: &Path, source_path: &Path) -> Result<PackMeta, PackErr
     let stored_bytes =
         serde_json::to_vec_pretty(&pack).map_err(|_| PackError::new("invalid_pack"))?;
     let digest = digest_pack(&stored_bytes);
+    private_dir(root)?;
+    let _lock = acquire_state_lock(root)?;
     let mut state = load_state(root)?;
     if let Some(existing) = state.packs.get(&pack.name) {
         if existing.version == pack.version {
@@ -430,6 +508,10 @@ pub fn set_pack_enabled(root: &Path, name: &str, enabled: bool) -> Result<PackMe
     if !safe_segment(name, 64) {
         return Err(PackError::new("invalid_name"));
     }
+    if !existing_root(root)? {
+        return Err(PackError::new("pack_not_found"));
+    }
+    let _lock = acquire_state_lock(root)?;
     let mut state = load_state(root)?;
     let Some(meta) = state.packs.get_mut(name) else {
         return Err(PackError::new("pack_not_found"));
@@ -444,30 +526,43 @@ pub fn remove_pack(root: &Path, name: &str) -> Result<PackMeta, PackError> {
     if !safe_segment(name, 64) {
         return Err(PackError::new("invalid_name"));
     }
+    if !existing_root(root)? {
+        return Err(PackError::new("pack_not_found"));
+    }
+    let _lock = acquire_state_lock(root)?;
     let mut state = load_state(root)?;
-    let Some(meta) = state.packs.remove(name) else {
+    let Some(meta) = state.packs.get(name).cloned() else {
         return Err(PackError::new("pack_not_found"));
     };
-    write_state(root, &state)?;
+    validate_store_dir(root)?;
     let name_dir = root.join("store").join(name);
-    if let Ok(existing) = fs::symlink_metadata(&name_dir) {
-        if existing.file_type().is_symlink() {
-            return Err(PackError::new("symlink_rejected"));
-        }
-        if existing.is_dir() {
-            let _ = fs::remove_dir_all(&name_dir);
+    match fs::symlink_metadata(&name_dir) {
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+        Err(_) => return Err(PackError::new("io_error")),
+        Ok(existing) => {
+            if existing.file_type().is_symlink() {
+                return Err(PackError::new("symlink_rejected"));
+            }
+            if !existing.is_dir() {
+                return Err(PackError::new("pack_corrupt"));
+            }
+            fs::remove_dir_all(&name_dir).map_err(|_| PackError::new("io_error"))?;
         }
     }
+    state.packs.remove(name);
+    write_state(root, &state)?;
     Ok(meta)
 }
 
 pub fn load_enabled_packs(root: &Path) -> Result<Vec<(DictionaryPack, PackMeta)>, PackError> {
-    if !root.exists() {
+    if !existing_root(root)? {
         return Ok(Vec::new());
     }
+    validate_store_dir(root)?;
     let state = load_state(root)?;
     let mut out = Vec::new();
     for meta in state.packs.values().filter(|meta| meta.enabled) {
+        validate_pack_dirs(root, &meta.name, &meta.version)?;
         let path = pack_file_path(root, &meta.name, &meta.version);
         let file_meta = fs::symlink_metadata(&path).map_err(|_| PackError::new("pack_corrupt"))?;
         if file_meta.file_type().is_symlink() {
@@ -477,6 +572,9 @@ pub fn load_enabled_packs(root: &Path) -> Result<Vec<(DictionaryPack, PackMeta)>
             return Err(PackError::new("pack_corrupt"));
         }
         let bytes = fs::read(&path).map_err(|_| PackError::new("pack_corrupt"))?;
+        if digest_pack(&bytes) != meta.digest {
+            return Err(PackError::new("pack_corrupt"));
+        }
         let pack: DictionaryPack =
             serde_json::from_slice(&bytes).map_err(|_| PackError::new("pack_corrupt"))?;
         validate_pack(&pack).map_err(|_| PackError::new("pack_corrupt"))?;

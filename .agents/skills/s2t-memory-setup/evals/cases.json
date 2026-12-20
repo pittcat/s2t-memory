@@ -85,9 +85,9 @@
       "trigger": "导出个人热词，并确认生产 CLI 不依赖实验工具。",
       "commands": [
         "s2t-memory --data-dir <DIR> memory export-hotwords --output <FILE>",
-        "stat -f '%Lp' <FILE>",
+        "test \"$(stat -f '%Lp' <FILE> 2>/dev/null || stat -c '%a' <FILE>)\" = 600",
         "s2t-memory --data-dir <DIR> memory export --output <JSON_FILE>",
-        "test ! -e experiments/memory-suggest/target/release/memory-suggest"
+        "python3 -c \"from pathlib import Path; assert 'memory-suggest' not in Path('Cargo.toml').read_text() and 'memory-suggest' not in Path('crates/memory-cli/Cargo.toml').read_text() and 'memory-suggest' not in Path('crates/memory-cli/src/commands.rs').read_text()\""
       ],
       "expected": [
         "hotword export writes one deduplicated target term per line with mode 0600 and no wrong forms, counts, or history",

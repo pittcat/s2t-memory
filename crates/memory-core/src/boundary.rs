@@ -241,7 +241,7 @@ pub fn looks_like_url(text: &str) -> bool {
 
 pub fn looks_like_command(text: &str) -> bool {
     let trimmed = text.trim_start();
-    if trimmed.starts_with('$') || trimmed.starts_with('`') || trimmed.contains('`') {
+    if trimmed.starts_with('$') {
         return true;
     }
     if text.contains("&&") || text.contains(" | ") || text.contains("||") {

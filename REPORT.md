@@ -22,16 +22,16 @@
 
 - `cargo fmt --all -- --check` 与 `cargo fmt --manifest-path experiments/memory-suggest/Cargo.toml -- --check`：通过。
 - `cargo clippy --workspace --all-targets --locked -- -D warnings` 与实验工程锁定 clippy `--all-targets -- -D warnings`：通过。
-- `cargo test --workspace --locked`：**100 passed, 0 failed**（memory-cli 13 + replay 2；memory-core 3 unit + features 4 + golden 1 + learning 20 + matching 8 + policy 4 + roundtrip 2 + sequences 2；memory-storage storage 28 + shadow 13；doc-test 0）。
-- `PROPTEST_CASES=4096 cargo test --locked -p memory-core roundtrip`：`diff_roundtrip_is_lossless` 通过（4096 cases，9.03 s）。
-- `cargo test --locked --manifest-path experiments/memory-suggest/Cargo.toml`：**7 passed, 0 failed**（packs 2 + poc 5）。
-- `python3 scripts/test_replay_memory.py -v`：4 项通过（泄漏检查、总是弃答分母为 `null`、正例错改/负例误建议/撤销分列、确定性报告形状）；`scripts/generate_mock.py --check` 通过。
+- `cargo test --workspace --locked`：**110 passed, 0 failed**（memory-cli 15 + replay 2；memory-core 3 unit + features 4 + golden 1 + learning 21 + matching 9 + policy 4 + roundtrip 2 + sequences 2；memory-storage storage 34 + shadow 13；doc-test 0）。
+- `PROPTEST_CASES=4096 cargo test --locked -p memory-core roundtrip`：`diff_roundtrip_is_lossless` 通过（4096 cases）。
+- `cargo test --locked --manifest-path experiments/memory-suggest/Cargo.toml`：**9 passed, 0 failed**（packs 3 + poc 6）。
+- `python3 scripts/test_replay_memory.py -v`：5 项通过（泄漏检查、总是弃答分母为 `null`、正例错改/负例误建议/撤销分列、Top-1 错选与校准冲突、确定性报告形状）；`scripts/generate_mock.py --check` 通过。
 - 最终 mock 评估（release 二进制 + release 实验工具，固定种子 `20261220`；数据校验值与失败 ID 见 `docs/reports/memory-mock-evaluation.md`）：
-  - 教学基线：validation 54/60（90.0%）提取/批准回放、错改 0；test 141/150（94.0%）、错改 0。
-  - 实际精确策略：负例误改与保护违规均为 0；正例错改 validation 1/120（0.83%）、test 2/300（0.67%），均 ≤1%。
-  - 离线影子：`fixed-1/2/3` 与 `dynamic-v1/v2` 一致/冲突/未知分列为 168/112/56/56/56 与 0/0，全部 `auto_enabled=false`；仅 `term_like` 合格，作为机制对照而非真实部署质量。
-  - 推断 `all_channels`：未见 Top-3 召回 validation 47/60（78.3%）、test 124/150（82.7%），均 ≥70%；首选精确率 test 265/266（99.62%）；负例建议 0/120、0/300；保护违规 0/20、0/50；中性弃答 24/24、30/30；上下文首选 16/16、20/20（`no_context` 为 0）。
-  - 撤销探针：`paused=1`、`feedback.reverted=1`、`user_reverted=1`，与正例改错/负例误改分列。
+  - 教学基线：validation 54/60（90.0%）提取/批准回放、错改 0；test 143/150（95.3%）、错改 0。
+  - 实际精确策略：负例误改与保护违规均为 0；正例错改 validation 2/120（1.67%，调参集保留列示）、test 2/300（0.67%，≤1% 达标）。
+  - 离线影子：`fixed-1/2/3` 与 `dynamic-v1/v2` 一致/冲突/未知分列为 174/116/58/58/58 与 0/0，unknown 3/2/1/1/1、策略覆盖率 177/118/59/59/59，全部 `auto_enabled=false`；仅 `term_like` 合格，作为机制对照而非真实部署质量。
+  - 推断 `all_channels`：未见 Top-1/Top-3 召回 validation 48/60（80.0%）、test 126/150（84.0%），均 ≥70%；首选精确率两套均 100%（107/107、270/270）；负例建议 0/120、0/300；保护违规 0/20、0/50；中性弃答 24/24、30/30；上下文首选 16/16、20/20（`no_context` 为 0）；`phonetic_only` 仍有 validation 2/test 4 条错误建议，只作辅助通道。
+  - 撤销探针：`paused=1`、`feedback.reverted=1`、`post_revert_applied=0`、`reverse_rule_created=false`、`user_reverted=1`，与正例改错/负例误改分列。
 - 独立工程隔离：`cargo metadata --locked --no-deps` 只包含三个生产 crate；生产 `--help`/`setup` 不含 `memory-suggest` 命令；删除实验目录不影响生产构建路径。
 - Release CLI 基准（`python3 scripts/bench_cli.py --bin target/release/s2t-memory --iterations 50 --timeout 0.5`）：
   - `correct`：0 条规则 P95 30.991 ms；100 条 28.112 ms；**1000 条 P50 8.020 ms / P95 33.524 ms / max 34.781 ms**；10000 条 P95 33.085 ms；所有组超时率 0、错误 0。目标 1000 条 active P95 ≤50 ms 达标。
@@ -45,6 +45,17 @@
 - 两套 skill 均已更新并逐项验证：`s2t-memory-setup` 更新安装/升级/schema 3 备份/auto 合格类别与版本确认/热词与审核权限边界/实验工具隔离及 evals；`s2t-memory-analyze` 更新 schema 3 版本检查、反馈与 Wilson 资格字段、auto 闸门、分组审核只解释不批准、实验工具隔离及 evals/references/report.md。
 - `references/sample-draft.json` 保持既有 U1 序列形状（`version: 1`、固定合成 ID/时间、跨天/竞争、`predicted` 历史策略标签），现有 `sequences.rs` 测试继续验证其结构与分层；无需改动其字段。
 - CLI `--help`、`help setup`、`setup` 的实际输出已在 ABI 验证中核对：报告 schema 3、policy_version `dynamic-v2` 与 `--confirm-version dynamic-v2` 自动步骤，不出现生产 CLI 的实验命令。
+
+### 独立验收修复记录（2026-12-20 后续轮次）
+
+独立审查发现并修复了以下缺陷，回归与复验证据见 `VALIDATION_REPORT.md`（该轮最终验收以 `VALIDATION_REPORT.md` 为准）：
+
+- 迁移/备份并发串行化，数据库/备份/导出路径符号链接拒绝与原子 `0600` 写入，非 init 零字节库不改写，写路径权限收紧。
+- 反馈 occurrence 去重按 utterance 隔离、规则反馈按 revision 展示、自动规则竞争暂停与多 occurrence 撤销归因修正；legacy applied 坐标校验与伪造 applied 引用防护。
+- 保护范围收窄到邮箱/内联代码/混合行/路径子区间，修复 CJK 邻接路径、行内反引号、URL/参数/秘密行级污染。
+- 词典包根/子目录符号链接、卸载顺序、并发安装状态锁与内容 digest 校验。
+- 建议管道所有通道遵守快照 veto；策略覆盖率按录音去重；显式 cleanup 返回实际删除计数；observations limit 0 与 mock 音节组/报告指标修正。
+- 同步修复文档示例、skill eval 可执行性、Top-1 错选指标、revert probe 与校准冲突记录。
 
 ### 已知限制与未宣称项
 

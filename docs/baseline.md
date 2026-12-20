@@ -75,7 +75,9 @@ cargo run --release --locked -p memory-core --example compare
 
 限制：样本规模为 22 条合成句，不代表真实语音回放分布；真实样本上的对齐差异留待有授权的回放数据验证。
 
-## 6. Schema 2 自适应学习基线（2026-12-20）
+## 6. Schema 2 自适应学习基线（历史记录，2026-12-20）
+
+> 当前 schema 与最新验收结果见 `REPORT.md` 与 `VALIDATION_REPORT.md`；下方为 schema 2 阶段的保留记录。
 
 本阶段在相同工具链（`rustc 1.100.1`，macOS arm64）上交付 schema 2（protocol 1 保持兼容）。验证命令与实测结果：
 

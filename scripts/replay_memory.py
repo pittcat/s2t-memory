@@ -363,17 +363,31 @@ def noop_strategy(split: dict, limit: int | None) -> dict:
     return {"slices": slices, "metrics": correction_summary(slices), "failures": []}
 
 
-def calibration_mappings(terms_doc: dict, lexicon_limit: int | None) -> list[tuple[str, str, str]]:
+def calibration_mappings(
+    terms_doc: dict,
+    lexicon_limit: int | None,
+    conflicts: list[dict] | None = None,
+) -> list[tuple[str, str, str]]:
+    if lexicon_limit is not None and lexicon_limit <= 0:
+        return []
     mappings: list[tuple[str, str, str]] = []
-    seen = set()
+    seen: dict[str, str] = {}
     for term_entry in terms_doc["terms"]:
         target = term_entry["term"]
         context = term_entry.get("context", "校准语境")
         for alias in term_entry.get("aliases", []):
-            key = (alias, target)
             if alias in seen:
+                if conflicts is not None and seen[alias] != target:
+                    conflicts.append(
+                        {
+                            "type": "calibration_alias_conflict",
+                            "source": alias,
+                            "target": target,
+                            "existing_target": seen[alias],
+                        }
+                    )
                 continue
-            seen.add(alias)
+            seen[alias] = target
             mappings.append((alias, target, context))
             if lexicon_limit is not None and len(mappings) >= lexicon_limit:
                 return mappings
@@ -386,8 +400,9 @@ def legacy_strategy_eval(
     terms_doc: dict,
     limit: int | None,
     lexicon_limit: int | None,
+    conflicts: list[dict] | None = None,
 ) -> dict:
-    mappings = calibration_mappings(terms_doc, lexicon_limit)
+    mappings = calibration_mappings(terms_doc, lexicon_limit, conflicts)
     with tempfile.TemporaryDirectory(prefix="s2t-replay-legacy-") as td:
         data_dir = Path(td)
         require_ok(bin_path, data_dir, ["memory", "init"])
@@ -431,13 +446,17 @@ def legacy_strategy_eval(
             "slices": slices,
             "metrics": correction_summary(slices),
             "failures": failures,
+            "conflicts": [],
         }
 
 
 def shadow_calibration_eval(
-    bin_path: str, terms_doc: dict, lexicon_limit: int | None
+    bin_path: str,
+    terms_doc: dict,
+    lexicon_limit: int | None,
+    conflicts: list[dict] | None = None,
 ) -> dict:
-    mappings = calibration_mappings(terms_doc, lexicon_limit)
+    mappings = calibration_mappings(terms_doc, lexicon_limit, conflicts)
     days = ["2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23"]
     with tempfile.TemporaryDirectory(prefix="s2t-replay-shadow-") as td:
         data_dir = Path(td)
@@ -511,6 +530,7 @@ def shadow_calibration_eval(
             "policy_version": policy.get("version"),
             "auto_enabled": mode == "auto",
             "strategies": strategies,
+            "conflicts": [],
         }
 
 
@@ -564,14 +584,40 @@ def revert_probe(bin_path: str) -> dict:
         )
         paused = int(learned.get("paused", 0))
         feedback_reverted = int(learned.get("feedback", {}).get("reverted", 0))
-        return summarize_revert_probe(paused, feedback_reverted)
+        after = require_ok(
+            bin_path,
+            data_dir,
+            ["correct"],
+            {"v": 1, "text": "用校准错词完成", "observe": False},
+        )
+        post_revert_applied = len(after.get("applied", []))
+        listed = require_ok(bin_path, data_dir, ["memory", "list"])
+        reverse_rule_created = any(
+            rule.get("source") == "校准正词" and rule.get("target") == "校准错词"
+            for rule in listed.get("rules", [])
+        )
+        return summarize_revert_probe(
+            paused, feedback_reverted, post_revert_applied, reverse_rule_created
+        )
 
 
-def summarize_revert_probe(paused: int, feedback_reverted: int) -> dict:
+def summarize_revert_probe(
+    paused: int,
+    feedback_reverted: int,
+    post_revert_applied: int = 0,
+    reverse_rule_created: bool = False,
+) -> dict:
     return {
         "paused": paused,
         "feedback_reverted": feedback_reverted,
-        "user_reverted": 1 if paused > 0 and feedback_reverted > 0 else 0,
+        "post_revert_applied": post_revert_applied,
+        "reverse_rule_created": reverse_rule_created,
+        "user_reverted": 1
+        if paused > 0
+        and feedback_reverted > 0
+        and post_revert_applied == 0
+        and not reverse_rule_created
+        else 0,
     }
 
 
@@ -654,7 +700,7 @@ def inference_summary(split: dict, items_by_slice: dict[str, list[dict]], result
                     break
             hit_top1 = rank == 1
             hit_top3 = rank is not None and rank <= 3
-            wrong_suggestion = bool(candidates) and not hit_top3
+            wrong_suggestion = bool(candidates) and not hit_top1
             if not overlapping:
                 positive_unchanged += 1
                 slice_unchanged += 1
@@ -898,9 +944,14 @@ def build_report(
     split = splits_doc["splits"][suite]
     teaching = teaching_replay(bin_path, split, limit)
     correction = lexicon_correction_eval(bin_path, split, terms_doc, limit, lexicon_limit)
-    legacy = legacy_strategy_eval(bin_path, split, terms_doc, limit, lexicon_limit)
+    calibration_conflicts: list[dict] = []
+    legacy = legacy_strategy_eval(
+        bin_path, split, terms_doc, limit, lexicon_limit, calibration_conflicts
+    )
     noop = noop_strategy(split, limit)
-    shadow = shadow_calibration_eval(bin_path, terms_doc, lexicon_limit)
+    shadow = shadow_calibration_eval(
+        bin_path, terms_doc, lexicon_limit, calibration_conflicts
+    )
     revert = revert_probe(bin_path)
     inference = suggest_inference_eval(
         suggest_bin, split, terms_doc, limit, lexicon_limit
@@ -912,7 +963,11 @@ def build_report(
         key=lambda x: (x["id"], x.get("stage", x.get("slice", ""))),
     )
     conflicts = sorted(
-        teaching["conflicts"] + correction["conflicts"],
+        teaching["conflicts"]
+        + correction["conflicts"]
+        + legacy.get("conflicts", [])
+        + shadow.get("conflicts", [])
+        + calibration_conflicts,
         key=lambda x: json.dumps(x, sort_keys=True, ensure_ascii=False),
     )
     try:
@@ -979,15 +1034,15 @@ def main(argv: list[str] | None = None) -> int:
             args.lexicon_limit,
             args.suggest_bin,
         )
+        text = dump_json(report)
+        if args.out is not None:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(text, encoding="utf-8")
+        else:
+            print(text, end="")
     except (DatasetError, ReplayError, OSError) as exc:
         print(f"replay_memory: {exc}", file=sys.stderr)
         return 2
-    text = dump_json(report)
-    if args.out is not None:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
-    else:
-        print(text, end="")
     return 0
 
 

@@ -17,11 +17,11 @@ use crate::db::{
 };
 use crate::error::StorageError;
 use crate::experiment::{
-    bump_daily_outcome, bump_skip_daily, bump_telemetry, feedback_for_rule, insert_competition,
-    insert_observation, load_policy_state, load_prior_aggregates, load_qualifications,
-    load_rules_snapshot, load_window_competitions, load_window_targets_by_source,
-    pair_has_extra_hits, pair_stats, strategy_candidates, window_info, PolicyState, MODE_AUTO,
-    MODE_LEGACY,
+    bump_daily_outcome, bump_skip_daily, bump_strategy_coverage, bump_telemetry, feedback_for_rule,
+    insert_competition, insert_observation, load_policy_state, load_prior_aggregates,
+    load_qualifications, load_rules_snapshot, load_window_competitions,
+    load_window_targets_by_source, pair_has_extra_hits, pair_stats, strategy_candidates,
+    window_info, PolicyState, MODE_AUTO, MODE_LEGACY,
 };
 
 pub const SCOPE_PERSONAL: &str = "personal";
@@ -831,6 +831,9 @@ impl Store {
         )
         .map_err(map_sqlite_error)?;
         clear_experiment_and_auto(&tx, &current.id)?;
+        if current.state == STATE_ACTIVE {
+            set_confirmed_revision(&tx, &current.id, current.revision + 1)?;
+        }
         let updated = find_rule_by_id(&tx, &current.id)?.ok_or(StorageError::NotFound)?;
         tx.commit().map_err(map_sqlite_error)?;
         Ok(updated)
@@ -1111,6 +1114,8 @@ impl Store {
             .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM feedback_daily", [])
             .map_err(map_sqlite_error)?;
+        tx.execute("DELETE FROM strategy_coverage", [])
+            .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM rule_meta", [])
             .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM evidence", [])
@@ -1213,33 +1218,47 @@ impl Store {
 
         // 4. Analyze all stages in memory.
         let mut skipped: BTreeMap<String, u32> = BTreeMap::new();
-        let mut asr_candidates: Vec<(usize, String, String)> = Vec::new();
-        let mut reverts: Vec<(String, u64)> = Vec::new();
+        let mut asr_candidates: Vec<(usize, String, String, ByteRange)> = Vec::new();
+        let mut reverts: Vec<(String, u64, String, String)> = Vec::new();
         for (idx, segment) in request.segments.iter().enumerate() {
             if segment.stage.is_empty() || segment.stage.len() > 64 {
                 return Err(StorageError::InvalidRequest("invalid_stage"));
             }
-            let analysis = analyze(&segment.before, &segment.after, &segment.applied)?;
+            if !segment
+                .applied
+                .iter()
+                .all(|app| applied_coordinates_valid(&segment.before, app))
+            {
+                bump(&mut skipped, "applied_coordinate_invalid");
+                continue;
+            }
+            let detailed = analyze_detailed(&segment.before, &segment.after, &segment.applied)?;
             let is_asr = segment.stage == "asr";
-            for decision in analysis.decisions {
+            for (decision_index, decision) in detailed.analysis.decisions.iter().enumerate() {
                 match decision.kind {
                     DecisionKind::Candidate => {
                         if is_asr {
-                            let from = decision.from.unwrap_or_default();
-                            let to = decision.to.unwrap_or_default();
+                            let from = decision.from.clone().unwrap_or_default();
+                            let to = decision.to.clone().unwrap_or_default();
                             if from.is_empty() || to.is_empty() || from == to {
                                 continue;
                             }
-                            asr_candidates.push((idx, from, to));
+                            let after_range = detailed.ranges[decision_index].after;
+                            asr_candidates.push((idx, from, to, after_range));
                         } else {
                             bump(&mut skipped, "polish_stage_diagnostic");
                         }
                     }
                     DecisionKind::Reverted => {
                         if is_asr {
-                            match (decision.rule_id, decision.revision) {
+                            match (&decision.rule_id, decision.revision) {
                                 (Some(rule_id), Some(revision)) => {
-                                    reverts.push((rule_id, revision));
+                                    reverts.push((
+                                        rule_id.clone(),
+                                        revision,
+                                        decision.from.clone().unwrap_or_default(),
+                                        decision.to.clone().unwrap_or_default(),
+                                    ));
                                 }
                                 _ => bump(&mut skipped, "invalid_revert_ref"),
                             }
@@ -1256,23 +1275,15 @@ impl Store {
 
         // 5. Collect candidates, conservatively dropping those overturned by a
         // later stage or missing from the final text.
-        let final_text = request
-            .segments
-            .last()
-            .map(|segment| segment.after.as_str())
-            .unwrap_or("");
         let mut candidates: BTreeMap<(String, String), u32> = BTreeMap::new();
-        for (idx, from, to) in asr_candidates {
-            let mut overturned = !final_text.contains(&to);
-            if !overturned {
-                for later in request.segments.iter().skip(idx + 1) {
-                    if later.before.contains(&to) && !later.after.contains(&to) {
-                        overturned = true;
-                        break;
-                    }
-                }
-            }
-            if overturned {
+        for (idx, from, to, after_range) in asr_candidates {
+            let survived = occurrence_survives(
+                &request.segments[idx].after,
+                after_range,
+                &request.segments[idx + 1..],
+                &to,
+            )?;
+            if !survived {
                 bump(&mut skipped, "overturned");
                 continue;
             }
@@ -1349,7 +1360,7 @@ impl Store {
         }
 
         let mut paused_count: u32 = 0;
-        for (rule_id, revision) in reverts {
+        for (rule_id, revision, displayed, restored) in reverts {
             let Some(rule) = find_rule_by_id(&tx, &rule_id)? else {
                 bump(&mut skipped, "stale_rule");
                 continue;
@@ -1360,6 +1371,10 @@ impl Store {
             }
             if rule.revision != revision {
                 bump(&mut skipped, "stale_revision");
+                continue;
+            }
+            if rule.source != restored || rule.target != displayed {
+                bump(&mut skipped, "invalid_revert_ref");
                 continue;
             }
             tx.execute(
@@ -1419,16 +1434,11 @@ impl Store {
     ) -> Result<LearnOutcome, StorageError> {
         let day = format_date(self.now);
         let mut skipped: BTreeMap<String, u32> = BTreeMap::new();
-        let mut reverts: Vec<(String, u64)> = Vec::new();
+        let mut reverts: Vec<(String, u64, String, String)> = Vec::new();
         let mut eval_segments: Vec<Option<EvalSegment>> =
             Vec::with_capacity(request.segments.len());
         let mut proposed: BTreeMap<(String, String, Category), (u32, bool)> = BTreeMap::new();
         let mut proposed_review: BTreeMap<(String, String), u32> = BTreeMap::new();
-        let final_text = request
-            .segments
-            .last()
-            .map(|segment| segment.after.as_str())
-            .unwrap_or("");
 
         for (idx, segment) in request.segments.iter().enumerate() {
             if segment.stage.is_empty() || segment.stage.len() > 64 {
@@ -1481,7 +1491,12 @@ impl Store {
                     DecisionKind::Candidate => {}
                     DecisionKind::Reverted => match (&decision.rule_id, decision.revision) {
                         (Some(rule_id), Some(revision)) => {
-                            reverts.push((rule_id.clone(), revision));
+                            reverts.push((
+                                rule_id.clone(),
+                                revision,
+                                decision.from.clone().unwrap_or_default(),
+                                decision.to.clone().unwrap_or_default(),
+                            ));
                         }
                         _ => bump(&mut skipped, "invalid_revert_ref"),
                     },
@@ -1521,18 +1536,13 @@ impl Store {
                 }
             }
             for candidate in extracted.candidates {
-                let mut overturned = !final_text.contains(&candidate.to);
-                if !overturned {
-                    for later in request.segments.iter().skip(idx + 1) {
-                        if later.before.contains(&candidate.to)
-                            && !later.after.contains(&candidate.to)
-                        {
-                            overturned = true;
-                            break;
-                        }
-                    }
-                }
-                if overturned {
+                let survived = occurrence_survives(
+                    &segment.after,
+                    candidate.after_range,
+                    &request.segments[idx + 1..],
+                    &candidate.to,
+                )?;
+                if !survived {
                     bump(&mut skipped, "overturned");
                     if let Some(&span_index) = decision_to_span.get(candidate.decision_index) {
                         if let Some(span) = spans.get_mut(span_index) {
@@ -1548,16 +1558,13 @@ impl Store {
                 entry.1 |= candidate.extra_hits;
             }
             for review in review_candidates {
-                let mut overturned = !final_text.contains(&review.to);
-                if !overturned {
-                    for later in request.segments.iter().skip(idx + 1) {
-                        if later.before.contains(&review.to) && !later.after.contains(&review.to) {
-                            overturned = true;
-                            break;
-                        }
-                    }
-                }
-                if overturned {
+                let survived = occurrence_survives(
+                    &segment.after,
+                    review.after_range,
+                    &request.segments[idx + 1..],
+                    &review.to,
+                )?;
+                if !survived {
                     bump(&mut skipped, "overturned");
                     continue;
                 }
@@ -1684,6 +1691,7 @@ impl Store {
                     }
                 }
             }
+            let mut covered = false;
             for (category, (consistent, conflict, unknown)) in recording_outcomes {
                 let chosen = if conflict {
                     Outcome::Conflict
@@ -1695,6 +1703,10 @@ impl Store {
                     continue;
                 };
                 bump_daily_outcome(tx, &day, &label, category, chosen, 1)?;
+                covered = true;
+            }
+            if covered {
+                bump_strategy_coverage(tx, &day, &label, 1)?;
             }
         }
 
@@ -1875,7 +1887,7 @@ impl Store {
         // Reverts pause the current revision and clear associated observations.
         let mut paused_count = 0u32;
         let mut paused_sources: BTreeSet<String> = BTreeSet::new();
-        for (rule_id, revision) in reverts {
+        for (rule_id, revision, displayed, restored) in reverts {
             let Some(rule) = find_rule_by_id(tx, &rule_id)? else {
                 bump(&mut skipped, "stale_rule");
                 continue;
@@ -1886,6 +1898,10 @@ impl Store {
             }
             if rule.revision != revision {
                 bump(&mut skipped, "stale_revision");
+                continue;
+            }
+            if rule.source != restored || rule.target != displayed {
+                bump(&mut skipped, "invalid_revert_ref");
                 continue;
             }
             tx.execute(
@@ -2578,16 +2594,89 @@ fn valid_feedback_ref(before: &str, app: &AppliedRef) -> bool {
     before.get(display.as_range()) == Some(app.to.as_str())
 }
 
-fn outcome_overturned(later_segments: &[LearnSegment], final_text: &str, token: &str) -> bool {
-    if token.is_empty() || !final_text.contains(token) {
-        return true;
+fn map_range_through_changes(
+    range: ByteRange,
+    changes: &[memory_core::RawChange],
+) -> Option<ByteRange> {
+    if range.is_empty() {
+        return None;
     }
-    for later in later_segments {
-        if later.before.contains(token) && !later.after.contains(token) {
-            return true;
+    let mut delta: isize = 0;
+    for change in changes {
+        let before = change.before_bytes;
+        let after_len = change.after_bytes.len() as isize;
+        let before_len = before.len() as isize;
+        if before.is_empty() {
+            if before.start > range.start && before.start < range.end {
+                return None;
+            }
+            if before.start <= range.start {
+                delta += after_len;
+            }
+            continue;
+        }
+        if before.overlaps(range) {
+            return None;
+        }
+        if before.end <= range.start {
+            delta += after_len - before_len;
         }
     }
-    false
+    let start = (range.start as isize).checked_add(delta)?;
+    if start < 0 {
+        return None;
+    }
+    Some(ByteRange::new(start as usize, start as usize + range.len()))
+}
+
+fn map_start_through_changes(position: usize, changes: &[memory_core::RawChange]) -> Option<usize> {
+    let mut delta: isize = 0;
+    for change in changes {
+        let before = change.before_bytes;
+        let after_len = change.after_bytes.len() as isize;
+        let before_len = before.len() as isize;
+        if before.is_empty() {
+            if before.start < position {
+                delta += after_len;
+            }
+            continue;
+        }
+        if before.end <= position {
+            delta += after_len - before_len;
+        } else if before.start < position {
+            return None;
+        }
+    }
+    let mapped = (position as isize).checked_add(delta)?;
+    (mapped >= 0).then_some(mapped as usize)
+}
+
+fn occurrence_survives(
+    start_text: &str,
+    start_range: ByteRange,
+    later_segments: &[LearnSegment],
+    token: &str,
+) -> Result<bool, StorageError> {
+    if token.is_empty() || start_text.get(start_range.as_range()) != Some(token) {
+        return Ok(false);
+    }
+    let mut text = start_text.to_string();
+    let mut range = start_range;
+    for later in later_segments {
+        if text == later.after {
+            continue;
+        }
+        let detailed = analyze_detailed(&text, &later.after, &[])?;
+        let Some(next) = map_range_through_changes(range, &detailed.analysis.raw_changes) else {
+            return Ok(false);
+        };
+        if later.after.get(next.as_range()) != Some(token) {
+            return Ok(false);
+        }
+        range = next;
+        text = later.after.clone();
+    }
+    Ok(text.get(range.as_range()) == Some(token))
 }
 
 fn feedback_change_overlaps_display(change: &memory_core::RawChange, display: ByteRange) -> bool {
@@ -2637,23 +2726,36 @@ fn reconstruct_feedback_display(
 fn classify_feedback_outcome(
     app: &AppliedRef,
     before: &str,
+    after_text: &str,
     detailed: &memory_core::DetailedAnalysis,
     before_spans: &[memory_core::ProtectedSpan],
     after_spans: &[memory_core::ProtectedSpan],
     later_segments: &[LearnSegment],
-    final_text: &str,
-) -> (&'static str, Option<String>) {
+) -> Result<(&'static str, Option<String>), StorageError> {
     let display = app.display_bytes;
-    let reverted_decision = detailed.analysis.decisions.iter().any(|decision| {
-        decision.kind == DecisionKind::Reverted
+    let mut reverted_range = None;
+    for (idx, decision) in detailed.analysis.decisions.iter().enumerate() {
+        if decision.kind == DecisionKind::Reverted
             && decision.rule_id.as_deref() == Some(app.rule_id.as_str())
             && decision.revision == Some(app.revision)
-    });
-    if reverted_decision {
-        if outcome_overturned(later_segments, final_text, &app.from) {
-            return ("unknown", None);
+        {
+            let range = detailed
+                .ranges
+                .get(idx)
+                .map(|range| range.before)
+                .unwrap_or_default();
+            if range == display || range.overlaps(display) {
+                reverted_range = detailed.ranges.get(idx).map(|range| range.after);
+                break;
+            }
         }
-        return ("reverted", None);
+    }
+    if let Some(after_range) = reverted_range {
+        let survived = occurrence_survives(after_text, after_range, later_segments, &app.from)?;
+        if !survived {
+            return Ok(("unknown", None));
+        }
+        return Ok(("reverted", None));
     }
 
     let overlaps: Vec<&memory_core::RawChange> = detailed
@@ -2664,10 +2766,14 @@ fn classify_feedback_outcome(
         .collect();
 
     if overlaps.is_empty() {
-        if outcome_overturned(later_segments, final_text, &app.to) {
-            return ("unknown", None);
+        let Some(after_range) = map_range_through_changes(display, &detailed.analysis.raw_changes)
+        else {
+            return Ok(("unknown", None));
+        };
+        if !occurrence_survives(after_text, after_range, later_segments, &app.to)? {
+            return Ok(("unknown", None));
         }
-        return ("kept", None);
+        return Ok(("kept", None));
     }
 
     // A change inside a protected context is never trusted as competition or
@@ -2681,36 +2787,45 @@ fn classify_feedback_outcome(
         )
         .is_some()
     }) {
-        return ("unknown", None);
+        return Ok(("unknown", None));
     }
 
     let Some(rebuilt) = reconstruct_feedback_display(before, detailed, display) else {
-        return ("unknown", None);
+        return Ok(("unknown", None));
     };
     if rebuilt.is_empty() {
         // Deleting the applied output (or the whole sentence) is unknown.
-        return ("unknown", None);
+        return Ok(("unknown", None));
+    }
+    let Some(after_start) =
+        map_start_through_changes(display.start, &detailed.analysis.raw_changes)
+    else {
+        return Ok(("unknown", None));
+    };
+    let rebuilt_range = ByteRange::new(after_start, after_start + rebuilt.len());
+    if after_text.get(rebuilt_range.as_range()) != Some(rebuilt.as_str()) {
+        return Ok(("unknown", None));
     }
     if rebuilt == app.to {
-        if outcome_overturned(later_segments, final_text, &app.to) {
-            return ("unknown", None);
+        if !occurrence_survives(after_text, rebuilt_range, later_segments, &app.to)? {
+            return Ok(("unknown", None));
         }
-        return ("kept", None);
+        return Ok(("kept", None));
     }
     if rebuilt == app.from {
         // Exact revert that did not qualify as a unique Reverted decision
         // (duplicate context) is unknown, never a competing target.
-        return ("unknown", None);
+        return Ok(("unknown", None));
     }
     // A partial truncation/prefix edit (`Neovim -> Neo`) is alignment
     // unclear; an explicit different word/term is a competition.
     if app.to.starts_with(&rebuilt) || rebuilt.starts_with(&app.to) {
-        return ("unknown", None);
+        return Ok(("unknown", None));
     }
-    if outcome_overturned(later_segments, final_text, &rebuilt) {
-        return ("unknown", None);
+    if !occurrence_survives(after_text, rebuilt_range, later_segments, &rebuilt)? {
+        return Ok(("unknown", None));
     }
-    ("competing", Some(rebuilt))
+    Ok(("competing", Some(rebuilt)))
 }
 
 /// Validate, deduplicate, and classify applied references from one learn
@@ -2721,11 +2836,6 @@ fn collect_feedback_records(
     _now_str: &str,
 ) -> Result<Vec<FeedbackRecord>, StorageError> {
     let snapshot = load_rules_snapshot(tx)?;
-    let final_text = request
-        .segments
-        .last()
-        .map(|segment| segment.after.as_str())
-        .unwrap_or("");
     let mut seen: BTreeSet<(String, String, u64, usize, usize)> = BTreeSet::new();
     let mut records = Vec::new();
 
@@ -2772,10 +2882,11 @@ fn collect_feedback_records(
                 .query_row(
                     "SELECT EXISTS(
                        SELECT 1 FROM feedback_occurrences
-                       WHERE occurrence_id = ?1 AND rule_id = ?2 AND revision = ?3
-                         AND display_start = ?4 AND display_end = ?5
+                       WHERE utterance_id = ?1 AND occurrence_id = ?2 AND rule_id = ?3
+                         AND revision = ?4 AND display_start = ?5 AND display_end = ?6
                      )",
                     params![
+                        request.utterance_id,
                         app.occurrence_id,
                         app.rule_id,
                         app.revision as i64,
@@ -2791,12 +2902,12 @@ fn collect_feedback_records(
             let (outcome, changed_target) = classify_feedback_outcome(
                 app,
                 &segment.before,
+                &segment.after,
                 &detailed,
                 &before_spans,
                 &after_spans,
                 later_segments,
-                final_text,
-            );
+            )?;
             records.push(FeedbackRecord {
                 occurrence_id: app.occurrence_id.clone(),
                 rule_id: app.rule_id.clone(),
@@ -2993,6 +3104,11 @@ fn cleanup_in_tx(conn: &Connection, now: OffsetDateTime) -> Result<CleanupReport
         .map_err(map_sqlite_error)?;
     conn.execute("DELETE FROM daily_stats WHERE day < ?1", [&date_cutoff])
         .map_err(map_sqlite_error)?;
+    conn.execute(
+        "DELETE FROM strategy_coverage WHERE day < ?1",
+        [&date_cutoff],
+    )
+    .map_err(map_sqlite_error)?;
     conn.execute("DELETE FROM skip_daily WHERE day < ?1", [&date_cutoff])
         .map_err(map_sqlite_error)?;
     conn.execute("DELETE FROM telemetry_daily WHERE day < ?1", [&date_cutoff])

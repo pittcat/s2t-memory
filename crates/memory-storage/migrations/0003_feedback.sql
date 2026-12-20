@@ -25,10 +25,17 @@ CREATE TABLE IF NOT EXISTS feedback_occurrences (
   utterance_id TEXT NOT NULL REFERENCES commits (utterance_id) ON DELETE CASCADE,
   outcome TEXT NOT NULL CHECK (outcome IN ('kept', 'reverted', 'competing', 'unknown')),
   received_at TEXT NOT NULL,
-  PRIMARY KEY (occurrence_id, rule_id, revision, display_start, display_end)
+  PRIMARY KEY (utterance_id, occurrence_id, rule_id, revision, display_start, display_end)
 );
 
 CREATE INDEX IF NOT EXISTS feedback_occurrences_received_idx
   ON feedback_occurrences (received_at);
 CREATE INDEX IF NOT EXISTS feedback_occurrences_utterance_idx
   ON feedback_occurrences (utterance_id);
+
+CREATE TABLE IF NOT EXISTS strategy_coverage (
+  day TEXT NOT NULL,
+  strategy TEXT NOT NULL,
+  count INTEGER NOT NULL CHECK (count > 0),
+  PRIMARY KEY (day, strategy)
+);

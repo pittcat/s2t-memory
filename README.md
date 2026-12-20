@@ -138,10 +138,10 @@ SUG=experiments/memory-suggest/target/release/memory-suggest
 ROOT=/path/to/isolated/packs
 $SUG --packs-dir "$ROOT" packs install --pack /path/to/local-pack.json
 $SUG --packs-dir "$ROOT" packs list
-$SUG --packs-dir "$ROOT" suggest --data-dir /path/to/isolated/data \
-  --input /path/to/request.json
+printf '%s\n' '{"v":1,"text":"用牛维姆打开"}' | \
+  $SUG --packs-dir "$ROOT" suggest --data-dir /path/to/isolated/data
 $SUG --packs-dir "$ROOT" packs disable synthetic-mock-lexicon
-$SUG --packs-dir "$ROOT" packs remove synthetic-mock-lexicon --yes
+$SUG --packs-dir "$ROOT" packs remove synthetic-mock-lexicon
 ```
 
 - 词典包格式包含名称、版本、来源、许可、术语、别名与保护短语；安装先在独立目录全量验证再原子切换，目录权限 `0700`、文件 `0600`，拒绝越界路径/符号链接，失败不输出条目正文。

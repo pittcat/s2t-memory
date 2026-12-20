@@ -96,7 +96,7 @@ SYLLABLE_GROUPS: list[tuple[str, list[str]]] = [
     ("ru", ["如", "入", "乳"]),
     ("ruo", ["若", "弱"]),
     ("sa", ["萨", "洒"]),
-    ("si", ["西", "四", "死", "思"]),
+    ("si", ["四", "死", "思"]),
     ("su", ["苏", "速", "素"]),
     ("ta", ["塔", "他", "她"]),
     ("te", ["特"]),
@@ -107,7 +107,9 @@ SYLLABLE_GROUPS: list[tuple[str, list[str]]] = [
     ("wu", ["乌", "无", "五", "物"]),
     ("ya", ["亚", "压", "牙"]),
     ("yi", ["伊", "一", "以", "义"]),
-    ("yo", ["约", "尤"]),
+    ("xi", ["西"]),
+    ("you", ["尤"]),
+    ("yue", ["约"]),
     ("ze", ["泽", "则", "责"]),
     ("zu", ["祖", "组", "足"]),
 ]
@@ -571,7 +573,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             manifest = generate(args.out)
             print(json.dumps({"ok": True, "out": str(args.out), "counts": manifest["counts"]}, ensure_ascii=False))
-    except DatasetError as exc:
+    except (DatasetError, OSError) as exc:
         print(f"generate_mock: {exc}", file=sys.stderr)
         return 2
     return 0

@@ -367,6 +367,75 @@ fn protection_spans_cover_inline_commands_fences_and_emoji_boundaries() {
 }
 
 #[test]
+fn protection_narrows_mixed_lines_and_cjk_adjacent_paths() {
+    // Trailing sentence punctuation must not hide an email token.
+    let email = analyze(
+        "mail alice@company.xyz. now",
+        "mail alice2@company.xyz. now",
+        &[],
+    )
+    .unwrap();
+    assert!(email
+        .decisions
+        .iter()
+        .any(|d| d.reason == reasons::PROTECTED_EMAIL));
+
+    // Inline code protects only the code span; prose on the same line remains
+    // learnable.
+    let inline = candidates("派森和 `派森` 结束", "Python和 `Python` 结束");
+    assert_eq!(
+        inline,
+        vec![(
+            "派森".to_string(),
+            "Python".to_string(),
+            "term_like".to_string()
+        )]
+    );
+
+    // A path adjacent to CJK prose is protected, while prose before it remains
+    // candidate evidence.
+    let path_before = analyze("打开/tmp/牛维姆.txt", "打开/tmp/编辑器.txt", &[]).unwrap();
+    assert!(path_before
+        .decisions
+        .iter()
+        .all(|d| d.kind != DecisionKind::Candidate));
+    assert!(path_before
+        .decisions
+        .iter()
+        .any(|d| d.reason == reasons::PROTECTED_PATH));
+    let mixed_path = candidates("用派森和/tmp/派森", "用Python和/tmp/Python");
+    assert_eq!(
+        mixed_path,
+        vec![(
+            "派森".to_string(),
+            "Python".to_string(),
+            "term_like".to_string()
+        )]
+    );
+
+    // URL/parameter/secret tokens must not poison unrelated text on the line.
+    assert_eq!(
+        candidates(
+            "看 https://a.example 普通派森",
+            "看 https://a.example 普通Python"
+        ),
+        vec![(
+            "派森".to_string(),
+            "Python".to_string(),
+            "term_like".to_string()
+        )]
+    );
+    assert_eq!(
+        candidates("用牛维姆打开 x=1", "用Neovim打开 x=1"),
+        vec![(
+            "牛维姆".to_string(),
+            "Neovim".to_string(),
+            "term_like".to_string()
+        )]
+    );
+}
+
+#[test]
 fn protection_blocks_both_before_and_after_sides() {
     // Path on the after side only: a harmless-looking before token must not
     // become learnable when the edit turns it into a path.

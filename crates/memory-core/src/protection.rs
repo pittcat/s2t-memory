@@ -1,6 +1,5 @@
 use crate::boundary::{
     looks_like_command, looks_like_parameter, looks_like_path, looks_like_secret, looks_like_url,
-    token_at,
 };
 use crate::model::{reasons, ByteRange};
 
@@ -110,9 +109,21 @@ fn scan_line_protection(
         return;
     }
 
+    let code_ranges = inline_code_ranges(line);
+
     // Inline command prompts and shell control operators protect the rest of
-    // the line, including natural-looking tokens that follow `$ `.
-    if let Some(inline_command_start) = inline_command_offset(line) {
+    // the line, including natural-looking tokens that follow `$ `, unless the
+    // prompt itself is inside an inline code span.
+    if let Some(inline_command_start) = inline_command_offset(line, &code_ranges) {
+        for (open, close) in &code_ranges {
+            if *close <= inline_command_start {
+                spans.push(ProtectedSpan {
+                    range: ByteRange::new(line_start + open, line_start + close),
+                    reason: reasons::PROTECTED_CODE,
+                });
+            }
+        }
+        scan_tokens(line, inline_command_start, line_start, spans);
         spans.push(ProtectedSpan {
             range: ByteRange::new(line_start + inline_command_start, line_range.end),
             reason: reasons::PROTECTED_COMMAND,
@@ -127,7 +138,64 @@ fn scan_line_protection(
         return;
     }
 
-    // Inline code spans with backticks.
+    for (open, close) in &code_ranges {
+        spans.push(ProtectedSpan {
+            range: ByteRange::new(line_start + open, line_start + close),
+            reason: reasons::PROTECTED_CODE,
+        });
+    }
+
+    scan_tokens(line, line.len(), line_start, spans);
+}
+
+// Token-level URL/e-mail/path/parameter/secret detection. Split on ASCII and
+// Unicode whitespace; mixed CJK tokens are narrowed to the detected protected
+// subrange so adjacent prose remains processable.
+fn scan_tokens(line: &str, scan_end: usize, line_start: usize, spans: &mut Vec<ProtectedSpan>) {
+    let mut token_start: Option<usize> = None;
+    let mut pending_option_value = false;
+    let handle_token =
+        |start: usize, end: usize, spans: &mut Vec<ProtectedSpan>, pending: &mut bool| {
+            let token = &line[start..end];
+            if *pending {
+                *pending = false;
+                let next_is_option = token
+                    .trim_matches(|c: char| "\"'()[]{}<>，。；：,:;!?".contains(c))
+                    .starts_with('-');
+                if !next_is_option {
+                    spans.push(ProtectedSpan {
+                        range: ByteRange::new(line_start + start, line_start + end),
+                        reason: reasons::PROTECTED_PARAMETER,
+                    });
+                    return;
+                }
+            }
+            classify_token(line, start, end, line_start, spans);
+            let core = trim_token_punctuation(token);
+            if core.starts_with('-')
+                && !core.contains('=')
+                && core.len() > 1
+                && looks_like_parameter(core)
+            {
+                *pending = true;
+            }
+        };
+    for (idx, ch) in line[..scan_end].char_indices() {
+        if ch.is_whitespace() {
+            if let Some(start) = token_start.take() {
+                handle_token(start, idx, spans, &mut pending_option_value);
+            }
+        } else if token_start.is_none() {
+            token_start = Some(idx);
+        }
+    }
+    if let Some(start) = token_start {
+        handle_token(start, scan_end, spans, &mut pending_option_value);
+    }
+}
+
+fn inline_code_ranges(line: &str) -> Vec<(usize, usize)> {
+    let mut ranges = Vec::new();
     let mut i = 0usize;
     let bytes = line.as_bytes();
     while i < bytes.len() {
@@ -149,32 +217,13 @@ fn scan_line_protection(
                 }
             }
             let end = close.unwrap_or(bytes.len());
-            spans.push(ProtectedSpan {
-                range: ByteRange::new(line_start + open, line_start + end),
-                reason: reasons::PROTECTED_CODE,
-            });
+            ranges.push((open, end));
             i = end;
         } else {
             i += 1;
         }
     }
-
-    // Token-level URL/e-mail/path/parameter/secret detection. Split on ASCII
-    // and Unicode whitespace; punctuation stays inside the token, which is
-    // conservative for protected contexts.
-    let mut token_start: Option<usize> = None;
-    for (idx, ch) in line.char_indices() {
-        if ch.is_whitespace() {
-            if let Some(start) = token_start.take() {
-                classify_token(line, start, idx, line_start, spans);
-            }
-        } else if token_start.is_none() {
-            token_start = Some(idx);
-        }
-    }
-    if let Some(start) = token_start {
-        classify_token(line, start, line.len(), line_start, spans);
-    }
+    ranges
 }
 
 fn classify_token(
@@ -196,23 +245,29 @@ fn classify_token(
         });
         return;
     }
-    if looks_like_email(core) {
-        spans.push(ProtectedSpan {
-            range,
-            reason: reasons::PROTECTED_EMAIL,
-        });
+    let emails = email_ranges(token);
+    if !emails.is_empty() {
+        for (email_start, email_end) in emails {
+            spans.push(ProtectedSpan {
+                range: ByteRange::new(
+                    line_start + start + email_start,
+                    line_start + start + email_end,
+                ),
+                reason: reasons::PROTECTED_EMAIL,
+            });
+        }
         return;
     }
-    if looks_like_url(core) {
+    if let Some(url_start) = url_start_in_token(token) {
         spans.push(ProtectedSpan {
-            range,
+            range: ByteRange::new(line_start + start + url_start, range.end),
             reason: reasons::PROTECTED_URL,
         });
         return;
     }
-    if looks_like_path(core) {
+    if let Some(path_start) = path_start_in_token(token) {
         spans.push(ProtectedSpan {
-            range,
+            range: ByteRange::new(line_start + start + path_start, range.end),
             reason: reasons::PROTECTED_PATH,
         });
         return;
@@ -228,6 +283,129 @@ fn classify_token(
             reason: reasons::PROTECTED_SECRET,
         });
     }
+}
+
+fn email_ranges(token: &str) -> Vec<(usize, usize)> {
+    let mut ranges = Vec::new();
+    for (at, ch) in token.char_indices() {
+        if ch != '@' {
+            continue;
+        }
+        let mut start = at;
+        while start > 0 {
+            let Some(prev) = token[..start].chars().next_back() else {
+                break;
+            };
+            if prev.is_ascii_alphanumeric() || matches!(prev, '.' | '_' | '%' | '+' | '-') {
+                start -= prev.len_utf8();
+            } else {
+                break;
+            }
+        }
+        let mut end = at + ch.len_utf8();
+        while end < token.len() {
+            let Some(next) = token[end..].chars().next() else {
+                break;
+            };
+            if next.is_ascii_alphanumeric() || matches!(next, '.' | '-') {
+                end += next.len_utf8();
+            } else {
+                break;
+            }
+        }
+        let mut core_end = end;
+        while core_end > at {
+            let Some(last) = token[..core_end].chars().next_back() else {
+                break;
+            };
+            if matches!(last, '.' | ':') {
+                core_end -= last.len_utf8();
+            } else {
+                break;
+            }
+        }
+        if looks_like_email(&token[start..core_end]) {
+            ranges.push((start, core_end));
+        }
+    }
+    ranges.sort_unstable();
+    ranges.dedup();
+    ranges
+}
+
+fn url_start_in_token(token: &str) -> Option<usize> {
+    let lower = token.to_ascii_lowercase();
+    if let Some(sep) = lower.find("://") {
+        let mut start = sep;
+        while start > 0 {
+            let Some(prev) = lower[..start].chars().next_back() else {
+                break;
+            };
+            if prev.is_ascii_alphanumeric() || matches!(prev, '+' | '-' | '.') {
+                start -= prev.len_utf8();
+            } else {
+                break;
+            }
+        }
+        return Some(start);
+    }
+    for needle in ["www.", "mailto:"] {
+        if let Some(index) = lower.find(needle) {
+            return Some(index);
+        }
+    }
+    None
+}
+
+fn is_ascii_path_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || matches!(c, '_' | '-' | '.' | '~' | '+')
+}
+
+fn path_start_in_token(token: &str) -> Option<usize> {
+    for (idx, c) in token.char_indices() {
+        if token[idx..].starts_with("./")
+            || token[idx..].starts_with("../")
+            || token[idx..].starts_with("~/")
+            || token[idx..].starts_with("\\\\")
+        {
+            return Some(idx);
+        }
+        if c.is_ascii_alphabetic() {
+            let rest = &token[idx + c.len_utf8()..];
+            if rest.starts_with(":/") || rest.starts_with(":\\") {
+                return Some(idx);
+            }
+        }
+        if c != '/' && c != '\\' {
+            continue;
+        }
+        let prev = token[..idx].chars().next_back();
+        let prev_path = prev.map(is_ascii_path_char).unwrap_or(false);
+        let next = token[idx + c.len_utf8()..].chars().next();
+        let next_ok = next
+            .map(|n| n.is_ascii_alphanumeric() || matches!(n, '_' | '-' | '.' | '~' | '/' | '\\'))
+            .unwrap_or(false);
+        if !prev_path && next_ok {
+            return Some(idx);
+        }
+        if prev_path {
+            let mut start = idx;
+            while start > 0 {
+                let Some(prev) = token[..start].chars().next_back() else {
+                    break;
+                };
+                if is_ascii_path_char(prev) {
+                    start -= prev.len_utf8();
+                } else {
+                    break;
+                }
+            }
+            if next_ok || next.map(crate::boundary::is_cjk).unwrap_or(false) {
+                return Some(start);
+            }
+        }
+    }
+    None
 }
 
 fn trim_token_punctuation(token: &str) -> &str {
@@ -279,6 +457,8 @@ fn trim_token_punctuation(token: &str) -> &str {
                 | ';'
                 | '!'
                 | '?'
+                | '.'
+                | ':'
                 | '。'
                 | '，'
                 | '、'
@@ -344,10 +524,16 @@ fn looks_like_email(token: &str) -> bool {
             .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '.')
 }
 
-fn inline_command_offset(line: &str) -> Option<usize> {
+fn inline_command_offset(line: &str, code_ranges: &[(usize, usize)]) -> Option<usize> {
     let bytes = line.as_bytes();
     for (idx, b) in bytes.iter().enumerate() {
         if *b != b'$' {
+            continue;
+        }
+        if code_ranges
+            .iter()
+            .any(|(open, close)| idx >= *open && idx < *close)
+        {
             continue;
         }
         let prev_ok = if idx == 0 {
@@ -452,14 +638,10 @@ pub fn occurrence_protected(text: &str, range: ByteRange, spans: &[ProtectedSpan
     if protected_reason_for_range(spans, range).is_some() {
         return true;
     }
-    let token = token_at(text, range);
-    let line = crate::boundary::line_at(text, range);
-    looks_like_path(token)
-        || looks_like_url(token)
-        || looks_like_secret(token)
-        || looks_like_parameter(token)
-        || looks_like_parameter(line)
-        || looks_like_command(line)
-        || looks_like_secret(line)
-        || looks_like_email(token)
+    let slice = text.get(range.as_range()).unwrap_or("");
+    looks_like_path(slice)
+        || looks_like_url(slice)
+        || looks_like_secret(slice)
+        || looks_like_parameter(slice)
+        || looks_like_email(slice)
 }

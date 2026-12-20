@@ -869,6 +869,26 @@ pub(crate) fn bump_daily_outcome(
     Ok(())
 }
 
+pub(crate) fn bump_strategy_coverage(
+    conn: &Connection,
+    day: &str,
+    strategy: &str,
+    delta: u32,
+) -> Result<(), StorageError> {
+    if delta == 0 {
+        return Ok(());
+    }
+    conn.execute(
+        "INSERT INTO strategy_coverage(day, strategy, count)
+         VALUES (?1, ?2, ?3)
+         ON CONFLICT(day, strategy)
+         DO UPDATE SET count = count + excluded.count",
+        params![day, strategy, delta as i64],
+    )
+    .map_err(map_sqlite_error)?;
+    Ok(())
+}
+
 pub(crate) fn bump_skip_daily(
     conn: &Connection,
     day: &str,
@@ -1145,7 +1165,7 @@ pub(crate) fn observations_report(
     let aggregates = load_prior_aggregates(conn, now)?;
     let snapshot = load_rules_snapshot(conn)?;
     let window_targets = load_window_targets_by_source(conn, now)?;
-    let limit = limit.unwrap_or(200).clamp(1, 1000) as usize;
+    let limit = limit.unwrap_or(200).min(1000) as usize;
     let mut records: Vec<(String, String, ObservationRecord)> = Vec::new();
     for pair in aggregates {
         if let Some(filter) = category_filter {
@@ -1236,7 +1256,7 @@ pub(crate) fn feedback_totals_in_window(
 pub(crate) fn feedback_for_rule(
     conn: &Connection,
     rule_id: &str,
-    _revision: u64,
+    revision: u64,
     start_date: &str,
     end_date: &str,
 ) -> Result<FeedbackTotals, StorageError> {
@@ -1244,14 +1264,15 @@ pub(crate) fn feedback_for_rule(
     let mut stmt = conn
         .prepare(
             "SELECT outcome, COALESCE(SUM(count), 0) FROM feedback_daily
-             WHERE rule_id = ?1 AND day >= ?2 AND day <= ?3
+             WHERE rule_id = ?1 AND revision = ?2 AND day >= ?3 AND day <= ?4
              GROUP BY outcome",
         )
         .map_err(map_sqlite_error)?;
     let rows = stmt
-        .query_map(params![rule_id, start_date, end_date], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
-        })
+        .query_map(
+            params![rule_id, revision as i64, start_date, end_date],
+            |row| Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?)),
+        )
         .map_err(map_sqlite_error)?;
     for row in rows {
         let (outcome, count) = row.map_err(map_sqlite_error)?;
@@ -1327,6 +1348,26 @@ pub(crate) fn evaluate_report(
                 .entry(category)
                 .or_default()
                 .insert(outcome, count.max(0) as u64);
+        }
+    }
+
+    let mut recording_coverage: BTreeMap<String, u64> = BTreeMap::new();
+    {
+        let mut stmt = conn
+            .prepare(
+                "SELECT strategy, COALESCE(SUM(count), 0) FROM strategy_coverage
+                 WHERE day >= ?1 AND day <= ?2
+                 GROUP BY strategy",
+            )
+            .map_err(map_sqlite_error)?;
+        let rows = stmt
+            .query_map(params![window.start_date, window.end_date], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+            })
+            .map_err(map_sqlite_error)?;
+        for row in rows {
+            let (strategy, count) = row.map_err(map_sqlite_error)?;
+            recording_coverage.insert(strategy, count.max(0) as u64);
         }
     }
 
@@ -1421,9 +1462,9 @@ pub(crate) fn evaluate_report(
                 observation_votes: observation_votes.get(&category).copied().unwrap_or(0),
             });
         }
-        let coverage = total_consistent + total_conflict + total_unknown;
         let totals = qualification_from_counts(total_consistent, total_conflict, total_unknown);
         let decided = totals.decided;
+        let coverage = recording_coverage.get(&strategy).copied().unwrap_or(0);
         let qualified_categories: Vec<String> = categories
             .iter()
             .filter(|category| category.qualified)
@@ -1488,11 +1529,11 @@ pub(crate) fn explain_report(
         .collect();
     let cutoff = &window.start_time;
 
-    let pairs: Vec<(String, String, Category, u32, u32, u32)> = {
+    let pairs: Vec<(String, String, Category, u32, u32, u32, bool)> = {
         let mut stmt = conn
             .prepare(
                 "SELECT target, category, COUNT(*), COALESCE(SUM(occurrences), 0),
-                        COUNT(DISTINCT received_date)
+                        COUNT(DISTINCT received_date), COALESCE(MAX(extra_hits), 0)
                  FROM observations
                  WHERE scope = 'personal' AND source = ?1 AND received_at >= ?2
                    AND feature_version = ?3
@@ -1510,13 +1551,15 @@ pub(crate) fn explain_report(
                         row.get::<_, i64>(2)? as u32,
                         row.get::<_, i64>(3)? as u32,
                         row.get::<_, i64>(4)? as u32,
+                        row.get::<_, i64>(5)? != 0,
                     ))
                 },
             )
             .map_err(map_sqlite_error)?;
         let mut out = Vec::new();
         for row in rows {
-            let (target, category, votes, occurrences, days) = row.map_err(map_sqlite_error)?;
+            let (target, category, votes, occurrences, days, extra_hits) =
+                row.map_err(map_sqlite_error)?;
             if let Some(category) = Category::parse(&category) {
                 out.push((
                     source.to_string(),
@@ -1525,6 +1568,7 @@ pub(crate) fn explain_report(
                     votes,
                     occurrences,
                     days,
+                    extra_hits,
                 ));
             }
         }
@@ -1579,7 +1623,7 @@ pub(crate) fn explain_report(
         .map(|r| r.target.clone());
 
     let mut explain_pairs = Vec::new();
-    for (_, target, category, votes, occurrences, days) in pairs {
+    for (_, target, category, votes, occurrences, days, extra_hits) in pairs {
         let feature = extract_pair_features(source, &target).ok();
         let target_confirmed = snapshot.target_confirmed(&target);
         let rule = snapshot.find(source, &target);
@@ -1599,6 +1643,9 @@ pub(crate) fn explain_report(
             if policy.mode != MODE_AUTO {
                 veto_reasons.push("policy_not_auto".to_string());
             }
+        }
+        if extra_hits {
+            veto_reasons.push("extra_hits_review_only".to_string());
         }
         if has_window_competition {
             veto_reasons.push("competing_target".to_string());

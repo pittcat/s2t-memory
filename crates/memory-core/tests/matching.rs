@@ -118,6 +118,41 @@ fn multiple_occurrences_and_display_offsets() {
 }
 
 #[test]
+fn matcher_protects_mixed_lines_while_allowing_adjacent_prose() {
+    let rules = vec![
+        rule("term", "牛维姆", "Neovim"),
+        rule("python", "派森", "Python"),
+        rule("file", "file", "File"),
+        rule("alice", "alice", "Alice"),
+    ];
+    assert_eq!(
+        correct("用派森和/tmp/派森", &rules).text,
+        "用Python和/tmp/派森"
+    );
+    assert_eq!(
+        correct("打开/tmp/牛维姆.txt", &rules).text,
+        "打开/tmp/牛维姆.txt"
+    );
+    assert_eq!(
+        correct("用file和path/file.txt", &rules).text,
+        "用File和path/file.txt"
+    );
+    assert_eq!(
+        correct("派森和 `派森` 结束", &rules).text,
+        "Python和 `派森` 结束"
+    );
+    assert_eq!(
+        correct("看 https://a.example 普通派森", &rules).text,
+        "看 https://a.example 普通Python"
+    );
+    assert_eq!(correct("用牛维姆打开 x=1", &rules).text, "用Neovim打开 x=1");
+    assert_eq!(
+        correct("mail alice@company.xyz. now", &rules).text,
+        "mail alice@company.xyz. now"
+    );
+}
+
+#[test]
 fn matcher_protects_inline_commands_fences_paths_inside_commands_and_email() {
     let rules = vec![
         rule("term", "派森", "Python"),

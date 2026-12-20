@@ -103,14 +103,15 @@ done
 | `rule_meta` | `rule_id, experiment_policy_version, confirmed_revision, auto_policy_version, auto_revision` | 实验候选来源、人工确认版本与自动晋升归属；迁移的旧规则无确认版本 |
 | `observations` | `scope, source, target, utterance_id, category, occurrences, extra_hits, feature_version, received_at, received_date` | 同一录音同一词对一票、另记出现次数；`extra_hits` 标记额外命中并阻止自动晋升；30 天清理，导出不含 |
 | `daily_stats` / `skip_daily` / `telemetry_daily` | 按 UTC 日、策略、类别、结果/原因的累计计数 | 只存汇总，不存逐句预测；窗口 30 天 |
+| `strategy_coverage` | 按 UTC 日与策略累计有预测的录音数 | 策略覆盖率的分母只计有效录音，不按类别重复计数 |
 | `competitions` | `scope, source, target, utterance_id, created_at, created_date` | 已观察来源的明确竞争替换标记（无正文） |
-| `feedback_daily` / `feedback_occurrences` | 按规则 revision/UTC 日/结果汇总，以及带 occurrence_id、显示区间、录音 ID 的保底反馈记录 | 区分 `kept`/`reverted`/`competing`/`unknown`；按出现标识与范围去重，保护、润色推翻与过期引用不写正反馈；30 天清理并随规则/清空级联删除 |
+| `feedback_daily` / `feedback_occurrences` | 按规则 revision/UTC 日/结果汇总，以及带 utterance_id、occurrence_id、显示区间的保底反馈记录 | 区分 `kept`/`reverted`/`competing`/`unknown`；按录音、出现标识与范围去重，保护、润色推翻与过期引用不写正反馈；30 天清理并随规则/清空级联删除 |
 | `PRAGMA user_version` | schema 版本 | 当前为 `3`；高于二进制支持值时返回 `schema_too_new` |
 
 ## 2. 迁移与版本握手
 
-- 迁移前若数据库非空且 `user_version` 低于当前版本，先复制为 `memory.sqlite3.bak.v<old>`（`0600`，schema 2 升级为 `.bak.v2`）。每个迁移在独立事务中执行；失败回滚，数据库保持旧版本，损坏文件按 `db_corrupt` 报错且不被覆盖。
-- `memory init` 成功响应与插件客户端校验 `protocol_version == 1`、`schema_version <= 3`（兼容客户端应接受自己支持的旧 schema）；更高 schema 返回 `schema_too_new`，旧二进制停止写入，`correct` 降级原文。schema 3 追加 `feedback_daily`、`feedback_occurrences` 与 `observations.extra_hits`。
+- 迁移与备份在同一个 SQLite 立即写事务中串行执行：先锁住数据库并重新读取 `user_version`，数据库非空且版本较低时原子写出 `memory.sqlite3.bak.v<old>`（`0600`，schema 2 升级为 `.bak.v2`），再应用待执行迁移；失败整体回滚，数据库保持旧版本。损坏文件按 `db_corrupt` 报错且不被覆盖，数据库/备份路径为符号链接时拒绝写入。
+- `memory init` 成功响应与插件客户端校验 `protocol_version == 1`、`schema_version <= 3`（兼容客户端应接受自己支持的旧 schema）；更高 schema 返回 `schema_too_new`，旧二进制停止写入，`correct` 降级原文。schema 3 追加 `feedback_daily`、`feedback_occurrences`、`strategy_coverage` 与 `observations.extra_hits`。
 - 升级顺序：切 `off` → 备份数据目录（至少 `memory.sqlite3`）→ 替换二进制 → 运行 `s2t-memory --data-dir <DIR> memory init` 完成迁移 → 校验 `--version`/`memory review` → 切 `observe` 观察 → 切 `active`。
 - 迁移失败恢复：保留失败现场日志/错误码，停止新写入，将二进制与数据库回退到备份版本（先移走当前失败库，再复制 `memory.sqlite3.bak.v<old>` 为 `memory.sqlite3`，保持 `0600`），确认无误后再重试升级。
 

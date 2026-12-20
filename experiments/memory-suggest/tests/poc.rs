@@ -230,14 +230,15 @@ fn ae7_protected_phrase_and_ordinary_confusables_abstain_without_context() {
             out["suggestions"].as_array().unwrap().is_empty(),
             "{text}: {out}"
         );
-        if let Some(abstentions) = out["abstentions"].as_array() {
-            assert!(
-                abstentions
-                    .iter()
-                    .any(|a| a["reason"] == "ordinary_or_confusable_without_context"),
-                "{text}: {out}"
-            );
-        }
+        let abstentions = out["abstentions"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{text}: missing abstentions: {out}"));
+        assert!(
+            abstentions
+                .iter()
+                .any(|a| a["reason"] == "ordinary_or_confusable_without_context"),
+            "{text}: {out}"
+        );
     }
 
     // Reliable context disambiguates and permits the suggestion.
@@ -369,6 +370,72 @@ fn no_dictionary_missing_pronunciation_and_unreadable_snapshot_behaviour() {
     assert_eq!(output.status.code(), Some(2));
     let err: Value = serde_json::from_slice(&output.stdout).unwrap();
     assert_eq!(err["error"]["code"], "not_ready");
+}
+
+#[test]
+fn snapshot_vetoes_apply_to_non_alias_channels_and_paused_sources() {
+    let tmp = TempDir::new().unwrap();
+    let packs_root = tmp.path().join("packs");
+    let source_dir = tmp.path().join("packs-source");
+    fs::create_dir_all(&source_dir).unwrap();
+    install_pack(&packs_root, &source_dir, "fixture", &fixture_pack());
+
+    let rejected_dir = tmp.path().join("rejected-data");
+    memory_storage::init(&rejected_dir, Some("g-veto-rejected")).unwrap();
+    let now = memory_storage::parse_time("2026-12-20T02:01:00Z").unwrap();
+    {
+        let store = memory_storage::open_store(&rejected_dir, now).unwrap();
+        let rule = store
+            .add_rule("Neovmi", "Neovim", memory_storage::STATE_PENDING, false)
+            .unwrap();
+        store.reject_rule(&rule.id).unwrap();
+    }
+    let rejected = suggest_json(Some(&packs_root), Some(&rejected_dir), &[], "Neovmi");
+    assert!(
+        rejected["suggestions"].as_array().unwrap().is_empty(),
+        "rejected Neovmi -> Neovim must veto edit-distance and other channels: {rejected}"
+    );
+
+    let paused_dir = tmp.path().join("paused-data");
+    memory_storage::init(&paused_dir, Some("g-veto-paused")).unwrap();
+    let generation = memory_storage::open_store(&paused_dir, now)
+        .unwrap()
+        .db_generation()
+        .to_string();
+    {
+        let store = memory_storage::open_store(&paused_dir, now).unwrap();
+        let rule = store
+            .add_rule("牛维姆", "Neovim", memory_storage::STATE_ACTIVE, false)
+            .unwrap();
+        let outcome = store
+            .learn(&memory_storage::LearnRequest {
+                event_id: "veto-pause-e".into(),
+                created_at: "2026-12-20T02:00:00Z".into(),
+                utterance_id: "veto-pause-u".into(),
+                db_generation: generation,
+                segments: vec![memory_storage::LearnSegment {
+                    stage: "asr".into(),
+                    before: "用Neovim打开".into(),
+                    after: "用牛维姆打开".into(),
+                    applied: vec![memory_core::AppliedRef {
+                        occurrence_id: "occ-veto-pause".into(),
+                        rule_id: rule.id,
+                        revision: 1,
+                        from: "牛维姆".into(),
+                        to: "Neovim".into(),
+                        source_bytes: memory_core::ByteRange::new(3, 9),
+                        display_bytes: memory_core::ByteRange::new(3, 9),
+                    }],
+                }],
+            })
+            .unwrap();
+        assert_eq!(outcome.paused, 1);
+    }
+    let paused = suggest_json(Some(&packs_root), Some(&paused_dir), &[], "牛维姆");
+    assert!(
+        paused["suggestions"].as_array().unwrap().is_empty(),
+        "paused source must veto alias and phonetic suggestions: {paused}"
+    );
 }
 
 #[test]

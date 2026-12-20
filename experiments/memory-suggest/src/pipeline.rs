@@ -626,6 +626,21 @@ pub fn suggest(
         if source_text == raw.term {
             continue;
         }
+        if let Some(snapshot) = snapshot {
+            let source_trim = source_text.trim();
+            let vetoed = snapshot.paused_sources.iter().any(|source| {
+                !source.is_empty()
+                    && (source_trim == source || source_trim.contains(source.as_str()))
+            }) || snapshot.banned_pairs.iter().any(|(source, target)| {
+                !source.is_empty()
+                    && target == &raw.term
+                    && (source_trim == source || source_trim.contains(source.as_str()))
+            });
+            if vetoed {
+                abstentions.insert((raw.range, "vetoed_by_snapshot".to_string()));
+                continue;
+            }
+        }
         if let Some((_, _reason)) = protected
             .iter()
             .find(|(range, _)| ranges_overlap(*range, raw.range))

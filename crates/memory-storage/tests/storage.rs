@@ -1093,8 +1093,8 @@ fn feedback_keep_is_display_only_and_revert_pauses_current_revision() {
         "用Neovim打开"
     );
 
-    // Re-sending the same applied occurrence under a new event/utterance is
-    // deduplicated by occurrence id + rule + revision + display range.
+    // The deterministic occurrence id is scoped per utterance: an independent
+    // recording at the same display range must count as new feedback.
     let replay = store
         .learn(&LearnRequest {
             event_id: "fb-keep-replay".into(),
@@ -1116,8 +1116,8 @@ fn feedback_keep_is_display_only_and_revert_pauses_current_revision() {
             }],
         })
         .unwrap();
-    assert_eq!(replay.feedback.kept, 0);
-    assert_eq!(store.stats(fixed_now()).unwrap().feedback.kept, 10);
+    assert_eq!(replay.feedback.kept, 1);
+    assert_eq!(store.stats(fixed_now()).unwrap().feedback.kept, 11);
 
     let revert = store
         .learn(&LearnRequest {
@@ -1147,14 +1147,18 @@ fn feedback_keep_is_display_only_and_revert_pauses_current_revision() {
     assert_eq!(rules[0].state, STATE_PAUSED);
     assert_eq!(rules[0].revision, 2);
     let stats = store.stats(fixed_now()).unwrap();
-    assert_eq!(stats.feedback.kept, 10);
+    assert_eq!(stats.feedback.kept, 11);
     assert_eq!(stats.feedback.reverted, 1);
-    assert_eq!(stats.feedback.attributable, 11);
+    assert_eq!(stats.feedback.attributable, 12);
     let rate = stats.feedback.explicit_negative_rate.unwrap();
-    assert!((rate - 1.0 / 11.0).abs() < 1e-9);
+    assert!((rate - 1.0 / 12.0).abs() < 1e-9);
     let explain = store.explain(fixed_now(), "牛维姆").unwrap();
-    assert_eq!(explain.rules[0].feedback.reverted, 1);
-    assert_eq!(explain.rules[0].feedback.kept, 10);
+    assert_eq!(explain.rules[0].revision, 2);
+    assert_eq!(
+        explain.rules[0].feedback,
+        memory_storage::FeedbackTotals::default(),
+        "feedback is scoped to the current rule revision; revision 1 feedback must not leak"
+    );
 }
 
 #[test]
@@ -2049,4 +2053,261 @@ fn hotword_export_deduplicates_sorts_and_excludes_unconfirmed_and_newline_target
     assert!(!export.targets.iter().any(|t| t.contains("DisabledTerm")));
     assert!(!export.targets.iter().any(|t| t.contains('\n')));
     let _ = bad;
+}
+
+#[test]
+fn symlink_database_backup_and_private_file_paths_are_rejected() {
+    let dir = TempDir::new().unwrap();
+    let victim = dir.path().join("victim.txt");
+    fs::write(&victim, b"keep").unwrap();
+    let victim_mode = mode(&victim);
+    let db_path = db_path_in(dir.path());
+    std::os::unix::fs::symlink(&victim, &db_path).unwrap();
+    let err = init(dir.path(), Some("g-symlink")).unwrap_err();
+    assert_eq!(err.code(), "io_error");
+    assert_eq!(fs::read(&victim).unwrap(), b"keep");
+    assert_eq!(mode(&victim), victim_mode);
+    std::fs::remove_file(&db_path).unwrap();
+
+    let backup_dir = TempDir::new().unwrap();
+    let backup_db = db_path_in(backup_dir.path());
+    {
+        let conn = Connection::open(&backup_db).unwrap();
+        conn.execute_batch(include_str!("../migrations/0001_init.sql"))
+            .unwrap();
+        conn.pragma_update(None, "user_version", 1).unwrap();
+    }
+    let backup_victim = backup_dir.path().join("backup-victim.txt");
+    fs::write(&backup_victim, b"original").unwrap();
+    std::os::unix::fs::symlink(
+        &backup_victim,
+        backup_db.with_file_name("memory.sqlite3.bak.v1"),
+    )
+    .unwrap();
+    let err = init(backup_dir.path(), None).unwrap_err();
+    assert_eq!(err.code(), "io_error");
+    assert_eq!(fs::read(&backup_victim).unwrap(), b"original");
+
+    let out_dir = TempDir::new().unwrap();
+    let out = out_dir.path().join("export.json");
+    memory_storage::write_private_file(&out, b"first").unwrap();
+    assert_eq!(mode(&out), 0o600);
+    let out_victim = out_dir.path().join("out-victim.txt");
+    fs::write(&out_victim, b"safe").unwrap();
+    let link = out_dir.path().join("link.json");
+    std::os::unix::fs::symlink(&out_victim, &link).unwrap();
+    assert!(memory_storage::write_private_file(&link, b"overwrite").is_err());
+    assert_eq!(fs::read(&out_victim).unwrap(), b"safe");
+
+    let empty_dir = TempDir::new().unwrap();
+    let empty_db = db_path_in(empty_dir.path());
+    fs::write(&empty_db, b"").unwrap();
+    assert!(matches!(
+        open_store(empty_dir.path(), fixed_now()),
+        Err(StorageError::NotInitialized)
+    ));
+    assert_eq!(fs::metadata(&empty_db).unwrap().len(), 0);
+}
+
+#[test]
+fn active_rule_edit_preserves_confirmation_and_scopes_feedback_to_revision() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let generation = store.db_generation().to_string();
+    let rule = store
+        .add_rule("牛维姆", "Neovim", STATE_ACTIVE, false)
+        .unwrap();
+    let start = "用Neovim打开".find("Neovim").unwrap();
+    let keep = store
+        .learn(&LearnRequest {
+            event_id: "edit-fb-e".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "edit-fb-u".into(),
+            db_generation: generation,
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用Neovim打开".into(),
+                applied: vec![applied_ref(
+                    "occ-edit-keep",
+                    &rule,
+                    1,
+                    "牛维姆",
+                    "Neovim",
+                    start,
+                )],
+            }],
+        })
+        .unwrap();
+    assert_eq!(keep.feedback.kept, 1);
+    let edited = store.edit_rule(&rule.id, None, Some("Vim"), false).unwrap();
+    assert_eq!(edited.revision, 2);
+    let explain = store.explain(fixed_now(), "牛维姆").unwrap();
+    assert_eq!(explain.rules[0].revision, 2);
+    assert!(explain.rules[0].confirmed);
+    assert_eq!(
+        explain.rules[0].feedback,
+        memory_storage::FeedbackTotals::default()
+    );
+    let hotwords = store.export_hotwords().unwrap();
+    assert!(hotwords.targets.iter().any(|target| target == "Vim"));
+    let readonly = open_readonly(dir.path()).unwrap().unwrap();
+    let snapshot = readonly.suggestion_snapshot().unwrap();
+    assert!(snapshot
+        .confirmed_aliases
+        .iter()
+        .any(|alias| alias.source == "牛维姆" && alias.target == "Vim"));
+    assert_eq!(store.stats(fixed_now()).unwrap().feedback.kept, 1);
+}
+
+#[test]
+fn forged_applied_refs_and_invalid_legacy_coordinates_never_pause_or_learn_reverse() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let generation = store.db_generation().to_string();
+    let rule = store
+        .add_rule("牛维姆", "Neovim", STATE_ACTIVE, false)
+        .unwrap();
+    let forged = store
+        .learn(&LearnRequest {
+            event_id: "forge-e".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "forge-u".into(),
+            db_generation: generation.clone(),
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Vim打开".into(),
+                after: "用Emacs打开".into(),
+                applied: vec![applied_ref("occ-forge", &rule, 1, "Emacs", "Vim", 3)],
+            }],
+        })
+        .unwrap();
+    assert_eq!(forged.paused, 0);
+    let current = store.list_rules(None).unwrap();
+    assert_eq!(current.len(), 1);
+    assert_eq!(current[0].state, STATE_ACTIVE);
+    assert_eq!(current[0].revision, 1);
+
+    let invalid = store
+        .learn(&LearnRequest {
+            event_id: "invalid-coord-e".into(),
+            created_at: "2026-12-20T02:00:00Z".into(),
+            utterance_id: "invalid-coord-u".into(),
+            db_generation: generation,
+            segments: vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用Neovim打开".into(),
+                after: "用牛维姆打开".into(),
+                applied: vec![AppliedRef {
+                    occurrence_id: "occ-stale".into(),
+                    rule_id: rule.id.clone(),
+                    revision: 1,
+                    from: "牛维姆".into(),
+                    to: "Neovim".into(),
+                    source_bytes: ByteRange::new(3, 12),
+                    display_bytes: ByteRange::new(0, 3),
+                }],
+            }],
+        })
+        .unwrap();
+    assert_eq!(invalid.candidates, 0);
+    assert_eq!(invalid.skipped.get("applied_coordinate_invalid"), Some(&1));
+    let rules = store.list_rules(None).unwrap();
+    assert!(rules.iter().all(|rule| rule.source != "Neovim"));
+}
+
+#[test]
+fn overturn_detection_checks_the_edited_occurrence_not_global_text() {
+    for mode in ["legacy", "shadow"] {
+        let dir = TempDir::new().unwrap();
+        let store = init_store(&dir);
+        if mode == "shadow" {
+            store.set_policy_mode("shadow", None).unwrap();
+        }
+        let generation = store.db_generation().to_string();
+        let outcome = store
+            .learn(&request(
+                &format!("overturn-{mode}-e"),
+                &format!("overturn-{mode}-u"),
+                &generation,
+                vec![
+                    segment("asr", "用牛维姆和NeoVim", "用NeoVim和NeoVim"),
+                    segment("polish_1", "用NeoVim和NeoVim", "用牛维姆和NeoVim"),
+                ],
+            ))
+            .unwrap();
+        assert_eq!(outcome.candidates, 0, "{mode}");
+        assert_eq!(outcome.skipped.get("overturned"), Some(&1), "{mode}");
+        assert!(store.list_rules(None).unwrap().is_empty(), "{mode}");
+    }
+}
+
+#[test]
+fn explain_shows_extra_hits_veto_and_observation_limit_zero_is_empty() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    store.set_policy_mode("shadow", None).unwrap();
+    let generation = store.db_generation().to_string();
+    let outcome = store
+        .learn(&request(
+            "extra-hits-e",
+            "extra-hits-u",
+            &generation,
+            vec![segment(
+                "asr",
+                "用Neovim打开，Neovim和Neovim",
+                "用NeoVim打开，Neovim和Neovim",
+            )],
+        ))
+        .unwrap();
+    assert!(!outcome.skipped.contains_key("extra_hits_review_only"));
+    let explain = store.explain(fixed_now(), "Neovim").unwrap();
+    let pair = explain
+        .pairs
+        .iter()
+        .find(|pair| pair.target == "NeoVim")
+        .expect("Neovim -> NeoVim observation");
+    assert!(
+        pair.veto_reasons
+            .iter()
+            .any(|reason| reason == "extra_hits_review_only"),
+        "{:?}",
+        pair.veto_reasons
+    );
+    let zero = store
+        .observations(fixed_now(), true, None, Some(0))
+        .unwrap();
+    assert!(zero.observations.is_empty());
+}
+
+#[test]
+fn strategy_coverage_ratio_is_bounded_by_recordings() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    store.set_policy_mode("shadow", None).unwrap();
+    let generation = store.db_generation().to_string();
+    for i in 0..3 {
+        store
+            .learn(&request(
+                &format!("coverage-e-{i}"),
+                &format!("coverage-u-{i}"),
+                &generation,
+                vec![segment("asr", "用ruxt和牛维姆打开", "用ruSt和Node.js打开")],
+            ))
+            .unwrap();
+    }
+    let report = store.evaluate(fixed_now()).unwrap();
+    assert!(report.recordings <= 3);
+    for strategy in report.strategies {
+        if let Some(ratio) = strategy.coverage_ratio {
+            assert!(
+                (0.0..=1.0).contains(&ratio),
+                "{} coverage ratio {ratio} exceeds 1 (coverage {}, recordings {})",
+                strategy.strategy,
+                strategy.coverage,
+                report.recordings
+            );
+        }
+        assert!(strategy.coverage <= report.recordings);
+    }
 }

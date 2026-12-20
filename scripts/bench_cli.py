@@ -2,7 +2,7 @@
 """Measure real release-binary latency for correct and learn.
 
 Correct measurements use fresh s2t-memory processes with 0/100/1000/10000
-active rules. Learn measurements use schema 2 in shadow mode with 1000 active
+active rules. Learn measurements use schema 3 in shadow mode with 1000 active
 rules and 5000 synthetic observations, then one concurrent learn batch to
 observe SQLite write-lock contention. No body text is written to logs; only
 synthetic fixture text, timings, and counts are printed.

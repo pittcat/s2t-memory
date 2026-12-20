@@ -7,9 +7,9 @@ use memory_core::model::PROTOCOL_VERSION;
 use memory_core::policy::CURRENT_POLICY_VERSION;
 use memory_core::{analyze, correct};
 use memory_storage::{
-    env_clock, env_generation_override, init, open_readonly, open_store, resolve_data_dir,
-    write_private_file, ExportDocument, LearnRequest, ReadOnlyStore, RuleRecord, Store,
-    SCOPE_PERSONAL, STATE_ACTIVE, STATE_PENDING,
+    env_clock, env_generation_override, init, open_readonly, open_store,
+    open_store_without_cleanup, resolve_data_dir, write_private_file, ExportDocument, LearnRequest,
+    ReadOnlyStore, RuleRecord, Store, SCOPE_PERSONAL, STATE_ACTIVE, STATE_PENDING,
 };
 
 use crate::protocol::{
@@ -333,6 +333,7 @@ fn setup_command() -> Result<Value, CliError> {
                 "version": VERSION_STRING,
                 "protocol_version": PROTOCOL_VERSION,
                 "schema_version": 3,
+                "policy_version": CURRENT_POLICY_VERSION,
                 "current_executable": executable,
                 "recommended_install_path": "~/.local/bin/s2t-memory",
                 "build_command": "cargo build --release --locked -p memory-cli --bin s2t-memory",
@@ -622,7 +623,9 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
             }))
         }
         MemoryCommand::Cleanup => {
-            let store = open_write_store(cli)?;
+            let now = env_clock()?;
+            let data_dir = resolve_data_dir(cli.data_dir.clone())?;
+            let store = open_store_without_cleanup(&data_dir, now)?;
             let report = store.cleanup()?;
             Ok(json!({
                 "v": PROTOCOL_VERSION,

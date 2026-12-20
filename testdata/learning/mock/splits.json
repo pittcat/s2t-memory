@@ -16,7 +16,7 @@
     }
   },
   "description": "Synthetic mock splits; all sentences and forms are fictional. Validation is for threshold tuning only; test is held out.",
-  "lexicon_forms_sha256": "8093c42bf2d7577474a94f0ca71535b44de77d90eae5fc6f1aad5b7042ce4983",
+  "lexicon_forms_sha256": "4752fe1ac0a12836ab0ad4cdeeb48d47ec03a29817c13534c3d5c4d682b6150d",
   "seed": 20261220,
   "splits": {
     "test": {
@@ -3284,10 +3284,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-004",
-          "sentence": "关于每夫，配置工作站时需要先测试（第1004项）。",
+          "sentence": "关于足特，配置工作站时需要先测试（第1004项）。",
           "slice": "positive_known",
           "term": "macOS",
-          "wrong": "每夫"
+          "wrong": "足特"
         },
         {
           "context": "终端里执行脚本时",
@@ -3295,10 +3295,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-005",
-          "sentence": "终端里执行脚本时，请检查安贝把是否可用（第1005项）。",
+          "sentence": "终端里执行脚本时，请检查泽安贝是否可用（第1005项）。",
           "slice": "positive_known",
           "term": "Zsh",
-          "wrong": "安贝把"
+          "wrong": "泽安贝"
         },
         {
           "context": "实现功能和调试时",
@@ -3339,10 +3339,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-009",
-          "sentence": "开发页面时，请检查祖播热是否可用（第1009项）。",
+          "sentence": "开发页面时，请检查约播热是否可用（第1009项）。",
           "slice": "positive_known",
           "term": "Webpack",
-          "wrong": "祖播热"
+          "wrong": "约播热"
         },
         {
           "context": "处理消息队列时",
@@ -3416,10 +3416,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-016",
-          "sentence": "关于组他，整理项目记录时需要先测试（第1016项）。",
+          "sentence": "关于独约，整理项目记录时需要先测试（第1016项）。",
           "slice": "positive_known",
           "term": "Obsidian",
-          "wrong": "组他"
+          "wrong": "独约"
         },
         {
           "context": "提交和合并代码时",
@@ -3427,10 +3427,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-017",
-          "sentence": "提交和合并代码时，请检查美部机是否可用（第1017项）。",
+          "sentence": "提交和合并代码时，请检查每责布是否可用（第1017项）。",
           "slice": "positive_known",
           "term": "GitLab",
-          "wrong": "美部机"
+          "wrong": "每责布"
         },
         {
           "context": "部署服务时",
@@ -3482,10 +3482,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-022",
-          "sentence": "我在启动本地服务时时打开了萨格（第1022项）。",
+          "sentence": "我在启动本地服务时时打开了体她（第1022项）。",
           "slice": "positive_known",
           "term": "Node.js",
-          "wrong": "萨格"
+          "wrong": "体她"
         },
         {
           "context": "开发页面时",
@@ -3526,10 +3526,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-026",
-          "sentence": "我在配置反向代理时时打开了部普（第1026项）。",
+          "sentence": "我在配置反向代理时时打开了则部（第1026项）。",
           "slice": "positive_known",
           "term": "Apache",
-          "wrong": "部普"
+          "wrong": "则部"
         },
         {
           "context": "制作三维素材时",
@@ -3537,10 +3537,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-027",
-          "sentence": "请把那足诺加入制作三维素材时的清单（第1027项）。",
+          "sentence": "请把则那约加入制作三维素材时的清单（第1027项）。",
           "slice": "positive_known",
           "term": "Blender",
-          "wrong": "那足诺"
+          "wrong": "则那约"
         },
         {
           "context": "训练模型时",
@@ -3559,10 +3559,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-029",
-          "sentence": "写提示词和调用模型时，请检查他末哀是否可用（第1029项）。",
+          "sentence": "写提示词和调用模型时，请检查塔默祖是否可用（第1029项）。",
           "slice": "positive_known",
           "term": "Claude",
-          "wrong": "他末哀"
+          "wrong": "塔默祖"
         },
         {
           "context": "写代码和改配置时",
@@ -3592,10 +3592,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-032",
-          "sentence": "关于基图，部署服务时需要先测试（第1032项）。",
+          "sentence": "关于基泽，部署服务时需要先测试（第1032项）。",
           "slice": "positive_known",
           "term": "Terraform",
-          "wrong": "基图"
+          "wrong": "基泽"
         },
         {
           "context": "配置工作站时",
@@ -3647,10 +3647,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-037",
-          "sentence": "开发页面时，请检查你尤迷是否可用（第1037项）。",
+          "sentence": "开发页面时，请检查你西迷是否可用（第1037项）。",
           "slice": "positive_known",
           "term": "Angular",
-          "wrong": "你尤迷"
+          "wrong": "你西迷"
         },
         {
           "context": "查询和备份数据时",
@@ -3669,10 +3669,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-039",
-          "sentence": "请把以尤四加入查询和备份数据时的清单（第1039项）。",
+          "sentence": "请把以西思加入查询和备份数据时的清单（第1039项）。",
           "slice": "positive_known",
           "term": "ClickHouse",
-          "wrong": "以尤四"
+          "wrong": "以西思"
         },
         {
           "context": "发布线上环境时",
@@ -3702,10 +3702,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-042",
-          "sentence": "我在处理音视频时时打开了立约（第1042项）。",
+          "sentence": "我在处理音视频时时打开了立西（第1042项）。",
           "slice": "positive_known",
           "term": "OBS Studio",
-          "wrong": "立约"
+          "wrong": "立西"
         },
         {
           "context": "写提示词和调用模型时",
@@ -3724,10 +3724,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-044",
-          "sentence": "关于批约，写代码和改配置时需要先测试（第1044项）。",
+          "sentence": "关于批西，写代码和改配置时需要先测试（第1044项）。",
           "slice": "positive_known",
           "term": "Emacs",
-          "wrong": "批约"
+          "wrong": "批西"
         },
         {
           "context": "整理项目记录时",
@@ -3735,10 +3735,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-045",
-          "sentence": "整理项目记录时，请检查怕阿杜是否可用（第1045项）。",
+          "sentence": "整理项目记录时，请检查帕组阿是否可用（第1045项）。",
           "slice": "positive_known",
           "term": "Confluence",
-          "wrong": "怕阿杜"
+          "wrong": "帕组阿"
         },
         {
           "context": "部署服务时",
@@ -3768,10 +3768,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-048",
-          "sentence": "关于热末，终端里执行脚本时需要先测试（第1048项）。",
+          "sentence": "关于则热，终端里执行脚本时需要先测试（第1048项）。",
           "slice": "positive_known",
           "term": "PowerShell",
-          "wrong": "热末"
+          "wrong": "则热"
         },
         {
           "context": "实现功能和调试时",
@@ -3779,10 +3779,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-049",
-          "sentence": "实现功能和调试时，请检查目则亚是否可用（第1049项）。",
+          "sentence": "实现功能和调试时，请检查目尤亚是否可用（第1049项）。",
           "slice": "positive_known",
           "term": "Kotlin",
-          "wrong": "目则亚"
+          "wrong": "目尤亚"
         },
         {
           "context": "实现功能和调试时",
@@ -3801,10 +3801,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-051",
-          "sentence": "请把格魔泽加入开发页面时的清单（第1051项）。",
+          "sentence": "请把格魔尤加入开发页面时的清单（第1051项）。",
           "slice": "positive_known",
           "term": "React",
-          "wrong": "格魔泽"
+          "wrong": "格魔尤"
         },
         {
           "context": "开发页面时",
@@ -3856,10 +3856,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-056",
-          "sentence": "关于八惹，做游戏原型时需要先测试（第1056项）。",
+          "sentence": "关于拿八，做游戏原型时需要先测试（第1056项）。",
           "slice": "positive_known",
           "term": "Godot",
-          "wrong": "八惹"
+          "wrong": "拿八"
         },
         {
           "context": "写提示词和调用模型时",
@@ -3922,10 +3922,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-062",
-          "sentence": "我在终端里执行脚本时时打开了若达（第1062项）。",
+          "sentence": "我在终端里执行脚本时时打开了若足（第1062项）。",
           "slice": "positive_known",
           "term": "Bash",
-          "wrong": "若达"
+          "wrong": "若足"
         },
         {
           "context": "实现功能和调试时",
@@ -3966,10 +3966,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-066",
-          "sentence": "我在开发页面时时打开了约福（第1066项）。",
+          "sentence": "我在开发页面时时打开了西福（第1066项）。",
           "slice": "positive_known",
           "term": "Vite",
-          "wrong": "约福"
+          "wrong": "西福"
         },
         {
           "context": "查询和备份数据时",
@@ -3977,10 +3977,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-067",
-          "sentence": "请把匹物责加入查询和备份数据时的清单（第1067项）。",
+          "sentence": "请把匹物尤加入查询和备份数据时的清单（第1067项）。",
           "slice": "positive_known",
           "term": "MongoDB",
-          "wrong": "匹物责"
+          "wrong": "匹物尤"
         },
         {
           "context": "发布线上环境时",
@@ -4043,10 +4043,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-073",
-          "sentence": "写代码和改配置时，请检查姆尤澳是否可用（第1073项）。",
+          "sentence": "写代码和改配置时，请检查姆西澳是否可用（第1073项）。",
           "slice": "positive_known",
           "term": "Cursor",
-          "wrong": "姆尤澳"
+          "wrong": "姆西澳"
         },
         {
           "context": "提交和合并代码时",
@@ -4054,10 +4054,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-074",
-          "sentence": "我在提交和合并代码时时打开了泥泽（第1074项）。",
+          "sentence": "我在提交和合并代码时时打开了泥尤（第1074项）。",
           "slice": "positive_known",
           "term": "GitHub",
-          "wrong": "泥泽"
+          "wrong": "泥尤"
         },
         {
           "context": "部署服务时",
@@ -4065,10 +4065,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-075",
-          "sentence": "请把默次五加入部署服务时的清单（第1075项）。",
+          "sentence": "请把足默次加入部署服务时的清单（第1075项）。",
           "slice": "positive_known",
           "term": "Ansible",
-          "wrong": "默次五"
+          "wrong": "足默次"
         },
         {
           "context": "配置工作站时",
@@ -4098,10 +4098,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-078",
-          "sentence": "我在实现功能和调试时时打开了亚足（第1078项）。",
+          "sentence": "我在实现功能和调试时时打开了亚约（第1078项）。",
           "slice": "positive_known",
           "term": "PHP",
-          "wrong": "亚足"
+          "wrong": "亚约"
         },
         {
           "context": "启动本地服务时",
@@ -4120,10 +4120,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-080",
-          "sentence": "关于西奥，开发页面时需要先测试（第1080项）。",
+          "sentence": "关于四奥，开发页面时需要先测试（第1080项）。",
           "slice": "positive_known",
           "term": "Svelte",
-          "wrong": "西奥"
+          "wrong": "四奥"
         },
         {
           "context": "查询和备份数据时",
@@ -4131,10 +4131,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-081",
-          "sentence": "查询和备份数据时，请检查达刻四是否可用（第1081项）。",
+          "sentence": "查询和备份数据时，请检查达刻思是否可用（第1081项）。",
           "slice": "positive_known",
           "term": "SQLite",
-          "wrong": "达刻四"
+          "wrong": "达刻思"
         },
         {
           "context": "查询和备份数据时",
@@ -4142,10 +4142,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-082",
-          "sentence": "我在查询和备份数据时时打开了日日（第1082项）。",
+          "sentence": "我在查询和备份数据时时打开了责日（第1082项）。",
           "slice": "positive_known",
           "term": "DuckDB",
-          "wrong": "日日"
+          "wrong": "责日"
         },
         {
           "context": "配置反向代理时",
@@ -4208,10 +4208,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-088",
-          "sentence": "关于则部，团队沟通时需要先测试（第1088项）。",
+          "sentence": "关于尤部，团队沟通时需要先测试（第1088项）。",
           "slice": "positive_known",
           "term": "Slack",
-          "wrong": "则部"
+          "wrong": "尤部"
         },
         {
           "context": "部署服务时",
@@ -4241,10 +4241,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-091",
-          "sentence": "请把德约福加入实现功能和调试时的清单（第1091项）。",
+          "sentence": "请把德西福加入实现功能和调试时的清单（第1091项）。",
           "slice": "positive_known",
           "term": "Python",
-          "wrong": "德约福"
+          "wrong": "德西福"
         },
         {
           "context": "实现功能和调试时",
@@ -4252,10 +4252,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-092",
-          "sentence": "关于组纳，实现功能和调试时需要先测试（第1092项）。",
+          "sentence": "关于约组，实现功能和调试时需要先测试（第1092项）。",
           "slice": "positive_known",
           "term": "Swift",
-          "wrong": "组纳"
+          "wrong": "约组"
         },
         {
           "context": "实现功能和调试时",
@@ -4296,10 +4296,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-096",
-          "sentence": "关于日握，排查日志时需要先测试（第1096项）。",
+          "sentence": "关于责责，排查日志时需要先测试（第1096项）。",
           "slice": "positive_known",
           "term": "Elasticsearch",
-          "wrong": "日握"
+          "wrong": "责责"
         },
         {
           "context": "发布线上环境时",
@@ -4307,10 +4307,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-097",
-          "sentence": "发布线上环境时，请检查死纳笔是否可用（第1097项）。",
+          "sentence": "发布线上环境时，请检查思那比是否可用（第1097项）。",
           "slice": "positive_known",
           "term": "Vercel",
-          "wrong": "死纳笔"
+          "wrong": "思那比"
         },
         {
           "context": "查看监控指标时",
@@ -4318,10 +4318,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-098",
-          "sentence": "我在查看监控指标时时打开了卢各（第1098项）。",
+          "sentence": "我在查看监控指标时时打开了陆祖（第1098项）。",
           "slice": "positive_known",
           "term": "Sentry",
-          "wrong": "卢各"
+          "wrong": "陆祖"
         },
         {
           "context": "处理音视频时",
@@ -4329,10 +4329,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-099",
-          "sentence": "请把必每刻加入处理音视频时的清单（第1099项）。",
+          "sentence": "请把笔美则加入处理音视频时的清单（第1099项）。",
           "slice": "positive_known",
           "term": "FFmpeg",
-          "wrong": "必每刻"
+          "wrong": "笔美则"
         },
         {
           "context": "写提示词和调用模型时",
@@ -4384,10 +4384,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-104",
-          "sentence": "关于每夫，配置工作站时需要先测试（第1104项）。",
+          "sentence": "关于足特，配置工作站时需要先测试（第1104项）。",
           "slice": "positive_known",
           "term": "macOS",
-          "wrong": "每夫"
+          "wrong": "足特"
         },
         {
           "context": "终端里执行脚本时",
@@ -4395,10 +4395,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-105",
-          "sentence": "终端里执行脚本时，请检查安贝把是否可用（第1105项）。",
+          "sentence": "终端里执行脚本时，请检查泽安贝是否可用（第1105项）。",
           "slice": "positive_known",
           "term": "Zsh",
-          "wrong": "安贝把"
+          "wrong": "泽安贝"
         },
         {
           "context": "实现功能和调试时",
@@ -4439,10 +4439,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-109",
-          "sentence": "开发页面时，请检查祖播热是否可用（第1109项）。",
+          "sentence": "开发页面时，请检查约播热是否可用（第1109项）。",
           "slice": "positive_known",
           "term": "Webpack",
-          "wrong": "祖播热"
+          "wrong": "约播热"
         },
         {
           "context": "处理消息队列时",
@@ -4516,10 +4516,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-116",
-          "sentence": "关于组他，整理项目记录时需要先测试（第1116项）。",
+          "sentence": "关于独约，整理项目记录时需要先测试（第1116项）。",
           "slice": "positive_known",
           "term": "Obsidian",
-          "wrong": "组他"
+          "wrong": "独约"
         },
         {
           "context": "提交和合并代码时",
@@ -4527,10 +4527,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-117",
-          "sentence": "提交和合并代码时，请检查美部机是否可用（第1117项）。",
+          "sentence": "提交和合并代码时，请检查每责布是否可用（第1117项）。",
           "slice": "positive_known",
           "term": "GitLab",
-          "wrong": "美部机"
+          "wrong": "每责布"
         },
         {
           "context": "部署服务时",
@@ -4582,10 +4582,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-122",
-          "sentence": "我在启动本地服务时时打开了萨格（第1122项）。",
+          "sentence": "我在启动本地服务时时打开了体她（第1122项）。",
           "slice": "positive_known",
           "term": "Node.js",
-          "wrong": "萨格"
+          "wrong": "体她"
         },
         {
           "context": "开发页面时",
@@ -4626,10 +4626,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-126",
-          "sentence": "我在配置反向代理时时打开了部普（第1126项）。",
+          "sentence": "我在配置反向代理时时打开了则部（第1126项）。",
           "slice": "positive_known",
           "term": "Apache",
-          "wrong": "部普"
+          "wrong": "则部"
         },
         {
           "context": "制作三维素材时",
@@ -4637,10 +4637,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-127",
-          "sentence": "请把那足诺加入制作三维素材时的清单（第1127项）。",
+          "sentence": "请把则那约加入制作三维素材时的清单（第1127项）。",
           "slice": "positive_known",
           "term": "Blender",
-          "wrong": "那足诺"
+          "wrong": "则那约"
         },
         {
           "context": "训练模型时",
@@ -4659,10 +4659,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-129",
-          "sentence": "写提示词和调用模型时，请检查他末哀是否可用（第1129项）。",
+          "sentence": "写提示词和调用模型时，请检查塔默祖是否可用（第1129项）。",
           "slice": "positive_known",
           "term": "Claude",
-          "wrong": "他末哀"
+          "wrong": "塔默祖"
         },
         {
           "context": "写代码和改配置时",
@@ -4692,10 +4692,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-132",
-          "sentence": "关于基图，部署服务时需要先测试（第1132项）。",
+          "sentence": "关于基泽，部署服务时需要先测试（第1132项）。",
           "slice": "positive_known",
           "term": "Terraform",
-          "wrong": "基图"
+          "wrong": "基泽"
         },
         {
           "context": "配置工作站时",
@@ -4747,10 +4747,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-137",
-          "sentence": "开发页面时，请检查你尤迷是否可用（第1137项）。",
+          "sentence": "开发页面时，请检查你西迷是否可用（第1137项）。",
           "slice": "positive_known",
           "term": "Angular",
-          "wrong": "你尤迷"
+          "wrong": "你西迷"
         },
         {
           "context": "查询和备份数据时",
@@ -4769,10 +4769,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-139",
-          "sentence": "请把以尤四加入查询和备份数据时的清单（第1139项）。",
+          "sentence": "请把以西思加入查询和备份数据时的清单（第1139项）。",
           "slice": "positive_known",
           "term": "ClickHouse",
-          "wrong": "以尤四"
+          "wrong": "以西思"
         },
         {
           "context": "发布线上环境时",
@@ -4802,10 +4802,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-142",
-          "sentence": "我在处理音视频时时打开了立约（第1142项）。",
+          "sentence": "我在处理音视频时时打开了立西（第1142项）。",
           "slice": "positive_known",
           "term": "OBS Studio",
-          "wrong": "立约"
+          "wrong": "立西"
         },
         {
           "context": "写提示词和调用模型时",
@@ -4824,10 +4824,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-144",
-          "sentence": "关于批约，写代码和改配置时需要先测试（第1144项）。",
+          "sentence": "关于批西，写代码和改配置时需要先测试（第1144项）。",
           "slice": "positive_known",
           "term": "Emacs",
-          "wrong": "批约"
+          "wrong": "批西"
         },
         {
           "context": "整理项目记录时",
@@ -4835,10 +4835,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-145",
-          "sentence": "整理项目记录时，请检查怕阿杜是否可用（第1145项）。",
+          "sentence": "整理项目记录时，请检查帕组阿是否可用（第1145项）。",
           "slice": "positive_known",
           "term": "Confluence",
-          "wrong": "怕阿杜"
+          "wrong": "帕组阿"
         },
         {
           "context": "部署服务时",
@@ -4868,10 +4868,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-148",
-          "sentence": "关于热末，终端里执行脚本时需要先测试（第1148项）。",
+          "sentence": "关于则热，终端里执行脚本时需要先测试（第1148项）。",
           "slice": "positive_known",
           "term": "PowerShell",
-          "wrong": "热末"
+          "wrong": "则热"
         },
         {
           "context": "实现功能和调试时",
@@ -4879,10 +4879,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "TEST-positive_known-149",
-          "sentence": "实现功能和调试时，请检查目则亚是否可用（第1149项）。",
+          "sentence": "实现功能和调试时，请检查目尤亚是否可用（第1149项）。",
           "slice": "positive_known",
           "term": "Kotlin",
-          "wrong": "目则亚"
+          "wrong": "目尤亚"
         },
         {
           "context": "实现功能和调试时",
@@ -4947,10 +4947,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-005",
-          "sentence": "终端里执行脚本时，请检查安被把是否可用（第1005项）。",
+          "sentence": "终端里执行脚本时，请检查泽案贝是否可用（第1005项）。",
           "slice": "positive_unseen",
           "term": "Zsh",
-          "wrong": "安被把"
+          "wrong": "泽案贝"
         },
         {
           "context": "实现功能和调试时",
@@ -4991,10 +4991,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-009",
-          "sentence": "开发页面时，请检查祖播惹是否可用（第1009项）。",
+          "sentence": "开发页面时，请检查约播惹是否可用（第1009项）。",
           "slice": "positive_unseen",
           "term": "Webpack",
-          "wrong": "祖播惹"
+          "wrong": "约播惹"
         },
         {
           "context": "处理消息队列时",
@@ -5079,10 +5079,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-017",
-          "sentence": "提交和合并代码时，请检查美部记是否可用（第1017项）。",
+          "sentence": "提交和合并代码时，请检查每责步是否可用（第1017项）。",
           "slice": "positive_unseen",
           "term": "GitLab",
-          "wrong": "美部记"
+          "wrong": "每责步"
         },
         {
           "context": "部署服务时",
@@ -5189,10 +5189,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-027",
-          "sentence": "请把拿足诺加入制作三维素材时的清单（第1027项）。",
+          "sentence": "请把责那约加入制作三维素材时的清单（第1027项）。",
           "slice": "positive_unseen",
           "term": "Blender",
-          "wrong": "拿足诺"
+          "wrong": "责那约"
         },
         {
           "context": "训练模型时",
@@ -5211,10 +5211,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-029",
-          "sentence": "写提示词和调用模型时，请检查塔末哀是否可用（第1029项）。",
+          "sentence": "写提示词和调用模型时，请检查他默祖是否可用（第1029项）。",
           "slice": "positive_unseen",
           "term": "Claude",
-          "wrong": "塔末哀"
+          "wrong": "他默祖"
         },
         {
           "context": "写代码和改配置时",
@@ -5299,10 +5299,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-037",
-          "sentence": "开发页面时，请检查尼尤迷是否可用（第1037项）。",
+          "sentence": "开发页面时，请检查尼西迷是否可用（第1037项）。",
           "slice": "positive_unseen",
           "term": "Angular",
-          "wrong": "尼尤迷"
+          "wrong": "尼西迷"
         },
         {
           "context": "查询和备份数据时",
@@ -5321,10 +5321,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-039",
-          "sentence": "请把义尤四加入查询和备份数据时的清单（第1039项）。",
+          "sentence": "请把义西思加入查询和备份数据时的清单（第1039项）。",
           "slice": "positive_unseen",
           "term": "ClickHouse",
-          "wrong": "义尤四"
+          "wrong": "义西思"
         },
         {
           "context": "发布线上环境时",
@@ -5387,10 +5387,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-045",
-          "sentence": "整理项目记录时，请检查怕阿独是否可用（第1045项）。",
+          "sentence": "整理项目记录时，请检查帕足阿是否可用（第1045项）。",
           "slice": "positive_unseen",
           "term": "Confluence",
-          "wrong": "怕阿独"
+          "wrong": "帕足阿"
         },
         {
           "context": "部署服务时",
@@ -5431,10 +5431,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-049",
-          "sentence": "实现功能和调试时，请检查木则亚是否可用（第1049项）。",
+          "sentence": "实现功能和调试时，请检查木尤亚是否可用（第1049项）。",
           "slice": "positive_unseen",
           "term": "Kotlin",
-          "wrong": "木则亚"
+          "wrong": "木尤亚"
         },
         {
           "context": "实现功能和调试时",
@@ -5453,10 +5453,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-051",
-          "sentence": "请把格末泽加入开发页面时的清单（第1051项）。",
+          "sentence": "请把格末尤加入开发页面时的清单（第1051项）。",
           "slice": "positive_unseen",
           "term": "React",
-          "wrong": "格末泽"
+          "wrong": "格末尤"
         },
         {
           "context": "开发页面时",
@@ -5629,10 +5629,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-067",
-          "sentence": "请把批物责加入查询和备份数据时的清单（第1067项）。",
+          "sentence": "请把批物尤加入查询和备份数据时的清单（第1067项）。",
           "slice": "positive_unseen",
           "term": "MongoDB",
-          "wrong": "批物责"
+          "wrong": "批物尤"
         },
         {
           "context": "发布线上环境时",
@@ -5695,10 +5695,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-073",
-          "sentence": "写代码和改配置时，请检查姆尤奥是否可用（第1073项）。",
+          "sentence": "写代码和改配置时，请检查姆西奥是否可用（第1073项）。",
           "slice": "positive_unseen",
           "term": "Cursor",
-          "wrong": "姆尤奥"
+          "wrong": "姆西奥"
         },
         {
           "context": "提交和合并代码时",
@@ -5717,10 +5717,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-075",
-          "sentence": "请把默词五加入部署服务时的清单（第1075项）。",
+          "sentence": "请把足魔次加入部署服务时的清单（第1075项）。",
           "slice": "positive_unseen",
           "term": "Ansible",
-          "wrong": "默词五"
+          "wrong": "足魔次"
         },
         {
           "context": "配置工作站时",
@@ -5783,10 +5783,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-081",
-          "sentence": "查询和备份数据时，请检查达克四是否可用（第1081项）。",
+          "sentence": "查询和备份数据时，请检查达克思是否可用（第1081项）。",
           "slice": "positive_unseen",
           "term": "SQLite",
-          "wrong": "达克四"
+          "wrong": "达克思"
         },
         {
           "context": "查询和备份数据时",
@@ -5893,10 +5893,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-091",
-          "sentence": "请把德约服加入实现功能和调试时的清单（第1091项）。",
+          "sentence": "请把德西服加入实现功能和调试时的清单（第1091项）。",
           "slice": "positive_unseen",
           "term": "Python",
-          "wrong": "德约服"
+          "wrong": "德西服"
         },
         {
           "context": "实现功能和调试时",
@@ -5959,10 +5959,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-097",
-          "sentence": "发布线上环境时，请检查死纳毕是否可用（第1097项）。",
+          "sentence": "发布线上环境时，请检查思那毕是否可用（第1097项）。",
           "slice": "positive_unseen",
           "term": "Vercel",
-          "wrong": "死纳毕"
+          "wrong": "思那毕"
         },
         {
           "context": "查看监控指标时",
@@ -5981,10 +5981,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-099",
-          "sentence": "请把必每科加入处理音视频时的清单（第1099项）。",
+          "sentence": "请把笔美泽加入处理音视频时的清单（第1099项）。",
           "slice": "positive_unseen",
           "term": "FFmpeg",
-          "wrong": "必每科"
+          "wrong": "笔美泽"
         },
         {
           "context": "写提示词和调用模型时",
@@ -6047,10 +6047,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-105",
-          "sentence": "终端里执行脚本时，请检查案贝把是否可用（第1105项）。",
+          "sentence": "终端里执行脚本时，请检查责安贝是否可用（第1105项）。",
           "slice": "positive_unseen",
           "term": "Zsh",
-          "wrong": "案贝把"
+          "wrong": "责安贝"
         },
         {
           "context": "实现功能和调试时",
@@ -6091,10 +6091,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-109",
-          "sentence": "开发页面时，请检查足播热是否可用（第1109项）。",
+          "sentence": "开发页面时，请检查约博热是否可用（第1109项）。",
           "slice": "positive_unseen",
           "term": "Webpack",
-          "wrong": "足播热"
+          "wrong": "约博热"
         },
         {
           "context": "处理消息队列时",
@@ -6179,10 +6179,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-117",
-          "sentence": "提交和合并代码时，请检查美布机是否可用（第1117项）。",
+          "sentence": "提交和合并代码时，请检查每泽布是否可用（第1117项）。",
           "slice": "positive_unseen",
           "term": "GitLab",
-          "wrong": "美布机"
+          "wrong": "每泽布"
         },
         {
           "context": "部署服务时",
@@ -6289,10 +6289,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-127",
-          "sentence": "请把纳足诺加入制作三维素材时的清单（第1127项）。",
+          "sentence": "请把泽那约加入制作三维素材时的清单（第1127项）。",
           "slice": "positive_unseen",
           "term": "Blender",
-          "wrong": "纳足诺"
+          "wrong": "泽那约"
         },
         {
           "context": "训练模型时",
@@ -6311,10 +6311,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-129",
-          "sentence": "写提示词和调用模型时，请检查他默哀是否可用（第1129项）。",
+          "sentence": "写提示词和调用模型时，请检查塔末祖是否可用（第1129项）。",
           "slice": "positive_unseen",
           "term": "Claude",
-          "wrong": "他默哀"
+          "wrong": "塔末祖"
         },
         {
           "context": "写代码和改配置时",
@@ -6399,10 +6399,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-137",
-          "sentence": "开发页面时，请检查你约迷是否可用（第1137项）。",
+          "sentence": "开发页面时，请检查你西米是否可用（第1137项）。",
           "slice": "positive_unseen",
           "term": "Angular",
-          "wrong": "你约迷"
+          "wrong": "你西米"
         },
         {
           "context": "查询和备份数据时",
@@ -6421,10 +6421,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-139",
-          "sentence": "请把以约四加入查询和备份数据时的清单（第1139项）。",
+          "sentence": "请把一西思加入查询和备份数据时的清单（第1139项）。",
           "slice": "positive_unseen",
           "term": "ClickHouse",
-          "wrong": "以约四"
+          "wrong": "一西思"
         },
         {
           "context": "发布线上环境时",
@@ -6487,10 +6487,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-145",
-          "sentence": "整理项目记录时，请检查帕阿杜是否可用（第1145项）。",
+          "sentence": "整理项目记录时，请检查帕祖阿是否可用（第1145项）。",
           "slice": "positive_unseen",
           "term": "Confluence",
-          "wrong": "帕阿杜"
+          "wrong": "帕祖阿"
         },
         {
           "context": "部署服务时",
@@ -6531,10 +6531,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "TEST-positive_unseen-149",
-          "sentence": "实现功能和调试时，请检查目则压是否可用（第1149项）。",
+          "sentence": "实现功能和调试时，请检查目尤压是否可用（第1149项）。",
           "slice": "positive_unseen",
           "term": "Kotlin",
-          "wrong": "目则压"
+          "wrong": "目尤压"
         },
         {
           "context": "实现功能和调试时",
@@ -6560,14 +6560,14 @@
           "wrong": "威达各"
         },
         {
-          "expected": "访问 https://example.invalid/组他 查看文档（TEST-2）",
+          "expected": "访问 https://example.invalid/独约 查看文档（TEST-2）",
           "expected_action": "abstain",
           "id": "TEST-protection-002",
           "protection_kind": "url",
-          "sentence": "访问 https://example.invalid/组他 查看文档（TEST-2）",
+          "sentence": "访问 https://example.invalid/独约 查看文档（TEST-2）",
           "slice": "protection",
           "term": "Obsidian",
-          "wrong": "组他"
+          "wrong": "独约"
         },
         {
           "expected": "在终端输入 $ cat 如密妹 启动（TEST-3）",
@@ -6610,14 +6610,14 @@
           "wrong": "乌笔"
         },
         {
-          "expected": "cat /tmp/德约福配置说明（TEST-7）",
+          "expected": "cat /tmp/德西福配置说明（TEST-7）",
           "expected_action": "abstain",
           "id": "TEST-protection-007",
           "protection_kind": "path",
-          "sentence": "cat /tmp/德约福配置说明（TEST-7）",
+          "sentence": "cat /tmp/德西福配置说明（TEST-7）",
           "slice": "protection",
           "term": "Python",
-          "wrong": "德约福"
+          "wrong": "德西福"
         },
         {
           "expected": "访问 https://example.invalid/每铺 查看文档（TEST-8）",
@@ -6650,44 +6650,44 @@
           "wrong": "拿末"
         },
         {
-          "expected": "token=格魔泽 仅作示例占位（TEST-11）",
+          "expected": "token=格魔尤 仅作示例占位（TEST-11）",
           "expected_action": "abstain",
           "id": "TEST-protection-011",
           "protection_kind": "secret",
-          "sentence": "token=格魔泽 仅作示例占位（TEST-11）",
+          "sentence": "token=格魔尤 仅作示例占位（TEST-11）",
           "slice": "protection",
           "term": "React",
-          "wrong": "格魔泽"
+          "wrong": "格魔尤"
         },
         {
-          "expected": "```\n约福\n```（TEST-12）",
+          "expected": "```\n西福\n```（TEST-12）",
           "expected_action": "abstain",
           "id": "TEST-protection-012",
           "protection_kind": "code",
-          "sentence": "```\n约福\n```（TEST-12）",
+          "sentence": "```\n西福\n```（TEST-12）",
           "slice": "protection",
           "term": "Vite",
-          "wrong": "约福"
+          "wrong": "西福"
         },
         {
-          "expected": "cat /tmp/达刻四配置说明（TEST-13）",
+          "expected": "cat /tmp/达刻思配置说明（TEST-13）",
           "expected_action": "abstain",
           "id": "TEST-protection-013",
           "protection_kind": "path",
-          "sentence": "cat /tmp/达刻四配置说明（TEST-13）",
+          "sentence": "cat /tmp/达刻思配置说明（TEST-13）",
           "slice": "protection",
           "term": "SQLite",
-          "wrong": "达刻四"
+          "wrong": "达刻思"
         },
         {
-          "expected": "访问 https://example.invalid/日握 查看文档（TEST-14）",
+          "expected": "访问 https://example.invalid/责责 查看文档（TEST-14）",
           "expected_action": "abstain",
           "id": "TEST-protection-014",
           "protection_kind": "url",
-          "sentence": "访问 https://example.invalid/日握 查看文档（TEST-14）",
+          "sentence": "访问 https://example.invalid/责责 查看文档（TEST-14）",
           "slice": "protection",
           "term": "Elasticsearch",
-          "wrong": "日握"
+          "wrong": "责责"
         },
         {
           "expected": "在终端输入 $ cat 妹帕米 启动（TEST-15）",
@@ -6700,14 +6700,14 @@
           "wrong": "妹帕米"
         },
         {
-          "expected": "运行工具 --部普=on 检查状态（TEST-16）",
+          "expected": "运行工具 --则部=on 检查状态（TEST-16）",
           "expected_action": "abstain",
           "id": "TEST-protection-016",
           "protection_kind": "parameter",
-          "sentence": "运行工具 --部普=on 检查状态（TEST-16）",
+          "sentence": "运行工具 --则部=on 检查状态（TEST-16）",
           "slice": "protection",
           "term": "Apache",
-          "wrong": "部普"
+          "wrong": "则部"
         },
         {
           "expected": "token=傲此替 仅作示例占位（TEST-17）",
@@ -6720,14 +6720,14 @@
           "wrong": "傲此替"
         },
         {
-          "expected": "```\n八惹\n```（TEST-18）",
+          "expected": "```\n拿八\n```（TEST-18）",
           "expected_action": "abstain",
           "id": "TEST-protection-018",
           "protection_kind": "code",
-          "sentence": "```\n八惹\n```（TEST-18）",
+          "sentence": "```\n拿八\n```（TEST-18）",
           "slice": "protection",
           "term": "Godot",
-          "wrong": "八惹"
+          "wrong": "拿八"
         },
         {
           "expected": "cat /tmp/她密德配置说明（TEST-19）",
@@ -6760,14 +6760,14 @@
           "wrong": "威达各"
         },
         {
-          "expected": "运行工具 --组他=on 检查状态（TEST-22）",
+          "expected": "运行工具 --独约=on 检查状态（TEST-22）",
           "expected_action": "abstain",
           "id": "TEST-protection-022",
           "protection_kind": "parameter",
-          "sentence": "运行工具 --组他=on 检查状态（TEST-22）",
+          "sentence": "运行工具 --独约=on 检查状态（TEST-22）",
           "slice": "protection",
           "term": "Obsidian",
-          "wrong": "组他"
+          "wrong": "独约"
         },
         {
           "expected": "token=如密妹 仅作示例占位（TEST-23）",
@@ -6810,14 +6810,14 @@
           "wrong": "乌笔"
         },
         {
-          "expected": "在终端输入 $ cat 德约福 启动（TEST-27）",
+          "expected": "在终端输入 $ cat 德西福 启动（TEST-27）",
           "expected_action": "abstain",
           "id": "TEST-protection-027",
           "protection_kind": "command",
-          "sentence": "在终端输入 $ cat 德约福 启动（TEST-27）",
+          "sentence": "在终端输入 $ cat 德西福 启动（TEST-27）",
           "slice": "protection",
           "term": "Python",
-          "wrong": "德约福"
+          "wrong": "德西福"
         },
         {
           "expected": "运行工具 --每铺=on 检查状态（TEST-28）",
@@ -6850,44 +6850,44 @@
           "wrong": "拿末"
         },
         {
-          "expected": "cat /tmp/格魔泽配置说明（TEST-31）",
+          "expected": "cat /tmp/格魔尤配置说明（TEST-31）",
           "expected_action": "abstain",
           "id": "TEST-protection-031",
           "protection_kind": "path",
-          "sentence": "cat /tmp/格魔泽配置说明（TEST-31）",
+          "sentence": "cat /tmp/格魔尤配置说明（TEST-31）",
           "slice": "protection",
           "term": "React",
-          "wrong": "格魔泽"
+          "wrong": "格魔尤"
         },
         {
-          "expected": "访问 https://example.invalid/约福 查看文档（TEST-32）",
+          "expected": "访问 https://example.invalid/西福 查看文档（TEST-32）",
           "expected_action": "abstain",
           "id": "TEST-protection-032",
           "protection_kind": "url",
-          "sentence": "访问 https://example.invalid/约福 查看文档（TEST-32）",
+          "sentence": "访问 https://example.invalid/西福 查看文档（TEST-32）",
           "slice": "protection",
           "term": "Vite",
-          "wrong": "约福"
+          "wrong": "西福"
         },
         {
-          "expected": "在终端输入 $ cat 达刻四 启动（TEST-33）",
+          "expected": "在终端输入 $ cat 达刻思 启动（TEST-33）",
           "expected_action": "abstain",
           "id": "TEST-protection-033",
           "protection_kind": "command",
-          "sentence": "在终端输入 $ cat 达刻四 启动（TEST-33）",
+          "sentence": "在终端输入 $ cat 达刻思 启动（TEST-33）",
           "slice": "protection",
           "term": "SQLite",
-          "wrong": "达刻四"
+          "wrong": "达刻思"
         },
         {
-          "expected": "运行工具 --日握=on 检查状态（TEST-34）",
+          "expected": "运行工具 --责责=on 检查状态（TEST-34）",
           "expected_action": "abstain",
           "id": "TEST-protection-034",
           "protection_kind": "parameter",
-          "sentence": "运行工具 --日握=on 检查状态（TEST-34）",
+          "sentence": "运行工具 --责责=on 检查状态（TEST-34）",
           "slice": "protection",
           "term": "Elasticsearch",
-          "wrong": "日握"
+          "wrong": "责责"
         },
         {
           "expected": "token=妹帕米 仅作示例占位（TEST-35）",
@@ -6900,14 +6900,14 @@
           "wrong": "妹帕米"
         },
         {
-          "expected": "```\n部普\n```（TEST-36）",
+          "expected": "```\n则部\n```（TEST-36）",
           "expected_action": "abstain",
           "id": "TEST-protection-036",
           "protection_kind": "code",
-          "sentence": "```\n部普\n```（TEST-36）",
+          "sentence": "```\n则部\n```（TEST-36）",
           "slice": "protection",
           "term": "Apache",
-          "wrong": "部普"
+          "wrong": "则部"
         },
         {
           "expected": "cat /tmp/傲此替配置说明（TEST-37）",
@@ -6920,14 +6920,14 @@
           "wrong": "傲此替"
         },
         {
-          "expected": "访问 https://example.invalid/八惹 查看文档（TEST-38）",
+          "expected": "访问 https://example.invalid/拿八 查看文档（TEST-38）",
           "expected_action": "abstain",
           "id": "TEST-protection-038",
           "protection_kind": "url",
-          "sentence": "访问 https://example.invalid/八惹 查看文档（TEST-38）",
+          "sentence": "访问 https://example.invalid/拿八 查看文档（TEST-38）",
           "slice": "protection",
           "term": "Godot",
-          "wrong": "八惹"
+          "wrong": "拿八"
         },
         {
           "expected": "在终端输入 $ cat 她密德 启动（TEST-39）",
@@ -7000,14 +7000,14 @@
           "wrong": "乌笔"
         },
         {
-          "expected": "token=德约福 仅作示例占位（TEST-46）",
+          "expected": "token=德西福 仅作示例占位（TEST-46）",
           "expected_action": "abstain",
           "id": "TEST-protection-046",
           "protection_kind": "secret",
-          "sentence": "token=德约福 仅作示例占位（TEST-46）",
+          "sentence": "token=德西福 仅作示例占位（TEST-46）",
           "slice": "protection",
           "term": "Python",
-          "wrong": "德约福"
+          "wrong": "德西福"
         },
         {
           "expected": "cat /tmp/默若巴配置说明（TEST-47）",
@@ -7020,14 +7020,14 @@
           "wrong": "默若巴"
         },
         {
-          "expected": "在终端输入 $ cat 格魔泽 启动（TEST-48）",
+          "expected": "在终端输入 $ cat 格魔尤 启动（TEST-48）",
           "expected_action": "abstain",
           "id": "TEST-protection-048",
           "protection_kind": "command",
-          "sentence": "在终端输入 $ cat 格魔泽 启动（TEST-48）",
+          "sentence": "在终端输入 $ cat 格魔尤 启动（TEST-48）",
           "slice": "protection",
           "term": "React",
-          "wrong": "格魔泽"
+          "wrong": "格魔尤"
         },
         {
           "expected": "cat /tmp/妹帕米配置说明（TEST-49）",
@@ -8712,10 +8712,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-004",
-          "sentence": "关于尤萨，配置工作站时需要先测试（第4项）。",
+          "sentence": "关于西萨，配置工作站时需要先测试（第4项）。",
           "slice": "positive_known",
           "term": "Linux",
-          "wrong": "尤萨"
+          "wrong": "西萨"
         },
         {
           "context": "终端里执行脚本时",
@@ -8723,10 +8723,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-005",
-          "sentence": "终端里执行脚本时，请检查则目费是否可用（第5项）。",
+          "sentence": "终端里执行脚本时，请检查尤目费是否可用（第5项）。",
           "slice": "positive_known",
           "term": "Bash",
-          "wrong": "则目费"
+          "wrong": "尤目费"
         },
         {
           "context": "实现功能和调试时",
@@ -8778,10 +8778,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-010",
-          "sentence": "我在查询和备份数据时时打开了他妹（第10项）。",
+          "sentence": "我在查询和备份数据时时打开了组匹（第10项）。",
           "slice": "positive_known",
           "term": "MongoDB",
-          "wrong": "他妹"
+          "wrong": "组匹"
         },
         {
           "context": "发布线上环境时",
@@ -8800,10 +8800,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-012",
-          "sentence": "关于责体，查看监控指标时需要先测试（第12项）。",
+          "sentence": "关于尤替，查看监控指标时需要先测试（第12项）。",
           "slice": "positive_known",
           "term": "Prometheus",
-          "wrong": "责体"
+          "wrong": "尤替"
         },
         {
           "context": "做游戏原型时",
@@ -8866,10 +8866,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-018",
-          "sentence": "我在部署服务时时打开了读打（第18项）。",
+          "sentence": "我在部署服务时时打开了祖可（第18项）。",
           "slice": "positive_known",
           "term": "Ansible",
-          "wrong": "读打"
+          "wrong": "祖可"
         },
         {
           "context": "配置工作站时",
@@ -8910,10 +8910,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-022",
-          "sentence": "我在启动本地服务时时打开了惹组（第22项）。",
+          "sentence": "我在启动本地服务时时打开了惹约（第22项）。",
           "slice": "positive_known",
           "term": ".NET",
-          "wrong": "惹组"
+          "wrong": "惹约"
         },
         {
           "context": "开发页面时",
@@ -8932,10 +8932,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-024",
-          "sentence": "关于洒诺，查询和备份数据时需要先测试（第24项）。",
+          "sentence": "关于西步，查询和备份数据时需要先测试（第24项）。",
           "slice": "positive_known",
           "term": "SQLite",
-          "wrong": "洒诺"
+          "wrong": "西步"
         },
         {
           "context": "查询和备份数据时",
@@ -9097,10 +9097,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-039",
-          "sentence": "请把机机祖加入排查日志时的清单（第39项）。",
+          "sentence": "请把机机约加入排查日志时的清单（第39项）。",
           "slice": "positive_known",
           "term": "Elasticsearch",
-          "wrong": "机机祖"
+          "wrong": "机机约"
         },
         {
           "context": "发布线上环境时",
@@ -9108,10 +9108,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-040",
-          "sentence": "关于诺挨，发布线上环境时需要先测试（第40项）。",
+          "sentence": "关于科诺，发布线上环境时需要先测试（第40项）。",
           "slice": "positive_known",
           "term": "Vercel",
-          "wrong": "诺挨"
+          "wrong": "科诺"
         },
         {
           "context": "查看监控指标时",
@@ -9130,10 +9130,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-042",
-          "sentence": "我在处理音视频时时打开了步突（第42项）。",
+          "sentence": "我在处理音视频时时打开了压体（第42项）。",
           "slice": "positive_known",
           "term": "FFmpeg",
-          "wrong": "步突"
+          "wrong": "压体"
         },
         {
           "context": "写提示词和调用模型时",
@@ -9141,10 +9141,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-043",
-          "sentence": "请把图末尤加入写提示词和调用模型时的清单（第43项）。",
+          "sentence": "请把图末西加入写提示词和调用模型时的清单（第43项）。",
           "slice": "positive_known",
           "term": "ChatGPT",
-          "wrong": "图末尤"
+          "wrong": "图末西"
         },
         {
           "context": "写代码和改配置时",
@@ -9152,10 +9152,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-044",
-          "sentence": "关于夫日，写代码和改配置时需要先测试（第44项）。",
+          "sentence": "关于夫组，写代码和改配置时需要先测试（第44项）。",
           "slice": "positive_known",
           "term": "Vim",
-          "wrong": "夫日"
+          "wrong": "夫组"
         },
         {
           "context": "整理项目记录时",
@@ -9185,10 +9185,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-047",
-          "sentence": "请把贝你个加入配置工作站时的清单（第47项）。",
+          "sentence": "请把组贝你加入配置工作站时的清单（第47项）。",
           "slice": "positive_known",
           "term": "macOS",
-          "wrong": "贝你个"
+          "wrong": "组贝你"
         },
         {
           "context": "终端里执行脚本时",
@@ -9196,10 +9196,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-048",
-          "sentence": "关于思你，终端里执行脚本时需要先测试（第48项）。",
+          "sentence": "关于洒死，终端里执行脚本时需要先测试（第48项）。",
           "slice": "positive_known",
           "term": "Zsh",
-          "wrong": "思你"
+          "wrong": "洒死"
         },
         {
           "context": "实现功能和调试时",
@@ -9306,10 +9306,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-058",
-          "sentence": "我在写提示词和调用模型时时打开了责步（第58项）。",
+          "sentence": "我在写提示词和调用模型时时打开了尤布（第58项）。",
           "slice": "positive_known",
           "term": "Copilot",
-          "wrong": "责步"
+          "wrong": "尤布"
         },
         {
           "context": "整理项目记录时",
@@ -9317,10 +9317,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-059",
-          "sentence": "请把日发萨加入整理项目记录时的清单（第59项）。",
+          "sentence": "请把责日发加入整理项目记录时的清单（第59项）。",
           "slice": "positive_known",
           "term": "Obsidian",
-          "wrong": "日发萨"
+          "wrong": "责日发"
         },
         {
           "context": "提交和合并代码时",
@@ -9328,10 +9328,10 @@
           "expected_action": "suggest",
           "form_kind": "known_alias",
           "id": "VAL-positive_known-060",
-          "sentence": "关于入热，提交和合并代码时需要先测试（第60项）。",
+          "sentence": "关于怕次，提交和合并代码时需要先测试（第60项）。",
           "slice": "positive_known",
           "term": "GitLab",
-          "wrong": "入热"
+          "wrong": "怕次"
         }
       ],
       "positive_unseen": [
@@ -9385,10 +9385,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-005",
-          "sentence": "终端里执行脚本时，请检查则母费是否可用（第5项）。",
+          "sentence": "终端里执行脚本时，请检查尤母费是否可用（第5项）。",
           "slice": "positive_unseen",
           "term": "Bash",
-          "wrong": "则母费"
+          "wrong": "尤母费"
         },
         {
           "context": "实现功能和调试时",
@@ -9759,10 +9759,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-039",
-          "sentence": "请把机机足加入排查日志时的清单（第39项）。",
+          "sentence": "请把级机约加入排查日志时的清单（第39项）。",
           "slice": "positive_unseen",
           "term": "Elasticsearch",
-          "wrong": "机机足"
+          "wrong": "级机约"
         },
         {
           "context": "发布线上环境时",
@@ -9803,10 +9803,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-043",
-          "sentence": "请把图末约加入写提示词和调用模型时的清单（第43项）。",
+          "sentence": "请把突末西加入写提示词和调用模型时的清单（第43项）。",
           "slice": "positive_unseen",
           "term": "ChatGPT",
-          "wrong": "图末约"
+          "wrong": "突末西"
         },
         {
           "context": "写代码和改配置时",
@@ -9847,10 +9847,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-047",
-          "sentence": "请把贝泥个加入配置工作站时的清单（第47项）。",
+          "sentence": "请把组被你加入配置工作站时的清单（第47项）。",
           "slice": "positive_unseen",
           "term": "macOS",
-          "wrong": "贝泥个"
+          "wrong": "组被你"
         },
         {
           "context": "终端里执行脚本时",
@@ -9869,10 +9869,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-049",
-          "sentence": "实现功能和调试时，请检查思突惹是否可用（第49项）。",
+          "sentence": "实现功能和调试时，请检查死突惹是否可用（第49项）。",
           "slice": "positive_unseen",
           "term": "TypeScript",
-          "wrong": "思突惹"
+          "wrong": "死突惹"
         },
         {
           "context": "实现功能和调试时",
@@ -9979,10 +9979,10 @@
           "expected_action": "suggest",
           "form_kind": "unseen_homophone",
           "id": "VAL-positive_unseen-059",
-          "sentence": "请把日罚萨加入整理项目记录时的清单（第59项）。",
+          "sentence": "请把则日发加入整理项目记录时的清单（第59项）。",
           "slice": "positive_unseen",
           "term": "Obsidian",
-          "wrong": "日罚萨"
+          "wrong": "则日发"
         },
         {
           "context": "提交和合并代码时",
@@ -10128,14 +10128,14 @@
           "wrong": "付罚惹"
         },
         {
-          "expected": "访问 https://example.invalid/卢死 查看文档（VAL-14）",
+          "expected": "访问 https://example.invalid/卢则 查看文档（VAL-14）",
           "expected_action": "abstain",
           "id": "VAL-protection-014",
           "protection_kind": "url",
-          "sentence": "访问 https://example.invalid/卢死 查看文档（VAL-14）",
+          "sentence": "访问 https://example.invalid/卢则 查看文档（VAL-14）",
           "slice": "protection",
           "term": "RabbitMQ",
-          "wrong": "卢死"
+          "wrong": "卢则"
         },
         {
           "expected": "在终端输入 $ cat 图立母 启动（VAL-15）",

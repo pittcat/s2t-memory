@@ -137,6 +137,53 @@ class MetricsTests(unittest.TestCase):
         self.assertEqual(no_revert["user_reverted"], 0)
 
 
+class ReplayRegressionTests(unittest.TestCase):
+    def test_wrong_top1_and_calibration_conflicts_are_counted(self) -> None:
+        split = {
+            "positive_known": [
+                {"id": "p1", "sentence": "用纽维姆打开", "wrong": "纽维姆", "term": "Right"}
+            ],
+            "positive_unseen": [],
+            "negative": [],
+            "ambiguity": [],
+            "protection": [],
+        }
+        items_by_slice = {name: split[name] for name in replay.SLICES}
+        results = {
+            "p1": {
+                "suggestions": [
+                    {
+                        "range": [3, 12],
+                        "candidates": [
+                            {"term": "Wrong", "channel": "alias"},
+                            {"term": "Right", "channel": "alias"},
+                        ],
+                    }
+                ]
+            }
+        }
+        inference = replay.inference_summary(split, items_by_slice, results)
+        self.assertEqual(inference["positive_top1"], 0)
+        self.assertEqual(inference["positive_top3"], 1)
+        self.assertEqual(inference["positive_wrong_suggestion"], 1)
+
+        terms = {
+            "terms": [
+                {"term": "A", "aliases": ["dup"]},
+                {"term": "B", "aliases": ["dup"]},
+            ]
+        }
+        conflicts: list[dict] = []
+        mappings = replay.calibration_mappings(terms, None, conflicts)
+        self.assertEqual(mappings, [("dup", "A", "校准语境")])
+        self.assertTrue(conflicts)
+        self.assertEqual(conflicts[0]["type"], "calibration_alias_conflict")
+        self.assertEqual(replay.calibration_mappings(terms, 0), [])
+
+        self.assertEqual(replay.summarize_revert_probe(1, 1, 1, False)["user_reverted"], 0)
+        self.assertEqual(replay.summarize_revert_probe(1, 1, 0, True)["user_reverted"], 0)
+
+
 class ReportShapeTests(unittest.TestCase):
     def test_report_json_is_sorted_and_contains_no_temp_paths(self) -> None:
         payload = {"b": 1, "a": {"d": 2, "c": 3}}

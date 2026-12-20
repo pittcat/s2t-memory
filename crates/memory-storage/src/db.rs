@@ -4,7 +4,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::time::{Duration as StdDuration, SystemTime, UNIX_EPOCH};
 
-use rusqlite::{Connection, OpenFlags, OptionalExtension};
+use rusqlite::{Connection, OpenFlags, OptionalExtension, TransactionBehavior};
 use time::format_description::well_known::Rfc3339;
 use time::{Duration, OffsetDateTime, UtcOffset};
 
@@ -93,24 +93,97 @@ pub fn set_private_file(path: &Path) -> Result<(), StorageError> {
     Ok(())
 }
 
-pub fn write_private_file(path: &Path, bytes: &[u8]) -> Result<(), StorageError> {
-    if let Some(parent) = path.parent() {
-        if !parent.as_os_str().is_empty() {
-            fs::create_dir_all(parent)?;
+fn symlink_rejected() -> StorageError {
+    StorageError::Io(std::io::Error::new(
+        std::io::ErrorKind::PermissionDenied,
+        "symlink rejected",
+    ))
+}
+
+fn reject_symlink(path: &Path) -> Result<(), StorageError> {
+    if let Ok(meta) = fs::symlink_metadata(path) {
+        if meta.file_type().is_symlink() {
+            return Err(symlink_rejected());
         }
     }
-    let mut opts = OpenOptions::new();
-    opts.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        opts.mode(0o600);
-    }
-    let mut file = opts.open(path)?;
-    file.write_all(bytes)?;
-    file.sync_all()?;
-    set_private_file(path)?;
     Ok(())
+}
+
+fn create_private_temp(parent: &Path, name: &str) -> Result<(PathBuf, fs::File), StorageError> {
+    let pid = std::process::id();
+    let nanos = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_nanos())
+        .unwrap_or(0);
+    for attempt in 0..32u32 {
+        let temp = parent.join(format!(".{name}.tmp-{pid}-{nanos}-{attempt}"));
+        let mut opts = OpenOptions::new();
+        opts.write(true).create_new(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            opts.mode(0o600);
+        }
+        match opts.open(&temp) {
+            Ok(file) => return Ok((temp, file)),
+            Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(err) => return Err(err.into()),
+        }
+    }
+    Err(StorageError::Io(std::io::Error::new(
+        std::io::ErrorKind::AlreadyExists,
+        "temporary file collision",
+    )))
+}
+
+pub fn write_private_file(path: &Path, bytes: &[u8]) -> Result<(), StorageError> {
+    reject_symlink(path)?;
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."));
+    fs::create_dir_all(parent)?;
+    let name = path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("file");
+    let (temp, mut file) = create_private_temp(parent, name)?;
+    let result = (|| -> Result<(), StorageError> {
+        file.write_all(bytes)?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&temp, path)?;
+        set_private_file(path)?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&temp);
+    }
+    result
+}
+
+fn create_backup(db_path: &Path, version: i64) -> Result<(), StorageError> {
+    let backup_path = db_path.with_file_name(format!("{DB_FILE_NAME}.bak.v{version}"));
+    reject_symlink(&backup_path)?;
+    let parent = db_path.parent().unwrap_or_else(|| Path::new("."));
+    let name = backup_path
+        .file_name()
+        .and_then(|name| name.to_str())
+        .unwrap_or("backup");
+    let (temp, mut out) = create_private_temp(parent, name)?;
+    let result = (|| -> Result<(), StorageError> {
+        let mut input = fs::File::open(db_path)?;
+        std::io::copy(&mut input, &mut out)?;
+        out.sync_all()?;
+        drop(out);
+        fs::rename(&temp, &backup_path)?;
+        set_private_file(&backup_path)?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&temp);
+    }
+    result
 }
 
 pub fn map_sqlite_error(err: rusqlite::Error) -> StorageError {
@@ -141,12 +214,34 @@ struct Prepared {
 
 fn open_and_migrate(data_dir: &Path, create: bool) -> Result<Prepared, StorageError> {
     let db_path = db_path_in(data_dir);
-    let existed_before = db_path.exists();
+    let metadata = match fs::symlink_metadata(&db_path) {
+        Ok(meta) => {
+            if meta.file_type().is_symlink() {
+                return Err(symlink_rejected());
+            }
+            Some(meta)
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => None,
+        Err(err) => return Err(err.into()),
+    };
+    let existed_before = metadata.is_some();
     if !existed_before && !create {
         return Err(StorageError::NotInitialized);
     }
-    if create {
-        set_private_dir(data_dir)?;
+    if existed_before
+        && metadata
+            .as_ref()
+            .map(|meta| meta.len() == 0)
+            .unwrap_or(false)
+        && !create
+    {
+        // A zero-byte leftover is not a database; a non-init open must not
+        // turn it into a store behind the caller's back.
+        return Err(StorageError::NotInitialized);
+    }
+    set_private_dir(data_dir)?;
+    if existed_before {
+        set_private_file(&db_path)?;
     }
     let existed_nonempty =
         existed_before && fs::metadata(&db_path).map(|m| m.len() > 0).unwrap_or(true);
@@ -163,7 +258,12 @@ fn open_and_migrate(data_dir: &Path, create: bool) -> Result<Prepared, StorageEr
     }
     configure_connection(&conn)?;
 
-    let version: i64 = conn
+    // Serialize version check, backup and migrations under one immediate
+    // transaction so concurrent starts cannot replay DDL or mislabel backups.
+    let tx = conn
+        .transaction_with_behavior(TransactionBehavior::Immediate)
+        .map_err(map_sqlite_error)?;
+    let version: i64 = tx
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .map_err(map_sqlite_error)?;
     if version > CURRENT_SCHEMA_VERSION {
@@ -172,17 +272,17 @@ fn open_and_migrate(data_dir: &Path, create: bool) -> Result<Prepared, StorageEr
             supported: CURRENT_SCHEMA_VERSION,
         });
     }
-
     if version < CURRENT_SCHEMA_VERSION {
         if existed_nonempty {
-            let backup_path = db_path.with_file_name(format!("{DB_FILE_NAME}.bak.v{version}"));
-            fs::copy(&db_path, &backup_path)?;
-            set_private_file(&backup_path)?;
+            create_backup(&db_path, version)?;
         }
-        migration::migrate(&mut conn, version, CURRENT_SCHEMA_VERSION)?;
-        configure_connection(&conn)?;
-        set_private_file(&db_path)?;
+        migration::migrate_in_transaction(&tx, version, CURRENT_SCHEMA_VERSION)?;
     }
+    tx.commit().map_err(map_sqlite_error)?;
+    if version < CURRENT_SCHEMA_VERSION {
+        configure_connection(&conn)?;
+    }
+    set_private_file(&db_path)?;
 
     Ok(Prepared {
         conn,
@@ -245,6 +345,24 @@ pub fn init(
 }
 
 pub fn open_store(data_dir: &Path, now: OffsetDateTime) -> Result<Store, StorageError> {
+    open_store_inner(data_dir, now, true)
+}
+
+/// Open a writable store without performing the automatic retention cleanup.
+/// Used by the explicit `memory cleanup` command so it can report what it
+/// removed instead of observing an already-cleaned database.
+pub fn open_store_without_cleanup(
+    data_dir: &Path,
+    now: OffsetDateTime,
+) -> Result<Store, StorageError> {
+    open_store_inner(data_dir, now, false)
+}
+
+fn open_store_inner(
+    data_dir: &Path,
+    now: OffsetDateTime,
+    run_cleanup: bool,
+) -> Result<Store, StorageError> {
     let prepared = open_and_migrate(data_dir, false)?;
     let generation: Option<String> = prepared
         .conn
@@ -259,7 +377,9 @@ pub fn open_store(data_dir: &Path, now: OffsetDateTime) -> Result<Store, Storage
         return Err(StorageError::NotInitialized);
     };
     crate::experiment::reconcile_policy_version(&prepared.conn, &format_time(now))?;
-    crate::repository::run_cleanup_on_connection(&prepared.conn, now)?;
+    if run_cleanup {
+        crate::repository::run_cleanup_on_connection(&prepared.conn, now)?;
+    }
     Ok(Store::new(
         prepared.conn,
         data_dir.to_path_buf(),
@@ -271,8 +391,14 @@ pub fn open_store(data_dir: &Path, now: OffsetDateTime) -> Result<Store, Storage
 
 pub fn open_readonly(data_dir: &Path) -> Result<Option<ReadOnlyStore>, StorageError> {
     let db_path = db_path_in(data_dir);
-    if !db_path.exists() {
-        return Ok(None);
+    match fs::symlink_metadata(&db_path) {
+        Ok(meta) => {
+            if meta.file_type().is_symlink() {
+                return Err(symlink_rejected());
+            }
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(err) => return Err(err.into()),
     }
     let conn = Connection::open_with_flags(
         &db_path,

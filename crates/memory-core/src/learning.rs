@@ -1,8 +1,8 @@
 use crate::boundary::{
     contains_cjk, contains_negation, contains_numeric, expand_identifier_bounds, grapheme_count,
-    has_camel_boundary, is_latin_term, is_whitespace_only, line_at, looks_like_command,
+    has_camel_boundary, is_latin_term, is_whitespace_only, looks_like_command,
     looks_like_parameter, looks_like_path, looks_like_secret, looks_like_url,
-    shared_term_prefix_extension, token_at,
+    shared_term_prefix_extension,
 };
 use crate::diff::{diff_raw, diff_raw_with, validate_side, verify_reconstruction};
 use crate::model::{
@@ -211,16 +211,6 @@ fn analyze_detailed_with_algorithm(
             continue;
         }
 
-        let token_context = format!(
-            "{}\n{}",
-            token_at(before, before_range),
-            token_at(after, after_range)
-        );
-        let line_context = format!(
-            "{}\n{}",
-            line_at(before, before_range),
-            line_at(after, after_range)
-        );
         let (kind, reason) = classify_change(ChangeContext {
             before,
             after,
@@ -228,8 +218,6 @@ fn analyze_detailed_with_algorithm(
             to: &to,
             before_range,
             after_range,
-            token_context: &token_context,
-            line_context: &line_context,
         });
         let ids = vec![idx];
         consumed[idx] = true;
@@ -429,9 +417,10 @@ fn handle_applied(
                     reasons::AMBIGUOUS_ALIGNMENT,
                 ));
             }
+            let after_start = after_offset_for_position(raw, display.start);
             ranges.push(DecisionRange {
                 before: display,
-                after: ByteRange::new(display.start, display.start + rebuilt.len()),
+                after: ByteRange::new(after_start, after_start + rebuilt.len()),
                 protected: false,
             });
             return;
@@ -446,9 +435,10 @@ fn handle_applied(
                 rebuilt,
                 reasons::APPLIED_DELETED,
             ));
+            let after_start = after_offset_for_position(raw, display.start);
             ranges.push(DecisionRange {
                 before: display,
-                after: ByteRange::new(display.start, display.start),
+                after: ByteRange::new(after_start, after_start),
                 protected: false,
             });
             return;
@@ -478,6 +468,21 @@ fn handle_applied(
             protected: false,
         });
     }
+}
+
+fn after_offset_for_position(raw: &[RawChange], position: usize) -> usize {
+    let mut delta: isize = 0;
+    for change in raw {
+        let before = change.before_bytes;
+        if before.is_empty() {
+            if before.start < position {
+                delta += change.after_bytes.len() as isize;
+            }
+        } else if before.end <= position {
+            delta += change.after_bytes.len() as isize - before.len() as isize;
+        }
+    }
+    (position as isize + delta).max(0) as usize
 }
 
 fn unique_occurrence_context(text: &str, target: ByteRange, needle: &str) -> bool {
@@ -715,8 +720,6 @@ struct ChangeContext<'a> {
     to: &'a str,
     before_range: ByteRange,
     after_range: ByteRange,
-    token_context: &'a str,
-    line_context: &'a str,
 }
 
 fn classify_change(ctx: ChangeContext<'_>) -> (DecisionKind, &'static str) {
@@ -727,8 +730,6 @@ fn classify_change(ctx: ChangeContext<'_>) -> (DecisionKind, &'static str) {
         to,
         before_range,
         after_range,
-        token_context,
-        line_context,
     } = ctx;
     if (from.trim().is_empty() && to.trim().is_empty())
         || (is_whitespace_only(from) && is_whitespace_only(to))
@@ -740,21 +741,19 @@ fn classify_change(ctx: ChangeContext<'_>) -> (DecisionKind, &'static str) {
     // (token and line) catches small changes inside paths, flags, commands or
     // URLs even when only one character was edited.
     let combined_changed = format!("{from}\n{to}");
-    let with_token = format!("{combined_changed}\n{token_context}");
-    let with_line = format!("{combined_changed}\n{line_context}");
-    if looks_like_secret(&with_token) {
+    if looks_like_secret(&combined_changed) {
         return (DecisionKind::Skip, reasons::PROTECTED_SECRET);
     }
-    if looks_like_url(&with_token) || looks_like_url(line_context) {
+    if looks_like_url(&combined_changed) {
         return (DecisionKind::Skip, reasons::PROTECTED_URL);
     }
-    if looks_like_path(&with_token) {
+    if looks_like_path(&combined_changed) {
         return (DecisionKind::Skip, reasons::PROTECTED_PATH);
     }
-    if looks_like_command(&combined_changed) || looks_like_command(line_context) {
+    if looks_like_command(&combined_changed) {
         return (DecisionKind::Skip, reasons::PROTECTED_COMMAND);
     }
-    if looks_like_parameter(&combined_changed) || looks_like_parameter(&with_line) {
+    if looks_like_parameter(&combined_changed) {
         return (DecisionKind::Skip, reasons::PROTECTED_PARAMETER);
     }
     if contains_numeric(from) || contains_numeric(to) {

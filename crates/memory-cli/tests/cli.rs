@@ -1264,6 +1264,8 @@ fn setup_command_exposes_agent_install_instructions_without_touching_database() 
         .as_str()
         .unwrap()
         .contains("schema 3"));
+    assert_eq!(value["setup"]["binary"]["schema_version"], 3);
+    assert_eq!(value["setup"]["binary"]["policy_version"], "dynamic-v2");
     assert!(value["setup"]["binary"]["install_command"]
         .as_str()
         .unwrap()
@@ -1406,7 +1408,8 @@ fn feedback_cli_reports_keep_revert_and_cleanup_fields() {
         None,
     );
     assert_eq!(explain["rules"][0]["state"], "paused");
-    assert_eq!(explain["rules"][0]["feedback"]["reverted"], 1);
+    assert_eq!(explain["rules"][0]["revision"], 2);
+    assert_eq!(explain["rules"][0]["feedback"]["reverted"], 0);
     let cleanup = ok_json(Some(dir.path()), &["memory", "cleanup"], None, None);
     assert_eq!(cleanup["removed_feedback"], 0);
 }
@@ -1694,4 +1697,96 @@ fn export_hotwords_writes_private_deduplicated_confirmed_targets_only() {
     assert_eq!(doc["kind"], "s2t-memory-export");
     assert!(doc["rules"].is_array());
     assert!(doc.get("hotwords").is_none());
+}
+
+#[test]
+fn cleanup_reports_rows_it_removes() {
+    let dir = TempDir::new().unwrap();
+    init_dir(dir.path());
+    ok_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "add",
+            "--source",
+            "OldPending",
+            "--target",
+            "OldTarget",
+            "--state",
+            "pending",
+        ],
+        None,
+        None,
+    );
+    {
+        let conn = rusqlite::Connection::open(dir.path().join("memory.sqlite3")).unwrap();
+        conn.execute(
+            "UPDATE rules SET updated_at = '2026-10-01T00:00:00Z' WHERE source = 'OldPending'",
+            [],
+        )
+        .unwrap();
+    }
+    let cleaned = ok_json_at(
+        Some(dir.path()),
+        &["memory", "cleanup"],
+        None,
+        None,
+        "2027-02-01T00:00:00Z",
+    );
+    assert_eq!(cleaned["removed_pending"], 1);
+    let listed = ok_json_at(
+        Some(dir.path()),
+        &["memory", "list"],
+        None,
+        None,
+        "2027-02-01T00:00:00Z",
+    );
+    assert!(listed["rules"].as_array().unwrap().is_empty());
+}
+
+#[test]
+fn concurrent_init_converges_and_preserves_integrity() {
+    let dir = TempDir::new().unwrap();
+    let data_dir = dir.path().join("db");
+    let handles: Vec<_> = (0..4)
+        .map(|_| {
+            let data_dir = data_dir.clone();
+            std::thread::spawn(move || {
+                Command::new(BIN)
+                    .arg("--data-dir")
+                    .arg(&data_dir)
+                    .args(["memory", "init"])
+                    .env("S2T_MEMORY_NOW", NOW)
+                    .env_remove("S2T_MEMORY_GENERATION")
+                    .env_remove("S2T_MEMORY_DATA_DIR")
+                    .output()
+                    .expect("spawn init")
+            })
+        })
+        .collect();
+    let mut generations = std::collections::BTreeSet::new();
+    for handle in handles {
+        let output = handle.join().unwrap();
+        assert!(
+            output.status.success(),
+            "concurrent init failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let value = stdout_json(&output);
+        generations.insert(value["db_generation"].as_str().unwrap().to_string());
+    }
+    assert_eq!(
+        generations.len(),
+        1,
+        "concurrent init must agree on one generation"
+    );
+    let conn = rusqlite::Connection::open(data_dir.join("memory.sqlite3")).unwrap();
+    let version: i64 = conn
+        .query_row("PRAGMA user_version", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(version, 3);
+    let integrity: String = conn
+        .query_row("PRAGMA integrity_check", [], |row| row.get(0))
+        .unwrap();
+    assert_eq!(integrity, "ok");
 }
