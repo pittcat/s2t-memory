@@ -1018,3 +1018,84 @@ fn paused_expiry_clears_votes_and_relearning_starts_at_zero() {
     assert_eq!(observations.observations[0].occurrences, 1);
     assert!(reopened.list_rules(None).unwrap().is_empty());
 }
+
+#[test]
+fn memory_snapshot_exposes_confirmation_auto_and_suppression_metadata() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let manual = store
+        .add_rule("牛维姆", "Neovim", STATE_ACTIVE, false)
+        .unwrap();
+    let pending = store
+        .add_rule("纽维姆", "Neovim", STATE_PENDING, false)
+        .unwrap();
+    let rejected = store
+        .add_rule("旧词", "OldTarget", STATE_PENDING, false)
+        .unwrap();
+    store.reject_rule(&rejected.id).unwrap();
+    let disabled = store
+        .add_rule("禁用源", "DisabledTarget", STATE_ACTIVE, false)
+        .unwrap();
+    store.disable_rule(&disabled.id).unwrap();
+    let auto = store
+        .add_rule("自动源", "AutoTarget", STATE_PENDING, false)
+        .unwrap();
+    let paused = store
+        .add_rule("暂停源", "PausedTarget", STATE_ACTIVE, false)
+        .unwrap();
+    // Simulate persisted auto-promotion and paused state, which the read
+    // interface must expose without treating either as positive evidence.
+    {
+        let conn = Connection::open(db_path_in(dir.path())).unwrap();
+        conn.execute_batch(&format!(
+            "UPDATE rules SET state = 'active', origin = 'learned' WHERE id = '{}';
+             UPDATE rule_meta SET confirmed_revision = NULL, auto_policy_version = 'dynamic-v1', auto_revision = 1 WHERE rule_id = '{}';
+             UPDATE rules SET state = 'paused' WHERE id = '{}';",
+            auto.id, auto.id, paused.id
+        ))
+        .unwrap();
+    }
+
+    let ro = open_readonly(dir.path()).unwrap().unwrap();
+    let snapshot = ro.memory_snapshot().unwrap();
+    assert_eq!(snapshot.generation, "g-test");
+    assert_eq!(snapshot.generation, ro.db_generation());
+    let find = |source: &str, target: &str| {
+        snapshot
+            .rules
+            .iter()
+            .find(|r| r.source == source && r.target == target)
+            .unwrap()
+    };
+    let manual_rule = find("牛维姆", "Neovim");
+    assert_eq!(manual_rule.id, manual.id);
+    assert_eq!(manual_rule.revision, 1);
+    assert!(manual_rule.is_confirmed_at_current_revision());
+    assert!(manual_rule.is_positive_evidence());
+    let pending_rule = find("纽维姆", "Neovim");
+    assert_eq!(pending_rule.id, pending.id);
+    assert!(pending_rule.is_confirmed_at_current_revision());
+    assert!(!pending_rule.is_positive_evidence());
+    assert_eq!(find("旧词", "OldTarget").state, STATE_REJECTED);
+    assert!(!find("旧词", "OldTarget").is_positive_evidence());
+    assert_eq!(find("禁用源", "DisabledTarget").state, STATE_DISABLED);
+    let auto_rule = find("自动源", "AutoTarget");
+    assert_eq!(auto_rule.state, STATE_ACTIVE);
+    assert!(auto_rule.is_auto_at_current_revision());
+    assert!(!auto_rule.is_confirmed_at_current_revision());
+    assert!(!auto_rule.is_positive_evidence());
+    assert_eq!(find("暂停源", "PausedTarget").state, STATE_PAUSED);
+    assert!(!find("暂停源", "PausedTarget").is_positive_evidence());
+
+    let store_snapshot = store.memory_snapshot().unwrap();
+    assert_eq!(store_snapshot, snapshot);
+
+    let generation = store.clear(true).unwrap();
+    let after = open_readonly(dir.path())
+        .unwrap()
+        .unwrap()
+        .memory_snapshot()
+        .unwrap();
+    assert_eq!(after.generation, generation);
+    assert!(after.rules.is_empty());
+}
