@@ -20,6 +20,12 @@ pub enum StorageError {
     NotFound,
     #[error("duplicate rule")]
     Duplicate,
+    #[error("rule revision mismatch for {id}: expected {expected}, actual {actual}")]
+    RevisionMismatch {
+        id: String,
+        expected: u64,
+        actual: u64,
+    },
     #[error("invalid rule: {0}")]
     InvalidRule(&'static str),
     #[error("invalid request: {0}")]
@@ -54,6 +60,7 @@ impl StorageError {
             StorageError::Conflict { .. } => "conflict",
             StorageError::NotFound => "not_found",
             StorageError::Duplicate => "duplicate",
+            StorageError::RevisionMismatch { .. } => "revision_mismatch",
             StorageError::InvalidRule(_) => "invalid_rule",
             StorageError::InvalidRequest(_) => "invalid_request",
             StorageError::InvalidPolicyMode => "invalid_policy_mode",

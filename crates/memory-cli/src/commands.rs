@@ -13,7 +13,8 @@ use memory_storage::{
 };
 
 use crate::protocol::{
-    parse_protocol_stdin, AnalyzeRequest, CliError, CorrectRequest, LearnRequestJson,
+    parse_protocol_stdin, AnalyzeRequest, ApproveBatchRequest, CliError, CorrectRequest,
+    LearnRequestJson,
 };
 
 pub const BINARY_VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -90,11 +91,21 @@ pub enum MemoryCommand {
         #[arg(long)]
         state: Option<String>,
     },
-    /// List pending and paused rules for review
-    Review,
+    /// List pending and paused rules for review (optionally grouped by target term)
+    Review {
+        #[arg(long, alias = "grouped", alias = "by-target")]
+        group_by_term: bool,
+    },
     /// Approve a rule (explicitly confirm active conflicts with --confirm-conflict)
     Approve {
         id: String,
+        #[arg(long)]
+        confirm_conflict: bool,
+        #[arg(long)]
+        expected_revision: Option<u64>,
+    },
+    /// Approve explicitly selected rules with expected revisions in one transaction
+    ApproveBatch {
         #[arg(long)]
         confirm_conflict: bool,
     },
@@ -434,22 +445,56 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 "rules": rules,
             }))
         }
-        MemoryCommand::Review => {
+        MemoryCommand::Review { group_by_term } => {
             let store = open_write_store(cli)?;
-            let rules = store.review_rules()?;
-            Ok(json!({
-                "v": PROTOCOL_VERSION,
-                "ok": true,
-                "rules": rules,
-            }))
+            if *group_by_term {
+                let now = env_clock()?;
+                let groups = store.review_rules_grouped(now)?;
+                Ok(json!({
+                    "v": PROTOCOL_VERSION,
+                    "ok": true,
+                    "groups": groups,
+                }))
+            } else {
+                let rules = store.review_rules()?;
+                Ok(json!({
+                    "v": PROTOCOL_VERSION,
+                    "ok": true,
+                    "rules": rules,
+                }))
+            }
         }
         MemoryCommand::Approve {
             id,
             confirm_conflict,
+            expected_revision,
         } => {
             let store = open_write_store(cli)?;
-            let rule = store.approve_rule(id, *confirm_conflict)?;
+            let rule = match expected_revision {
+                Some(expected) => store
+                    .approve_rules_batch(&[(id.clone(), *expected)], *confirm_conflict)?
+                    .into_iter()
+                    .next()
+                    .ok_or_else(|| CliError::Storage(memory_storage::StorageError::NotFound))?,
+                None => store.approve_rule(id, *confirm_conflict)?,
+            };
             Ok(rule_response(rule))
+        }
+        MemoryCommand::ApproveBatch { confirm_conflict } => {
+            let request: ApproveBatchRequest = parse_protocol_stdin()?;
+            let store = open_write_store(cli)?;
+            let items: Vec<(String, u64)> = request
+                .items
+                .into_iter()
+                .map(|item| (item.id, item.expected_revision))
+                .collect();
+            let approved =
+                store.approve_rules_batch(&items, *confirm_conflict || request.confirm_conflict)?;
+            Ok(json!({
+                "v": PROTOCOL_VERSION,
+                "ok": true,
+                "approved": approved,
+            }))
         }
         MemoryCommand::Reject { id } => {
             let store = open_write_store(cli)?;

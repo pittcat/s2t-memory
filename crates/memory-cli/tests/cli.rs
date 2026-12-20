@@ -1406,3 +1406,196 @@ fn feedback_cli_reports_keep_revert_and_cleanup_fields() {
     let cleanup = ok_json(Some(dir.path()), &["memory", "cleanup"], None, None);
     assert_eq!(cleanup["removed_feedback"], 0);
 }
+
+#[test]
+fn grouped_review_and_batch_approve_cli_preserve_default_json() {
+    let dir = TempDir::new().unwrap();
+    init_dir(dir.path());
+    let add = |source: &str, target: &str, state: &str| -> Value {
+        ok_json(
+            Some(dir.path()),
+            &[
+                "memory", "add", "--source", source, "--target", target, "--state", state,
+            ],
+            None,
+            None,
+        )
+    };
+    let a = add("A", "Neovim", "pending")["rule"].clone();
+    let b = add("B", "Neovim", "pending")["rule"].clone();
+    let c = add("C", "Neovim", "pending")["rule"].clone();
+    add("Xal", "Zed", "pending");
+    add("Shared", "OtherTerm", "active");
+    add("Shared", "Neovim", "pending");
+    let paused = add("PausedAlias", "Neovim", "pending")["rule"].clone();
+    {
+        let conn = rusqlite::Connection::open(dir.path().join("memory.sqlite3")).unwrap();
+        conn.execute(
+            "UPDATE rules SET state = 'paused' WHERE id = ?1",
+            [paused["id"].as_str().unwrap()],
+        )
+        .unwrap();
+    }
+
+    // Default review JSON/kinds remain rules[] only.
+    let default_review = ok_json(Some(dir.path()), &["memory", "review"], None, None);
+    assert!(default_review.get("groups").is_none());
+    assert_eq!(default_review["rules"].as_array().unwrap().len(), 6);
+
+    let grouped = ok_json(
+        Some(dir.path()),
+        &["memory", "review", "--group-by-term"],
+        None,
+        None,
+    );
+    let groups = grouped["groups"].as_array().unwrap();
+    assert_eq!(groups.len(), 2);
+    assert_eq!(groups[0]["target"], "Neovim");
+    assert_eq!(groups[0]["risk"], true);
+    let aliases = groups[0]["aliases"].as_array().unwrap();
+    assert_eq!(aliases[0]["state"], "paused");
+    assert_eq!(aliases[0]["source"], "PausedAlias");
+    assert!(aliases[0]["risk_reasons"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|r| r == "paused"));
+    assert!(aliases.iter().any(|a| a["source"] == "Shared"
+        && a["risk_reasons"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r == "conflict")));
+    assert_eq!(groups[1]["target"], "Zed");
+    assert_eq!(groups[1]["risk"], false);
+
+    // Batch approve only the two selected aliases, each keeping its revision.
+    let batch = ok_json(
+        Some(dir.path()),
+        &["memory", "approve-batch"],
+        Some(
+            &json!({
+                "v": 1,
+                "confirm_conflict": false,
+                "items": [
+                    {"id": a["id"], "expected_revision": 1},
+                    {"id": b["id"], "expected_revision": 1}
+                ]
+            })
+            .to_string(),
+        ),
+        None,
+    );
+    assert_eq!(batch["approved"].as_array().unwrap().len(), 2);
+    assert!(batch["approved"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .all(|r| r["state"] == "active" && r["revision"] == 2));
+    let rules = ok_json(Some(dir.path()), &["memory", "list"], None, None);
+    let third = rules["rules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["id"] == c["id"])
+        .unwrap();
+    assert_eq!(third["state"], "pending");
+    assert_eq!(third["revision"], 1);
+
+    // Stale expected revision rolls back and reports revision_mismatch.
+    error_json(
+        Some(dir.path()),
+        &["memory", "approve-batch"],
+        Some(
+            &json!({
+                "v": 1,
+                "items": [{"id": a["id"], "expected_revision": 1}]
+            })
+            .to_string(),
+        ),
+        "revision_mismatch",
+    );
+    error_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "approve",
+            a["id"].as_str().unwrap(),
+            "--expected-revision",
+            "1",
+        ],
+        None,
+        "revision_mismatch",
+    );
+
+    // Same source with different targets in one batch is rejected atomically.
+    let s1 = add("S", "T1", "pending")["rule"].clone();
+    let s2 = add("S", "T2", "pending")["rule"].clone();
+    error_json(
+        Some(dir.path()),
+        &["memory", "approve-batch"],
+        Some(
+            &json!({
+                "v": 1,
+                "confirm_conflict": true,
+                "items": [
+                    {"id": s1["id"], "expected_revision": 1},
+                    {"id": s2["id"], "expected_revision": 1}
+                ]
+            })
+            .to_string(),
+        ),
+        "conflict",
+    );
+    let rules_after = ok_json(Some(dir.path()), &["memory", "list"], None, None);
+    for id in [&s1["id"], &s2["id"]] {
+        let rule = rules_after["rules"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["id"] == *id)
+            .unwrap();
+        assert_eq!(rule["state"], "pending");
+        assert_eq!(rule["revision"], 1);
+    }
+
+    // Unconfirmed active conflict fails whole batch; explicit confirmation
+    // disables the old active rule and approves the selected pending rule.
+    let pending_new = add("X", "New", "pending")["rule"].clone();
+    let active_old = add("X", "Old", "active")["rule"].clone();
+    error_json(
+        Some(dir.path()),
+        &["memory", "approve-batch"],
+        Some(
+            &json!({
+                "v": 1,
+                "items": [{"id": pending_new["id"], "expected_revision": 1}]
+            })
+            .to_string(),
+        ),
+        "conflict",
+    );
+    let confirmed = ok_json(
+        Some(dir.path()),
+        &["memory", "approve-batch", "--confirm-conflict"],
+        Some(
+            &json!({
+                "v": 1,
+                "items": [{"id": pending_new["id"], "expected_revision": 1}]
+            })
+            .to_string(),
+        ),
+        None,
+    );
+    assert_eq!(confirmed["approved"][0]["state"], "active");
+    assert_eq!(confirmed["approved"][0]["revision"], 2);
+    let rules = ok_json(Some(dir.path()), &["memory", "list"], None, None);
+    let old_rule = rules["rules"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["id"] == active_old["id"])
+        .unwrap();
+    assert_eq!(old_rule["state"], "disabled");
+    assert_eq!(old_rule["revision"], 2);
+}

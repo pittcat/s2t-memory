@@ -17,10 +17,11 @@ use crate::db::{
 };
 use crate::error::StorageError;
 use crate::experiment::{
-    bump_daily_outcome, bump_skip_daily, bump_telemetry, insert_competition, insert_observation,
-    load_policy_state, load_prior_aggregates, load_qualifications, load_rules_snapshot,
-    load_window_competitions, load_window_targets_by_source, pair_has_extra_hits, pair_stats,
-    strategy_candidates, PolicyState, MODE_AUTO, MODE_LEGACY,
+    bump_daily_outcome, bump_skip_daily, bump_telemetry, feedback_for_rule, insert_competition,
+    insert_observation, load_policy_state, load_prior_aggregates, load_qualifications,
+    load_rules_snapshot, load_window_competitions, load_window_targets_by_source,
+    pair_has_extra_hits, pair_stats, strategy_candidates, window_info, PolicyState, MODE_AUTO,
+    MODE_LEGACY,
 };
 
 pub const SCOPE_PERSONAL: &str = "personal";
@@ -361,6 +362,53 @@ fn resolve_active_conflict(
     Ok(())
 }
 
+fn approve_rule_in_tx(
+    tx: &Transaction<'_>,
+    id: &str,
+    confirm_conflict: bool,
+    now_str: &str,
+) -> Result<RuleRecord, StorageError> {
+    let current = find_rule_by_id(tx, id)?.ok_or(StorageError::NotFound)?;
+    if current.state == STATE_ACTIVE {
+        let (confirmed, auto) = find_rule_meta_flags(tx, &current.id)?;
+        let needs_explicit_confirmation =
+            auto == Some(current.revision) || confirmed != Some(current.revision);
+        if !needs_explicit_confirmation {
+            return Ok(current);
+        }
+        let new_revision = current.revision + 1;
+        tx.execute(
+            "UPDATE rules
+             SET state = 'active', revision = ?2, updated_at = ?3
+             WHERE id = ?1",
+            params![current.id, new_revision as i64, now_str],
+        )
+        .map_err(map_sqlite_error)?;
+        clear_experiment_and_auto(tx, &current.id)?;
+        set_confirmed_revision(tx, &current.id, new_revision)?;
+        return find_rule_by_id(tx, &current.id)?.ok_or(StorageError::NotFound);
+    }
+    resolve_active_conflict(
+        tx,
+        &current.scope,
+        &current.source,
+        Some(&current.id),
+        confirm_conflict,
+        now_str,
+    )?;
+    let new_revision = current.revision + 1;
+    tx.execute(
+        "UPDATE rules
+         SET state = 'active', revision = ?2, updated_at = ?3
+         WHERE id = ?1",
+        params![current.id, new_revision as i64, now_str],
+    )
+    .map_err(map_sqlite_error)?;
+    clear_experiment_and_auto(tx, &current.id)?;
+    set_confirmed_revision(tx, &current.id, new_revision)?;
+    find_rule_by_id(tx, &current.id)?.ok_or(StorageError::NotFound)
+}
+
 pub struct ReadOnlyStore {
     conn: Connection,
     generation: String,
@@ -685,50 +733,204 @@ impl Store {
         confirm_conflict: bool,
     ) -> Result<RuleRecord, StorageError> {
         let tx = begin_immediate(&self.conn)?;
-        let current = find_rule_by_id(&tx, id)?.ok_or(StorageError::NotFound)?;
-        if current.state == STATE_ACTIVE {
-            let (confirmed, auto) = find_rule_meta_flags(&tx, &current.id)?;
-            let needs_explicit_confirmation =
-                auto == Some(current.revision) || confirmed != Some(current.revision);
-            if !needs_explicit_confirmation {
-                tx.commit().map_err(map_sqlite_error)?;
-                return Ok(current);
-            }
-            let new_revision = current.revision + 1;
-            tx.execute(
-                "UPDATE rules
-                 SET state = 'active', revision = ?2, updated_at = ?3
-                 WHERE id = ?1",
-                params![current.id, new_revision as i64, self.now_str],
-            )
-            .map_err(map_sqlite_error)?;
-            clear_experiment_and_auto(&tx, &current.id)?;
-            set_confirmed_revision(&tx, &current.id, new_revision)?;
-            let updated = find_rule_by_id(&tx, &current.id)?.ok_or(StorageError::NotFound)?;
-            tx.commit().map_err(map_sqlite_error)?;
-            return Ok(updated);
-        }
-        resolve_active_conflict(
-            &tx,
-            &current.scope,
-            &current.source,
-            Some(&current.id),
-            confirm_conflict,
-            &self.now_str,
-        )?;
-        let new_revision = current.revision + 1;
-        tx.execute(
-            "UPDATE rules
-             SET state = 'active', revision = ?2, updated_at = ?3
-             WHERE id = ?1",
-            params![current.id, new_revision as i64, self.now_str],
-        )
-        .map_err(map_sqlite_error)?;
-        clear_experiment_and_auto(&tx, &current.id)?;
-        set_confirmed_revision(&tx, &current.id, new_revision)?;
-        let updated = find_rule_by_id(&tx, &current.id)?.ok_or(StorageError::NotFound)?;
+        let updated = approve_rule_in_tx(&tx, id, confirm_conflict, &self.now_str)?;
         tx.commit().map_err(map_sqlite_error)?;
         Ok(updated)
+    }
+
+    /// Atomically approve a selected list of rules, each with the revision the
+    /// caller reviewed. Any stale revision, duplicate id, same-batch source
+    /// conflict, or unconfirmed active conflict rolls back the whole batch.
+    pub fn approve_rules_batch(
+        &self,
+        items: &[(String, u64)],
+        confirm_conflict: bool,
+    ) -> Result<Vec<RuleRecord>, StorageError> {
+        if items.is_empty() {
+            return Err(StorageError::InvalidRequest("empty_batch"));
+        }
+        let tx = begin_immediate(&self.conn)?;
+        let mut seen_ids: BTreeSet<String> = BTreeSet::new();
+        let mut selected: Vec<RuleRecord> = Vec::with_capacity(items.len());
+        for (id, expected_revision) in items {
+            if !seen_ids.insert(id.clone()) {
+                return Err(StorageError::InvalidRequest("duplicate_batch_id"));
+            }
+            let current = find_rule_by_id(&tx, id)?.ok_or(StorageError::NotFound)?;
+            if current.revision != *expected_revision {
+                return Err(StorageError::RevisionMismatch {
+                    id: id.clone(),
+                    expected: *expected_revision,
+                    actual: current.revision,
+                });
+            }
+            selected.push(current);
+        }
+        let mut source_owner: BTreeMap<(String, String), (String, String)> = BTreeMap::new();
+        for rule in &selected {
+            let key = (rule.scope.clone(), rule.source.clone());
+            if let Some((existing_id, existing_target)) = source_owner.get(&key) {
+                if existing_target != &rule.target {
+                    return Err(StorageError::Conflict {
+                        existing_id: existing_id.clone(),
+                        existing_target: existing_target.clone(),
+                    });
+                }
+            } else {
+                source_owner.insert(key, (rule.id.clone(), rule.target.clone()));
+            }
+        }
+        let mut approved = Vec::with_capacity(selected.len());
+        for rule in &selected {
+            approved.push(approve_rule_in_tx(
+                &tx,
+                &rule.id,
+                confirm_conflict,
+                &self.now_str,
+            )?);
+        }
+        tx.commit().map_err(map_sqlite_error)?;
+        Ok(approved)
+    }
+
+    /// Explicit term-grouped review view. Default review order is unchanged;
+    /// this ordering puts paused/conflict groups first, then votes/days desc
+    /// with stable IDs.
+    pub fn review_rules_grouped(
+        &self,
+        now: OffsetDateTime,
+    ) -> Result<Vec<ReviewTermGroup>, StorageError> {
+        let rules = self.review_rules()?;
+        let window = window_info(now);
+        let aggregates = load_prior_aggregates(&self.conn, now)?;
+        let mut obs_stats: BTreeMap<(String, String), (u32, u32, u32)> = BTreeMap::new();
+        for pair in &aggregates {
+            obs_stats.insert(
+                (pair.source.clone(), pair.target.clone()),
+                (pair.votes, pair.occurrences, pair.days),
+            );
+        }
+        let snapshot = load_rules_snapshot(&self.conn)?;
+        let window_targets = load_window_targets_by_source(&self.conn, now)?;
+        let competitions = load_window_competitions(&self.conn, now)?;
+
+        let mut by_target: BTreeMap<String, Vec<ReviewAlias>> = BTreeMap::new();
+        for rule in rules {
+            let (votes, occurrences, days) = obs_stats
+                .get(&(rule.source.clone(), rule.target.clone()))
+                .copied()
+                .unwrap_or((0, 0, 0));
+            let mut risk_reasons: Vec<String> = Vec::new();
+            if rule.state == STATE_PAUSED {
+                risk_reasons.push("paused".to_string());
+            }
+            let same_source_other_target = snapshot.for_source(&rule.source).any(|other| {
+                other.id != rule.id
+                    && other.target != rule.target
+                    && matches!(
+                        other.state.as_str(),
+                        STATE_PENDING | STATE_ACTIVE | STATE_PAUSED
+                    )
+            });
+            if same_source_other_target {
+                risk_reasons.push("conflict".to_string());
+            } else {
+                let other_target_in_window = window_targets
+                    .get(&rule.source)
+                    .map(|targets| targets.iter().any(|target| target != &rule.target))
+                    .unwrap_or(false)
+                    || competitions
+                        .get(&rule.source)
+                        .map(|targets| targets.iter().any(|target| target != &rule.target))
+                        .unwrap_or(false);
+                if other_target_in_window {
+                    risk_reasons.push("competing_target".to_string());
+                }
+            }
+            let feedback = feedback_for_rule(
+                &self.conn,
+                &rule.id,
+                rule.revision,
+                &window.start_date,
+                &window.end_date,
+            )?;
+            let evidence_count: i64 = self
+                .conn
+                .query_row(
+                    "SELECT COUNT(*) FROM evidence WHERE rule_id = ?1",
+                    [&rule.id],
+                    |row| row.get(0),
+                )
+                .map_err(map_sqlite_error)?;
+            let risk = !risk_reasons.is_empty();
+            by_target
+                .entry(rule.target.clone())
+                .or_default()
+                .push(ReviewAlias {
+                    id: rule.id,
+                    scope: rule.scope,
+                    source: rule.source,
+                    target: rule.target,
+                    state: rule.state,
+                    origin: rule.origin,
+                    revision: rule.revision,
+                    created_at: rule.created_at,
+                    updated_at: rule.updated_at,
+                    votes,
+                    occurrences,
+                    days,
+                    evidence_count: evidence_count.max(0) as u64,
+                    feedback,
+                    risk,
+                    risk_reasons,
+                });
+        }
+        let priority = |alias: &ReviewAlias| -> u8 {
+            if alias.risk_reasons.iter().any(|r| r == "paused") {
+                0
+            } else if alias.risk_reasons.iter().any(|r| r == "conflict") {
+                1
+            } else if alias.risk_reasons.iter().any(|r| r == "competing_target") {
+                2
+            } else {
+                3
+            }
+        };
+        let mut groups: Vec<ReviewTermGroup> = by_target
+            .into_iter()
+            .map(|(target, mut aliases)| {
+                aliases.sort_by(|a, b| {
+                    priority(a)
+                        .cmp(&priority(b))
+                        .then_with(|| b.votes.cmp(&a.votes))
+                        .then_with(|| b.days.cmp(&a.days))
+                        .then_with(|| a.id.cmp(&b.id))
+                });
+                let risk = aliases.iter().any(|alias| alias.risk);
+                let total_votes = aliases.iter().map(|alias| alias.votes).sum();
+                let total_occurrences = aliases.iter().map(|alias| alias.occurrences).sum();
+                let max_days = aliases.iter().map(|alias| alias.days).max().unwrap_or(0);
+                ReviewTermGroup {
+                    target,
+                    risk,
+                    aliases,
+                    total_votes,
+                    total_occurrences,
+                    max_days,
+                }
+            })
+            .collect();
+        groups.sort_by(|a, b| {
+            let a_priority = a.aliases.iter().map(priority).min().unwrap_or(3);
+            let b_priority = b.aliases.iter().map(priority).min().unwrap_or(3);
+            a_priority
+                .cmp(&b_priority)
+                .then_with(|| b.risk.cmp(&a.risk))
+                .then_with(|| b.total_votes.cmp(&a.total_votes))
+                .then_with(|| b.max_days.cmp(&a.max_days))
+                .then_with(|| a.target.cmp(&b.target))
+        });
+        Ok(groups)
     }
 
     pub fn reject_rule(&self, id: &str) -> Result<RuleRecord, StorageError> {
@@ -2611,4 +2813,34 @@ pub(crate) fn run_cleanup_on_connection(
     let report = cleanup_in_tx(&tx, now)?;
     tx.commit().map_err(map_sqlite_error)?;
     Ok(report)
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ReviewAlias {
+    pub id: String,
+    pub scope: String,
+    pub source: String,
+    pub target: String,
+    pub state: String,
+    pub origin: String,
+    pub revision: u64,
+    pub created_at: String,
+    pub updated_at: String,
+    pub votes: u32,
+    pub occurrences: u32,
+    pub days: u32,
+    pub evidence_count: u64,
+    pub feedback: crate::experiment::FeedbackTotals,
+    pub risk: bool,
+    pub risk_reasons: Vec<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ReviewTermGroup {
+    pub target: String,
+    pub risk: bool,
+    pub aliases: Vec<ReviewAlias>,
+    pub total_votes: u32,
+    pub total_occurrences: u32,
+    pub max_days: u32,
 }

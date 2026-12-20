@@ -1737,3 +1737,219 @@ fn protected_paths_and_inline_commands_produce_zero_observations() {
         .keys()
         .any(|reason| reason.starts_with("protected_")));
 }
+
+#[test]
+fn grouped_review_orders_risk_and_batch_approves_selected_aliases() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let a = store.add_rule("A", "Neovim", STATE_PENDING, false).unwrap();
+    let b = store.add_rule("B", "Neovim", STATE_PENDING, false).unwrap();
+    let c = store.add_rule("C", "Neovim", STATE_PENDING, false).unwrap();
+    let normal = store.add_rule("Xal", "Zed", STATE_PENDING, false).unwrap();
+    store
+        .add_rule("Shared", "OtherTerm", STATE_ACTIVE, false)
+        .unwrap();
+    store
+        .add_rule("Shared", "Neovim", STATE_PENDING, false)
+        .unwrap();
+    let paused = store
+        .add_rule("PausedAlias", "Neovim", STATE_PENDING, false)
+        .unwrap();
+    {
+        let conn = Connection::open(db_path_in(dir.path())).unwrap();
+        conn.execute(
+            "UPDATE rules SET state = 'paused' WHERE id = ?1",
+            [&paused.id],
+        )
+        .unwrap();
+    }
+    // Default review order remains created_at/id and does not expose groups.
+    let plain = store.review_rules().unwrap();
+    assert_eq!(plain.len(), 6, "pending/paused rules only");
+    let groups = store.review_rules_grouped(fixed_now()).unwrap();
+    assert_eq!(
+        groups.len(),
+        2,
+        "Neovim risk group first, Zed normal second"
+    );
+    assert_eq!(groups[0].target, "Neovim");
+    assert!(groups[0].risk);
+    assert_eq!(groups[1].target, "Zed");
+    assert!(!groups[1].risk);
+    let aliases = &groups[0].aliases;
+    assert!(
+        aliases[0].risk_reasons.contains(&"paused".to_string()),
+        "paused alias sorts first: {:?}",
+        aliases[0]
+    );
+    assert!(aliases
+        .iter()
+        .any(|a| a.source == "Shared" && a.risk_reasons.contains(&"conflict".to_string())));
+    assert!(groups[1].aliases.iter().any(|a| a.id == normal.id));
+    // Same target aliases remain independent; approve only two of three.
+    let approved = store
+        .approve_rules_batch(
+            &[(a.id.clone(), a.revision), (b.id.clone(), b.revision)],
+            false,
+        )
+        .unwrap();
+    assert_eq!(approved.len(), 2);
+    assert!(approved.iter().all(|r| r.state == STATE_ACTIVE));
+    assert!(approved.iter().all(|r| r.revision == 2));
+    let c_after = store
+        .list_rules(None)
+        .unwrap()
+        .into_iter()
+        .find(|r| r.id == c.id)
+        .unwrap();
+    assert_eq!(c_after.state, STATE_PENDING);
+    assert_eq!(c_after.revision, 1);
+    // Rejection/disable of one alias does not affect the other approved alias.
+    store.disable_rule(&a.id).unwrap();
+    let b_after = store
+        .list_rules(None)
+        .unwrap()
+        .into_iter()
+        .find(|r| r.id == b.id)
+        .unwrap();
+    assert_eq!(b_after.state, STATE_ACTIVE);
+}
+
+#[test]
+fn batch_approve_rolls_back_on_stale_revision_duplicate_source_and_conflict() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let a = store.add_rule("A", "Neovim", STATE_PENDING, false).unwrap();
+    let b = store.add_rule("B", "Neovim", STATE_PENDING, false).unwrap();
+    let s1 = store.add_rule("S", "T1", STATE_PENDING, false).unwrap();
+    let s2 = store.add_rule("S", "T2", STATE_PENDING, false).unwrap();
+    let old = store
+        .add_rule("Src", "OldTarget", STATE_ACTIVE, false)
+        .unwrap();
+    let new = store
+        .add_rule("Src", "NewTarget", STATE_PENDING, false)
+        .unwrap();
+
+    // Stale revision in one item rolls back the whole batch.
+    let err = store
+        .approve_rules_batch(&[(a.id.clone(), 1), (b.id.clone(), 99)], false)
+        .unwrap_err();
+    assert_eq!(err.code(), "revision_mismatch");
+    assert!(store
+        .list_rules(None)
+        .unwrap()
+        .iter()
+        .all(|r| r.state == STATE_PENDING || r.state == STATE_ACTIVE));
+    assert_eq!(
+        store
+            .list_rules(None)
+            .unwrap()
+            .into_iter()
+            .find(|r| r.id == a.id)
+            .unwrap()
+            .state,
+        STATE_PENDING
+    );
+
+    // Same source with different targets in one batch is rejected as conflict.
+    let err = store
+        .approve_rules_batch(&[(s1.id.clone(), 1), (s2.id.clone(), 1)], true)
+        .unwrap_err();
+    assert_eq!(err.code(), "conflict");
+    assert_eq!(
+        store
+            .list_rules(None)
+            .unwrap()
+            .into_iter()
+            .find(|r| r.id == s1.id)
+            .unwrap()
+            .state,
+        STATE_PENDING
+    );
+    assert_eq!(
+        store
+            .list_rules(None)
+            .unwrap()
+            .into_iter()
+            .find(|r| r.id == s2.id)
+            .unwrap()
+            .state,
+        STATE_PENDING
+    );
+
+    // Unconfirmed active conflict fails; --confirm-conflict disables the old
+    // active rule and approves the selected target atomically.
+    let err = store
+        .approve_rules_batch(&[(new.id.clone(), new.revision)], false)
+        .unwrap_err();
+    assert_eq!(err.code(), "conflict");
+    let old_before = store
+        .list_rules(None)
+        .unwrap()
+        .into_iter()
+        .find(|r| r.id == old.id)
+        .unwrap();
+    assert_eq!(old_before.state, STATE_ACTIVE);
+    assert_eq!(old_before.revision, 1);
+    let approved = store
+        .approve_rules_batch(&[(new.id.clone(), new.revision)], true)
+        .unwrap();
+    assert_eq!(approved[0].state, STATE_ACTIVE);
+    assert_eq!(approved[0].revision, 2);
+    let rules = store.list_rules(None).unwrap();
+    let old_after = rules.iter().find(|r| r.id == old.id).unwrap();
+    assert_eq!(old_after.state, STATE_DISABLED);
+    assert_eq!(old_after.revision, 2);
+    let active_for_source: Vec<_> = rules
+        .iter()
+        .filter(|r| r.source == "Src" && r.state == STATE_ACTIVE)
+        .collect();
+    assert_eq!(active_for_source.len(), 1);
+}
+
+#[test]
+fn concurrent_batch_approve_never_leaves_dual_active() {
+    use std::sync::{Arc, Barrier};
+
+    let dir = TempDir::new().unwrap();
+    {
+        let store = init_store(&dir);
+        store
+            .add_rule("Race", "NewTerm", STATE_PENDING, false)
+            .unwrap();
+    }
+    let id = {
+        let store = open_store(dir.path(), fixed_now()).unwrap();
+        store.list_rules(None).unwrap()[0].id.clone()
+    };
+    let barrier = Arc::new(Barrier::new(2));
+    let path = dir.path().to_path_buf();
+    let mut handles = Vec::new();
+    for _ in 0..2 {
+        let barrier = barrier.clone();
+        let path = path.clone();
+        let id = id.clone();
+        handles.push(std::thread::spawn(move || {
+            let store = open_store(&path, fixed_now()).unwrap();
+            barrier.wait();
+            store.approve_rules_batch(&[(id, 1)], false)
+        }));
+    }
+    let results: Vec<_> = handles.into_iter().map(|h| h.join().unwrap()).collect();
+    let ok = results.iter().filter(|r| r.is_ok()).count();
+    assert_eq!(ok, 1, "one expected-revision approval wins");
+    let errors: Vec<_> = results.iter().filter_map(|r| r.as_ref().err()).collect();
+    assert!(errors
+        .iter()
+        .all(|err| matches!(err.code(), "revision_mismatch" | "conflict")));
+    let store = open_store(dir.path(), fixed_now()).unwrap();
+    let rules = store.list_rules(None).unwrap();
+    assert_eq!(
+        rules
+            .iter()
+            .filter(|r| r.state == STATE_ACTIVE && r.source == "Race")
+            .count(),
+        1
+    );
+    assert_eq!(rules[0].revision, 2);
+}

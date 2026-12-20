@@ -65,6 +65,21 @@ pub struct CorrectRequest {
 }
 
 #[derive(Debug, Deserialize)]
+pub struct ApproveBatchItem {
+    pub id: String,
+    pub expected_revision: u64,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ApproveBatchRequest {
+    #[allow(dead_code)]
+    pub v: u32,
+    #[serde(default)]
+    pub confirm_conflict: bool,
+    pub items: Vec<ApproveBatchItem>,
+}
+
+#[derive(Debug, Deserialize)]
 pub struct LearnRequestJson {
     #[allow(dead_code)]
     pub v: u32,
