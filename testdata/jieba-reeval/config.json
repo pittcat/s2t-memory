@@ -1,0 +1,68 @@
+{
+  "alignment_budget": {
+    "max_expansion_graphemes_per_side": 16,
+    "max_schemes_per_change": 32
+  },
+  "bootstrap": {
+    "exploratory_if_validation_ci_width_gt_pp": 4.0,
+    "quantiles": [
+      0.025,
+      0.975
+    ],
+    "resamples": 10000,
+    "seed": 2026122102,
+    "zh_strata_families_per_resample": 30
+  },
+  "challenger_configs": [
+    "D-nohmm",
+    "D-hmm",
+    "E-nohmm",
+    "E-hmm",
+    "F-cd-nohmm",
+    "F-cd-hmm",
+    "F-ce-nohmm",
+    "F-ce-hmm"
+  ],
+  "decision_rules": {
+    "insufficient": "otherwise, including meaningful gain only with known lexicon, few families, or diagnostic configurations",
+    "no_advance": "safety/degradation limit triggered, or main difference CI upper bound < 2 pp",
+    "performance_gate": "unverified performance or P95 over 50 ms at 1000 rules must not recommend default rollout",
+    "pilot_support": {
+      "en_k0_extraction_drop_pp_max": 1.0,
+      "mixed_k0_extraction_drop_pp_max": 1.0,
+      "negative_false_edits_increase_max": 0,
+      "safety_and_reconstruction_violations_max": 0,
+      "zh_k0_cross_sentence_success_drop_pp_max": 1.0,
+      "zh_k0_main_extraction_ci_lower_gt": 0.0,
+      "zh_k0_main_extraction_diff_pp_min": 2.0
+    }
+  },
+  "generator": "scripts/generate_jieba_reeval.py",
+  "lexicon_conditions": {
+    "K0": "exclude split targets and both aliases/near forms; base entries and frequencies unchanged",
+    "K1": "include split targets only; base entries and frequencies unchanged",
+    "K2": "include split targets and both aliases/near forms; base entries and frequencies unchanged",
+    "main_condition": "K0"
+  },
+  "seed": 20261221,
+  "selection": {
+    "exclude": "any protection violation, revoke/pause violation, reverse learning, or reconstruction/attribution failure",
+    "metric_order": [
+      "zh_k0_main_extraction_exact_family_mean",
+      "zh_k0_cross_sentence_success",
+      "validation_k0_negative_false_edits_ascending",
+      "p95_ms_ascending",
+      "config_name_ascending"
+    ],
+    "suite": "validation"
+  },
+  "variants": {
+    "A": "core alignment (raw Myers change ranges), no segmentation",
+    "B": "enhanced alignment (ASCII/shared context), no segmentation",
+    "C": "lightweight longest-match segmentation plus lexicon confirmation",
+    "D": "empty-dictionary Jieba plus public lexicon, HMM off/on",
+    "E": "full Jieba (embedded default dictionary) plus public lexicon, HMM off/on",
+    "F": "candidate merge of C with D (F-cd) or E (F-ce), deduped by byte ranges, unified ranking/truncation, tie ambiguity abstains"
+  },
+  "version": 1
+}

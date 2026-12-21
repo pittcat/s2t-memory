@@ -11,10 +11,10 @@ use crate::ranking::suggest;
 use crate::replay::{run_replay, write_report};
 use crate::segment::{Lexicon, Segmenter};
 
-struct Args {
-    command: String,
-    flags: std::collections::BTreeMap<String, String>,
-    bools: std::collections::BTreeSet<String>,
+pub(crate) struct Args {
+    pub(crate) command: String,
+    pub(crate) flags: std::collections::BTreeMap<String, String>,
+    pub(crate) bools: std::collections::BTreeSet<String>,
 }
 
 fn parse_args(raw: Vec<String>) -> Result<Args, String> {
@@ -27,7 +27,10 @@ fn parse_args(raw: Vec<String>) -> Result<Args, String> {
             return Err(format!("unexpected argument: {arg}"));
         }
         let key = arg.trim_start_matches("--").to_string();
-        if matches!(key.as_str(), "hmm" | "help" | "load-segmenter" | "stdin") {
+        if matches!(
+            key.as_str(),
+            "hmm" | "help" | "load-segmenter" | "stdin" | "no-lexicon-confirm"
+        ) {
             bools.insert(key);
             continue;
         }
@@ -66,9 +69,21 @@ where
 {
     let args = parse_args(raw_args)?;
     match args.command.as_str() {
+        "reeval-extract" => {
+            crate::reeval::run_extract(&args.flags, &args.bools, fixed_variant, factory)?;
+            Ok(())
+        }
+        "reeval-analyze" => {
+            crate::reeval::run_analyze(&args.flags, &args.bools, fixed_variant, factory)?;
+            Ok(())
+        }
+        "reeval-replay" => crate::reeval::run_replay(&args.flags),
+        "reeval-sequence" => crate::reeval::run_sequence(&args.flags),
+        "reeval-revoke" => crate::reeval::run_revoke(&args.flags),
+        "reeval-suggest" => crate::reeval::run_suggest(&args.flags),
         "help" | "--help" => {
             println!(
-                "memory-nlp commands:\n  replay --dataset <DIR> --suite validation|test --variant a|b|c|d|e [--out FILE] [--limit N] [--hmm]\n  analyze --variant a|b|c|d|e [--lexicon FILE --load-segmenter] [--hmm]\n  suggest --data-dir <DIR> [--config personal|confusion|final|no_confusion|no_context|extended|off] [--lexicon FILE --load-segmenter] [--hmm]"
+                "memory-nlp commands:\n  replay --dataset <DIR> --suite validation|test --variant a|b|c|d|e [--out FILE] [--limit N] [--hmm]\n  analyze --variant a|b|c|d|e [--lexicon FILE --load-segmenter] [--hmm]\n  suggest --data-dir <DIR> [--config personal|confusion|final|no_confusion|no_context|extended|off] [--lexicon FILE --load-segmenter] [--hmm]\n  reeval-extract --dataset <DIR> --suite validation|test --variant a|b|c|d|e|f --lexicon-condition K0|K1|K2 [--hmm] [--no-lexicon-confirm] [--out FILE]\n  reeval-replay --requests FILE [--out FILE]\n  reeval-revoke --dataset <DIR> --suite validation|test [--out FILE]\n  reeval-suggest --requests FILE [--out FILE]"
             );
             Ok(())
         }

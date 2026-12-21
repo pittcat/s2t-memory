@@ -1,6 +1,6 @@
 use memory_core::boundary::{
     contains_cjk, contains_negation, contains_numeric, grapheme_count, has_camel_boundary,
-    is_ascii_term_char, is_latin_term, is_whitespace_only, looks_like_command,
+    is_ascii_term_char, is_cjk, is_latin_term, is_whitespace_only, looks_like_command,
     looks_like_parameter, looks_like_path, looks_like_secret, looks_like_url, token_at,
 };
 use memory_core::diff::{diff_raw, validate_side, verify_reconstruction};
@@ -665,6 +665,30 @@ fn classify_aligned(
     after_range: ByteRange,
     boundary_confirmed: bool,
 ) -> (DecisionKind, String) {
+    classify_aligned_with_policy(
+        before,
+        after,
+        from,
+        to,
+        before_range,
+        after_range,
+        boundary_confirmed,
+        &ReevalPolicy::default(),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn classify_aligned_with_policy(
+    before: &str,
+    after: &str,
+    from: &str,
+    to: &str,
+    before_range: ByteRange,
+    after_range: ByteRange,
+    boundary_confirmed: bool,
+    policy: &ReevalPolicy,
+) -> (DecisionKind, String) {
+    let boundary_confirmed = boundary_confirmed || !policy.enforce_lexicon_confirmation;
     if (from.trim().is_empty() && to.trim().is_empty())
         || (is_whitespace_only(from) && is_whitespace_only(to))
     {
@@ -777,12 +801,21 @@ fn classify_aligned(
         if let Some(reason) = latin_normalization_reason(from, to) {
             return (DecisionKind::Candidate, reason.to_string());
         }
+        if policy.allow_latin_typos {
+            return (DecisionKind::Candidate, "latin_typo_term".to_string());
+        }
         return (
             DecisionKind::Skip,
             memory_core::reasons::ENGLISH_TO_ENGLISH.to_string(),
         );
     }
     if contains_cjk(from) && is_latin_term(to) {
+        return (
+            DecisionKind::Candidate,
+            memory_core::reasons::TERM_LIKE.to_string(),
+        );
+    }
+    if policy.allow_cjk_terms && is_pure_cjk_term(from) && is_pure_cjk_term(to) {
         return (
             DecisionKind::Candidate,
             memory_core::reasons::TERM_LIKE.to_string(),
@@ -942,6 +975,574 @@ pub fn analyze_variant(
         });
     }
     Ok(VariantAnalysis {
+        raw_changes,
+        decisions,
+    })
+}
+
+// ---------------------------------------------------------------------------
+// Re-evaluation alignment (isolated experiment API; production behavior above
+// is unchanged and continues to use the default policy).
+// ---------------------------------------------------------------------------
+
+/// Experimental policy knobs used only by the Jieba Chinese re-evaluation.
+/// Production `analyze_variant` keeps `ReevalPolicy::default()`.
+#[derive(Debug, Clone, Copy)]
+pub struct ReevalPolicy {
+    pub allow_cjk_terms: bool,
+    pub allow_latin_typos: bool,
+    pub enforce_lexicon_confirmation: bool,
+}
+
+impl Default for ReevalPolicy {
+    fn default() -> Self {
+        Self {
+            allow_cjk_terms: false,
+            allow_latin_typos: false,
+            enforce_lexicon_confirmation: true,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReevalVariant {
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+}
+
+impl ReevalVariant {
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.to_ascii_lowercase().as_str() {
+            "a" => Some(Self::A),
+            "b" => Some(Self::B),
+            "c" => Some(Self::C),
+            "d" => Some(Self::D),
+            "e" => Some(Self::E),
+            "f" | "f-cd" | "f-ce" => Some(Self::F),
+            _ => None,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct ReevalSegmenters<'a> {
+    pub primary: Option<&'a dyn Segmenter>,
+    pub secondary: Option<&'a dyn Segmenter>,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReevalScheme {
+    pub before: ByteRange,
+    pub after: ByteRange,
+    pub score: i32,
+    pub boundary_confirmed: bool,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReevalTrace {
+    pub raw_before: ByteRange,
+    pub raw_after: ByteRange,
+    pub raw_scheme_count: usize,
+    pub proposed: Vec<ReevalScheme>,
+    pub budget_exceeded: bool,
+    pub ambiguous_fallback: bool,
+    pub fallback_b: bool,
+    pub selected: ReevalScheme,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReevalDecision {
+    pub change_ids: Vec<usize>,
+    pub kind: DecisionKind,
+    pub from: Option<String>,
+    pub to: Option<String>,
+    pub reason: String,
+    pub before_range: ByteRange,
+    pub after_range: ByteRange,
+    pub protected: bool,
+    pub boundary_confirmed: bool,
+    pub trace: ReevalTrace,
+}
+
+#[derive(Debug, Clone)]
+pub struct ReevalAnalysis {
+    pub raw_changes: Vec<RawChange>,
+    pub decisions: Vec<ReevalDecision>,
+}
+
+fn is_pure_cjk_term(text: &str) -> bool {
+    !text.is_empty() && text.chars().all(is_cjk) && !contains_negation(text)
+}
+
+struct TokenExpansionOutcome {
+    raw_scheme_count: usize,
+    proposed: Vec<CandidatePair>,
+    selected: Option<CandidatePair>,
+    ambiguous: bool,
+    budget_exceeded: bool,
+}
+
+#[allow(clippy::too_many_arguments)]
+fn token_expansion_detailed(
+    before: &str,
+    after: &str,
+    raw: &RawChange,
+    idx: usize,
+    raw_changes: &[RawChange],
+    before_spans: &[ProtectedSpan],
+    after_spans: &[ProtectedSpan],
+    segmenter: &dyn Segmenter,
+    lexicon: &Lexicon,
+) -> Option<TokenExpansionOutcome> {
+    let tokens_before = segmenter.tokenize(before);
+    let tokens_after = segmenter.tokenize(after);
+    if validate_tokens(before, &tokens_before).is_err()
+        || validate_tokens(after, &tokens_after).is_err()
+    {
+        return None;
+    }
+    for token in &tokens_before {
+        let slice = before.get(token.byte_start..token.byte_end)?;
+        if slice.is_empty() {
+            return None;
+        }
+    }
+    for token in &tokens_after {
+        let slice = after.get(token.byte_start..token.byte_end)?;
+        if slice.is_empty() {
+            return None;
+        }
+    }
+    let before_boundaries = grapheme_boundaries(before);
+    let after_boundaries = grapheme_boundaries(after);
+    let raw_b = raw.before_bytes;
+    let raw_a = raw.after_bytes;
+    let mut candidates: Vec<CandidatePair> = Vec::new();
+    let mut push = |cand: Option<(ByteRange, ByteRange)>| {
+        if let Some((cand_b, cand_a)) = cand {
+            if valid_expansion(
+                before,
+                after,
+                raw,
+                idx,
+                raw_changes,
+                cand_b,
+                cand_a,
+                before_spans,
+                after_spans,
+                &before_boundaries,
+                &after_boundaries,
+            ) {
+                candidates.push(CandidatePair {
+                    before: cand_b,
+                    after: cand_a,
+                    score: 0,
+                    boundary_confirmed: false,
+                });
+            }
+        }
+    };
+    push(Some((raw_b, raw_a)));
+    let before_token = covering_token(&tokens_before, raw_b);
+    let after_token = covering_token(&tokens_after, raw_a);
+    let before_mapped = before_token.and_then(|token| {
+        map_own_token(before, after, token, raw_b, raw_a).map(|(other, own)| (own, other))
+    });
+    let after_mapped =
+        after_token.and_then(|token| map_own_token(after, before, token, raw_a, raw_b));
+    push(before_mapped);
+    push(after_mapped);
+    if let (Some((b1, a1)), Some((b2, a2))) = (before_mapped, after_mapped) {
+        let union_b = ByteRange::new(b1.start.min(b2.start), b1.end.max(b2.end));
+        let union_a = ByteRange::new(a1.start.min(a2.start), a1.end.max(a2.end));
+        push(Some((union_b, union_a)));
+    }
+    let raw_scheme_count = candidates.len();
+    let budget_exceeded = raw_scheme_count > MAX_SCHEMES_PER_CHANGE;
+    if budget_exceeded {
+        candidates.truncate(MAX_SCHEMES_PER_CHANGE);
+    }
+    for candidate in &mut candidates {
+        let before_slice = slice(before, candidate.before).unwrap_or("");
+        let after_slice = slice(after, candidate.after).unwrap_or("");
+        let before_dictionary = lexicon.entries.iter().any(|(word, _)| word == before_slice);
+        let after_dictionary = lexicon.entries.iter().any(|(word, _)| word == after_slice);
+        let before_tokens_contained = tokens_before
+            .iter()
+            .filter(|token| {
+                token.byte_start >= candidate.before.start
+                    && token.byte_end <= candidate.before.end
+                    && slice(before, ByteRange::new(token.byte_start, token.byte_end))
+                        .map(|text| lexicon.entries.iter().any(|(word, _)| word == text))
+                        .unwrap_or(false)
+            })
+            .count() as i32;
+        let after_tokens_contained = tokens_after
+            .iter()
+            .filter(|token| {
+                token.byte_start >= candidate.after.start
+                    && token.byte_end <= candidate.after.end
+                    && slice(after, ByteRange::new(token.byte_start, token.byte_end))
+                        .map(|text| lexicon.entries.iter().any(|(word, _)| word == text))
+                        .unwrap_or(false)
+            })
+            .count() as i32;
+        candidate.score = before_tokens_contained
+            + after_tokens_contained
+            + i32::from(before_dictionary)
+            + i32::from(after_dictionary);
+        candidate.boundary_confirmed = before_dictionary || after_dictionary;
+    }
+    candidates.sort_by(|a, b| {
+        b.score
+            .cmp(&a.score)
+            .then_with(|| {
+                let a_len = (a.before.len() + a.after.len()) as i64;
+                let b_len = (b.before.len() + b.after.len()) as i64;
+                a_len.cmp(&b_len)
+            })
+            .then_with(|| a.before.start.cmp(&b.before.start))
+            .then_with(|| a.after.start.cmp(&b.after.start))
+            .then_with(|| a.before.end.cmp(&b.before.end))
+            .then_with(|| a.after.end.cmp(&b.after.end))
+    });
+    let best = candidates.first().cloned();
+    let ambiguous = match &best {
+        Some(best) => candidates.iter().skip(1).any(|other| {
+            other.score == best.score
+                && (other.before != best.before || other.after != best.after)
+                && (other.before != raw_b || other.after != raw_a)
+        }),
+        None => false,
+    };
+    let selected = if ambiguous {
+        Some(CandidatePair {
+            before: raw_b,
+            after: raw_a,
+            score: 0,
+            boundary_confirmed: false,
+        })
+    } else {
+        best
+    };
+    Some(TokenExpansionOutcome {
+        raw_scheme_count,
+        proposed: candidates,
+        selected,
+        ambiguous,
+        budget_exceeded,
+    })
+}
+
+fn merge_token_outcomes(
+    raw_b: ByteRange,
+    raw_a: ByteRange,
+    first: TokenExpansionOutcome,
+    second: TokenExpansionOutcome,
+) -> TokenExpansionOutcome {
+    use std::collections::BTreeMap;
+    let mut merged: BTreeMap<(usize, usize, usize, usize), CandidatePair> = BTreeMap::new();
+    for candidate in first.proposed.iter().chain(second.proposed.iter()) {
+        let key = (
+            candidate.before.start,
+            candidate.before.end,
+            candidate.after.start,
+            candidate.after.end,
+        );
+        match merged.get_mut(&key) {
+            Some(existing) => {
+                existing.score = existing.score.max(candidate.score);
+                existing.boundary_confirmed =
+                    existing.boundary_confirmed || candidate.boundary_confirmed;
+            }
+            None => {
+                merged.insert(key, candidate.clone());
+            }
+        }
+    }
+    let mut candidates: Vec<CandidatePair> = merged.into_values().collect();
+    candidates.sort_by(|a, b| {
+        b.score
+            .cmp(&a.score)
+            .then_with(|| {
+                let a_len = (a.before.len() + a.after.len()) as i64;
+                let b_len = (b.before.len() + b.after.len()) as i64;
+                a_len.cmp(&b_len)
+            })
+            .then_with(|| a.before.start.cmp(&b.before.start))
+            .then_with(|| a.after.start.cmp(&b.after.start))
+            .then_with(|| a.before.end.cmp(&b.before.end))
+            .then_with(|| a.after.end.cmp(&b.after.end))
+    });
+    let raw_scheme_count = first.raw_scheme_count.max(second.raw_scheme_count);
+    let mut budget_exceeded = first.budget_exceeded || second.budget_exceeded;
+    if candidates.len() > MAX_SCHEMES_PER_CHANGE {
+        budget_exceeded = true;
+        candidates.truncate(MAX_SCHEMES_PER_CHANGE);
+    }
+    let best = candidates.first().cloned();
+    let ambiguous = match &best {
+        Some(best) => candidates.iter().skip(1).any(|other| {
+            other.score == best.score
+                && (other.before != best.before || other.after != best.after)
+                && (other.before != raw_b || other.after != raw_a)
+        }),
+        None => false,
+    };
+    let selected = if ambiguous {
+        Some(CandidatePair {
+            before: raw_b,
+            after: raw_a,
+            score: 0,
+            boundary_confirmed: false,
+        })
+    } else {
+        best
+    };
+    TokenExpansionOutcome {
+        raw_scheme_count,
+        proposed: candidates,
+        selected,
+        ambiguous,
+        budget_exceeded,
+    }
+}
+
+fn simple_scheme(before: ByteRange, after: ByteRange, confirmed: bool) -> TokenExpansionOutcome {
+    let selected = CandidatePair {
+        before,
+        after,
+        score: 0,
+        boundary_confirmed: confirmed,
+    };
+    TokenExpansionOutcome {
+        raw_scheme_count: 1,
+        proposed: vec![selected.clone()],
+        selected: Some(selected),
+        ambiguous: false,
+        budget_exceeded: false,
+    }
+}
+
+pub fn analyze_reeval_variant(
+    before: &str,
+    after: &str,
+    variant: ReevalVariant,
+    segmenters: ReevalSegmenters<'_>,
+    lexicon: Option<&Lexicon>,
+    policy: &ReevalPolicy,
+) -> Result<ReevalAnalysis, CoreError> {
+    validate_side(before, "before")?;
+    validate_side(after, "after")?;
+    if before == after {
+        return Ok(ReevalAnalysis {
+            raw_changes: Vec::new(),
+            decisions: Vec::new(),
+        });
+    }
+    let raw = diff_raw(before, after)?;
+    verify_reconstruction(before, after, &raw)?;
+    let before_spans = find_protected_spans(before);
+    let after_spans = find_protected_spans(after);
+    let raw_changes = raw.clone();
+    let mut decisions = Vec::with_capacity(raw.len());
+    for (idx, change) in raw.iter().enumerate() {
+        let raw_b = change.before_bytes;
+        let raw_a = change.after_bytes;
+        let mut fallback_b = false;
+        let outcome: TokenExpansionOutcome = match variant {
+            ReevalVariant::A => {
+                let selected = CandidatePair {
+                    before: raw_b,
+                    after: raw_a,
+                    score: 0,
+                    boundary_confirmed: false,
+                };
+                TokenExpansionOutcome {
+                    raw_scheme_count: 1,
+                    proposed: vec![selected.clone()],
+                    selected: Some(selected),
+                    ambiguous: false,
+                    budget_exceeded: false,
+                }
+            }
+            ReevalVariant::B => {
+                let (b, a, confirmed) = enhanced_expansion(
+                    before,
+                    after,
+                    change,
+                    idx,
+                    &raw_changes,
+                    &before_spans,
+                    &after_spans,
+                );
+                simple_scheme(b, a, confirmed)
+            }
+            ReevalVariant::C | ReevalVariant::D | ReevalVariant::E => {
+                let primary = match (segmenters.primary, lexicon) {
+                    (Some(seg), Some(lex)) => token_expansion_detailed(
+                        before,
+                        after,
+                        change,
+                        idx,
+                        &raw_changes,
+                        &before_spans,
+                        &after_spans,
+                        seg,
+                        lex,
+                    ),
+                    _ => None,
+                };
+                match primary {
+                    Some(result) => result,
+                    None => {
+                        fallback_b = true;
+                        let (b, a, confirmed) = enhanced_expansion(
+                            before,
+                            after,
+                            change,
+                            idx,
+                            &raw_changes,
+                            &before_spans,
+                            &after_spans,
+                        );
+                        simple_scheme(b, a, confirmed)
+                    }
+                }
+            }
+            ReevalVariant::F => {
+                let first = match (segmenters.primary, lexicon) {
+                    (Some(seg), Some(lex)) => token_expansion_detailed(
+                        before,
+                        after,
+                        change,
+                        idx,
+                        &raw_changes,
+                        &before_spans,
+                        &after_spans,
+                        seg,
+                        lex,
+                    ),
+                    _ => None,
+                };
+                let second = match (segmenters.secondary, lexicon) {
+                    (Some(seg), Some(lex)) => token_expansion_detailed(
+                        before,
+                        after,
+                        change,
+                        idx,
+                        &raw_changes,
+                        &before_spans,
+                        &after_spans,
+                        seg,
+                        lex,
+                    ),
+                    _ => None,
+                };
+                match (first, second) {
+                    (Some(a), Some(b)) => merge_token_outcomes(raw_b, raw_a, a, b),
+                    (Some(only), None) | (None, Some(only)) => only,
+                    (None, None) => {
+                        fallback_b = true;
+                        let (b, a, confirmed) = enhanced_expansion(
+                            before,
+                            after,
+                            change,
+                            idx,
+                            &raw_changes,
+                            &before_spans,
+                            &after_spans,
+                        );
+                        simple_scheme(b, a, confirmed)
+                    }
+                }
+            }
+        };
+        let selected = outcome.selected.clone().unwrap_or(CandidatePair {
+            before: raw_b,
+            after: raw_a,
+            score: 0,
+            boundary_confirmed: false,
+        });
+        let before_range = selected.before;
+        let after_range = selected.after;
+        let from = slice(before, before_range)
+            .ok_or(CoreError::InvalidRange)?
+            .to_string();
+        let to = slice(after, after_range)
+            .ok_or(CoreError::InvalidRange)?
+            .to_string();
+        let protected_reason =
+            protected_reason_for_ranges(&before_spans, &after_spans, before_range, after_range);
+        let (kind, reason, protected) = if let Some(reason) = protected_reason {
+            (DecisionKind::Skip, reason.to_string(), true)
+        } else {
+            let (kind, reason) = classify_aligned_with_policy(
+                before,
+                after,
+                &from,
+                &to,
+                before_range,
+                after_range,
+                selected.boundary_confirmed,
+                policy,
+            );
+            let protected = matches!(
+                reason.as_str(),
+                memory_core::reasons::PROTECTED_NUMBER
+                    | memory_core::reasons::PROTECTED_NEGATION
+                    | memory_core::reasons::PROTECTED_PARAMETER
+                    | memory_core::reasons::PROTECTED_PATH
+                    | memory_core::reasons::PROTECTED_URL
+                    | memory_core::reasons::PROTECTED_COMMAND
+                    | memory_core::reasons::PROTECTED_SECRET
+                    | memory_core::reasons::PROTECTED_CODE
+                    | memory_core::reasons::PROTECTED_EMAIL
+            );
+            (kind, reason, protected)
+        };
+        let trace = ReevalTrace {
+            raw_before: raw_b,
+            raw_after: raw_a,
+            raw_scheme_count: outcome.raw_scheme_count,
+            proposed: outcome
+                .proposed
+                .iter()
+                .map(|s| ReevalScheme {
+                    before: s.before,
+                    after: s.after,
+                    score: s.score,
+                    boundary_confirmed: s.boundary_confirmed,
+                })
+                .collect(),
+            budget_exceeded: outcome.budget_exceeded,
+            ambiguous_fallback: outcome.ambiguous,
+            fallback_b,
+            selected: ReevalScheme {
+                before: selected.before,
+                after: selected.after,
+                score: selected.score,
+                boundary_confirmed: selected.boundary_confirmed,
+            },
+        };
+        decisions.push(ReevalDecision {
+            change_ids: vec![idx],
+            kind,
+            from: Some(from),
+            to: Some(to),
+            reason,
+            before_range,
+            after_range,
+            protected,
+            boundary_confirmed: selected.boundary_confirmed,
+            trace,
+        });
+    }
+    Ok(ReevalAnalysis {
         raw_changes,
         decisions,
     })

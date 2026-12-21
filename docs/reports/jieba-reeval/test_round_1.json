@@ -1,0 +1,1143 @@
+{
+  "challenger": "F-cd-nohmm",
+  "commands": {
+    "diagnostic_extract": [
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "c",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/C-K0.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.042,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "c",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/C-K1.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.039,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "c",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/C-K2.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0424,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/D-nohmm-K0.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0364,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/D-nohmm-K1.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0357,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/D-nohmm-K2.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0396,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/D-hmm-K0.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0348,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/D-hmm-K1.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0377,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/D-hmm-K2.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0394,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/E-nohmm-K0.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.1515,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/E-nohmm-K1.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.1666,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/E-nohmm-K2.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.1713,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/E-hmm-K0.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.1521,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/E-hmm-K1.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.1551,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/E-hmm-K2.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.1575,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-cd-nohmm-K0.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0372,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-cd-nohmm-K1.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0422,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-cd-nohmm-K2.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0466,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-cd-hmm-K0.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0395,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-cd-hmm-K1.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0452,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-cd-hmm-K2.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.0486,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-ce-nohmm-K0.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.1592,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-ce-nohmm-K1.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.1623,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-ce-nohmm-K2.json",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.1722,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-ce-hmm-K0.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.1636,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-ce-hmm-K1.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.169,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/diagnostic_no_confirm/F-ce-hmm-K2.json",
+          "--hmm",
+          "--no-lexicon-confirm"
+        ],
+        "duration_s": 0.166,
+        "returncode": 0,
+        "stderr": ""
+      }
+    ],
+    "extract": [
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "a",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/A-K0.json"
+        ],
+        "duration_s": 0.0229,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "b",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/B-K0.json"
+        ],
+        "duration_s": 0.0249,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "c",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/C-K0.json"
+        ],
+        "duration_s": 0.0413,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "c",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/C-K1.json"
+        ],
+        "duration_s": 0.0395,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "c",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/C-K2.json"
+        ],
+        "duration_s": 0.043,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/D-nohmm-K0.json"
+        ],
+        "duration_s": 0.0338,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/D-nohmm-K1.json"
+        ],
+        "duration_s": 0.0365,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/D-nohmm-K2.json"
+        ],
+        "duration_s": 0.0442,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/D-hmm-K0.json",
+          "--hmm"
+        ],
+        "duration_s": 0.0351,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/D-hmm-K1.json",
+          "--hmm"
+        ],
+        "duration_s": 0.0373,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "d",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/D-hmm-K2.json",
+          "--hmm"
+        ],
+        "duration_s": 0.0395,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/E-nohmm-K0.json"
+        ],
+        "duration_s": 0.1533,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/E-nohmm-K1.json"
+        ],
+        "duration_s": 0.1566,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/E-nohmm-K2.json"
+        ],
+        "duration_s": 0.1585,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/E-hmm-K0.json",
+          "--hmm"
+        ],
+        "duration_s": 0.1509,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/E-hmm-K1.json",
+          "--hmm"
+        ],
+        "duration_s": 0.1638,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "e",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/E-hmm-K2.json",
+          "--hmm"
+        ],
+        "duration_s": 0.1604,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-cd-nohmm-K0.json"
+        ],
+        "duration_s": 0.0385,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-cd-nohmm-K1.json"
+        ],
+        "duration_s": 0.0427,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-cd-nohmm-K2.json"
+        ],
+        "duration_s": 0.0499,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-cd-hmm-K0.json",
+          "--hmm"
+        ],
+        "duration_s": 0.0415,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-cd-hmm-K1.json",
+          "--hmm"
+        ],
+        "duration_s": 0.0455,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-compact",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-cd-hmm-K2.json",
+          "--hmm"
+        ],
+        "duration_s": 0.0472,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-ce-nohmm-K0.json"
+        ],
+        "duration_s": 0.1594,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-ce-nohmm-K1.json"
+        ],
+        "duration_s": 0.1618,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-ce-nohmm-K2.json"
+        ],
+        "duration_s": 0.1735,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K0",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-ce-hmm-K0.json",
+          "--hmm"
+        ],
+        "duration_s": 0.1567,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K1",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-ce-hmm-K1.json",
+          "--hmm"
+        ],
+        "duration_s": 0.1686,
+        "returncode": 0,
+        "stderr": ""
+      },
+      {
+        "command": [
+          "/home/chaowen/Dev/agent_tools/s2t-memory/experiments/memory-nlp/target/release/memory-nlp-jieba-full",
+          "reeval-extract",
+          "--dataset",
+          "/home/chaowen/Dev/agent_tools/s2t-memory/testdata/jieba-reeval",
+          "--suite",
+          "test",
+          "--variant",
+          "f",
+          "--lexicon-condition",
+          "K2",
+          "--out",
+          "/tmp/jieba-reeval-work/test/main/F-ce-hmm-K2.json",
+          "--hmm"
+        ],
+        "duration_s": 0.1702,
+        "returncode": 0,
+        "stderr": ""
+      }
+    ]
+  },
+  "finished_at": "2026-12-21T07:50:12Z",
+  "frozen_sha256": "e4cf2b4304aac5bfbdd307e47135b9c839450af117c2d70fa68877796a214196",
+  "outcome": "no_advance",
+  "reason": "main difference 95% CI upper bound below 2 pp",
+  "round_id": "1",
+  "source_hashes": {
+    "benchmark": "40b8214b2c3641e298699aeb844587ddcf3f12e620a64886d2a5a65258317f15",
+    "dataset_config": "f85e34547ad1338b3260a2aec90216227b2498f54e7600821603851179dea01e",
+    "dataset_manifest": "6c1cd759b3a73c2d9a6cea40ecc9a450d41d1a539f887075ba723860fce02a7f",
+    "evaluator": "8586e465a738d0401900600d0a86b4fc5c058aa5a1b4776e0b7298405b6c5487",
+    "generator": "777d22729f5259436dc1a0e66c7887e51826cdb4f1e3b5e63c017bc959068125",
+    "reproduce_old": "b10094af957eae183d13b5293901172e713021a697795d47bb9d9a3c649ba757",
+    "reviewer": "e9669695e2e4f038b5bf08bacc4be9e830927cac8e2b795aa1d19f57f12e0f9c"
+  },
+  "started_at": "2026-12-21T07:49:58Z",
+  "status": "completed",
+  "test_results": "docs/reports/jieba-reeval/test_results.json.gz",
+  "test_results_sha256": "81a33d088496118ea7407946cc61123c7c7563f891151eea3c4577862ea4b32f",
+  "version": 1
+}

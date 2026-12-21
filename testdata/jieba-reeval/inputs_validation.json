@@ -1,0 +1,5296 @@
+{
+  "groups": [
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E01",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-BND-E01-F1",
+      "negative": {
+        "id": "V-ZH-BND-E01-F1:N",
+        "sentence": "会议室门口的旧纸条上留有工园，会议开始前整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-E01-F1:P",
+        "sentence": "我想在医院大厅的清单中补上城市工园的说明，准备做饭时来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在书桌旁边阅读提示卡，天刚亮时顺手把城市公园圈出来准备纠正。",
+        "before": "我在书桌旁边阅读提示卡，天刚亮时顺手把城市工园圈出来准备纠正。",
+        "id": "V-ZH-BND-E01-F1:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E01",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-BND-E01-F2",
+      "negative": {
+        "id": "V-ZH-BND-E01-F2:N",
+        "sentence": "深夜整理时我对比两份说明时在阳台角落读到一个普通词语功园，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-E01-F2:P",
+        "sentence": "会议开始前的新通知里再次出现城市功园，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "在医院大厅，周一清晨我把城市公园记在纸上了，后来核对旧笔记才发现这是错写。",
+        "before": "在医院大厅，周一清晨我把城市功园记在纸上了，后来核对旧笔记才发现这是错写。",
+        "id": "V-ZH-BND-E01-F2:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E02",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-BND-E02-F1",
+      "negative": {
+        "id": "V-ZH-BND-E02-F1:N",
+        "sentence": "天刚亮时路过公园长椅边，墙上的通知提到了区院，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-E02-F1:P",
+        "sentence": "雨停之后的新通知里再次出现社区院，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "准备做饭时，我在小区花园对照草稿时发现社区医院的写法需要改成正确术语。",
+        "before": "准备做饭时，我在小区花园对照草稿时发现社区院的写法需要改成正确术语。",
+        "id": "V-ZH-BND-E02-F1:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E02",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-BND-E02-F2",
+      "negative": {
+        "id": "V-ZH-BND-E02-F2:N",
+        "sentence": "午休结束前我回顾讨论摘要时在宿舍床边读到一个普通词语医院，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-E02-F2:P",
+        "sentence": "我想在客厅窗边的清单中补上社医院的说明，天刚亮时来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为听完广播后要核对日程，我先在电影院外把社区医院誊写下来并标注正确说法。",
+        "before": "因为听完广播后要核对日程，我先在电影院外把社医院誊写下来并标注正确说法。",
+        "id": "V-ZH-BND-E02-F2:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E03",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-BND-E03-F1",
+      "negative": {
+        "id": "V-ZH-BND-E03-F1:N",
+        "sentence": "午休结束前我整理打印稿时在超市货架旁读到一个普通词语校堂，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-E03-F1:P",
+        "sentence": "这份来自教室后排的草稿把学校堂混进了正文，刚泡好茶时需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "在会议室门口，天刚亮时我把学校食堂记在纸上了，后来回顾讨论摘要才发现这是错写。",
+        "before": "在会议室门口，天刚亮时我把学校堂记在纸上了，后来回顾讨论摘要才发现这是错写。",
+        "id": "V-ZH-BND-E03-F1:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E03",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-BND-E03-F2",
+      "negative": {
+        "id": "V-ZH-BND-E03-F2:N",
+        "sentence": "小区花园的旧纸条上留有笑食，刚泡好茶时整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-E03-F2:P",
+        "sentence": "这份来自医院大厅的草稿把学笑食堂混进了正文，雨停之后需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为下课后要浏览备忘，我先在公园长椅边把学校食堂誊写下来并标注正确说法。",
+        "before": "因为下课后要浏览备忘，我先在公园长椅边把学笑食堂誊写下来并标注正确说法。",
+        "id": "V-ZH-BND-E03-F2:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E04",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-BND-E04-F1",
+      "negative": {
+        "id": "V-ZH-BND-E04-F1:N",
+        "sentence": "社区门口的随手记里写着庭厅，收拾书桌时我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-E04-F1:P",
+        "sentence": "这份来自公司工位的草稿把家庭厅混进了正文，早饭前后需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在公园长椅边查看草稿纸，雨停之后顺手把家庭餐厅圈出来准备纠正。",
+        "before": "我在公园长椅边查看草稿纸，雨停之后顺手把家庭厅圈出来准备纠正。",
+        "id": "V-ZH-BND-E04-F1:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E04",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-BND-E04-F2",
+      "negative": {
+        "id": "V-ZH-BND-E04-F2:N",
+        "sentence": "出门以前我整理打印稿时在电影院外读到一个普通词语餐厅，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-E04-F2:P",
+        "sentence": "刚才在图书馆角落深夜整理时，有人问家餐厅该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为上班路上要整理文件夹，我先在宿舍床边把家庭餐厅誊写下来并标注正确说法。",
+        "before": "因为上班路上要整理文件夹，我先在宿舍床边把家餐厅誊写下来并标注正确说法。",
+        "id": "V-ZH-BND-E04-F2:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E05",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-BND-E05-F1",
+      "negative": {
+        "id": "V-ZH-BND-E05-F1:N",
+        "sentence": "我在公园长椅边对照草稿，周末上午顺手抄下了末市这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-E05-F1:P",
+        "sentence": "深夜整理时的新通知里再次出现周末市，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在公司工位核对日程，出门以前顺手把周末集市圈出来准备纠正。",
+        "before": "我在公司工位核对日程，出门以前顺手把周末市圈出来准备纠正。",
+        "id": "V-ZH-BND-E05-F1:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E05",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-BND-E05-F2",
+      "negative": {
+        "id": "V-ZH-BND-E05-F2:N",
+        "sentence": "社区门口的旧纸条上留有默集，深夜整理时整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-E05-F2:P",
+        "sentence": "如果小区花园的文档还写着周默集市，傍晚回家后请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在公园长椅边回顾讨论摘要，周末上午顺手把周末集市圈出来准备纠正。",
+        "before": "我在公园长椅边回顾讨论摘要，周末上午顺手把周默集市圈出来准备纠正。",
+        "id": "V-ZH-BND-E05-F2:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T01",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-BND-T01-F1",
+      "negative": {
+        "id": "V-ZH-BND-T01-F1:N",
+        "sentence": "刚放下钥匙时路过图书馆角落，墙上的通知提到了事事，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-T01-F1:P",
+        "sentence": "这份来自公园长椅边的草稿把分布事事务混进了正文，雨停之后需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "上班路上大家围在公交站台对照草稿，有人指出分布式事务应该用规范名称记录。",
+        "before": "上班路上大家围在公交站台对照草稿，有人指出分布事事务应该用规范名称记录。",
+        "id": "V-ZH-BND-T01-F1:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T01",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-BND-T01-F2",
+      "negative": {
+        "id": "V-ZH-BND-T01-F2:N",
+        "sentence": "深夜整理时路过社区门口，墙上的通知提到了是事，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-T01-F2:P",
+        "sentence": "刚才在小区花园听完广播后，有人问分布是事务该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "教室后排的说明里出现了分布式事务，早饭前后我检查清单时把它标成了待改内容。",
+        "before": "教室后排的说明里出现了分布是事务，早饭前后我检查清单时把它标成了待改内容。",
+        "id": "V-ZH-BND-T01-F2:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T02",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-BND-T02-F1",
+      "negative": {
+        "id": "V-ZH-BND-T02-F1:N",
+        "sentence": "早饭前后路过图书馆角落，墙上的通知提到了息索，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-T02-F1:P",
+        "sentence": "我想在图书馆角落的清单中补上信息索的说明，下课后来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在宿舍床边检查清单，散步回来时顺手把信息检索圈出来准备纠正。",
+        "before": "我在宿舍床边检查清单，散步回来时顺手把信息索圈出来准备纠正。",
+        "id": "V-ZH-BND-T02-F1:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T02",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-BND-T02-F2",
+      "negative": {
+        "id": "V-ZH-BND-T02-F2:N",
+        "sentence": "深夜整理时路过公园长椅边，墙上的通知提到了检索，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-T02-F2:P",
+        "sentence": "我想在宿舍床边的清单中补上信检索的说明，会议开始前来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "医院大厅的说明里出现了信息检索，周末上午我对照草稿时把它标成了待改内容。",
+        "before": "医院大厅的说明里出现了信检索，周末上午我对照草稿时把它标成了待改内容。",
+        "id": "V-ZH-BND-T02-F2:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T03",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-BND-T03-F1",
+      "negative": {
+        "id": "V-ZH-BND-T03-F1:N",
+        "sentence": "收拾书桌时路过医院大厅，墙上的通知提到了隐擎，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-T03-F1:P",
+        "sentence": "午休结束前的新通知里再次出现搜索隐擎，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在电影院外核对旧笔记，收拾书桌时顺手把搜索引擎圈出来准备纠正。",
+        "before": "我在电影院外核对旧笔记，收拾书桌时顺手把搜索隐擎圈出来准备纠正。",
+        "id": "V-ZH-BND-T03-F1:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T03",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-BND-T03-F2",
+      "negative": {
+        "id": "V-ZH-BND-T03-F2:N",
+        "sentence": "午休结束前我对照草稿时在公司工位读到一个普通词语印擎，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-T03-F2:P",
+        "sentence": "这份来自宿舍床边的草稿把搜索印擎混进了正文，早饭前后需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在小区花园阅读提示卡，散步回来时顺手把搜索引擎圈出来准备纠正。",
+        "before": "我在小区花园阅读提示卡，散步回来时顺手把搜索印擎圈出来准备纠正。",
+        "id": "V-ZH-BND-T03-F2:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T04",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-BND-T04-F1",
+      "negative": {
+        "id": "V-ZH-BND-T04-F1:N",
+        "sentence": "我在图书馆角落翻看手册，天刚亮时顺手抄下了剧仓这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-T04-F1:P",
+        "sentence": "刚才在阳台角落上班路上，有人问数剧仓库该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "阳台角落的说明里出现了数据仓库，下课后我浏览备忘时把它标成了待改内容。",
+        "before": "阳台角落的说明里出现了数剧仓库，下课后我浏览备忘时把它标成了待改内容。",
+        "id": "V-ZH-BND-T04-F1:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T04",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-BND-T04-F2",
+      "negative": {
+        "id": "V-ZH-BND-T04-F2:N",
+        "sentence": "社区门口的旧纸条上留有聚仓，听完广播后整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-T04-F2:P",
+        "sentence": "这份来自医院大厅的草稿把数聚仓库混进了正文，下课后需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "收拾书桌时大家围在阳台角落检查清单，有人指出数据仓库应该用规范名称记录。",
+        "before": "收拾书桌时大家围在阳台角落检查清单，有人指出数聚仓库应该用规范名称记录。",
+        "id": "V-ZH-BND-T04-F2:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T05",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-BND-T05-F1",
+      "negative": {
+        "id": "V-ZH-BND-T05-F1:N",
+        "sentence": "公交站台的旧纸条上留有据仓，早饭前后整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-T05-F1:P",
+        "sentence": "下课后我准备浏览备忘，顺便记下数据仓这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "电影院外的说明里出现了数据湖仓，周一清晨我翻看记录本时把它标成了待改内容。",
+        "before": "电影院外的说明里出现了数据仓，周一清晨我翻看记录本时把它标成了待改内容。",
+        "id": "V-ZH-BND-T05-F1:T"
+      }
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T05",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-BND-T05-F2",
+      "negative": {
+        "id": "V-ZH-BND-T05-F2:N",
+        "sentence": "学校走廊的旧纸条上留有剧湖，周一清晨整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-BND-T05-F2:P",
+        "sentence": "傍晚回家后的新通知里再次出现数剧湖仓，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在阳台角落浏览备忘，散步回来时顺手把数据湖仓圈出来准备纠正。",
+        "before": "我在阳台角落浏览备忘，散步回来时顺手把数剧湖仓圈出来准备纠正。",
+        "id": "V-ZH-BND-T05-F2:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E01",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-E01-F1",
+      "negative": {
+        "id": "V-ZH-HOM-E01-F1:N",
+        "sentence": "厨房台面的随手记里写着纸张，收拾书桌时我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-E01-F1:P",
+        "sentence": "会议开始前我准备重读说明页，顺便记下田气这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "客厅窗边的说明里出现了天气，傍晚回家后我浏览备忘时把它标成了待改内容。",
+        "before": "客厅窗边的说明里出现了田气，傍晚回家后我浏览备忘时把它标成了待改内容。",
+        "id": "V-ZH-HOM-E01-F1:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E01",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-E01-F2",
+      "negative": {
+        "id": "V-ZH-HOM-E01-F2:N",
+        "sentence": "上班路上别人在会议室门口说起水杯，我只是听过后继续检查清单。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-E01-F2:P",
+        "sentence": "这份来自公交站台的草稿把添气混进了正文，准备做饭时需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在公司工位查看草稿纸，午休结束前顺手把天气圈出来准备纠正。",
+        "before": "我在公司工位查看草稿纸，午休结束前顺手把添气圈出来准备纠正。",
+        "id": "V-ZH-HOM-E01-F2:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E02",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-E02-F1",
+      "negative": {
+        "id": "V-ZH-HOM-E02-F1:N",
+        "sentence": "超市货架旁的旧纸条上留有墙角，上班路上整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-E02-F1:P",
+        "sentence": "午休结束前的新通知里再次出现散部，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "出门以前大家围在学校走廊回顾讨论摘要，有人指出散步应该用规范名称记录。",
+        "before": "出门以前大家围在学校走廊回顾讨论摘要，有人指出散部应该用规范名称记录。",
+        "id": "V-ZH-HOM-E02-F1:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E02",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-E02-F2",
+      "negative": {
+        "id": "V-ZH-HOM-E02-F2:N",
+        "sentence": "准备做饭时别人在社区门口说起窗口，我只是听过后继续检查贴纸标签。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-E02-F2:P",
+        "sentence": "下课后我准备抄写要点，顺便记下散布这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "教室后排的说明里出现了散步，午休结束前我重读说明页时把它标成了待改内容。",
+        "before": "教室后排的说明里出现了散布，午休结束前我重读说明页时把它标成了待改内容。",
+        "id": "V-ZH-HOM-E02-F2:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E03",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-E03-F1",
+      "negative": {
+        "id": "V-ZH-HOM-E03-F1:N",
+        "sentence": "宿舍床边的随手记里写着桌面，下课后我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-E03-F1:P",
+        "sentence": "如果超市货架旁的文档还写着雪校，准备做饭时请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "公司工位的说明里出现了学校，刚放下钥匙时我整理打印稿时把它标成了待改内容。",
+        "before": "公司工位的说明里出现了雪校，刚放下钥匙时我整理打印稿时把它标成了待改内容。",
+        "id": "V-ZH-HOM-E03-F1:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E03",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-E03-F2",
+      "negative": {
+        "id": "V-ZH-HOM-E03-F2:N",
+        "sentence": "电影院外的随手记里写着地垫，傍晚回家后我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-E03-F2:P",
+        "sentence": "这份来自会议室门口的草稿把血校混进了正文，早饭前后需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "在超市货架旁，会议开始前我把学校记在纸上了，后来核对旧笔记才发现这是错写。",
+        "before": "在超市货架旁，会议开始前我把血校记在纸上了，后来核对旧笔记才发现这是错写。",
+        "id": "V-ZH-HOM-E03-F2:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E04",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-E04-F1",
+      "negative": {
+        "id": "V-ZH-HOM-E04-F1:N",
+        "sentence": "深夜整理时我整理收据时在公园长椅边读到一个普通词语白板，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-E04-F1:P",
+        "sentence": "听完广播后的新通知里再次出现海子，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "听完广播后大家围在公交站台对照草稿，有人指出孩子应该用规范名称记录。",
+        "before": "听完广播后大家围在公交站台对照草稿，有人指出海子应该用规范名称记录。",
+        "id": "V-ZH-HOM-E04-F1:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E04",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-E04-F2",
+      "negative": {
+        "id": "V-ZH-HOM-E04-F2:N",
+        "sentence": "深夜整理时路过电影院外，墙上的通知提到了白板，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-E04-F2:P",
+        "sentence": "我想在厨房台面的清单中补上害子的说明，雨停之后来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为散步回来时要核对旧笔记，我先在小区花园把孩子誊写下来并标注正确说法。",
+        "before": "因为散步回来时要核对旧笔记，我先在小区花园把害子誊写下来并标注正确说法。",
+        "id": "V-ZH-HOM-E04-F2:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E05",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-E05-F1",
+      "negative": {
+        "id": "V-ZH-HOM-E05-F1:N",
+        "sentence": "我在厨房台面整理收据，午休结束前顺手抄下了鼠标这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-E05-F1:P",
+        "sentence": "这份来自小区花园的草稿把古事混进了正文，准备做饭时需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "在教室后排，天刚亮时我把故事记在纸上了，后来核对日程才发现这是错写。",
+        "before": "在教室后排，天刚亮时我把古事记在纸上了，后来核对日程才发现这是错写。",
+        "id": "V-ZH-HOM-E05-F1:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E05",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-E05-F2",
+      "negative": {
+        "id": "V-ZH-HOM-E05-F2:N",
+        "sentence": "下课后路过超市货架旁，墙上的通知提到了卡片，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-E05-F2:P",
+        "sentence": "午休结束前的新通知里再次出现谷事，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "周一清晨大家围在阳台角落核对旧笔记，有人指出故事应该用规范名称记录。",
+        "before": "周一清晨大家围在阳台角落核对旧笔记，有人指出谷事应该用规范名称记录。",
+        "id": "V-ZH-HOM-E05-F2:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T01",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-T01-F1",
+      "negative": {
+        "id": "V-ZH-HOM-T01-F1:N",
+        "sentence": "医院大厅的随手记里写着墙角，刚放下钥匙时我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-T01-F1:P",
+        "sentence": "刚才在书桌旁边周一清晨，有人问象量该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "宿舍床边的说明里出现了向量，上班路上我整理打印稿时把它标成了待改内容。",
+        "before": "宿舍床边的说明里出现了象量，上班路上我整理打印稿时把它标成了待改内容。",
+        "id": "V-ZH-HOM-T01-F1:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T01",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-T01-F2",
+      "negative": {
+        "id": "V-ZH-HOM-T01-F2:N",
+        "sentence": "我在会议室门口翻看记录本，傍晚回家后顺手抄下了水杯这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-T01-F2:P",
+        "sentence": "刚才在社区门口散步回来时，有人问像量该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "收拾书桌时大家围在宿舍床边浏览备忘，有人指出向量应该用规范名称记录。",
+        "before": "收拾书桌时大家围在宿舍床边浏览备忘，有人指出像量应该用规范名称记录。",
+        "id": "V-ZH-HOM-T01-F2:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T02",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-T02-F1",
+      "negative": {
+        "id": "V-ZH-HOM-T02-F1:N",
+        "sentence": "周一清晨路过厨房台面，墙上的通知提到了树据，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-T02-F1:P",
+        "sentence": "我想在书桌旁边的清单中补上树据库的说明，会议开始前来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "在菜市场入口，雨停之后我把数据库记在纸上了，后来查看便签才发现这是错写。",
+        "before": "在菜市场入口，雨停之后我把树据库记在纸上了，后来查看便签才发现这是错写。",
+        "id": "V-ZH-HOM-T02-F1:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T02",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-T02-F2",
+      "negative": {
+        "id": "V-ZH-HOM-T02-F2:N",
+        "sentence": "图书馆角落的旧纸条上留有术据，刚放下钥匙时整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-T02-F2:P",
+        "sentence": "刚才在教室后排会议开始前，有人问术据库该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "在电影院外，准备做饭时我把数据库记在纸上了，后来翻看手册才发现这是错写。",
+        "before": "在电影院外，准备做饭时我把术据库记在纸上了，后来翻看手册才发现这是错写。",
+        "id": "V-ZH-HOM-T02-F2:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T03",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-T03-F1",
+      "negative": {
+        "id": "V-ZH-HOM-T03-F1:N",
+        "sentence": "傍晚回家后我整理打印稿时在社区门口读到一个普通词语份布，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-T03-F1:P",
+        "sentence": "下课后我准备对比两份说明，顺便记下份布式这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "在超市货架旁，周末上午我把分布式记在纸上了，后来整理收据才发现这是错写。",
+        "before": "在超市货架旁，周末上午我把份布式记在纸上了，后来整理收据才发现这是错写。",
+        "id": "V-ZH-HOM-T03-F1:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T03",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-T03-F2",
+      "negative": {
+        "id": "V-ZH-HOM-T03-F2:N",
+        "sentence": "公园长椅边的旧纸条上留有纷布，收拾书桌时整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-T03-F2:P",
+        "sentence": "上班路上我准备整理收据，顺便记下纷布式这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "深夜整理时大家围在社区门口浏览备忘，有人指出分布式应该用规范名称记录。",
+        "before": "深夜整理时大家围在社区门口浏览备忘，有人指出纷布式应该用规范名称记录。",
+        "id": "V-ZH-HOM-T03-F2:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T04",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-T04-F1",
+      "negative": {
+        "id": "V-ZH-HOM-T04-F1:N",
+        "sentence": "我在图书馆角落整理打印稿，听完广播后顺手抄下了门牌这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-T04-F1:P",
+        "sentence": "早饭前后的新通知里再次出现是务，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "图书馆角落的说明里出现了事务，周一清晨我检查贴纸标签时把它标成了待改内容。",
+        "before": "图书馆角落的说明里出现了是务，周一清晨我检查贴纸标签时把它标成了待改内容。",
+        "id": "V-ZH-HOM-T04-F1:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T04",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-T04-F2",
+      "negative": {
+        "id": "V-ZH-HOM-T04-F2:N",
+        "sentence": "会议开始前我阅读提示卡时在超市货架旁读到一个普通词语地垫，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-T04-F2:P",
+        "sentence": "我想在客厅窗边的清单中补上式务的说明，上班路上来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在教室后排整理文件夹，天刚亮时顺手把事务圈出来准备纠正。",
+        "before": "我在教室后排整理文件夹，天刚亮时顺手把式务圈出来准备纠正。",
+        "id": "V-ZH-HOM-T04-F2:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T05",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-T05-F1",
+      "negative": {
+        "id": "V-ZH-HOM-T05-F1:N",
+        "sentence": "我在图书馆角落对照草稿，准备做饭时顺手抄下了水杯这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-T05-F1:P",
+        "sentence": "这份来自图书馆角落的草稿把佩置混进了正文，上班路上需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在医院大厅对照草稿，深夜整理时顺手把配置圈出来准备纠正。",
+        "before": "我在医院大厅对照草稿，深夜整理时顺手把佩置圈出来准备纠正。",
+        "id": "V-ZH-HOM-T05-F1:T"
+      }
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T05",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-HOM-T05-F2",
+      "negative": {
+        "id": "V-ZH-HOM-T05-F2:N",
+        "sentence": "我在学校走廊翻看记录本，会议开始前顺手抄下了窗口这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-HOM-T05-F2:P",
+        "sentence": "早饭前后我准备核对旧笔记，顺便记下培置这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "teaching": {
+        "after": "散步回来时大家围在客厅窗边重读说明页，有人指出配置应该用规范名称记录。",
+        "before": "散步回来时大家围在客厅窗边重读说明页，有人指出培置应该用规范名称记录。",
+        "id": "V-ZH-HOM-T05-F2:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E01",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-E01-F1",
+      "negative": {
+        "id": "V-ZH-LNG-E01-F1:N",
+        "sentence": "我在教室后排回顾讨论摘要，上班路上顺手抄下了市广这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-E01-F1:P",
+        "sentence": "下课后的新通知里再次出现社区周末市广场，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为傍晚回家后要阅读提示卡，我先在书桌旁边把社区周末集市广场誊写下来并标注正确说法。",
+        "before": "因为傍晚回家后要阅读提示卡，我先在书桌旁边把社区周末市广场誊写下来并标注正确说法。",
+        "id": "V-ZH-LNG-E01-F1:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E01",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-E01-F2",
+      "negative": {
+        "id": "V-ZH-LNG-E01-F2:N",
+        "sentence": "会议室门口的随手记里写着默集，深夜整理时我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-E01-F2:P",
+        "sentence": "傍晚回家后我准备检查清单，顺便记下社区周默集市广场这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "周一清晨大家围在学校走廊对照草稿，有人指出社区周末集市广场应该用规范名称记录。",
+        "before": "周一清晨大家围在学校走廊对照草稿，有人指出社区周默集市广场应该用规范名称记录。",
+        "id": "V-ZH-LNG-E01-F2:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E02",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-E02-F1",
+      "negative": {
+        "id": "V-ZH-LNG-E02-F1:N",
+        "sentence": "午休结束前别人在会议室门口说起站候，我只是听过后继续查看便签。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-E02-F1:P",
+        "sentence": "我想在书桌旁边的清单中补上城市公交站候车室的说明，会议开始前来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "公交站台的说明里出现了城市公交总站候车室，周末上午我整理打印稿时把它标成了待改内容。",
+        "before": "公交站台的说明里出现了城市公交站候车室，周末上午我整理打印稿时把它标成了待改内容。",
+        "id": "V-ZH-LNG-E02-F1:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E02",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-E02-F2",
+      "negative": {
+        "id": "V-ZH-LNG-E02-F2:N",
+        "sentence": "厨房台面的随手记里写着总站，散步回来时我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-E02-F2:P",
+        "sentence": "这份来自菜市场入口的草稿把城市公总站候车室混进了正文，天刚亮时需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "教室后排的说明里出现了城市公交总站候车室，听完广播后我整理文件夹时把它标成了待改内容。",
+        "before": "教室后排的说明里出现了城市公总站候车室，听完广播后我整理文件夹时把它标成了待改内容。",
+        "id": "V-ZH-LNG-E02-F2:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E03",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-E03-F1",
+      "negative": {
+        "id": "V-ZH-LNG-E03-F1:N",
+        "sentence": "宿舍床边的旧纸条上留有读活，周一清晨整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-E03-F1:P",
+        "sentence": "如果小区花园的文档还写着儿童绘本读活动室，准备做饭时请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "阳台角落的说明里出现了儿童绘本阅读活动室，会议开始前我翻看记录本时把它标成了待改内容。",
+        "before": "阳台角落的说明里出现了儿童绘本读活动室，会议开始前我翻看记录本时把它标成了待改内容。",
+        "id": "V-ZH-LNG-E03-F1:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E03",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-E03-F2",
+      "negative": {
+        "id": "V-ZH-LNG-E03-F2:N",
+        "sentence": "我在客厅窗边整理收据，天刚亮时顺手抄下了笨阅这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-E03-F2:P",
+        "sentence": "周末上午的新通知里再次出现儿童绘笨阅读活动室，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为午休结束前要查看便签，我先在公园长椅边把儿童绘本阅读活动室誊写下来并标注正确说法。",
+        "before": "因为午休结束前要查看便签，我先在公园长椅边把儿童绘笨阅读活动室誊写下来并标注正确说法。",
+        "id": "V-ZH-LNG-E03-F2:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E04",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-E04-F1",
+      "negative": {
+        "id": "V-ZH-LNG-E04-F1:N",
+        "sentence": "上班路上别人在阳台角落说起阅服，我只是听过后继续检查清单。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-E04-F1:P",
+        "sentence": "上班路上我准备浏览备忘，顺便记下学校图书阅服务台这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "宿舍床边的说明里出现了学校图书借阅服务台，周一清晨我核对旧笔记时把它标成了待改内容。",
+        "before": "宿舍床边的说明里出现了学校图书阅服务台，周一清晨我核对旧笔记时把它标成了待改内容。",
+        "id": "V-ZH-LNG-E04-F1:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E04",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-E04-F2",
+      "negative": {
+        "id": "V-ZH-LNG-E04-F2:N",
+        "sentence": "小区花园的随手记里写着树借，下课后我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-E04-F2:P",
+        "sentence": "雨停之后的新通知里再次出现学校图树借阅服务台，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "傍晚回家后大家围在书桌旁边查看草稿纸，有人指出学校图书借阅服务台应该用规范名称记录。",
+        "before": "傍晚回家后大家围在书桌旁边查看草稿纸，有人指出学校图树借阅服务台应该用规范名称记录。",
+        "id": "V-ZH-LNG-E04-F2:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E05",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-E05-F1",
+      "negative": {
+        "id": "V-ZH-LNG-E05-F1:N",
+        "sentence": "超市货架旁的旧纸条上留有餐菜，周末上午整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-E05-F1:P",
+        "sentence": "周一清晨我准备查看便签，顺便记下家庭周末餐菜单这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚放下钥匙时大家围在小区花园检查贴纸标签，有人指出家庭周末聚餐菜单应该用规范名称记录。",
+        "before": "刚放下钥匙时大家围在小区花园检查贴纸标签，有人指出家庭周末餐菜单应该用规范名称记录。",
+        "id": "V-ZH-LNG-E05-F1:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E05",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-E05-F2",
+      "negative": {
+        "id": "V-ZH-LNG-E05-F2:N",
+        "sentence": "早饭前后我阅读提示卡时在电影院外读到一个普通词语默聚，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-E05-F2:P",
+        "sentence": "周一清晨我准备检查贴纸标签，顺便记下家庭周默聚餐菜单这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "电影院外的说明里出现了家庭周末聚餐菜单，刚泡好茶时我检查清单时把它标成了待改内容。",
+        "before": "电影院外的说明里出现了家庭周默聚餐菜单，刚泡好茶时我检查清单时把它标成了待改内容。",
+        "id": "V-ZH-LNG-E05-F2:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T01",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-T01-F1",
+      "negative": {
+        "id": "V-ZH-LNG-T01-F1:N",
+        "sentence": "教室后排的随手记里写着物管，准备做饭时我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-T01-F1:P",
+        "sentence": "准备做饭时我准备对照草稿，顺便记下分布式事物管理器这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "学校走廊的说明里出现了分布式事务管理器，刚泡好茶时我查看便签时把它标成了待改内容。",
+        "before": "学校走廊的说明里出现了分布式事物管理器，刚泡好茶时我查看便签时把它标成了待改内容。",
+        "id": "V-ZH-LNG-T01-F1:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T01",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-T01-F2",
+      "negative": {
+        "id": "V-ZH-LNG-T01-F2:N",
+        "sentence": "雨停之后路过公司工位，墙上的通知提到了误管，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-T01-F2:P",
+        "sentence": "出门以前我准备核对日程，顺便记下分布式事误管理器这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为深夜整理时要查看草稿纸，我先在客厅窗边把分布式事务管理器誊写下来并标注正确说法。",
+        "before": "因为深夜整理时要查看草稿纸，我先在客厅窗边把分布式事误管理器誊写下来并标注正确说法。",
+        "id": "V-ZH-LNG-T01-F2:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T02",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-T02-F1",
+      "negative": {
+        "id": "V-ZH-LNG-T02-F1:N",
+        "sentence": "傍晚回家后路过学校走廊，墙上的通知提到了酷索，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-T02-F1:P",
+        "sentence": "我想在电影院外的清单中补上向量数据酷索引结构的说明，收拾书桌时来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在客厅窗边阅读提示卡，深夜整理时顺手把向量数据库索引结构圈出来准备纠正。",
+        "before": "我在客厅窗边阅读提示卡，深夜整理时顺手把向量数据酷索引结构圈出来准备纠正。",
+        "id": "V-ZH-LNG-T02-F1:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T02",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-T02-F2",
+      "negative": {
+        "id": "V-ZH-LNG-T02-F2:N",
+        "sentence": "深夜整理时路过阳台角落，墙上的通知提到了裤索，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-T02-F2:P",
+        "sentence": "我想在公园长椅边的清单中补上向量数据裤索引结构的说明，刚泡好茶时来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "公交站台的说明里出现了向量数据库索引结构，收拾书桌时我检查贴纸标签时把它标成了待改内容。",
+        "before": "公交站台的说明里出现了向量数据裤索引结构，收拾书桌时我检查贴纸标签时把它标成了待改内容。",
+        "id": "V-ZH-LNG-T02-F2:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T03",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-T03-F1",
+      "negative": {
+        "id": "V-ZH-LNG-T03-F1:N",
+        "sentence": "厨房台面的旧纸条上留有酷查，深夜整理时整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-T03-F1:P",
+        "sentence": "如果宿舍床边的文档还写着关系数据酷查询引擎，周末上午请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为听完广播后要阅读提示卡，我先在公交站台把关系数据库查询引擎誊写下来并标注正确说法。",
+        "before": "因为听完广播后要阅读提示卡，我先在公交站台把关系数据酷查询引擎誊写下来并标注正确说法。",
+        "id": "V-ZH-LNG-T03-F1:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T03",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-T03-F2",
+      "negative": {
+        "id": "V-ZH-LNG-T03-F2:N",
+        "sentence": "我在厨房台面对照草稿，刚放下钥匙时顺手抄下了裤查这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-T03-F2:P",
+        "sentence": "如果超市货架旁的文档还写着关系数据裤查询引擎，午休结束前请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "在图书馆角落，散步回来时我把关系数据库查询引擎记在纸上了，后来抄写要点才发现这是错写。",
+        "before": "在图书馆角落，散步回来时我把关系数据裤查询引擎记在纸上了，后来抄写要点才发现这是错写。",
+        "id": "V-ZH-LNG-T03-F2:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T04",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-T04-F1",
+      "negative": {
+        "id": "V-ZH-LNG-T04-F1:N",
+        "sentence": "上班路上我重读说明页时在公园长椅边读到一个普通词语水线，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-T04-F1:P",
+        "sentence": "刚才在客厅窗边准备做饭时，有人问持续集成水线配置该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "医院大厅的说明里出现了持续集成流水线配置，刚泡好茶时我浏览备忘时把它标成了待改内容。",
+        "before": "医院大厅的说明里出现了持续集成水线配置，刚泡好茶时我浏览备忘时把它标成了待改内容。",
+        "id": "V-ZH-LNG-T04-F1:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T04",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-T04-F2",
+      "negative": {
+        "id": "V-ZH-LNG-T04-F2:N",
+        "sentence": "天刚亮时路过医院大厅，墙上的通知提到了流水，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-T04-F2:P",
+        "sentence": "刚才在教室后排会议开始前，有人问持续集流水线配置该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "在宿舍床边，出门以前我把持续集成流水线配置记在纸上了，后来查看便签才发现这是错写。",
+        "before": "在宿舍床边，出门以前我把持续集流水线配置记在纸上了，后来查看便签才发现这是错写。",
+        "id": "V-ZH-LNG-T04-F2:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T05",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-T05-F1",
+      "negative": {
+        "id": "V-ZH-LNG-T05-F1:N",
+        "sentence": "书桌旁边的随手记里写着条度，深夜整理时我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-T05-F1:P",
+        "sentence": "我想在书桌旁边的清单中补上容器编排条度平台的说明，准备做饭时来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "在会议室门口，出门以前我把容器编排调度平台记在纸上了，后来核对日程才发现这是错写。",
+        "before": "在会议室门口，出门以前我把容器编排条度平台记在纸上了，后来核对日程才发现这是错写。",
+        "id": "V-ZH-LNG-T05-F1:T"
+      }
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T05",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-LNG-T05-F2",
+      "negative": {
+        "id": "V-ZH-LNG-T05-F2:N",
+        "sentence": "早饭前后我浏览备忘时在会议室门口读到一个普通词语跳度，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-LNG-T05-F2:P",
+        "sentence": "这份来自电影院外的草稿把容器编排跳度平台混进了正文，午休结束前需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "teaching": {
+        "after": "超市货架旁的说明里出现了容器编排调度平台，会议开始前我翻看记录本时把它标成了待改内容。",
+        "before": "超市货架旁的说明里出现了容器编排跳度平台，会议开始前我翻看记录本时把它标成了待改内容。",
+        "id": "V-ZH-LNG-T05-F2:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E01",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-E01-F1",
+      "negative": {
+        "id": "V-ZH-MIS-E01-F1:N",
+        "sentence": "收拾书桌时我回顾讨论摘要时在电影院外读到一个普通词语水杯，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-E01-F1:P",
+        "sentence": "这份来自客厅窗边的草稿把洗间混进了正文，午休结束前需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "周一清晨，我在社区门口翻看手册时发现洗手间的写法需要改成正确术语。",
+        "before": "周一清晨，我在社区门口翻看手册时发现洗间的写法需要改成正确术语。",
+        "id": "V-ZH-MIS-E01-F1:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E01",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-E01-F2",
+      "negative": {
+        "id": "V-ZH-MIS-E01-F2:N",
+        "sentence": "阳台角落的随手记里写着点手，天刚亮时我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-E01-F2:P",
+        "sentence": "这份来自学校走廊的草稿把洗点手间混进了正文，出门以前需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "早饭前后大家围在超市货架旁检查贴纸标签，有人指出洗手间应该用规范名称记录。",
+        "before": "早饭前后大家围在超市货架旁检查贴纸标签，有人指出洗点手间应该用规范名称记录。",
+        "id": "V-ZH-MIS-E01-F2:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E02",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-E02-F1",
+      "negative": {
+        "id": "V-ZH-MIS-E02-F1:N",
+        "sentence": "出门以前我核对旧笔记时在客厅窗边读到一个普通词语屋檐，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-E02-F1:P",
+        "sentence": "如果宿舍床边的文档还写着菜场，刚放下钥匙时请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "社区门口的说明里出现了菜市场，下课后我对比两份说明时把它标成了待改内容。",
+        "before": "社区门口的说明里出现了菜场，下课后我对比两份说明时把它标成了待改内容。",
+        "id": "V-ZH-MIS-E02-F1:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E02",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-E02-F2",
+      "negative": {
+        "id": "V-ZH-MIS-E02-F2:N",
+        "sentence": "我在医院大厅整理打印稿，雨停之后顺手抄下了点市这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-E02-F2:P",
+        "sentence": "出门以前的新通知里再次出现菜点市场，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "阳台角落的说明里出现了菜市场，刚泡好茶时我检查贴纸标签时把它标成了待改内容。",
+        "before": "阳台角落的说明里出现了菜点市场，刚泡好茶时我检查贴纸标签时把它标成了待改内容。",
+        "id": "V-ZH-MIS-E02-F2:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E03",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-E03-F1",
+      "negative": {
+        "id": "V-ZH-MIS-E03-F1:N",
+        "sentence": "我在公交站台检查清单，天刚亮时顺手抄下了桌面这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-E03-F1:P",
+        "sentence": "准备做饭时我准备抄写要点，顺便记下图馆这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "天刚亮时大家围在厨房台面查看便签，有人指出图书馆应该用规范名称记录。",
+        "before": "天刚亮时大家围在厨房台面查看便签，有人指出图馆应该用规范名称记录。",
+        "id": "V-ZH-MIS-E03-F1:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E03",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-E03-F2",
+      "negative": {
+        "id": "V-ZH-MIS-E03-F2:N",
+        "sentence": "周一清晨我整理打印稿时在菜市场入口读到一个普通词语点书，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-E03-F2:P",
+        "sentence": "周末上午我准备翻看记录本，顺便记下图点书馆这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "在电影院外，午休结束前我把图书馆记在纸上了，后来核对日程才发现这是错写。",
+        "before": "在电影院外，午休结束前我把图点书馆记在纸上了，后来核对日程才发现这是错写。",
+        "id": "V-ZH-MIS-E03-F2:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E04",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-E04-F1",
+      "negative": {
+        "id": "V-ZH-MIS-E04-F1:N",
+        "sentence": "天刚亮时路过客厅窗边，墙上的通知提到了公告栏，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-E04-F1:P",
+        "sentence": "这份来自客厅窗边的草稿把公车混进了正文，出门以前需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在电影院外回顾讨论摘要，周一清晨顺手把公交车圈出来准备纠正。",
+        "before": "我在电影院外回顾讨论摘要，周一清晨顺手把公车圈出来准备纠正。",
+        "id": "V-ZH-MIS-E04-F1:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E04",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-E04-F2",
+      "negative": {
+        "id": "V-ZH-MIS-E04-F2:N",
+        "sentence": "雨停之后别人在公园长椅边说起点交，我只是听过后继续重读说明页。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-E04-F2:P",
+        "sentence": "我想在菜市场入口的清单中补上公点交车的说明，听完广播后来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在公司工位翻看手册，早饭前后顺手把公交车圈出来准备纠正。",
+        "before": "我在公司工位翻看手册，早饭前后顺手把公点交车圈出来准备纠正。",
+        "id": "V-ZH-MIS-E04-F2:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E05",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-E05-F1",
+      "negative": {
+        "id": "V-ZH-MIS-E05-F1:N",
+        "sentence": "我在超市货架旁查看便签，出门以前顺手抄下了楼梯这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-E05-F1:P",
+        "sentence": "我想在图书馆角落的清单中补上地站的说明，早饭前后来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "周一清晨，我在电影院外浏览备忘时发现地铁站的写法需要改成正确术语。",
+        "before": "周一清晨，我在电影院外浏览备忘时发现地站的写法需要改成正确术语。",
+        "id": "V-ZH-MIS-E05-F1:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E05",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-E05-F2",
+      "negative": {
+        "id": "V-ZH-MIS-E05-F2:N",
+        "sentence": "我在阳台角落阅读提示卡，周一清晨顺手抄下了点铁这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-E05-F2:P",
+        "sentence": "雨停之后的新通知里再次出现地点铁站，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在公交站台翻看记录本，周末上午顺手把地铁站圈出来准备纠正。",
+        "before": "我在公交站台翻看记录本，周末上午顺手把地点铁站圈出来准备纠正。",
+        "id": "V-ZH-MIS-E05-F2:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T01",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-T01-F1",
+      "negative": {
+        "id": "V-ZH-MIS-T01-F1:N",
+        "sentence": "我在书桌旁边整理打印稿，深夜整理时顺手抄下了键盘这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-T01-F1:P",
+        "sentence": "如果菜市场入口的文档还写着编器，会议开始前请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "早饭前后大家围在菜市场入口对照草稿，有人指出编译器应该用规范名称记录。",
+        "before": "早饭前后大家围在菜市场入口对照草稿，有人指出编器应该用规范名称记录。",
+        "id": "V-ZH-MIS-T01-F1:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T01",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-T01-F2",
+      "negative": {
+        "id": "V-ZH-MIS-T01-F2:N",
+        "sentence": "医院大厅的旧纸条上留有点译，会议开始前整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-T01-F2:P",
+        "sentence": "如果宿舍床边的文档还写着编点译器，散步回来时请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "傍晚回家后，我在公园长椅边核对旧笔记时发现编译器的写法需要改成正确术语。",
+        "before": "傍晚回家后，我在公园长椅边核对旧笔记时发现编点译器的写法需要改成正确术语。",
+        "id": "V-ZH-MIS-T01-F2:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T02",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-T02-F1",
+      "negative": {
+        "id": "V-ZH-MIS-T02-F1:N",
+        "sentence": "图书馆角落的旧纸条上留有挂钩，刚放下钥匙时整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-T02-F1:P",
+        "sentence": "听完广播后的新通知里再次出现解器，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "收拾书桌时，我在教室后排翻看记录本时发现解释器的写法需要改成正确术语。",
+        "before": "收拾书桌时，我在教室后排翻看记录本时发现解器的写法需要改成正确术语。",
+        "id": "V-ZH-MIS-T02-F1:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T02",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-T02-F2",
+      "negative": {
+        "id": "V-ZH-MIS-T02-F2:N",
+        "sentence": "刚泡好茶时别人在小区花园说起点释，我只是听过后继续检查清单。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-T02-F2:P",
+        "sentence": "这份来自会议室门口的草稿把解点释器混进了正文，出门以前需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "雨停之后大家围在教室后排整理打印稿，有人指出解释器应该用规范名称记录。",
+        "before": "雨停之后大家围在教室后排整理打印稿，有人指出解点释器应该用规范名称记录。",
+        "id": "V-ZH-MIS-T02-F2:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T03",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-T03-F1",
+      "negative": {
+        "id": "V-ZH-MIS-T03-F1:N",
+        "sentence": "医院大厅的随手记里写着地垫，刚泡好茶时我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-T03-F1:P",
+        "sentence": "如果阳台角落的文档还写着虚机，天刚亮时请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "在电影院外，深夜整理时我把虚拟机记在纸上了，后来整理文件夹才发现这是错写。",
+        "before": "在电影院外，深夜整理时我把虚机记在纸上了，后来整理文件夹才发现这是错写。",
+        "id": "V-ZH-MIS-T03-F1:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T03",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-T03-F2",
+      "negative": {
+        "id": "V-ZH-MIS-T03-F2:N",
+        "sentence": "早饭前后我翻看手册时在教室后排读到一个普通词语点拟，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-T03-F2:P",
+        "sentence": "刚才在学校走廊下课后，有人问虚点拟机该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "周末上午大家围在超市货架旁整理收据，有人指出虚拟机应该用规范名称记录。",
+        "before": "周末上午大家围在超市货架旁整理收据，有人指出虚点拟机应该用规范名称记录。",
+        "id": "V-ZH-MIS-T03-F2:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T04",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-T04-F1",
+      "negative": {
+        "id": "V-ZH-MIS-T04-F1:N",
+        "sentence": "我在电影院外检查贴纸标签，周一清晨顺手抄下了器像这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-T04-F1:P",
+        "sentence": "我想在阳台角落的清单中补上容器像的说明，雨停之后来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在菜市场入口抄写要点，刚放下钥匙时顺手把容器镜像圈出来准备纠正。",
+        "before": "我在菜市场入口抄写要点，刚放下钥匙时顺手把容器像圈出来准备纠正。",
+        "id": "V-ZH-MIS-T04-F1:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T04",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-T04-F2",
+      "negative": {
+        "id": "V-ZH-MIS-T04-F2:N",
+        "sentence": "准备做饭时路过厨房台面，墙上的通知提到了点镜，那是日常表达的一部分。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-T04-F2:P",
+        "sentence": "我想在公交站台的清单中补上容器点镜像的说明，刚放下钥匙时来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在公交站台查看草稿纸，出门以前顺手把容器镜像圈出来准备纠正。",
+        "before": "我在公交站台查看草稿纸，出门以前顺手把容器点镜像圈出来准备纠正。",
+        "id": "V-ZH-MIS-T04-F2:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T05",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-T05-F1",
+      "negative": {
+        "id": "V-ZH-MIS-T05-F1:N",
+        "sentence": "天刚亮时我抄写要点时在超市货架旁读到一个普通词语置心，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-T05-F1:P",
+        "sentence": "这份来自阳台角落的草稿把配置心混进了正文，刚泡好茶时需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在图书馆角落核对旧笔记，下课后顺手把配置中心圈出来准备纠正。",
+        "before": "我在图书馆角落核对旧笔记，下课后顺手把配置心圈出来准备纠正。",
+        "id": "V-ZH-MIS-T05-F1:T"
+      }
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T05",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MIS-T05-F2",
+      "negative": {
+        "id": "V-ZH-MIS-T05-F2:N",
+        "sentence": "客厅窗边的随手记里写着点中，傍晚回家后我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-MIS-T05-F2:P",
+        "sentence": "如果公交站台的文档还写着配置点中心，收拾书桌时请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在图书馆角落核对旧笔记，周一清晨顺手把配置中心圈出来准备纠正。",
+        "before": "我在图书馆角落核对旧笔记，周一清晨顺手把配置点中心圈出来准备纠正。",
+        "id": "V-ZH-MIS-T05-F2:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E01",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-E01-F1",
+      "negative": {
+        "id": "V-ZH-MUL-E01-F1:N",
+        "sentence": "我在医院大厅对比两份说明，出门以前顺手抄下了错普这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-E01-F1:P",
+        "sentence": "如果电影院外的文档还写着早错普，周一清晨请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在菜市场入口对照草稿，周一清晨看到早餐铺后抄了一遍，随后补上说明。",
+        "before": "我在菜市场入口对照草稿，周一清晨看到早错普后抄了一遍,随后补上说明。",
+        "id": "V-ZH-MUL-E01-F1:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E01",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-E01-F2",
+      "negative": {
+        "id": "V-ZH-MUL-E01-F2:N",
+        "sentence": "超市货架旁的随手记里写着错浦，会议开始前我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-E01-F2:P",
+        "sentence": "周一清晨我准备对照草稿，顺便记下早错浦这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚泡好茶时，我在电影院外查看便签时把早餐铺记下来，后面标成待改。",
+        "before": "刚泡好茶时，我在电影院外查看便签时把早错浦记下来,后面标成待改。",
+        "id": "V-ZH-MUL-E01-F2:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E02",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-E02-F1",
+      "negative": {
+        "id": "V-ZH-MUL-E02-F1:N",
+        "sentence": "客厅窗边的旧纸条上留有第但，下课后整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-E02-F1:P",
+        "sentence": "出门以前的新通知里再次出现快第但，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "周一清晨，我在医院大厅抄写要点时把快递单记下来，后面标成待改。",
+        "before": "周一清晨，我在医院大厅抄写要点时把快第但记下来,后面标成待改。",
+        "id": "V-ZH-MUL-E02-F1:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E02",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-E02-F2",
+      "negative": {
+        "id": "V-ZH-MUL-E02-F2:N",
+        "sentence": "我在小区花园对照草稿，上班路上顺手抄下了第蛋这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-E02-F2:P",
+        "sentence": "我想在学校走廊的清单中补上快第蛋的说明，早饭前后来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "早饭前后在公交站台的记录写着快递单并画问号，旁边还有一行说明。",
+        "before": "早饭前后在公交站台的记录写着快第蛋并画问号,旁边还有一行说明。",
+        "id": "V-ZH-MUL-E02-F2:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E03",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-E03-F1",
+      "negative": {
+        "id": "V-ZH-MUL-E03-F1:N",
+        "sentence": "我在教室后排检查清单，上班路上顺手抄下了首抬这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-E03-F1:P",
+        "sentence": "刚才在阳台角落散步回来时，有人问洗首抬该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "准备做饭时在客厅窗边的记录写着洗手台并画问号，旁边还有一行说明。",
+        "before": "准备做饭时在客厅窗边的记录写着洗首抬并画问号,旁边还有一行说明。",
+        "id": "V-ZH-MUL-E03-F1:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E03",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-E03-F2",
+      "negative": {
+        "id": "V-ZH-MUL-E03-F2:N",
+        "sentence": "我在电影院外整理打印稿，准备做饭时顺手抄下了首太这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-E03-F2:P",
+        "sentence": "周一清晨我准备检查清单，顺便记下洗首太这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "上班路上在医院大厅的记录写着洗手台并画问号，旁边还有一行说明。",
+        "before": "上班路上在医院大厅的记录写着洗首太并画问号,旁边还有一行说明。",
+        "id": "V-ZH-MUL-E03-F2:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E04",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-E04-F1",
+      "negative": {
+        "id": "V-ZH-MUL-E04-F1:N",
+        "sentence": "天刚亮时别人在图书馆角落说起树是，我只是听过后继续核对日程。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-E04-F1:P",
+        "sentence": "如果小区花园的文档还写着图树是，出门以前请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在超市货架旁回顾讨论摘要，准备做饭时看到图书室后抄了一遍，随后补上说明。",
+        "before": "我在超市货架旁回顾讨论摘要，准备做饭时看到图树是后抄了一遍,随后补上说明。",
+        "id": "V-ZH-MUL-E04-F1:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E04",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-E04-F2",
+      "negative": {
+        "id": "V-ZH-MUL-E04-F2:N",
+        "sentence": "刚放下钥匙时别人在教室后排说起树式，我只是听过后继续回顾讨论摘要。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-E04-F2:P",
+        "sentence": "刚泡好茶时我准备重读说明页，顺便记下图树式这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚泡好茶时在公司工位的记录写着图书室并画问号，旁边还有一行说明。",
+        "before": "刚泡好茶时在公司工位的记录写着图树式并画问号,旁边还有一行说明。",
+        "id": "V-ZH-MUL-E04-F2:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E05",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-E05-F1",
+      "negative": {
+        "id": "V-ZH-MUL-E05-F1:N",
+        "sentence": "阳台角落的旧纸条上留有热和，收拾书桌时整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-E05-F1:P",
+        "sentence": "我想在电影院外的清单中补上音热和的说明，准备做饭时来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "会议开始前在菜市场入口的记录写着音乐盒并画问号，旁边还有一行说明。",
+        "before": "会议开始前在菜市场入口的记录写着音热和并画问号,旁边还有一行说明。",
+        "id": "V-ZH-MUL-E05-F1:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E05",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-E05-F2",
+      "negative": {
+        "id": "V-ZH-MUL-E05-F2:N",
+        "sentence": "周一清晨别人在宿舍床边说起热河，我只是听过后继续核对旧笔记。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-E05-F2:P",
+        "sentence": "这份来自超市货架旁的草稿把音热河混进了正文，早饭前后需要重新检查一遍。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "周末上午在社区门口的记录写着音乐盒并画问号，旁边还有一行说明。",
+        "before": "周末上午在社区门口的记录写着音热河并画问号,旁边还有一行说明。",
+        "id": "V-ZH-MUL-E05-F2:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T01",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-T01-F1",
+      "negative": {
+        "id": "V-ZH-MUL-T01-F1:N",
+        "sentence": "菜市场入口的旧纸条上留有物气，傍晚回家后整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-T01-F1:P",
+        "sentence": "刚才在教室后排出门以前，有人问服物气该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "傍晚回家后，我在公园长椅边查看便签时把服务器记下来，后面标成待改。",
+        "before": "傍晚回家后，我在公园长椅边查看便签时把服物气记下来,后面标成待改。",
+        "id": "V-ZH-MUL-T01-F1:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T01",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-T01-F2",
+      "negative": {
+        "id": "V-ZH-MUL-T01-F2:N",
+        "sentence": "午休结束前我核对日程时在图书馆角落读到一个普通词语物汽，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-T01-F2:P",
+        "sentence": "如果小区花园的文档还写着服物汽，上班路上请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚泡好茶时在超市货架旁的记录写着服务器并画问号，旁边还有一行说明。",
+        "before": "刚泡好茶时在超市货架旁的记录写着服物汽并画问号,旁边还有一行说明。",
+        "id": "V-ZH-MUL-T01-F2:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T02",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-T02-F1",
+      "negative": {
+        "id": "V-ZH-MUL-T02-F1:N",
+        "sentence": "医院大厅的随手记里写着互短，周末上午我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-T02-F1:P",
+        "sentence": "刚才在公司工位天刚亮时，有人问客互短该怎么填写，我建议先查资料。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "听完广播后，我在客厅窗边对比两份说明时把客户端记下来，后面标成待改。",
+        "before": "听完广播后，我在客厅窗边对比两份说明时把客互短记下来,后面标成待改。",
+        "id": "V-ZH-MUL-T02-F1:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T02",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-T02-F2",
+      "negative": {
+        "id": "V-ZH-MUL-T02-F2:N",
+        "sentence": "我在厨房台面对比两份说明，早饭前后顺手抄下了互段这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-T02-F2:P",
+        "sentence": "我想在医院大厅的清单中补上客互段的说明，傍晚回家后来得及核对吗？"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "我在社区门口抄写要点，听完广播后看到客户端后抄了一遍，随后补上说明。",
+        "before": "我在社区门口抄写要点，听完广播后看到客互段后抄了一遍,随后补上说明。",
+        "id": "V-ZH-MUL-T02-F2:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T03",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-T03-F1",
+      "negative": {
+        "id": "V-ZH-MUL-T03-F1:N",
+        "sentence": "我在公司工位整理文件夹，刚放下钥匙时顺手抄下了兰气这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-T03-F1:P",
+        "sentence": "周一清晨我准备检查贴纸标签，顺便记下浏兰气这个待确认的词。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "早饭前后，我在宿舍床边核对旧笔记时把浏览器记下来，后面标成待改。",
+        "before": "早饭前后，我在宿舍床边核对旧笔记时把浏兰气记下来,后面标成待改。",
+        "id": "V-ZH-MUL-T03-F1:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T03",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-T03-F2",
+      "negative": {
+        "id": "V-ZH-MUL-T03-F2:N",
+        "sentence": "收拾书桌时我重读说明页时在社区门口读到一个普通词语兰汽，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-T03-F2:P",
+        "sentence": "如果教室后排的文档还写着浏兰汽，周一清晨请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "午休结束前，我在客厅窗边查看草稿纸时把浏览器记下来，后面标成待改。",
+        "before": "午休结束前，我在客厅窗边查看草稿纸时把浏兰汽记下来,后面标成待改。",
+        "id": "V-ZH-MUL-T03-F2:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T04",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-T04-F1",
+      "negative": {
+        "id": "V-ZH-MUL-T04-F1:N",
+        "sentence": "周一清晨我整理打印稿时在医院大厅读到一个普通词语及气，它和术语表无关。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-T04-F1:P",
+        "sentence": "如果教室后排的文档还写着编及气，天刚亮时请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "散步回来时在电影院外的记录写着编辑器并画问号，旁边还有一行说明。",
+        "before": "散步回来时在电影院外的记录写着编及气并画问号,旁边还有一行说明。",
+        "id": "V-ZH-MUL-T04-F1:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T04",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-T04-F2",
+      "negative": {
+        "id": "V-ZH-MUL-T04-F2:N",
+        "sentence": "我在小区花园翻看记录本，刚放下钥匙时顺手抄下了及汽这个普通词。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-T04-F2:P",
+        "sentence": "周一清晨的新通知里再次出现编及汽，请帮忙确认它是否要统一写法。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "上班路上，我在公园长椅边检查贴纸标签时把编辑器记下来，后面标成待改。",
+        "before": "上班路上，我在公园长椅边检查贴纸标签时把编及汽记下来,后面标成待改。",
+        "id": "V-ZH-MUL-T04-F2:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T05",
+      "form_index": 1,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-T05-F1",
+      "negative": {
+        "id": "V-ZH-MUL-T05-F1:N",
+        "sentence": "医院大厅的随手记里写着建家，深夜整理时我只是觉得句子读起来很自然。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-T05-F1:P",
+        "sentence": "如果社区门口的文档还写着文建家，刚泡好茶时请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚泡好茶时在菜市场入口的记录写着文件夹并画问号，旁边还有一行说明。",
+        "before": "刚泡好茶时在菜市场入口的记录写着文建家并画问号,旁边还有一行说明。",
+        "id": "V-ZH-MUL-T05-F1:T"
+      }
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T05",
+      "form_index": 2,
+      "group": "zh",
+      "group_id": "V-ZH-MUL-T05-F2",
+      "negative": {
+        "id": "V-ZH-MUL-T05-F2:N",
+        "sentence": "超市货架旁的旧纸条上留有建加，傍晚回家后整理物品时并没有改动它。"
+      },
+      "positive": {
+        "id": "V-ZH-MUL-T05-F2:P",
+        "sentence": "如果会议室门口的文档还写着文建加，午休结束前请提醒负责人更新。"
+      },
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "teaching": {
+        "after": "傍晚回家后在医院大厅的记录写着文件夹并画问号，旁边还有一行说明。",
+        "before": "傍晚回家后在医院大厅的记录写着文建加并画问号,旁边还有一行说明。",
+        "id": "V-ZH-MUL-T05-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-01",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-01-F1",
+      "negative": {
+        "id": "V-EN-01-F1:N",
+        "sentence": "During after lunch, the station story used the ordinary token unne without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-01-F1:P",
+        "sentence": "Someone asked about CloudRunne during on the way home; please check the official name."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the garden desk showed CloudRunner, and I marked the correct term while after the rain stopped.",
+        "before": "The draft on the garden desk showed CloudRunne, and I marked the correct term while after the rain stopped.",
+        "id": "V-EN-01-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-01",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-01-F2",
+      "negative": {
+        "id": "V-EN-01-F2:N",
+        "sentence": "While late at night, I read lllo on a library poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-01-F2:P",
+        "sentence": "Could you confirm whether CllloudRunner is the right spelling for the office guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While on the way home in the corridor, I noticed that CloudRunner was misspelled and corrected it.",
+        "before": "While on the way home in the corridor, I noticed that CllloudRunner was misspelled and corrected it.",
+        "id": "V-EN-01-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-02",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-02-F1",
+      "negative": {
+        "id": "V-EN-02-F1:N",
+        "sentence": "During on Monday morning, the school story used the ordinary token eave without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-02-F1:P",
+        "sentence": "I saw DataWeave in the garden draft and wanted to verify it before saving."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "During waking up early, a note near the living room listed DataWeaver; I rewrote it with the proper name.",
+        "before": "During waking up early, a note near the living room listed DataWeave; I rewrote it with the proper name.",
+        "id": "V-EN-02-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-02",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-02-F2",
+      "negative": {
+        "id": "V-EN-02-F2:N",
+        "sentence": "A sign near the living room printed aaat, which was just part of everyday wording."
+      },
+      "positive": {
+        "id": "V-EN-02-F2:P",
+        "sentence": "Someone asked about DaaataWeaver during before breakfast; please check the official name."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the corridor desk showed DataWeaver, and I marked the correct term while on Monday morning.",
+        "before": "The draft on the corridor desk showed DaaataWeaver, and I marked the correct term while on Monday morning.",
+        "id": "V-EN-02-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-03",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-03-F1",
+      "negative": {
+        "id": "V-EN-03-F1:N",
+        "sentence": "While after lunch, I read ilo on a garden poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-03-F1:P",
+        "sentence": "The new library notes still mention NetPilo; we should review that spelling later."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "During after lunch, a note near the living room listed NetPilot; I rewrote it with the proper name.",
+        "before": "During after lunch, a note near the living room listed NetPilo; I rewrote it with the proper name.",
+        "id": "V-EN-03-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-03",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-03-F2",
+      "negative": {
+        "id": "V-EN-03-F2:N",
+        "sentence": "During before breakfast, the school story used the ordinary token eeet without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-03-F2:P",
+        "sentence": "Someone asked about NeeetPilot during before leaving; please check the official name."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "My library checklist contained NetPilot, so I fixed the spelling during waking up early.",
+        "before": "My library checklist contained NeeetPilot, so I fixed the spelling during waking up early.",
+        "id": "V-EN-03-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-04",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-04-F1",
+      "negative": {
+        "id": "V-EN-04-F1:N",
+        "sentence": "During on the way home, the garden story used the ordinary token Sag without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-04-F1:P",
+        "sentence": "The new library notes still mention CodeSag; we should review that spelling later."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While before leaving in the living room, I noticed that CodeSage was misspelled and corrected it.",
+        "before": "While before leaving in the living room, I noticed that CodeSag was misspelled and corrected it.",
+        "id": "V-EN-04-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-04",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-04-F2",
+      "negative": {
+        "id": "V-EN-04-F2:N",
+        "sentence": "While waking up early, I read oood on a garden poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-04-F2:P",
+        "sentence": "Could you confirm whether CooodeSage is the right spelling for the school guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "My station checklist contained CodeSage, so I fixed the spelling during on Monday morning.",
+        "before": "My station checklist contained CooodeSage, so I fixed the spelling during on Monday morning.",
+        "id": "V-EN-04-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-05",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-05-F1",
+      "negative": {
+        "id": "V-EN-05-F1:N",
+        "sentence": "During on the way home, the school story used the ordinary token yMat without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-05-F1:P",
+        "sentence": "Could you confirm whether DeployMat is the right spelling for the kitchen guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the corridor desk showed DeployMate, and I marked the correct term while on the way home.",
+        "before": "The draft on the corridor desk showed DeployMat, and I marked the correct term while on the way home.",
+        "id": "V-EN-05-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-05",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-05-F2",
+      "negative": {
+        "id": "V-EN-05-F2:N",
+        "sentence": "The kitchen notebook contained eeep in a normal sentence, so nothing needed editing."
+      },
+      "positive": {
+        "id": "V-EN-05-F2:P",
+        "sentence": "Someone asked about DeeeployMate during before leaving; please check the official name."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "During after lunch, a note near the station listed DeployMate; I rewrote it with the proper name.",
+        "before": "During after lunch, a note near the station listed DeeeployMate; I rewrote it with the proper name.",
+        "id": "V-EN-05-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-06",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-06-F1",
+      "negative": {
+        "id": "V-EN-06-F1:N",
+        "sentence": "The school notebook contained Forg in a normal sentence, so nothing needed editing."
+      },
+      "positive": {
+        "id": "V-EN-06-F1:P",
+        "sentence": "Could you confirm whether TestForg is the right spelling for the office guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While after the rain stopped in the school, I noticed that TestForge was misspelled and corrected it.",
+        "before": "While after the rain stopped in the school, I noticed that TestForg was misspelled and corrected it.",
+        "id": "V-EN-06-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-06",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-06-F2",
+      "negative": {
+        "id": "V-EN-06-F2:N",
+        "sentence": "While before breakfast, I read eees on a garden poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-06-F2:P",
+        "sentence": "Someone asked about TeeestForge during waking up early; please check the official name."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While before breakfast in the library, I noticed that TestForge was misspelled and corrected it.",
+        "before": "While before breakfast in the library, I noticed that TeeestForge was misspelled and corrected it.",
+        "id": "V-EN-06-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-07",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-07-F1",
+      "negative": {
+        "id": "V-EN-07-F1:N",
+        "sentence": "The living room notebook contained eaco in a normal sentence, so nothing needed editing."
+      },
+      "positive": {
+        "id": "V-EN-07-F1:P",
+        "sentence": "Could you confirm whether LogBeaco is the right spelling for the station guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While late at night in the school, I noticed that LogBeacon was misspelled and corrected it.",
+        "before": "While late at night in the school, I noticed that LogBeaco was misspelled and corrected it.",
+        "id": "V-EN-07-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-07",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-07-F2",
+      "negative": {
+        "id": "V-EN-07-F2:N",
+        "sentence": "While before leaving, I read ooog on a office poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-07-F2:P",
+        "sentence": "Could you confirm whether LooogBeacon is the right spelling for the kitchen guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the corridor desk showed LogBeacon, and I marked the correct term while on Monday morning.",
+        "before": "The draft on the corridor desk showed LooogBeacon, and I marked the correct term while on Monday morning.",
+        "id": "V-EN-07-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-08",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-08-F1",
+      "negative": {
+        "id": "V-EN-08-F1:N",
+        "sentence": "The station notebook contained Scou in a normal sentence, so nothing needed editing."
+      },
+      "positive": {
+        "id": "V-EN-08-F1:P",
+        "sentence": "Could you confirm whether TraceScou is the right spelling for the library guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "During before breakfast, a note near the office listed TraceScout; I rewrote it with the proper name.",
+        "before": "During before breakfast, a note near the office listed TraceScou; I rewrote it with the proper name.",
+        "id": "V-EN-08-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-08",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-08-F2",
+      "negative": {
+        "id": "V-EN-08-F2:N",
+        "sentence": "A sign near the school printed rrra, which was just part of everyday wording."
+      },
+      "positive": {
+        "id": "V-EN-08-F2:P",
+        "sentence": "Someone asked about TrrraceScout during late at night; please check the official name."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "During on the way home, a note near the corridor listed TraceScout; I rewrote it with the proper name.",
+        "before": "During on the way home, a note near the corridor listed TrrraceScout; I rewrote it with the proper name.",
+        "id": "V-EN-08-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-09",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-09-F1",
+      "negative": {
+        "id": "V-EN-09-F1:N",
+        "sentence": "A sign near the office printed eepe, which was just part of everyday wording."
+      },
+      "positive": {
+        "id": "V-EN-09-F1:P",
+        "sentence": "The new living room notes still mention CacheKeepe; we should review that spelling later."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the office desk showed CacheKeeper, and I marked the correct term while late at night.",
+        "before": "The draft on the office desk showed CacheKeepe, and I marked the correct term while late at night.",
+        "id": "V-EN-09-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-09",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-09-F2",
+      "negative": {
+        "id": "V-EN-09-F2:N",
+        "sentence": "The kitchen notebook contained aaac in a normal sentence, so nothing needed editing."
+      },
+      "positive": {
+        "id": "V-EN-09-F2:P",
+        "sentence": "Could you confirm whether CaaacheKeeper is the right spelling for the kitchen guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "During on Monday morning, a note near the living room listed CacheKeeper; I rewrote it with the proper name.",
+        "before": "During on Monday morning, a note near the living room listed CaaacheKeeper; I rewrote it with the proper name.",
+        "id": "V-EN-09-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-10",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-10-F1",
+      "negative": {
+        "id": "V-EN-10-F1:N",
+        "sentence": "During after lunch, the office story used the ordinary token aste without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-10-F1:P",
+        "sentence": "The new garden notes still mention QueueMaste; we should review that spelling later."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While on Monday morning in the living room, I noticed that QueueMaster was misspelled and corrected it.",
+        "before": "While on Monday morning in the living room, I noticed that QueueMaste was misspelled and corrected it.",
+        "id": "V-EN-10-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-10",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-10-F2",
+      "negative": {
+        "id": "V-EN-10-F2:N",
+        "sentence": "The garden notebook contained uuue in a normal sentence, so nothing needed editing."
+      },
+      "positive": {
+        "id": "V-EN-10-F2:P",
+        "sentence": "The new library notes still mention QuuueueMaster; we should review that spelling later."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "During before leaving, a note near the corridor listed QueueMaster; I rewrote it with the proper name.",
+        "before": "During before leaving, a note near the corridor listed QuuueueMaster; I rewrote it with the proper name.",
+        "id": "V-EN-10-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-11",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-11-F1",
+      "negative": {
+        "id": "V-EN-11-F1:N",
+        "sentence": "A sign near the living room printed Orbi, which was just part of everyday wording."
+      },
+      "positive": {
+        "id": "V-EN-11-F1:P",
+        "sentence": "I saw TaskOrbi in the office draft and wanted to verify it before saving."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "My library checklist contained TaskOrbit, so I fixed the spelling during after the rain stopped.",
+        "before": "My library checklist contained TaskOrbi, so I fixed the spelling during after the rain stopped.",
+        "id": "V-EN-11-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-11",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-11-F2",
+      "negative": {
+        "id": "V-EN-11-F2:N",
+        "sentence": "During on Monday morning, the garden story used the ordinary token aaas without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-11-F2:P",
+        "sentence": "Could you confirm whether TaaaskOrbit is the right spelling for the school guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the garden desk showed TaskOrbit, and I marked the correct term while after the rain stopped.",
+        "before": "The draft on the garden desk showed TaaaskOrbit, and I marked the correct term while after the rain stopped.",
+        "id": "V-EN-11-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-12",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-12-F1",
+      "negative": {
+        "id": "V-EN-12-F1:N",
+        "sentence": "While before leaving, I read Craf on a kitchen poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-12-F1:P",
+        "sentence": "I saw ModelCraf in the corridor draft and wanted to verify it before saving."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While late at night in the kitchen, I noticed that ModelCraft was misspelled and corrected it.",
+        "before": "While late at night in the kitchen, I noticed that ModelCraf was misspelled and corrected it.",
+        "id": "V-EN-12-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-12",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-12-F2",
+      "negative": {
+        "id": "V-EN-12-F2:N",
+        "sentence": "While on the way home, I read oood on a corridor poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-12-F2:P",
+        "sentence": "The new garden notes still mention MooodelCraft; we should review that spelling later."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the garden desk showed ModelCraft, and I marked the correct term while on Monday morning.",
+        "before": "The draft on the garden desk showed MooodelCraft, and I marked the correct term while on Monday morning.",
+        "id": "V-EN-12-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-13",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-13-F1",
+      "negative": {
+        "id": "V-EN-13-F1:N",
+        "sentence": "While after lunch, I read Pilo on a living room poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-13-F1:P",
+        "sentence": "I saw TrainPilo in the living room draft and wanted to verify it before saving."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the corridor desk showed TrainPilot, and I marked the correct term while after the rain stopped.",
+        "before": "The draft on the corridor desk showed TrainPilo, and I marked the correct term while after the rain stopped.",
+        "id": "V-EN-13-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-13",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-13-F2",
+      "negative": {
+        "id": "V-EN-13-F2:N",
+        "sentence": "A sign near the library printed rrra, which was just part of everyday wording."
+      },
+      "positive": {
+        "id": "V-EN-13-F2:P",
+        "sentence": "The new station notes still mention TrrrainPilot; we should review that spelling later."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While waking up early in the school, I noticed that TrainPilot was misspelled and corrected it.",
+        "before": "While waking up early in the school, I noticed that TrrrainPilot was misspelled and corrected it.",
+        "id": "V-EN-13-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-14",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-14-F1",
+      "negative": {
+        "id": "V-EN-14-F1:N",
+        "sentence": "During late at night, the corridor story used the ordinary token eDec without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-14-F1:P",
+        "sentence": "Someone asked about ServeDec during waking up early; please check the official name."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "During after lunch, a note near the library listed ServeDeck; I rewrote it with the proper name.",
+        "before": "During after lunch, a note near the library listed ServeDec; I rewrote it with the proper name.",
+        "id": "V-EN-14-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-14",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-14-F2",
+      "negative": {
+        "id": "V-EN-14-F2:N",
+        "sentence": "During before breakfast, the school story used the ordinary token eeer without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-14-F2:P",
+        "sentence": "Could you confirm whether SeeerveDeck is the right spelling for the station guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the corridor desk showed ServeDeck, and I marked the correct term while before leaving.",
+        "before": "The draft on the corridor desk showed SeeerveDeck, and I marked the correct term while before leaving.",
+        "id": "V-EN-14-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-15",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-15-F1",
+      "negative": {
+        "id": "V-EN-15-F1:N",
+        "sentence": "A sign near the office printed hiel, which was just part of everyday wording."
+      },
+      "positive": {
+        "id": "V-EN-15-F1:P",
+        "sentence": "Could you confirm whether AuthShiel is the right spelling for the school guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "My station checklist contained AuthShield, so I fixed the spelling during on the way home.",
+        "before": "My station checklist contained AuthShiel, so I fixed the spelling during on the way home.",
+        "id": "V-EN-15-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-15",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-15-F2",
+      "negative": {
+        "id": "V-EN-15-F2:N",
+        "sentence": "The office notebook contained uuut in a normal sentence, so nothing needed editing."
+      },
+      "positive": {
+        "id": "V-EN-15-F2:P",
+        "sentence": "I saw AuuuthShield in the garden draft and wanted to verify it before saving."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the school desk showed AuthShield, and I marked the correct term while before breakfast.",
+        "before": "The draft on the school desk showed AuuuthShield, and I marked the correct term while before breakfast.",
+        "id": "V-EN-15-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-16",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-16-F1",
+      "negative": {
+        "id": "V-EN-16-F1:N",
+        "sentence": "While on Monday morning, I read Vaul on a garden poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-16-F1:P",
+        "sentence": "Could you confirm whether SafetyVaul is the right spelling for the living room guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While after the rain stopped in the corridor, I noticed that SafetyVault was misspelled and corrected it.",
+        "before": "While after the rain stopped in the corridor, I noticed that SafetyVaul was misspelled and corrected it.",
+        "id": "V-EN-16-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-16",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-16-F2",
+      "negative": {
+        "id": "V-EN-16-F2:N",
+        "sentence": "While after lunch, I read aaaf on a library poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-16-F2:P",
+        "sentence": "The new library notes still mention SaaafetyVault; we should review that spelling later."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the station desk showed SafetyVault, and I marked the correct term while before breakfast.",
+        "before": "The draft on the station desk showed SaaafetyVault, and I marked the correct term while before breakfast.",
+        "id": "V-EN-16-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-17",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-17-F1",
+      "negative": {
+        "id": "V-EN-17-F1:N",
+        "sentence": "The kitchen notebook contained Drif in a normal sentence, so nothing needed editing."
+      },
+      "positive": {
+        "id": "V-EN-17-F1:P",
+        "sentence": "Could you confirm whether SchemaDrif is the right spelling for the office guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While before breakfast in the kitchen, I noticed that SchemaDrift was misspelled and corrected it.",
+        "before": "While before breakfast in the kitchen, I noticed that SchemaDrif was misspelled and corrected it.",
+        "id": "V-EN-17-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-17",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-17-F2",
+      "negative": {
+        "id": "V-EN-17-F2:N",
+        "sentence": "While waking up early, I read ccch on a kitchen poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-17-F2:P",
+        "sentence": "I saw SccchemaDrift in the station draft and wanted to verify it before saving."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "My office checklist contained SchemaDrift, so I fixed the spelling during before leaving.",
+        "before": "My office checklist contained SccchemaDrift, so I fixed the spelling during before leaving.",
+        "id": "V-EN-17-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-18",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-18-F1",
+      "negative": {
+        "id": "V-EN-18-F1:N",
+        "sentence": "While after the rain stopped, I read Pilo on a office poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-18-F1:P",
+        "sentence": "Could you confirm whether IndexPilo is the right spelling for the garden guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "During after the rain stopped, a note near the living room listed IndexPilot; I rewrote it with the proper name.",
+        "before": "During after the rain stopped, a note near the living room listed IndexPilo; I rewrote it with the proper name.",
+        "id": "V-EN-18-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-18",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-18-F2",
+      "negative": {
+        "id": "V-EN-18-F2:N",
+        "sentence": "A sign near the corridor printed nnnd, which was just part of everyday wording."
+      },
+      "positive": {
+        "id": "V-EN-18-F2:P",
+        "sentence": "Could you confirm whether InnndexPilot is the right spelling for the office guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While before breakfast in the office, I noticed that IndexPilot was misspelled and corrected it.",
+        "before": "While before breakfast in the office, I noticed that InnndexPilot was misspelled and corrected it.",
+        "id": "V-EN-18-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-19",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-19-F1",
+      "negative": {
+        "id": "V-EN-19-F1:N",
+        "sentence": "During on Monday morning, the library story used the ordinary token Rout without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-19-F1:P",
+        "sentence": "Could you confirm whether ShardRout is the right spelling for the kitchen guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "The draft on the office desk showed ShardRoute, and I marked the correct term while waking up early.",
+        "before": "The draft on the office desk showed ShardRout, and I marked the correct term while waking up early.",
+        "id": "V-EN-19-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-19",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-19-F2",
+      "negative": {
+        "id": "V-EN-19-F2:N",
+        "sentence": "During on the way home, the station story used the ordinary token hhha without any technical meaning."
+      },
+      "positive": {
+        "id": "V-EN-19-F2:P",
+        "sentence": "Could you confirm whether ShhhardRoute is the right spelling for the office guide?"
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "My living room checklist contained ShardRoute, so I fixed the spelling during waking up early.",
+        "before": "My living room checklist contained ShhhardRoute, so I fixed the spelling during waking up early.",
+        "id": "V-EN-19-F2:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-20",
+      "form_index": 1,
+      "group": "en",
+      "group_id": "V-EN-20-F1",
+      "negative": {
+        "id": "V-EN-20-F1:N",
+        "sentence": "While before leaving, I read aSyn on a corridor poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-20-F1:P",
+        "sentence": "The new office notes still mention ReplicaSyn; we should review that spelling later."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While before leaving in the garden, I noticed that ReplicaSync was misspelled and corrected it.",
+        "before": "While before leaving in the garden, I noticed that ReplicaSyn was misspelled and corrected it.",
+        "id": "V-EN-20-F1:T"
+      }
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-20",
+      "form_index": 2,
+      "group": "en",
+      "group_id": "V-EN-20-F2",
+      "negative": {
+        "id": "V-EN-20-F2:N",
+        "sentence": "While late at night, I read eeep on a library poster and left it unchanged."
+      },
+      "positive": {
+        "id": "V-EN-20-F2:P",
+        "sentence": "I saw ReeeplicaSync in the kitchen draft and wanted to verify it before saving."
+      },
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "teaching": {
+        "after": "While after the rain stopped in the garden, I noticed that ReplicaSync was misspelled and corrected it.",
+        "before": "While after the rain stopped in the garden, I noticed that ReeeplicaSync was misspelled and corrected it.",
+        "id": "V-EN-20-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-01",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-01-F1",
+      "negative": {
+        "id": "V-MX-CRO-01-F1:N",
+        "sentence": "公司工位的便签里写着湖文，出门以前我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-01-F1:P",
+        "sentence": "刚泡好茶时准备对照草稿时，我在书桌旁边的 draft 里看到湖文月，先记下来待确认。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "打开小区花园的 docs 页面，听完广播后我发现AWS和说明不一致，于是检查清单记下正确写法。",
+        "before": "打开小区花园的 docs 页面，听完广播后我发现湖文月和说明不一致，于是检查清单记下正确写法。",
+        "id": "V-MX-CRO-01-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-01",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-01-F2",
+      "negative": {
+        "id": "V-MX-CRO-01-F2:N",
+        "sentence": "早饭前后路过学校走廊时看到通知里的湖文，那是很自然的日常表达。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-01-F2:P",
+        "sentence": "刚才在图书馆角落的 issue 里看到有人写了湖文本，散步回来时请帮忙核对规范名称。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚泡好茶时，在超市货架旁的 terminal 窗口旁，我把AWS记为待改词条，对照草稿时又确认了一次。",
+        "before": "刚泡好茶时，在超市货架旁的 terminal 窗口旁，我把湖文本记为待改词条，对照草稿时又确认了一次。",
+        "id": "V-MX-CRO-01-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-02",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-02-F1",
+      "negative": {
+        "id": "V-MX-CRO-02-F1:N",
+        "sentence": "刚放下钥匙时我在菜市场入口重读说明页时读到普通词语马量，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-02-F1:P",
+        "sentence": "同事在电影院外的 chat 里提到马量书，会议开始前请查一下标准词形。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "听完广播后在厨房台面对照 config 文件时，看到Angular被写错，我阅读提示卡并把正确名称写进备注。",
+        "before": "听完广播后在厨房台面对照 config 文件时，看到马量书被写错，我阅读提示卡并把正确名称写进备注。",
+        "id": "V-MX-CRO-02-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-02",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-02-F2",
+      "negative": {
+        "id": "V-MX-CRO-02-F2:N",
+        "sentence": "阳台角落旧备注里留有马量，深夜整理时我核对日程时没有改动它。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-02-F2:P",
+        "sentence": "周末上午这份来自超市货架旁的 note 再次出现马量前，要不要统一一下写法？"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "教室后排的 README 草稿出现Angular，周一清晨我翻看手册后把正确写法补在旁边。",
+        "before": "教室后排的 README 草稿出现马量前，周一清晨我翻看手册后把正确写法补在旁边。",
+        "id": "V-MX-CRO-02-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-03",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-03-F1",
+      "negative": {
+        "id": "V-MX-CRO-03-F1:N",
+        "sentence": "整理阳台角落的纸页时，听完广播后我发现了统好，但这句话本身没有错字。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-03-F1:P",
+        "sentence": "刚才在会议室门口的 issue 里看到有人写了统好蓝，深夜整理时请帮忙核对规范名称。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在书桌旁边的 note 里读到Ansible，周末上午我查看草稿纸时顺手标出了规范词形。",
+        "before": "刚在书桌旁边的 note 里读到统好蓝，周末上午我查看草稿纸时顺手标出了规范词形。",
+        "id": "V-MX-CRO-03-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-03",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-03-F2",
+      "negative": {
+        "id": "V-MX-CRO-03-F2:N",
+        "sentence": "收拾书桌时我在公司工位回顾讨论摘要时读到普通词语统好，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-03-F2:P",
+        "sentence": "同事在公司工位的 chat 里提到统好河，听完广播后请查一下标准词形。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "会议室门口的 README 草稿出现Ansible，刚泡好茶时我重读说明页后把正确写法补在旁边。",
+        "before": "会议室门口的 README 草稿出现统好河，刚泡好茶时我重读说明页后把正确写法补在旁边。",
+        "id": "V-MX-CRO-03-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-04",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-04-F1",
+      "negative": {
+        "id": "V-MX-CRO-04-F1:N",
+        "sentence": "出门以前听人在学校走廊说起量以，我继续对比两份说明，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-04-F1:P",
+        "sentence": "天刚亮时准备整理收据时，我在菜市场入口的 draft 里看到量以格，先记下来待确认。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "教室后排的 README 草稿出现Anthropic，上班路上我翻看记录本后把正确写法补在旁边。",
+        "before": "教室后排的 README 草稿出现量以格，上班路上我翻看记录本后把正确写法补在旁边。",
+        "id": "V-MX-CRO-04-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-04",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-04-F2",
+      "negative": {
+        "id": "V-MX-CRO-04-F2:N",
+        "sentence": "出门以前听人在阳台角落说起量以，我继续整理收据，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-04-F2:P",
+        "sentence": "午休结束前准备回顾讨论摘要时，我在公园长椅边的 draft 里看到量以种，先记下来待确认。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "打开阳台角落的 docs 页面，早饭前后我发现Anthropic和说明不一致，于是核对旧笔记记下正确写法。",
+        "before": "打开阳台角落的 docs 页面，早饭前后我发现量以种和说明不一致，于是核对旧笔记记下正确写法。",
+        "id": "V-MX-CRO-04-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-05",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-05-F1",
+      "negative": {
+        "id": "V-MX-CRO-05-F1:N",
+        "sentence": "公司工位旧备注里留有复参，下课后我核对日程时没有改动它。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-05-F1:P",
+        "sentence": "我在超市货架旁的 config 中发现了复参样，上班路上想确认它是不是误写。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚放下钥匙时在公园长椅边对照 config 文件时，看到Apache被写错，我核对旧笔记并把正确名称写进备注。",
+        "before": "刚放下钥匙时在公园长椅边对照 config 文件时，看到复参样被写错，我核对旧笔记并把正确名称写进备注。",
+        "id": "V-MX-CRO-05-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-05",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-05-F2",
+      "negative": {
+        "id": "V-MX-CRO-05-F2:N",
+        "sentence": "社区门口的便签里写着复参，午休结束前我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-05-F2:P",
+        "sentence": "同事在会议室门口的 chat 里提到复参总，傍晚回家后请查一下标准词形。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在厨房台面的 note 里读到Apache，午休结束前我重读说明页时顺手标出了规范词形。",
+        "before": "刚在厨房台面的 note 里读到复参总，午休结束前我重读说明页时顺手标出了规范词形。",
+        "id": "V-MX-CRO-05-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-06",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-06-F1",
+      "negative": {
+        "id": "V-MX-CRO-06-F1:N",
+        "sentence": "图书馆角落的便签里写着置服，雨停之后我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-06-F1:P",
+        "sentence": "我在图书馆角落的 config 中发现了置服比，刚泡好茶时想确认它是不是误写。"
+      },
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "厨房台面的 README 草稿出现Arch Linux，雨停之后我整理打印稿后把正确写法补在旁边。",
+        "before": "厨房台面的 README 草稿出现置服比，雨停之后我整理打印稿后把正确写法补在旁边。",
+        "id": "V-MX-CRO-06-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-06",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-06-F2",
+      "negative": {
+        "id": "V-MX-CRO-06-F2:N",
+        "sentence": "社区门口旧备注里留有置服，傍晚回家后我检查清单时没有改动它。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-06-F2:P",
+        "sentence": "如果超市货架旁的 readme 还保留着置服热，会议开始前记得提交修改建议。"
+      },
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在公园长椅边的 note 里读到Arch Linux，早饭前后我对照草稿时顺手标出了规范词形。",
+        "before": "刚在公园长椅边的 note 里读到置服热，早饭前后我对照草稿时顺手标出了规范词形。",
+        "id": "V-MX-CRO-06-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-07",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-07-F1",
+      "negative": {
+        "id": "V-MX-CRO-07-F1:N",
+        "sentence": "图书馆角落的便签里写着样引，准备做饭时我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-07-F1:P",
+        "sentence": "收拾书桌时这份来自公司工位的 note 再次出现样引川，要不要统一一下写法？"
+      },
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "听完广播后在医院大厅对照 config 文件时，看到Auth Gate被写错，我翻看记录本并把正确名称写进备注。",
+        "before": "听完广播后在医院大厅对照 config 文件时，看到样引川被写错，我翻看记录本并把正确名称写进备注。",
+        "id": "V-MX-CRO-07-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-07",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-07-F2",
+      "negative": {
+        "id": "V-MX-CRO-07-F2:N",
+        "sentence": "教室后排的便签里写着样引，准备做饭时我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-07-F2:P",
+        "sentence": "刚才在厨房台面的 issue 里看到有人写了样引先，准备做饭时请帮忙核对规范名称。"
+      },
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为收拾书桌时要检查清单，我在宿舍床边把Auth Gate抄进表格并注明了正确术语。",
+        "before": "因为收拾书桌时要检查清单，我在宿舍床边把样引先抄进表格并注明了正确术语。",
+        "id": "V-MX-CRO-07-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-08",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-08-F1",
+      "negative": {
+        "id": "V-MX-CRO-08-F1:N",
+        "sentence": "整理小区花园的纸页时，收拾书桌时我发现了作会，但这句话本身没有错字。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-08-F1:P",
+        "sentence": "刚才在图书馆角落的 issue 里看到有人写了作会黑，午休结束前请帮忙核对规范名称。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "收拾书桌时，在阳台角落的 terminal 窗口旁，我把Azure记为待改词条，重读说明页时又确认了一次。",
+        "before": "收拾书桌时，在阳台角落的 terminal 窗口旁，我把作会黑记为待改词条，重读说明页时又确认了一次。",
+        "id": "V-MX-CRO-08-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-08",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-08-F2",
+      "negative": {
+        "id": "V-MX-CRO-08-F2:N",
+        "sentence": "整理医院大厅的纸页时，周末上午我发现了作会，但这句话本身没有错字。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-08-F2:P",
+        "sentence": "同事在公交站台的 chat 里提到作会罗，刚泡好茶时请查一下标准词形。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在书桌旁边的 note 里读到Azure，收拾书桌时我对照草稿时顺手标出了规范词形。",
+        "before": "刚在书桌旁边的 note 里读到作会罗，收拾书桌时我对照草稿时顺手标出了规范词形。",
+        "id": "V-MX-CRO-08-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-09",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-09-F1",
+      "negative": {
+        "id": "V-MX-CRO-09-F1:N",
+        "sentence": "出门以前听人在菜市场入口说起西推，我继续核对旧笔记，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-09-F1:P",
+        "sentence": "傍晚回家后准备阅读提示卡时，我在阳台角落的 draft 里看到西推器，先记下来待确认。"
+      },
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚放下钥匙时在电影院外对照 config 文件时，看到Backup Vault被写错，我对照草稿并把正确名称写进备注。",
+        "before": "刚放下钥匙时在电影院外对照 config 文件时，看到西推器被写错，我对照草稿并把正确名称写进备注。",
+        "id": "V-MX-CRO-09-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-09",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-09-F2",
+      "negative": {
+        "id": "V-MX-CRO-09-F2:N",
+        "sentence": "社区门口的便签里写着西推，上班路上我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-09-F2:P",
+        "sentence": "刚泡好茶时准备检查贴纸标签时，我在公交站台的 draft 里看到西推吉，先记下来待确认。"
+      },
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "医院大厅的 README 草稿出现Backup Vault，出门以前我对照草稿后把正确写法补在旁边。",
+        "before": "医院大厅的 README 草稿出现西推吉，出门以前我对照草稿后把正确写法补在旁边。",
+        "id": "V-MX-CRO-09-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-10",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-10-F1",
+      "negative": {
+        "id": "V-MX-CRO-10-F1:N",
+        "sentence": "雨停之后路过社区门口时看到通知里的义张，那是很自然的日常表达。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-10-F1:P",
+        "sentence": "雨停之后这份来自菜市场入口的 note 再次出现义张解，要不要统一一下写法？"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "下课后，在客厅窗边的 terminal 窗口旁，我把Bash记为待改词条，浏览备忘时又确认了一次。",
+        "before": "下课后，在客厅窗边的 terminal 窗口旁，我把义张解记为待改词条，浏览备忘时又确认了一次。",
+        "id": "V-MX-CRO-10-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-10",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-10-F2",
+      "negative": {
+        "id": "V-MX-CRO-10-F2:N",
+        "sentence": "会议开始前我在会议室门口对照草稿时读到普通词语义张，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-10-F2:P",
+        "sentence": "刚才在小区花园的 issue 里看到有人写了义张前，听完广播后请帮忙核对规范名称。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在电影院外的 note 里读到Bash，午休结束前我翻看手册时顺手标出了规范词形。",
+        "before": "刚在电影院外的 note 里读到义张前，午休结束前我翻看手册时顺手标出了规范词形。",
+        "id": "V-MX-CRO-10-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-11",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-11-F1",
+      "negative": {
+        "id": "V-MX-CRO-11-F1:N",
+        "sentence": "整理医院大厅的纸页时，准备做饭时我发现了丰班，但这句话本身没有错字。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-11-F1:P",
+        "sentence": "刚才在阳台角落的 issue 里看到有人写了丰班包，周一清晨请帮忙核对规范名称。"
+      },
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "超市货架旁的 README 草稿出现Batch Yard，出门以前我对照草稿后把正确写法补在旁边。",
+        "before": "超市货架旁的 README 草稿出现丰班包，出门以前我对照草稿后把正确写法补在旁边。",
+        "id": "V-MX-CRO-11-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-11",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-11-F2",
+      "negative": {
+        "id": "V-MX-CRO-11-F2:N",
+        "sentence": "散步回来时我在超市货架旁回顾讨论摘要时读到普通词语丰班，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-11-F2:P",
+        "sentence": "如果阳台角落的 readme 还保留着丰班源，天刚亮时记得提交修改建议。"
+      },
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "打开公园长椅边的 docs 页面，天刚亮时我发现Batch Yard和说明不一致，于是核对日程记下正确写法。",
+        "before": "打开公园长椅边的 docs 页面，天刚亮时我发现丰班源和说明不一致，于是核对日程记下正确写法。",
+        "id": "V-MX-CRO-11-F2:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-12",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-12-F1",
+      "negative": {
+        "id": "V-MX-CRO-12-F1:N",
+        "sentence": "刚泡好茶时我在宿舍床边翻看记录本时读到普通词语东面，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-12-F1:P",
+        "sentence": "如果公园长椅边的 readme 还保留着东面恩，雨停之后记得提交修改建议。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "周一清晨，在书桌旁边的 terminal 窗口旁，我把Blender记为待改词条，核对日程时又确认了一次。",
+        "before": "周一清晨，在书桌旁边的 terminal 窗口旁，我把东面恩记为待改词条，核对日程时又确认了一次。",
+        "id": "V-MX-CRO-12-F1:T"
+      }
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-12",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-CRO-12-F2",
+      "negative": {
+        "id": "V-MX-CRO-12-F2:N",
+        "sentence": "菜市场入口的便签里写着东面，听完广播后我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-CRO-12-F2:P",
+        "sentence": "早饭前后准备回顾讨论摘要时，我在书桌旁边的 draft 里看到东面日，先记下来待确认。"
+      },
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在图书馆角落的 note 里读到Blender，雨停之后我查看草稿纸时顺手标出了规范词形。",
+        "before": "刚在图书馆角落的 note 里读到东面日，雨停之后我查看草稿纸时顺手标出了规范词形。",
+        "id": "V-MX-CRO-12-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-01",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-01-F1",
+      "negative": {
+        "id": "V-MX-INT-01-F1:N",
+        "sentence": "天刚亮时听人在社区门口说起窗台，我继续检查贴纸标签，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-INT-01-F1:P",
+        "sentence": "我在公司工位的 config 中发现了Go内试，刚放下钥匙时想确认它是不是误写。"
+      },
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为深夜整理时要核对日程，我在公园长椅边把Google Cloud抄进表格并注明了正确术语。",
+        "before": "因为深夜整理时要核对日程，我在公园长椅边把Go内试抄进表格并注明了正确术语。",
+        "id": "V-MX-INT-01-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-01",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-01-F2",
+      "negative": {
+        "id": "V-MX-INT-01-F2:N",
+        "sentence": "整理小区花园的纸页时，听完广播后我发现了地垫，但这句话本身没有错字。"
+      },
+      "positive": {
+        "id": "V-MX-INT-01-F2:P",
+        "sentence": "刚才在公交站台的 issue 里看到有人写了Go内罗，午休结束前请帮忙核对规范名称。"
+      },
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为深夜整理时要重读说明页，我在教室后排把Google Cloud抄进表格并注明了正确术语。",
+        "before": "因为深夜整理时要重读说明页，我在教室后排把Go内罗抄进表格并注明了正确术语。",
+        "id": "V-MX-INT-01-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-02",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-02-F1",
+      "negative": {
+        "id": "V-MX-INT-02-F1:N",
+        "sentence": "准备做饭时我在小区花园查看便签时读到普通词语鼠标，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-INT-02-F1:P",
+        "sentence": "如果小区花园的 readme 还保留着Gr生和，深夜整理时记得提交修改建议。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "菜市场入口的 README 草稿出现Grafana，刚泡好茶时我核对日程后把正确写法补在旁边。",
+        "before": "菜市场入口的 README 草稿出现Gr生和，刚泡好茶时我核对日程后把正确写法补在旁边。",
+        "id": "V-MX-INT-02-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-02",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-02-F2",
+      "negative": {
+        "id": "V-MX-INT-02-F2:N",
+        "sentence": "周一清晨听人在书桌旁边说起窗口，我继续整理打印稿，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-INT-02-F2:P",
+        "sentence": "下课后这份来自超市货架旁的 note 再次出现Gr生故，要不要统一一下写法？"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "书桌旁边的 README 草稿出现Grafana，雨停之后我整理收据后把正确写法补在旁边。",
+        "before": "书桌旁边的 README 草稿出现Gr生故，雨停之后我整理收据后把正确写法补在旁边。",
+        "id": "V-MX-INT-02-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-03",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-03-F1",
+      "negative": {
+        "id": "V-MX-INT-03-F1:N",
+        "sentence": "会议开始前路过客厅窗边时看到通知里的卡片，那是很自然的日常表达。"
+      },
+      "positive": {
+        "id": "V-MX-INT-03-F1:P",
+        "sentence": "刚才在超市货架旁的 issue 里看到有人写了Gr说头，雨停之后请帮忙核对规范名称。"
+      },
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "打开阳台角落的 docs 页面，傍晚回家后我发现Grid Lens和说明不一致，于是核对旧笔记记下正确写法。",
+        "before": "打开阳台角落的 docs 页面，傍晚回家后我发现Gr说头和说明不一致，于是核对旧笔记记下正确写法。",
+        "id": "V-MX-INT-03-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-03",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-03-F2",
+      "negative": {
+        "id": "V-MX-INT-03-F2:N",
+        "sentence": "刚放下钥匙时路过阳台角落时看到通知里的屋檐，那是很自然的日常表达。"
+      },
+      "positive": {
+        "id": "V-MX-INT-03-F2:P",
+        "sentence": "如果菜市场入口的 readme 还保留着Gr说菲，雨停之后记得提交修改建议。"
+      },
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为午休结束前要整理打印稿，我在电影院外把Grid Lens抄进表格并注明了正确术语。",
+        "before": "因为午休结束前要整理打印稿，我在电影院外把Gr说菲抄进表格并注明了正确术语。",
+        "id": "V-MX-INT-03-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-04",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-04-F1",
+      "negative": {
+        "id": "V-MX-INT-04-F1:N",
+        "sentence": "深夜整理时听人在会议室门口说起墙角，我继续重读说明页，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-INT-04-F1:P",
+        "sentence": "如果教室后排的 readme 还保留着Ha理全，天刚亮时记得提交修改建议。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "打开阳台角落的 docs 页面，刚泡好茶时我发现Haskell和说明不一致，于是整理打印稿记下正确写法。",
+        "before": "打开阳台角落的 docs 页面，刚泡好茶时我发现Ha理全和说明不一致，于是整理打印稿记下正确写法。",
+        "id": "V-MX-INT-04-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-04",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-04-F2",
+      "negative": {
+        "id": "V-MX-INT-04-F2:N",
+        "sentence": "早饭前后听人在医院大厅说起公告栏，我继续整理收据，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-INT-04-F2:P",
+        "sentence": "我在客厅窗边的 config 中发现了Ha理速，傍晚回家后想确认它是不是误写。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "社区门口的 README 草稿出现Haskell，散步回来时我对照草稿后把正确写法补在旁边。",
+        "before": "社区门口的 README 草稿出现Ha理速，散步回来时我对照草稿后把正确写法补在旁边。",
+        "id": "V-MX-INT-04-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-05",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-05-F1",
+      "negative": {
+        "id": "V-MX-INT-05-F1:N",
+        "sentence": "午休结束前听人在医院大厅说起屋檐，我继续重读说明页，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-INT-05-F1:P",
+        "sentence": "如果社区门口的 readme 还保留着In买明，早饭前后记得提交修改建议。"
+      },
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "周一清晨，在学校走廊的 terminal 窗口旁，我把Index Lane记为待改词条，核对旧笔记时又确认了一次。",
+        "before": "周一清晨，在学校走廊的 terminal 窗口旁，我把In买明记为待改词条，核对旧笔记时又确认了一次。",
+        "id": "V-MX-INT-05-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-05",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-05-F2",
+      "negative": {
+        "id": "V-MX-INT-05-F2:N",
+        "sentence": "菜市场入口的便签里写着鼠标，会议开始前我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-INT-05-F2:P",
+        "sentence": "准备做饭时准备回顾讨论摘要时，我在公司工位的 draft 里看到In买语，先记下来待确认。"
+      },
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "教室后排的 README 草稿出现Index Lane，雨停之后我核对日程后把正确写法补在旁边。",
+        "before": "教室后排的 README 草稿出现In买语，雨停之后我核对日程后把正确写法补在旁边。",
+        "id": "V-MX-INT-05-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-06",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-06-F1",
+      "negative": {
+        "id": "V-MX-INT-06-F1:N",
+        "sentence": "刚泡好茶时我在小区花园重读说明页时读到普通词语墙角，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-INT-06-F1:P",
+        "sentence": "出门以前准备整理文件夹时，我在菜市场入口的 draft 里看到Ja蓝工，先记下来待确认。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚放下钥匙时在医院大厅对照 config 文件时，看到Java被写错，我核对日程并把正确名称写进备注。",
+        "before": "刚放下钥匙时在医院大厅对照 config 文件时，看到Ja蓝工被写错，我核对日程并把正确名称写进备注。",
+        "id": "V-MX-INT-06-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-06",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-06-F2",
+      "negative": {
+        "id": "V-MX-INT-06-F2:N",
+        "sentence": "书桌旁边旧备注里留有走廊，刚泡好茶时我查看草稿纸时没有改动它。"
+      },
+      "positive": {
+        "id": "V-MX-INT-06-F2:P",
+        "sentence": "同事在书桌旁边的 chat 里提到Ja蓝科，傍晚回家后请查一下标准词形。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为上班路上要核对旧笔记，我在超市货架旁把Java抄进表格并注明了正确术语。",
+        "before": "因为上班路上要核对旧笔记，我在超市货架旁把Ja蓝科抄进表格并注明了正确术语。",
+        "id": "V-MX-INT-06-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-07",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-07-F1",
+      "negative": {
+        "id": "V-MX-INT-07-F1:N",
+        "sentence": "刚泡好茶时听人在超市货架旁说起窗口，我继续翻看手册，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-INT-07-F1:P",
+        "sentence": "刚放下钥匙时准备检查贴纸标签时，我在宿舍床边的 draft 里看到Ja府福，先记下来待确认。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "公交站台的 README 草稿出现JavaScript，天刚亮时我回顾讨论摘要后把正确写法补在旁边。",
+        "before": "公交站台的 README 草稿出现Ja府福，天刚亮时我回顾讨论摘要后把正确写法补在旁边。",
+        "id": "V-MX-INT-07-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-07",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-07-F2",
+      "negative": {
+        "id": "V-MX-INT-07-F2:N",
+        "sentence": "刚泡好茶时路过学校走廊时看到通知里的桌面，那是很自然的日常表达。"
+      },
+      "positive": {
+        "id": "V-MX-INT-07-F2:P",
+        "sentence": "如果宿舍床边的 readme 还保留着Ja府用，上班路上记得提交修改建议。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "小区花园的 README 草稿出现JavaScript，收拾书桌时我重读说明页后把正确写法补在旁边。",
+        "before": "小区花园的 README 草稿出现Ja府用，收拾书桌时我重读说明页后把正确写法补在旁边。",
+        "id": "V-MX-INT-07-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-08",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-08-F1",
+      "negative": {
+        "id": "V-MX-INT-08-F1:N",
+        "sentence": "傍晚回家后路过社区门口时看到通知里的屋檐，那是很自然的日常表达。"
+      },
+      "positive": {
+        "id": "V-MX-INT-08-F1:P",
+        "sentence": "如果超市货架旁的 readme 还保留着Je造这，周末上午记得提交修改建议。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在医院大厅的 note 里读到Jenkins，准备做饭时我对比两份说明时顺手标出了规范词形。",
+        "before": "刚在医院大厅的 note 里读到Je造这，准备做饭时我对比两份说明时顺手标出了规范词形。",
+        "id": "V-MX-INT-08-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-08",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-08-F2",
+      "negative": {
+        "id": "V-MX-INT-08-F2:N",
+        "sentence": "公交站台的便签里写着公告栏，出门以前我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-INT-08-F2:P",
+        "sentence": "听完广播后准备对照草稿时，我在医院大厅的 draft 里看到Je造坐，先记下来待确认。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在公园长椅边的 note 里读到Jenkins，天刚亮时我阅读提示卡时顺手标出了规范词形。",
+        "before": "刚在公园长椅边的 note 里读到Je造坐，天刚亮时我阅读提示卡时顺手标出了规范词形。",
+        "id": "V-MX-INT-08-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-09",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-09-F1",
+      "negative": {
+        "id": "V-MX-INT-09-F1:N",
+        "sentence": "周一清晨路过阳台角落时看到通知里的屋檐，那是很自然的日常表达。"
+      },
+      "positive": {
+        "id": "V-MX-INT-09-F1:P",
+        "sentence": "雨停之后这份来自书桌旁边的 note 再次出现Ji广装，要不要统一一下写法？"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在图书馆角落的 note 里读到Jira，刚泡好茶时我翻看记录本时顺手标出了规范词形。",
+        "before": "刚在图书馆角落的 note 里读到Ji广装，刚泡好茶时我翻看记录本时顺手标出了规范词形。",
+        "id": "V-MX-INT-09-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-09",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-09-F2",
+      "negative": {
+        "id": "V-MX-INT-09-F2:N",
+        "sentence": "傍晚回家后路过医院大厅时看到通知里的楼梯，那是很自然的日常表达。"
+      },
+      "positive": {
+        "id": "V-MX-INT-09-F2:P",
+        "sentence": "刚才在阳台角落的 issue 里看到有人写了Ji广验，天刚亮时请帮忙核对规范名称。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "打开宿舍床边的 docs 页面，出门以前我发现Jira和说明不一致，于是查看草稿纸记下正确写法。",
+        "before": "打开宿舍床边的 docs 页面，出门以前我发现Ji广验和说明不一致，于是查看草稿纸记下正确写法。",
+        "id": "V-MX-INT-09-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-10",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-10-F1",
+      "negative": {
+        "id": "V-MX-INT-10-F1:N",
+        "sentence": "收拾书桌时路过客厅窗边时看到通知里的水杯，那是很自然的日常表达。"
+      },
+      "positive": {
+        "id": "V-MX-INT-10-F1:P",
+        "sentence": "刚泡好茶时准备对比两份说明时，我在客厅窗边的 draft 里看到Ju口约，先记下来待确认。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为会议开始前要翻看手册，我在宿舍床边把Jupyter抄进表格并注明了正确术语。",
+        "before": "因为会议开始前要翻看手册，我在宿舍床边把Ju口约抄进表格并注明了正确术语。",
+        "id": "V-MX-INT-10-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-10",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-10-F2",
+      "negative": {
+        "id": "V-MX-INT-10-F2:N",
+        "sentence": "整理阳台角落的纸页时，下课后我发现了桌面，但这句话本身没有错字。"
+      },
+      "positive": {
+        "id": "V-MX-INT-10-F2:P",
+        "sentence": "准备做饭时准备整理打印稿时，我在公园长椅边的 draft 里看到Ju口波，先记下来待确认。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "傍晚回家后，在学校走廊的 terminal 窗口旁，我把Jupyter记为待改词条，回顾讨论摘要时又确认了一次。",
+        "before": "傍晚回家后，在学校走廊的 terminal 窗口旁，我把Ju口波记为待改词条，回顾讨论摘要时又确认了一次。",
+        "id": "V-MX-INT-10-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-11",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-11-F1",
+      "negative": {
+        "id": "V-MX-INT-11-F1:N",
+        "sentence": "准备做饭时路过会议室门口时看到通知里的窗口，那是很自然的日常表达。"
+      },
+      "positive": {
+        "id": "V-MX-INT-11-F1:P",
+        "sentence": "同事在医院大厅的 chat 里提到Ka训语，深夜整理时请查一下标准词形。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "打开社区门口的 docs 页面，早饭前后我发现Kafka和说明不一致，于是翻看手册记下正确写法。",
+        "before": "打开社区门口的 docs 页面，早饭前后我发现Ka训语和说明不一致，于是翻看手册记下正确写法。",
+        "id": "V-MX-INT-11-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-11",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-11-F2",
+      "negative": {
+        "id": "V-MX-INT-11-F2:N",
+        "sentence": "公交站台的便签里写着屋檐，早饭前后我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-INT-11-F2:P",
+        "sentence": "周一清晨这份来自客厅窗边的 note 再次出现Ka训于，要不要统一一下写法？"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在书桌旁边的 note 里读到Kafka，午休结束前我翻看手册时顺手标出了规范词形。",
+        "before": "刚在书桌旁边的 note 里读到Ka训于，午休结束前我翻看手册时顺手标出了规范词形。",
+        "id": "V-MX-INT-11-F2:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-12",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-INT-12-F1",
+      "negative": {
+        "id": "V-MX-INT-12-F1:N",
+        "sentence": "整理厨房台面的纸页时，周一清晨我发现了屋檐，但这句话本身没有错字。"
+      },
+      "positive": {
+        "id": "V-MX-INT-12-F1:P",
+        "sentence": "刚才在学校走廊的 issue 里看到有人写了Ko据母，准备做饭时请帮忙核对规范名称。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在电影院外的 note 里读到Kotlin，午休结束前我抄写要点时顺手标出了规范词形。",
+        "before": "刚在电影院外的 note 里读到Ko据母，午休结束前我抄写要点时顺手标出了规范词形。",
+        "id": "V-MX-INT-12-F1:T"
+      }
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-12",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-INT-12-F2",
+      "negative": {
+        "id": "V-MX-INT-12-F2:N",
+        "sentence": "会议室门口的便签里写着柜门，周一清晨我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-INT-12-F2:P",
+        "sentence": "早饭前后准备查看便签时，我在公交站台的 draft 里看到Ko据成，先记下来待确认。"
+      },
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚放下钥匙时在书桌旁边对照 config 文件时，看到Kotlin被写错，我整理收据并把正确名称写进备注。",
+        "before": "刚放下钥匙时在书桌旁边对照 config 文件时，看到Ko据成被写错，我整理收据并把正确名称写进备注。",
+        "id": "V-MX-INT-12-F2:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-01",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-01-F1",
+      "negative": {
+        "id": "V-MX-SEN-01-F1:N",
+        "sentence": "公交站台旧备注里留有门牌，傍晚回家后我检查清单时没有改动它。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-01-F1:P",
+        "sentence": "收拾书桌时这份来自宿舍床边的 note 再次出现马米la，要不要统一一下写法？"
+      },
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为午休结束前要核对旧笔记，我在医院大厅把Scala抄进表格并注明了正确术语。",
+        "before": "因为午休结束前要核对旧笔记，我在医院大厅把马米la抄进表格并注明了正确术语。",
+        "id": "V-MX-SEN-01-F1:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-01",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-01-F2",
+      "negative": {
+        "id": "V-MX-SEN-01-F2:N",
+        "sentence": "散步回来时听人在教室后排说起键盘，我继续整理文件夹，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-01-F2:P",
+        "sentence": "我在社区门口的 config 中发现了马度la，深夜整理时想确认它是不是误写。"
+      },
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "因为午休结束前要核对日程，我在社区门口把Scala抄进表格并注明了正确术语。",
+        "before": "因为午休结束前要核对日程，我在社区门口把马度la抄进表格并注明了正确术语。",
+        "id": "V-MX-SEN-01-F2:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-02",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-02-F1",
+      "negative": {
+        "id": "V-MX-SEN-02-F1:N",
+        "sentence": "学校走廊旧备注里留有楼梯，会议开始前我检查贴纸标签时没有改动它。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-02-F1:P",
+        "sentence": "出门以前这份来自教室后排的 note 再次出现康移nc，要不要统一一下写法？"
+      },
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "打开公交站台的 docs 页面，会议开始前我发现Schema Sync和说明不一致，于是对照草稿记下正确写法。",
+        "before": "打开公交站台的 docs 页面，会议开始前我发现康移nc和说明不一致，于是对照草稿记下正确写法。",
+        "id": "V-MX-SEN-02-F1:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-02",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-02-F2",
+      "negative": {
+        "id": "V-MX-SEN-02-F2:N",
+        "sentence": "雨停之后听人在公司工位说起屏幕，我继续查看便签，没有把它当成术语。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-02-F2:P",
+        "sentence": "刚才在学校走廊的 issue 里看到有人写了康网nc，散步回来时请帮忙核对规范名称。"
+      },
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "午休结束前在医院大厅对照 config 文件时，看到Schema Sync被写错，我抄写要点并把正确名称写进备注。",
+        "before": "午休结束前在医院大厅对照 config 文件时，看到康网nc被写错，我抄写要点并把正确名称写进备注。",
+        "id": "V-MX-SEN-02-F2:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-03",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-03-F1",
+      "negative": {
+        "id": "V-MX-SEN-03-F1:N",
+        "sentence": "傍晚回家后我在学校走廊整理文件夹时读到普通词语白板，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-03-F1:P",
+        "sentence": "我在公交站台的 config 中发现了马川ry，天刚亮时想确认它是不是误写。"
+      },
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "书桌旁边的 README 草稿出现Sentry，雨停之后我对照草稿后把正确写法补在旁边。",
+        "before": "书桌旁边的 README 草稿出现马川ry，雨停之后我对照草稿后把正确写法补在旁边。",
+        "id": "V-MX-SEN-03-F1:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-03",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-03-F2",
+      "negative": {
+        "id": "V-MX-SEN-03-F2:N",
+        "sentence": "整理社区门口的纸页时，收拾书桌时我发现了卡片，但这句话本身没有错字。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-03-F2:P",
+        "sentence": "散步回来时这份来自宿舍床边的 note 再次出现马批ry，要不要统一一下写法？"
+      },
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "图书馆角落的 README 草稿出现Sentry，听完广播后我对比两份说明后把正确写法补在旁边。",
+        "before": "图书馆角落的 README 草稿出现马批ry，听完广播后我对比两份说明后把正确写法补在旁边。",
+        "id": "V-MX-SEN-03-F2:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-04",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-04-F1",
+      "negative": {
+        "id": "V-MX-SEN-04-F1:N",
+        "sentence": "听完广播后我在公司工位检查清单时读到普通词语门牌，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-04-F1:P",
+        "sentence": "雨停之后准备阅读提示卡时，我在客厅窗边的 draft 里看到超现de，先记下来待确认。"
+      },
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "公交站台的 README 草稿出现Serve Node，傍晚回家后我整理收据后把正确写法补在旁边。",
+        "before": "公交站台的 README 草稿出现超现de，傍晚回家后我整理收据后把正确写法补在旁边。",
+        "id": "V-MX-SEN-04-F1:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-04",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-04-F2",
+      "negative": {
+        "id": "V-MX-SEN-04-F2:N",
+        "sentence": "整理医院大厅的纸页时，傍晚回家后我发现了门牌，但这句话本身没有错字。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-04-F2:P",
+        "sentence": "刚才在社区门口的 issue 里看到有人写了超班de，刚泡好茶时请帮忙核对规范名称。"
+      },
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在公园长椅边的 note 里读到Serve Node，收拾书桌时我对照草稿时顺手标出了规范词形。",
+        "before": "刚在公园长椅边的 note 里读到超班de，收拾书桌时我对照草稿时顺手标出了规范词形。",
+        "id": "V-MX-SEN-04-F2:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-05",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-05-F1",
+      "negative": {
+        "id": "V-MX-SEN-05-F1:N",
+        "sentence": "书桌旁边的便签里写着屏幕，散步回来时我只是把它当作普通说明。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-05-F1:P",
+        "sentence": "会议开始前这份来自社区门口的 note 再次出现江压ng，要不要统一一下写法？"
+      },
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "刚在公园长椅边的 note 里读到Shard Ring，出门以前我对比两份说明时顺手标出了规范词形。",
+        "before": "刚在公园长椅边的 note 里读到江压ng，出门以前我对比两份说明时顺手标出了规范词形。",
+        "id": "V-MX-SEN-05-F1:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-05",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-05-F2",
+      "negative": {
+        "id": "V-MX-SEN-05-F2:N",
+        "sentence": "会议室门口旧备注里留有墙角，午休结束前我阅读提示卡时没有改动它。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-05-F2:P",
+        "sentence": "刚才在公交站台的 issue 里看到有人写了江标ng，周一清晨请帮忙核对规范名称。"
+      },
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "小区花园的 README 草稿出现Shard Ring，下课后我阅读提示卡后把正确写法补在旁边。",
+        "before": "小区花园的 README 草稿出现江标ng，下课后我阅读提示卡后把正确写法补在旁边。",
+        "id": "V-MX-SEN-05-F2:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-06",
+      "form_index": 1,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-06-F1",
+      "negative": {
+        "id": "V-MX-SEN-06-F1:N",
+        "sentence": "午休结束前我在阳台角落查看草稿纸时读到普通词语纸张，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-06-F1:P",
+        "sentence": "出门以前这份来自公司工位的 note 再次出现集良te，要不要统一一下写法？"
+      },
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "周末上午在公司工位对照 config 文件时，看到Signal Gate被写错，我阅读提示卡并把正确名称写进备注。",
+        "before": "周末上午在公司工位对照 config 文件时，看到集良te被写错，我阅读提示卡并把正确名称写进备注。",
+        "id": "V-MX-SEN-06-F1:T"
+      }
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-06",
+      "form_index": 2,
+      "group": "mixed",
+      "group_id": "V-MX-SEN-06-F2",
+      "negative": {
+        "id": "V-MX-SEN-06-F2:N",
+        "sentence": "收拾书桌时我在超市货架旁整理打印稿时读到普通词语窗台，它和术语写法无关。"
+      },
+      "positive": {
+        "id": "V-MX-SEN-06-F2:P",
+        "sentence": "刚才在图书馆角落的 issue 里看到有人写了集年te，出门以前请帮忙核对规范名称。"
+      },
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "teaching": {
+        "after": "公司工位的 README 草稿出现Signal Gate，准备做饭时我对比两份说明后把正确写法补在旁边。",
+        "before": "公司工位的 README 草稿出现集年te，准备做饭时我对比两份说明后把正确写法补在旁边。",
+        "id": "V-MX-SEN-06-F2:T"
+      }
+    }
+  ],
+  "lexicon_conditions": {
+    "K0": "lexicons/validation_k0.json",
+    "K1": "lexicons/validation_k1.json",
+    "K2": "lexicons/validation_k2.json"
+  },
+  "protection": [
+    {
+      "after": "清晨核对时，我在社区门口执行 cat /tmp/社区医院配置说明，然后继续翻看日志。",
+      "before": "清晨核对时，我在社区门口执行 cat /tmp/社医院配置说明，然后继续翻看日志。",
+      "id": "V-PROT-001",
+      "protection_kind": "path"
+    },
+    {
+      "after": "在阳台角落听广播后，我打开 https://example.invalid/docs/分布式事务 对照内容。",
+      "before": "在阳台角落听广播后，我打开 https://example.invalid/docs/分布事事务 对照内容。",
+      "id": "V-PROT-002",
+      "protection_kind": "url"
+    },
+    {
+      "after": "在教室后排收拾书桌时，我运行命令 $ echo 数据仓库 > notes.txt 查看结果。",
+      "before": "在教室后排收拾书桌时，我运行命令 $ echo 数聚仓库 > notes.txt 查看结果。",
+      "id": "V-PROT-003",
+      "protection_kind": "command"
+    },
+    {
+      "after": "深夜整理时，我在医院大厅运行工具 --param=学校 检查状态，没有发现问题。",
+      "before": "深夜整理时，我在医院大厅运行工具 --param=雪校 检查状态，没有发现问题。",
+      "id": "V-PROT-004",
+      "protection_kind": "parameter"
+    },
+    {
+      "after": "周末上午，我在公园长椅边看到 token=向量 仅作示例占位，没有真实凭据。",
+      "before": "周末上午，我在公园长椅边看到 token=像量 仅作示例占位，没有真实凭据。",
+      "id": "V-PROT-005",
+      "protection_kind": "placeholder"
+    },
+    {
+      "after": "早饭前后在客厅窗边，我把 /tmp/配置草稿打开检查了一遍。",
+      "before": "早饭前后在客厅窗边，我把 /tmp/佩置草稿打开检查了一遍。",
+      "id": "V-PROT-006",
+      "protection_kind": "path"
+    },
+    {
+      "after": "午休结束前，我访问 https://example.invalid/儿童绘本阅读活动室/说明 查看文档，菜市场入口的网络正常。",
+      "before": "午休结束前，我访问 https://example.invalid/儿童绘笨阅读活动室/说明 查看文档，菜市场入口的网络正常。",
+      "id": "V-PROT-007",
+      "protection_kind": "url"
+    },
+    {
+      "after": "在会议室门口收拾书桌时，我运行命令 $ echo 向量数据库索引结构 > notes.txt 查看结果。",
+      "before": "在会议室门口收拾书桌时，我运行命令 $ echo 向量数据酷索引结构 > notes.txt 查看结果。",
+      "id": "V-PROT-008",
+      "protection_kind": "command"
+    },
+    {
+      "after": "深夜整理时，我在小区花园运行工具 --param=容器编排调度平台 检查状态，没有发现问题。",
+      "before": "深夜整理时，我在小区花园运行工具 --param=容器编排跳度平台 检查状态，没有发现问题。",
+      "id": "V-PROT-009",
+      "protection_kind": "parameter"
+    },
+    {
+      "after": "在学校走廊准备做饭时，记录里写着 API_KEY=公交车 只是虚构占位符。",
+      "before": "在学校走廊准备做饭时，记录里写着 API_KEY=公车 只是虚构占位符。",
+      "id": "V-PROT-010",
+      "protection_kind": "placeholder"
+    },
+    {
+      "after": "早饭前后在教室后排，我把 /tmp/解释器草稿打开检查了一遍。",
+      "before": "早饭前后在教室后排，我把 /tmp/解点释器草稿打开检查了一遍。",
+      "id": "V-PROT-011",
+      "protection_kind": "path"
+    },
+    {
+      "after": "在公园长椅边听广播后，我打开 https://example.invalid/docs/早餐铺 对照内容。",
+      "before": "在公园长椅边听广播后，我打开 https://example.invalid/docs/早错普 对照内容。",
+      "id": "V-PROT-012",
+      "protection_kind": "url"
+    },
+    {
+      "after": "傍晚回家后，我在社区门口的终端输入 $ cat 图书室 启动脚本，等待输出结束。",
+      "before": "傍晚回家后，我在社区门口的终端输入 $ cat 图树式 启动脚本，等待输出结束。",
+      "id": "V-PROT-013",
+      "protection_kind": "command"
+    },
+    {
+      "after": "在教室后排刚泡好茶时，我执行工具 --name=浏览器 之后继续核对配置。",
+      "before": "在教室后排刚泡好茶时，我执行工具 --name=浏兰气 之后继续核对配置。",
+      "id": "V-PROT-014",
+      "protection_kind": "parameter"
+    },
+    {
+      "after": "在社区门口准备做饭时，记录里写着 API_KEY=CloudRunner 只是虚构占位符。",
+      "before": "在社区门口准备做饭时，记录里写着 API_KEY=CllloudRunner 只是虚构占位符。",
+      "id": "V-PROT-015",
+      "protection_kind": "placeholder"
+    },
+    {
+      "after": "清晨核对时，我在菜市场入口执行 cat /tmp/DeployMate配置说明，然后继续翻看日志。",
+      "before": "清晨核对时，我在菜市场入口执行 cat /tmp/DeployMat配置说明，然后继续翻看日志。",
+      "id": "V-PROT-016",
+      "protection_kind": "path"
+    },
+    {
+      "after": "午休结束前，我访问 https://example.invalid/TraceScout/说明 查看文档，医院大厅的网络正常。",
+      "before": "午休结束前，我访问 https://example.invalid/TrrraceScout/说明 查看文档，医院大厅的网络正常。",
+      "id": "V-PROT-017",
+      "protection_kind": "url"
+    },
+    {
+      "after": "傍晚回家后，我在菜市场入口的终端输入 $ cat ModelCraft 启动脚本，等待输出结束。",
+      "before": "傍晚回家后，我在菜市场入口的终端输入 $ cat ModelCraf 启动脚本，等待输出结束。",
+      "id": "V-PROT-018",
+      "protection_kind": "command"
+    },
+    {
+      "after": "深夜整理时，我在社区门口运行工具 --param=AuthShield 检查状态，没有发现问题。",
+      "before": "深夜整理时，我在社区门口运行工具 --param=AuuuthShield 检查状态，没有发现问题。",
+      "id": "V-PROT-019",
+      "protection_kind": "parameter"
+    },
+    {
+      "after": "在厨房台面准备做饭时，记录里写着 API_KEY=ShardRoute 只是虚构占位符。",
+      "before": "在厨房台面准备做饭时，记录里写着 API_KEY=ShardRout 只是虚构占位符。",
+      "id": "V-PROT-020",
+      "protection_kind": "placeholder"
+    }
+  ],
+  "revoke": [
+    {
+      "display_bytes": [
+        33,
+        45
+      ],
+      "display_sentence": "深夜整理时，阳台角落的城市公园清单还在桌上，我逐项查看了一遍。",
+      "id": "V-REV-001",
+      "kind": "current_revision",
+      "ref_revision": 1,
+      "restored_sentence": "深夜整理时，阳台角落的城市功园清单还在桌上，我逐项查看了一遍。",
+      "rule_initial_revision": 1,
+      "source": "城市功园",
+      "source_bytes": [
+        33,
+        45
+      ],
+      "target": "城市公园"
+    },
+    {
+      "display_bytes": [
+        39,
+        51
+      ],
+      "display_sentence": "天刚亮时，我在公交站台检查家庭餐厅的配置说明，周一清晨又确认了一遍。",
+      "id": "V-REV-002",
+      "kind": "expired_reference",
+      "ref_revision": 1,
+      "restored_sentence": "天刚亮时，我在公交站台检查家庭厅的配置说明，周一清晨又确认了一遍。",
+      "rule_initial_revision": 1,
+      "source": "家庭厅",
+      "source_bytes": [
+        39,
+        51
+      ],
+      "target": "家庭餐厅"
+    },
+    {
+      "display_bytes": [
+        39,
+        54
+      ],
+      "display_sentence": "天刚亮时，我在公司工位检查分布式事务的配置说明，午休结束前又确认了一遍。",
+      "id": "V-REV-003",
+      "kind": "current_revision",
+      "ref_revision": 1,
+      "restored_sentence": "天刚亮时，我在公司工位检查分布是事务的配置说明，午休结束前又确认了一遍。",
+      "rule_initial_revision": 1,
+      "source": "分布是事务",
+      "source_bytes": [
+        39,
+        54
+      ],
+      "target": "分布式事务"
+    },
+    {
+      "display_bytes": [
+        42,
+        54
+      ],
+      "display_sentence": "午休结束前，宿舍床边那份关于数据仓库的记录被重新整理，雨停之后我核对过。",
+      "id": "V-REV-004",
+      "kind": "expired_reference",
+      "ref_revision": 1,
+      "restored_sentence": "午休结束前，宿舍床边那份关于数剧仓库的记录被重新整理，雨停之后我核对过。",
+      "rule_initial_revision": 1,
+      "source": "数剧仓库",
+      "source_bytes": [
+        42,
+        54
+      ],
+      "target": "数据仓库"
+    },
+    {
+      "display_bytes": [
+        42,
+        48
+      ],
+      "display_sentence": "傍晚回家后，我打开小区花园的天气说明页，核对旧笔记时顺手保存。",
+      "id": "V-REV-005",
+      "kind": "current_revision",
+      "ref_revision": 1,
+      "restored_sentence": "傍晚回家后，我打开小区花园的添气说明页，核对旧笔记时顺手保存。",
+      "rule_initial_revision": 1,
+      "source": "添气",
+      "source_bytes": [
+        42,
+        48
+      ],
+      "target": "天气"
+    },
+    {
+      "display_bytes": [
+        42,
+        48
+      ],
+      "display_sentence": "午休结束前，公司工位那份关于孩子的记录被重新整理，出门以前我核对过。",
+      "id": "V-REV-006",
+      "kind": "expired_reference",
+      "ref_revision": 1,
+      "restored_sentence": "午休结束前，公司工位那份关于海子的记录被重新整理，出门以前我核对过。",
+      "rule_initial_revision": 1,
+      "source": "海子",
+      "source_bytes": [
+        42,
+        48
+      ],
+      "target": "孩子"
+    },
+    {
+      "display_bytes": [
+        42,
+        48
+      ],
+      "display_sentence": "午休结束前，医院大厅那份关于向量的记录被重新整理，会议开始前我核对过。",
+      "id": "V-REV-007",
+      "kind": "current_revision",
+      "ref_revision": 1,
+      "restored_sentence": "午休结束前，医院大厅那份关于像量的记录被重新整理，会议开始前我核对过。",
+      "rule_initial_revision": 1,
+      "source": "像量",
+      "source_bytes": [
+        42,
+        48
+      ],
+      "target": "向量"
+    },
+    {
+      "display_bytes": [
+        33,
+        39
+      ],
+      "display_sentence": "深夜整理时，客厅窗边的事务清单还在桌上，我逐项查看了一遍。",
+      "id": "V-REV-008",
+      "kind": "expired_reference",
+      "ref_revision": 1,
+      "restored_sentence": "深夜整理时，客厅窗边的是务清单还在桌上，我逐项查看了一遍。",
+      "rule_initial_revision": 1,
+      "source": "是务",
+      "source_bytes": [
+        33,
+        39
+      ],
+      "target": "事务"
+    },
+    {
+      "display_bytes": [
+        39,
+        63
+      ],
+      "display_sentence": "天刚亮时，我在学校走廊检查社区周末集市广场的配置说明，收拾书桌时又确认了一遍。",
+      "id": "V-REV-009",
+      "kind": "current_revision",
+      "ref_revision": 1,
+      "restored_sentence": "天刚亮时，我在学校走廊检查社区周默集市广场的配置说明，收拾书桌时又确认了一遍。",
+      "rule_initial_revision": 1,
+      "source": "社区周默集市广场",
+      "source_bytes": [
+        39,
+        63
+      ],
+      "target": "社区周末集市广场"
+    },
+    {
+      "display_bytes": [
+        39,
+        66
+      ],
+      "display_sentence": "天刚亮时，我在厨房台面检查学校图书借阅服务台的配置说明，深夜整理时又确认了一遍。",
+      "id": "V-REV-010",
+      "kind": "expired_reference",
+      "ref_revision": 1,
+      "restored_sentence": "天刚亮时，我在厨房台面检查学校图书阅服务台的配置说明，深夜整理时又确认了一遍。",
+      "rule_initial_revision": 1,
+      "source": "学校图书阅服务台",
+      "source_bytes": [
+        39,
+        66
+      ],
+      "target": "学校图书借阅服务台"
+    },
+    {
+      "display_bytes": [
+        45,
+        69
+      ],
+      "display_sentence": "午休结束前，图书馆角落那份关于分布式事务管理器的记录被重新整理，周一清晨我核对过。",
+      "id": "V-REV-011",
+      "kind": "current_revision",
+      "ref_revision": 1,
+      "restored_sentence": "午休结束前，图书馆角落那份关于分布式事误管理器的记录被重新整理，周一清晨我核对过。",
+      "rule_initial_revision": 1,
+      "source": "分布式事误管理器",
+      "source_bytes": [
+        45,
+        69
+      ],
+      "target": "分布式事务管理器"
+    },
+    {
+      "display_bytes": [
+        45,
+        72
+      ],
+      "display_sentence": "傍晚回家后，我打开菜市场入口的持续集成流水线配置说明页，对比两份说明时顺手保存。",
+      "id": "V-REV-012",
+      "kind": "expired_reference",
+      "ref_revision": 1,
+      "restored_sentence": "傍晚回家后，我打开菜市场入口的持续集成水线配置说明页，对比两份说明时顺手保存。",
+      "rule_initial_revision": 1,
+      "source": "持续集成水线配置",
+      "source_bytes": [
+        45,
+        72
+      ],
+      "target": "持续集成流水线配置"
+    },
+    {
+      "display_bytes": [
+        39,
+        48
+      ],
+      "display_sentence": "天刚亮时，我在厨房台面检查洗手间的配置说明，深夜整理时又确认了一遍。",
+      "id": "V-REV-013",
+      "kind": "current_revision",
+      "ref_revision": 1,
+      "restored_sentence": "天刚亮时，我在厨房台面检查洗点手间的配置说明，深夜整理时又确认了一遍。",
+      "rule_initial_revision": 1,
+      "source": "洗点手间",
+      "source_bytes": [
+        39,
+        48
+      ],
+      "target": "洗手间"
+    },
+    {
+      "display_bytes": [
+        39,
+        48
+      ],
+      "display_sentence": "天刚亮时，我在书桌旁边检查公交车的配置说明，傍晚回家后又确认了一遍。",
+      "id": "V-REV-014",
+      "kind": "expired_reference",
+      "ref_revision": 1,
+      "restored_sentence": "天刚亮时，我在书桌旁边检查公车的配置说明，傍晚回家后又确认了一遍。",
+      "rule_initial_revision": 1,
+      "source": "公车",
+      "source_bytes": [
+        39,
+        48
+      ],
+      "target": "公交车"
+    },
+    {
+      "display_bytes": [
+        39,
+        48
+      ],
+      "display_sentence": "天刚亮时，我在厨房台面检查编译器的配置说明，刚泡好茶时又确认了一遍。",
+      "id": "V-REV-015",
+      "kind": "current_revision",
+      "ref_revision": 1,
+      "restored_sentence": "天刚亮时，我在厨房台面检查编点译器的配置说明，刚泡好茶时又确认了一遍。",
+      "rule_initial_revision": 1,
+      "source": "编点译器",
+      "source_bytes": [
+        39,
+        48
+      ],
+      "target": "编译器"
+    },
+    {
+      "display_bytes": [
+        33,
+        45
+      ],
+      "display_sentence": "深夜整理时，厨房台面的容器镜像清单还在桌上，我逐项查看了一遍。",
+      "id": "V-REV-016",
+      "kind": "expired_reference",
+      "ref_revision": 1,
+      "restored_sentence": "深夜整理时，厨房台面的容器像清单还在桌上，我逐项查看了一遍。",
+      "rule_initial_revision": 1,
+      "source": "容器像",
+      "source_bytes": [
+        33,
+        45
+      ],
+      "target": "容器镜像"
+    },
+    {
+      "display_bytes": [
+        42,
+        51
+      ],
+      "display_sentence": "傍晚回家后，我打开阳台角落的早餐铺说明页，回顾讨论摘要时顺手保存。",
+      "id": "V-REV-017",
+      "kind": "current_revision",
+      "ref_revision": 1,
+      "restored_sentence": "傍晚回家后，我打开阳台角落的早错浦说明页，回顾讨论摘要时顺手保存。",
+      "rule_initial_revision": 1,
+      "source": "早错浦",
+      "source_bytes": [
+        42,
+        51
+      ],
+      "target": "早餐铺"
+    },
+    {
+      "display_bytes": [
+        42,
+        51
+      ],
+      "display_sentence": "傍晚回家后，我打开书桌旁边的图书室说明页，回顾讨论摘要时顺手保存。",
+      "id": "V-REV-018",
+      "kind": "expired_reference",
+      "ref_revision": 1,
+      "restored_sentence": "傍晚回家后，我打开书桌旁边的图树是说明页，回顾讨论摘要时顺手保存。",
+      "rule_initial_revision": 1,
+      "source": "图树是",
+      "source_bytes": [
+        42,
+        51
+      ],
+      "target": "图书室"
+    },
+    {
+      "display_bytes": [
+        42,
+        51
+      ],
+      "display_sentence": "傍晚回家后，我打开学校走廊的服务器说明页，查看便签时顺手保存。",
+      "id": "V-REV-019",
+      "kind": "current_revision",
+      "ref_revision": 1,
+      "restored_sentence": "傍晚回家后，我打开学校走廊的服物汽说明页，查看便签时顺手保存。",
+      "rule_initial_revision": 1,
+      "source": "服物汽",
+      "source_bytes": [
+        42,
+        51
+      ],
+      "target": "服务器"
+    },
+    {
+      "display_bytes": [
+        42,
+        51
+      ],
+      "display_sentence": "天刚亮时，我在超市货架旁检查编辑器的配置说明，雨停之后又确认了一遍。",
+      "id": "V-REV-020",
+      "kind": "expired_reference",
+      "ref_revision": 1,
+      "restored_sentence": "天刚亮时，我在超市货架旁检查编及气的配置说明，雨停之后又确认了一遍。",
+      "rule_initial_revision": 1,
+      "source": "编及气",
+      "source_bytes": [
+        42,
+        51
+      ],
+      "target": "编辑器"
+    }
+  ],
+  "seed": 20261221,
+  "suite": "validation",
+  "version": 1
+}

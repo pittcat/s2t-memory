@@ -1,0 +1,5607 @@
+{
+  "families": [
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E01",
+      "forms": [
+        "城市工园",
+        "城市功园"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "term": "城市公园"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E02",
+      "forms": [
+        "社区院",
+        "社医院"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "term": "社区医院"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E03",
+      "forms": [
+        "学校堂",
+        "学笑食堂"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "term": "学校食堂"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E04",
+      "forms": [
+        "家庭厅",
+        "家餐厅"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "term": "家庭餐厅"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "V-ZH-BND-E05",
+      "forms": [
+        "周末市",
+        "周默集市"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "term": "周末集市"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T01",
+      "forms": [
+        "分布事事务",
+        "分布是事务"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "term": "分布式事务"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T02",
+      "forms": [
+        "信息索",
+        "信检索"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "term": "信息检索"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T03",
+      "forms": [
+        "搜索隐擎",
+        "搜索印擎"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "term": "搜索引擎"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T04",
+      "forms": [
+        "数剧仓库",
+        "数聚仓库"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "term": "数据仓库"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "V-ZH-BND-T05",
+      "forms": [
+        "数据仓",
+        "数剧湖仓"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "validation",
+      "term": "数据湖仓"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E01",
+      "forms": [
+        "田气",
+        "添气"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "term": "天气"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E02",
+      "forms": [
+        "散部",
+        "散布"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "term": "散步"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E03",
+      "forms": [
+        "雪校",
+        "血校"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "term": "学校"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E04",
+      "forms": [
+        "海子",
+        "害子"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "term": "孩子"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "V-ZH-HOM-E05",
+      "forms": [
+        "古事",
+        "谷事"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "term": "故事"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T01",
+      "forms": [
+        "象量",
+        "像量"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "term": "向量"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T02",
+      "forms": [
+        "树据库",
+        "术据库"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "term": "数据库"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T03",
+      "forms": [
+        "份布式",
+        "纷布式"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "term": "分布式"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T04",
+      "forms": [
+        "是务",
+        "式务"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "term": "事务"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "V-ZH-HOM-T05",
+      "forms": [
+        "佩置",
+        "培置"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "validation",
+      "term": "配置"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E01",
+      "forms": [
+        "社区周末市广场",
+        "社区周默集市广场"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "term": "社区周末集市广场"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E02",
+      "forms": [
+        "城市公交站候车室",
+        "城市公总站候车室"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "term": "城市公交总站候车室"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E03",
+      "forms": [
+        "儿童绘本读活动室",
+        "儿童绘笨阅读活动室"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "term": "儿童绘本阅读活动室"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E04",
+      "forms": [
+        "学校图书阅服务台",
+        "学校图树借阅服务台"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "term": "学校图书借阅服务台"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "V-ZH-LNG-E05",
+      "forms": [
+        "家庭周末餐菜单",
+        "家庭周默聚餐菜单"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "term": "家庭周末聚餐菜单"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T01",
+      "forms": [
+        "分布式事物管理器",
+        "分布式事误管理器"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "term": "分布式事务管理器"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T02",
+      "forms": [
+        "向量数据酷索引结构",
+        "向量数据裤索引结构"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "term": "向量数据库索引结构"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T03",
+      "forms": [
+        "关系数据酷查询引擎",
+        "关系数据裤查询引擎"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "term": "关系数据库查询引擎"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T04",
+      "forms": [
+        "持续集成水线配置",
+        "持续集流水线配置"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "term": "持续集成流水线配置"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "V-ZH-LNG-T05",
+      "forms": [
+        "容器编排条度平台",
+        "容器编排跳度平台"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "validation",
+      "term": "容器编排调度平台"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E01",
+      "forms": [
+        "洗间",
+        "洗点手间"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "term": "洗手间"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E02",
+      "forms": [
+        "菜场",
+        "菜点市场"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "term": "菜市场"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E03",
+      "forms": [
+        "图馆",
+        "图点书馆"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "term": "图书馆"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E04",
+      "forms": [
+        "公车",
+        "公点交车"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "term": "公交车"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "V-ZH-MIS-E05",
+      "forms": [
+        "地站",
+        "地点铁站"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "term": "地铁站"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T01",
+      "forms": [
+        "编器",
+        "编点译器"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "term": "编译器"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T02",
+      "forms": [
+        "解器",
+        "解点释器"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "term": "解释器"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T03",
+      "forms": [
+        "虚机",
+        "虚点拟机"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "term": "虚拟机"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T04",
+      "forms": [
+        "容器像",
+        "容器点镜像"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "term": "容器镜像"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "V-ZH-MIS-T05",
+      "forms": [
+        "配置心",
+        "配置点中心"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "validation",
+      "term": "配置中心"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E01",
+      "forms": [
+        "早错普",
+        "早错浦"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "term": "早餐铺"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E02",
+      "forms": [
+        "快第但",
+        "快第蛋"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "term": "快递单"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E03",
+      "forms": [
+        "洗首抬",
+        "洗首太"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "term": "洗手台"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E04",
+      "forms": [
+        "图树是",
+        "图树式"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "term": "图书室"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "V-ZH-MUL-E05",
+      "forms": [
+        "音热和",
+        "音热河"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "term": "音乐盒"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T01",
+      "forms": [
+        "服物气",
+        "服物汽"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "term": "服务器"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T02",
+      "forms": [
+        "客互短",
+        "客互段"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "term": "客户端"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T03",
+      "forms": [
+        "浏兰气",
+        "浏兰汽"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "term": "浏览器"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T04",
+      "forms": [
+        "编及气",
+        "编及汽"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "term": "编辑器"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "V-ZH-MUL-T05",
+      "forms": [
+        "文建家",
+        "文建加"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "validation",
+      "term": "文件夹"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-01",
+      "forms": [
+        "CloudRunne",
+        "CllloudRunner"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "CloudRunner"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-02",
+      "forms": [
+        "DataWeave",
+        "DaaataWeaver"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "DataWeaver"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-03",
+      "forms": [
+        "NetPilo",
+        "NeeetPilot"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "NetPilot"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-04",
+      "forms": [
+        "CodeSag",
+        "CooodeSage"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "CodeSage"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-05",
+      "forms": [
+        "DeployMat",
+        "DeeeployMate"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "DeployMate"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-06",
+      "forms": [
+        "TestForg",
+        "TeeestForge"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "TestForge"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-07",
+      "forms": [
+        "LogBeaco",
+        "LooogBeacon"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "LogBeacon"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-08",
+      "forms": [
+        "TraceScou",
+        "TrrraceScout"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "TraceScout"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-09",
+      "forms": [
+        "CacheKeepe",
+        "CaaacheKeeper"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "CacheKeeper"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-10",
+      "forms": [
+        "QueueMaste",
+        "QuuueueMaster"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "QueueMaster"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-11",
+      "forms": [
+        "TaskOrbi",
+        "TaaaskOrbit"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "TaskOrbit"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-12",
+      "forms": [
+        "ModelCraf",
+        "MooodelCraft"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "ModelCraft"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-13",
+      "forms": [
+        "TrainPilo",
+        "TrrrainPilot"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "TrainPilot"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-14",
+      "forms": [
+        "ServeDec",
+        "SeeerveDeck"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "ServeDeck"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-15",
+      "forms": [
+        "AuthShiel",
+        "AuuuthShield"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "AuthShield"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-16",
+      "forms": [
+        "SafetyVaul",
+        "SaaafetyVault"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "SafetyVault"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-17",
+      "forms": [
+        "SchemaDrif",
+        "SccchemaDrift"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "SchemaDrift"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-18",
+      "forms": [
+        "IndexPilo",
+        "InnndexPilot"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "IndexPilot"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-19",
+      "forms": [
+        "ShardRout",
+        "ShhhardRoute"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "ShardRoute"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "V-EN-20",
+      "forms": [
+        "ReplicaSyn",
+        "ReeeplicaSync"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "validation",
+      "term": "ReplicaSync"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-01",
+      "forms": [
+        "湖文月",
+        "湖文本"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "AWS"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-02",
+      "forms": [
+        "马量书",
+        "马量前"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Angular"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-03",
+      "forms": [
+        "统好蓝",
+        "统好河"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Ansible"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-04",
+      "forms": [
+        "量以格",
+        "量以种"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Anthropic"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-05",
+      "forms": [
+        "复参样",
+        "复参总"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Apache"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-06",
+      "forms": [
+        "置服比",
+        "置服热"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Arch Linux"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-07",
+      "forms": [
+        "样引川",
+        "样引先"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Auth Gate"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-08",
+      "forms": [
+        "作会黑",
+        "作会罗"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Azure"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-09",
+      "forms": [
+        "西推器",
+        "西推吉"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Backup Vault"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-10",
+      "forms": [
+        "义张解",
+        "义张前"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Bash"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-11",
+      "forms": [
+        "丰班包",
+        "丰班源"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Batch Yard"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "V-MX-CRO-12",
+      "forms": [
+        "东面恩",
+        "东面日"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "validation",
+      "term": "Blender"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-01",
+      "forms": [
+        "Go内试",
+        "Go内罗"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Google Cloud"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-02",
+      "forms": [
+        "Gr生和",
+        "Gr生故"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Grafana"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-03",
+      "forms": [
+        "Gr说头",
+        "Gr说菲"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Grid Lens"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-04",
+      "forms": [
+        "Ha理全",
+        "Ha理速"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Haskell"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-05",
+      "forms": [
+        "In买明",
+        "In买语"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Index Lane"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-06",
+      "forms": [
+        "Ja蓝工",
+        "Ja蓝科"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Java"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-07",
+      "forms": [
+        "Ja府福",
+        "Ja府用"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "JavaScript"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-08",
+      "forms": [
+        "Je造这",
+        "Je造坐"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Jenkins"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-09",
+      "forms": [
+        "Ji广装",
+        "Ji广验"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Jira"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-10",
+      "forms": [
+        "Ju口约",
+        "Ju口波"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Jupyter"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-11",
+      "forms": [
+        "Ka训语",
+        "Ka训于"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Kafka"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "V-MX-INT-12",
+      "forms": [
+        "Ko据母",
+        "Ko据成"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "validation",
+      "term": "Kotlin"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-01",
+      "forms": [
+        "马米la",
+        "马度la"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "term": "Scala"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-02",
+      "forms": [
+        "康移nc",
+        "康网nc"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "term": "Schema Sync"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-03",
+      "forms": [
+        "马川ry",
+        "马批ry"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "term": "Sentry"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-04",
+      "forms": [
+        "超现de",
+        "超班de"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "term": "Serve Node"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-05",
+      "forms": [
+        "江压ng",
+        "江标ng"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "term": "Shard Ring"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "V-MX-SEN-06",
+      "forms": [
+        "集良te",
+        "集年te"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "validation",
+      "term": "Signal Gate"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E01",
+      "forms": [
+        "节日物",
+        "节热礼物"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "节日礼物"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E02",
+      "forms": [
+        "儿童热园",
+        "儿童月园"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "儿童乐园"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E03",
+      "forms": [
+        "社区朝市",
+        "社区潮市"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "社区超市"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E04",
+      "forms": [
+        "公交扯站",
+        "公交撤站"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "公交车站"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E05",
+      "forms": [
+        "地铁口",
+        "地贴入口"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "地铁入口"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E06",
+      "forms": [
+        "机场巴",
+        "机大巴"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "机场大巴"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E07",
+      "forms": [
+        "酒店台",
+        "酒电前台"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "酒店前台"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E08",
+      "forms": [
+        "旅行包",
+        "旅背包"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "旅行背包"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E09",
+      "forms": [
+        "快递保裹",
+        "快递报裹"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "快递包裹"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E10",
+      "forms": [
+        "超市手银",
+        "超市首银"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "超市收银"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E11",
+      "forms": [
+        "水果盒",
+        "水国礼盒"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "水果礼盒"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E12",
+      "forms": [
+        "早餐谱",
+        "早食谱"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "早餐食谱"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E13",
+      "forms": [
+        "晚餐才单",
+        "晚餐财单"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "晚餐菜单"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E14",
+      "forms": [
+        "洗衣福务",
+        "洗衣符务"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "洗衣服务"
+    },
+    {
+      "category": "boundary",
+      "domain": "everyday",
+      "family_id": "T-ZH-BND-E15",
+      "forms": [
+        "停车馆理",
+        "停车官理"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "停车管理"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T01",
+      "forms": [
+        "特征程",
+        "特工程"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "特征工程"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T02",
+      "forms": [
+        "模型练",
+        "模训练"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "模型训练"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T03",
+      "forms": [
+        "参数条优",
+        "参数跳优"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "参数调优"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T04",
+      "forms": [
+        "服务往格",
+        "服务望格"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "服务网格"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T05",
+      "forms": [
+        "配置馆理",
+        "配置官理"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "配置管理"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T06",
+      "forms": [
+        "日志份析",
+        "日志纷析"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "日志分析"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T07",
+      "forms": [
+        "性能见控",
+        "性能建控"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "性能监控"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T08",
+      "forms": [
+        "异常测",
+        "异检测"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "异常检测"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T09",
+      "forms": [
+        "链路踪",
+        "链录追踪"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "链路追踪"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T10",
+      "forms": [
+        "灰度布",
+        "灰发布"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "灰度发布"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T11",
+      "forms": [
+        "蓝绿署",
+        "蓝部署"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "蓝绿部署"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T12",
+      "forms": [
+        "负载衡",
+        "负均衡"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "负载均衡"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T13",
+      "forms": [
+        "缓存理",
+        "缓村代理"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "缓存代理"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T14",
+      "forms": [
+        "消息往关",
+        "消息望关"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "消息网关"
+    },
+    {
+      "category": "boundary",
+      "domain": "technical",
+      "family_id": "T-ZH-BND-T15",
+      "forms": [
+        "权限证",
+        "权线认证"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "boundary",
+      "suite": "test",
+      "term": "权限认证"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E01",
+      "forms": [
+        "工园",
+        "功园"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "公园"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E02",
+      "forms": [
+        "州末",
+        "舟末"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "周末"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E03",
+      "forms": [
+        "晚范",
+        "晚犯"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "晚饭"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E04",
+      "forms": [
+        "防间",
+        "访间"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "房间"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E05",
+      "forms": [
+        "床户",
+        "创户"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "窗户"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E06",
+      "forms": [
+        "兵箱",
+        "饼箱"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "冰箱"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E07",
+      "forms": [
+        "扭奶",
+        "纽奶"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "牛奶"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E08",
+      "forms": [
+        "抱销",
+        "暴销"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "报销"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E09",
+      "forms": [
+        "回议",
+        "汇议"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "会议"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E10",
+      "forms": [
+        "事间",
+        "是间"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "时间"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E11",
+      "forms": [
+        "第点",
+        "弟点"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "地点"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E12",
+      "forms": [
+        "朝市",
+        "潮市"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "超市"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E13",
+      "forms": [
+        "够物",
+        "构物"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "购物"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E14",
+      "forms": [
+        "书菜",
+        "树菜"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "蔬菜"
+    },
+    {
+      "category": "homophone",
+      "domain": "everyday",
+      "family_id": "T-ZH-HOM-E15",
+      "forms": [
+        "谁果",
+        "睡果"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "水果"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T01",
+      "forms": [
+        "馆理",
+        "官理"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "管理"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T02",
+      "forms": [
+        "细统",
+        "戏统"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "系统"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T03",
+      "forms": [
+        "按装",
+        "案装"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "安装"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T04",
+      "forms": [
+        "查件",
+        "叉件"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "插件"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T05",
+      "forms": [
+        "中端",
+        "钟端"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "终端"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T06",
+      "forms": [
+        "侧试",
+        "策试"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "测试"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T07",
+      "forms": [
+        "条试",
+        "跳试"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "调试"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T08",
+      "forms": [
+        "纪录",
+        "计录"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "记录"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T09",
+      "forms": [
+        "闻档",
+        "问档"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "文档"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T10",
+      "forms": [
+        "向目",
+        "象目"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "项目"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T11",
+      "forms": [
+        "福务",
+        "符务"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "服务"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T12",
+      "forms": [
+        "往络",
+        "望络"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "网络"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T13",
+      "forms": [
+        "结口",
+        "街口"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "接口"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T14",
+      "forms": [
+        "录径",
+        "鹿径"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "路径"
+    },
+    {
+      "category": "homophone",
+      "domain": "technical",
+      "family_id": "T-ZH-HOM-T15",
+      "forms": [
+        "餐数",
+        "残数"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "homophone",
+      "suite": "test",
+      "term": "参数"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E01",
+      "forms": [
+        "社区便民福务中心",
+        "社区便民符务中心"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "社区便民服务中心"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E02",
+      "forms": [
+        "菜市场生采购区",
+        "菜市场鲜采购区"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "菜市场生鲜采购区"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E03",
+      "forms": [
+        "超市收银账通道",
+        "超市收因结账通道"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "超市收银结账通道"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E04",
+      "forms": [
+        "地铁站自售票机",
+        "地铁站动售票机"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "地铁站自动售票机"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E05",
+      "forms": [
+        "机场行李运柜台",
+        "机场行托运柜台"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "机场行李托运柜台"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E06",
+      "forms": [
+        "酒店前台住登记",
+        "酒店前抬入住登记"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "酒店前台入住登记"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E07",
+      "forms": [
+        "旅行背包理清单",
+        "旅行背保整理清单"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "旅行背包整理清单"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E08",
+      "forms": [
+        "快递包裹收站点",
+        "快递包代收站点"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "快递包裹代收站点"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E09",
+      "forms": [
+        "水果礼盒保装摊位",
+        "水果礼盒报装摊位"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "水果礼盒包装摊位"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E10",
+      "forms": [
+        "早餐食谱养搭配",
+        "早餐食营养搭配"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "早餐食谱营养搭配"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E11",
+      "forms": [
+        "晚餐菜单材准备",
+        "晚餐菜但食材准备"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "晚餐菜单食材准备"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E12",
+      "forms": [
+        "洗衣服务门取送",
+        "洗衣服物上门取送"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "洗衣服务上门取送"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E13",
+      "forms": [
+        "停车管理手费标准",
+        "停车管理首费标准"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "停车管理收费标准"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E14",
+      "forms": [
+        "公园散步录线地图",
+        "公园散步鹿线地图"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "公园散步路线地图"
+    },
+    {
+      "category": "long_compound",
+      "domain": "everyday",
+      "family_id": "T-ZH-LNG-E15",
+      "forms": [
+        "医院药房药窗口",
+        "医院药防取药窗口"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "医院药房取药窗口"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T01",
+      "forms": [
+        "服务网格量治理",
+        "服务网流量治理"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "服务网格流量治理"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T02",
+      "forms": [
+        "消息队列费确认",
+        "消息队消费确认"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "消息队列消费确认"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T03",
+      "forms": [
+        "对象存储份片上传",
+        "对象存储纷片上传"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "对象存储分片上传"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T04",
+      "forms": [
+        "分布式缓村淘汰策略",
+        "分布式缓寸淘汰策略"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "分布式缓存淘汰策略"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T05",
+      "forms": [
+        "配置中心态推送",
+        "配置中动态推送"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "配置中心动态推送"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T06",
+      "forms": [
+        "注册中心康检查",
+        "注册中健康检查"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "注册中心健康检查"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T07",
+      "forms": [
+        "网关路由载均衡",
+        "网关路负载均衡"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "网关路由负载均衡"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T08",
+      "forms": [
+        "日志聚合索系统",
+        "日志聚检索系统"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "日志聚合检索系统"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T09",
+      "forms": [
+        "链路追踪样策略",
+        "链路追采样策略"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "链路追踪采样策略"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T10",
+      "forms": [
+        "指标监控高警规则",
+        "指标监控搞警规则"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "指标监控告警规则"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T11",
+      "forms": [
+        "灰度发布滚策略",
+        "灰度发步回滚策略"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "灰度发布回滚策略"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T12",
+      "forms": [
+        "权限认证份校验",
+        "权限认身份校验"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "权限认证身份校验"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T13",
+      "forms": [
+        "事务隔锁等待",
+        "事务离锁等待"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "事务隔离锁等待"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T14",
+      "forms": [
+        "主从复制迟监控",
+        "主从复延迟监控"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "主从复制延迟监控"
+    },
+    {
+      "category": "long_compound",
+      "domain": "technical",
+      "family_id": "T-ZH-LNG-T15",
+      "forms": [
+        "分库分表录由规则",
+        "分库分表鹿由规则"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "long_compound",
+      "suite": "test",
+      "term": "分库分表路由规则"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E01",
+      "forms": [
+        "早店",
+        "早点餐店"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "早餐店"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E02",
+      "forms": [
+        "水摊",
+        "水点果摊"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "水果摊"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E03",
+      "forms": [
+        "便店",
+        "便点利店"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "便利店"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E04",
+      "forms": [
+        "快员",
+        "快点递员"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "快递员"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E05",
+      "forms": [
+        "收台",
+        "收点银台"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "收银台"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E06",
+      "forms": [
+        "停位",
+        "停点车位"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "停车位"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E07",
+      "forms": [
+        "电院",
+        "电点影院"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "电影院"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E08",
+      "forms": [
+        "音厅",
+        "音点乐厅"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "音乐厅"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E09",
+      "forms": [
+        "游馆",
+        "游点泳馆"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "游泳馆"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E10",
+      "forms": [
+        "健房",
+        "健点身房"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "健身房"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E11",
+      "forms": [
+        "幼园",
+        "幼点儿园"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "幼儿园"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E12",
+      "forms": [
+        "大堂",
+        "大点礼堂"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "大礼堂"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E13",
+      "forms": [
+        "办室",
+        "办点公室"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "办公室"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E14",
+      "forms": [
+        "候室",
+        "候点车室"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "候车室"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "everyday",
+      "family_id": "T-ZH-MIS-E15",
+      "forms": [
+        "阅室",
+        "阅点览室"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "阅览室"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T01",
+      "forms": [
+        "状机",
+        "状点态机"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "状态机"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T02",
+      "forms": [
+        "工流",
+        "工点作流"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "工作流"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T03",
+      "forms": [
+        "定时务",
+        "定时点任务"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "定时任务"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T04",
+      "forms": [
+        "消息列",
+        "消息点队列"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "消息队列"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T05",
+      "forms": [
+        "线池",
+        "线点程池"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "线程池"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T06",
+      "forms": [
+        "内池",
+        "内点存池"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "内存池"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T07",
+      "forms": [
+        "缓区",
+        "缓点冲区"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "缓冲区"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T08",
+      "forms": [
+        "连池",
+        "连点接池"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "连接池"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T09",
+      "forms": [
+        "索引构",
+        "索引点结构"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "索引结构"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T10",
+      "forms": [
+        "查询擎",
+        "查询点引擎"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "查询引擎"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T11",
+      "forms": [
+        "解析",
+        "解点析器"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "解析器"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T12",
+      "forms": [
+        "调器",
+        "调点度器"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "调度器"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T13",
+      "forms": [
+        "路器",
+        "路点由器"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "路由器"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T14",
+      "forms": [
+        "交机",
+        "交点换机"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "交换机"
+    },
+    {
+      "category": "missing_extra",
+      "domain": "technical",
+      "family_id": "T-ZH-MIS-T15",
+      "forms": [
+        "防墙",
+        "防点火墙"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "missing_extra",
+      "suite": "test",
+      "term": "防火墙"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E01",
+      "forms": [
+        "游勇医",
+        "游勇误"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "游泳衣"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E02",
+      "forms": [
+        "候扯听",
+        "候扯停"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "候车厅"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E03",
+      "forms": [
+        "实言漏",
+        "实言露"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "实验楼"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E04",
+      "forms": [
+        "宿社漏",
+        "宿社露"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "宿舍楼"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E05",
+      "forms": [
+        "教雪漏",
+        "教雪露"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "教学楼"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E06",
+      "forms": [
+        "停扯排",
+        "停扯拍"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "停车牌"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E07",
+      "forms": [
+        "收因圆",
+        "收因元"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "收银员"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E08",
+      "forms": [
+        "水国电",
+        "水国点"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "水果店"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E09",
+      "forms": [
+        "地贴飘",
+        "地贴漂"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "地铁票"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E10",
+      "forms": [
+        "公错咖",
+        "公错喀"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "公交卡"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E11",
+      "forms": [
+        "电应飘",
+        "电应漂"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "电影票"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E12",
+      "forms": [
+        "门飘家",
+        "门飘加"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "门票夹"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E13",
+      "forms": [
+        "雨散家",
+        "雨散价"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "雨伞架"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E14",
+      "forms": [
+        "茶北电",
+        "茶北店"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "茶杯垫"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "everyday",
+      "family_id": "T-ZH-MUL-E15",
+      "forms": [
+        "钥是口",
+        "钥是寇"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "钥匙扣"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T01",
+      "forms": [
+        "压索保",
+        "压索报"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "压缩包"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T02",
+      "forms": [
+        "注侧标",
+        "注侧误"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "注册表"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T03",
+      "forms": [
+        "依来向",
+        "依来象"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "依赖项"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T04",
+      "forms": [
+        "版笨好",
+        "版笨浩"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "版本号"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T05",
+      "forms": [
+        "更心保",
+        "更心报"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "更新包"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T06",
+      "forms": [
+        "安壮保",
+        "安壮报"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "安装包"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T07",
+      "forms": [
+        "日制标",
+        "日制误"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "日志表"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T08",
+      "forms": [
+        "监空向",
+        "监空象"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "监控项"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T09",
+      "forms": [
+        "指表咖",
+        "指表喀"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "指标卡"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T10",
+      "forms": [
+        "告井气",
+        "告井汽"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "告警器"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T11",
+      "forms": [
+        "缓村建",
+        "缓村见"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "缓存键"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T12",
+      "forms": [
+        "索隐夜",
+        "索隐业"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "索引页"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T13",
+      "forms": [
+        "查寻具",
+        "查寻巨"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "查询句"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T14",
+      "forms": [
+        "事物好",
+        "事物浩"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "事务号"
+    },
+    {
+      "category": "multi_edit",
+      "domain": "technical",
+      "family_id": "T-ZH-MUL-T15",
+      "forms": [
+        "权线标",
+        "权线误"
+      ],
+      "group": "zh",
+      "spaced_compound": false,
+      "stratum": "multi_edit",
+      "suite": "test",
+      "term": "权限表"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-01",
+      "forms": [
+        "LockGuar",
+        "LooockGuard"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "LockGuard"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-02",
+      "forms": [
+        "TicketBridg",
+        "TiiicketBridge"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "TicketBridge"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-03",
+      "forms": [
+        "EventRela",
+        "EvvventRelay"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "EventRelay"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-04",
+      "forms": [
+        "StreamFlo",
+        "StttreamFlow"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "StreamFlow"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-05",
+      "forms": [
+        "BatchPilo",
+        "BaaatchPilot"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "BatchPilot"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-06",
+      "forms": [
+        "QueryLen",
+        "QuuueryLens"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "QueryLens"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-07",
+      "forms": [
+        "GraphScop",
+        "GrrraphScope"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "GraphScope"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-08",
+      "forms": [
+        "MetricHu",
+        "MeeetricHub"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "MetricHub"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-09",
+      "forms": [
+        "AlertDec",
+        "AlllertDeck"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "AlertDeck"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-10",
+      "forms": [
+        "BackupDoc",
+        "BaaackupDock"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "BackupDock"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-11",
+      "forms": [
+        "RestoreKi",
+        "ReeestoreKit"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "RestoreKit"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-12",
+      "forms": [
+        "SnapshotBo",
+        "SnnnapshotBox"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "SnapshotBox"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-13",
+      "forms": [
+        "ImageForg",
+        "ImmmageForge"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "ImageForge"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-14",
+      "forms": [
+        "ContainerPilo",
+        "CooontainerPilot"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "ContainerPilot"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-15",
+      "forms": [
+        "VolumeSyn",
+        "VooolumeSync"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "VolumeSync"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-16",
+      "forms": [
+        "NetworkMes",
+        "NeeetworkMesh"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "NetworkMesh"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-17",
+      "forms": [
+        "FirewallDec",
+        "FiiirewallDeck"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "FirewallDeck"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-18",
+      "forms": [
+        "ProxyGat",
+        "PrrroxyGate"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "ProxyGate"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-19",
+      "forms": [
+        "RouterLen",
+        "RooouterLens"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "RouterLens"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-20",
+      "forms": [
+        "GatewayKi",
+        "GaaatewayKit"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "GatewayKit"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-21",
+      "forms": [
+        "BalanceNod",
+        "BaaalanceNode"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "BalanceNode"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-22",
+      "forms": [
+        "HealthPin",
+        "HeeealthPing"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "HealthPing"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-23",
+      "forms": [
+        "ServiceMa",
+        "SeeerviceMap"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "ServiceMap"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-24",
+      "forms": [
+        "ConfigDec",
+        "CooonfigDeck"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "ConfigDeck"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-25",
+      "forms": [
+        "PolicyGat",
+        "PooolicyGate"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "PolicyGate"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-26",
+      "forms": [
+        "AuditTrai",
+        "AuuuditTrail"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "AuditTrail"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-27",
+      "forms": [
+        "ReportCraf",
+        "ReeeportCraft"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "ReportCraft"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-28",
+      "forms": [
+        "InsightBo",
+        "InnnsightBox"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "InsightBox"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-29",
+      "forms": [
+        "SearchLen",
+        "SeeearchLens"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "SearchLens"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-30",
+      "forms": [
+        "RankPilo",
+        "RaaankPilot"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "RankPilot"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-31",
+      "forms": [
+        "NotifyKi",
+        "NoootifyKit"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "NotifyKit"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-32",
+      "forms": [
+        "InboxDec",
+        "InnnboxDeck"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "InboxDeck"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-33",
+      "forms": [
+        "ChatMes",
+        "ChhhatMesh"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "ChatMesh"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-34",
+      "forms": [
+        "VoiceBridg",
+        "VoooiceBridge"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "VoiceBridge"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-35",
+      "forms": [
+        "VisionForg",
+        "ViiisionForge"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "VisionForge"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-36",
+      "forms": [
+        "PixelCraf",
+        "PiiixelCraft"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "PixelCraft"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-37",
+      "forms": [
+        "RenderDec",
+        "ReeenderDeck"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "RenderDeck"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-38",
+      "forms": [
+        "AudioMi",
+        "AuuudioMix"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "AudioMix"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-39",
+      "forms": [
+        "VideoPilo",
+        "ViiideoPilot"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "VideoPilot"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-40",
+      "forms": [
+        "StreamKi",
+        "StttreamKit"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "StreamKit"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-41",
+      "forms": [
+        "PlayerDec",
+        "PlllayerDeck"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "PlayerDeck"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-42",
+      "forms": [
+        "StudioLen",
+        "StttudioLens"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "StudioLens"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-43",
+      "forms": [
+        "EditorKi",
+        "EddditorKit"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "EditorKit"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-44",
+      "forms": [
+        "CompilerCraf",
+        "CooompilerCraft"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "CompilerCraft"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-45",
+      "forms": [
+        "RuntimePilo",
+        "RuuuntimePilot"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "RuntimePilot"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-46",
+      "forms": [
+        "PackageDec",
+        "PaaackageDeck"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "PackageDeck"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-47",
+      "forms": [
+        "DependencyGat",
+        "DeeependencyGate"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "DependencyGate"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-48",
+      "forms": [
+        "VersionLen",
+        "VeeersionLens"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "VersionLens"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-49",
+      "forms": [
+        "BranchKi",
+        "BrrranchKit"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "BranchKit"
+    },
+    {
+      "category": "english",
+      "domain": "technical",
+      "family_id": "T-EN-50",
+      "forms": [
+        "MergeDec",
+        "MeeergeDeck"
+      ],
+      "group": "en",
+      "spaced_compound": false,
+      "stratum": "english",
+      "suite": "test",
+      "term": "MergeDeck"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-01",
+      "forms": [
+        "心者宁",
+        "心者制"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "C#"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-02",
+      "forms": [
+        "录改包",
+        "录改标"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "C++"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-03",
+      "forms": [
+        "校教海",
+        "校教基"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Cache Bay"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-04",
+      "forms": [
+        "市然移",
+        "市然连"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "ChatGPT"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-05",
+      "forms": [
+        "坐华远",
+        "坐华凡"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Claude"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-06",
+      "forms": [
+        "议要和",
+        "议要福"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "ClickHouse"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-07",
+      "forms": [
+        "习林太",
+        "习林龙"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Cloud Mesh"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-08",
+      "forms": [
+        "人分林",
+        "人分龙"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Cloudflare"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-09",
+      "forms": [
+        "中结手",
+        "中结民"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Code Loom"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-10",
+      "forms": [
+        "终云月",
+        "终云图"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Config Hub"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-11",
+      "forms": [
+        "录巴目",
+        "录巴重"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Confluence"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-12",
+      "forms": [
+        "色科交",
+        "色科重"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Copilot"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-13",
+      "forms": [
+        "民良和",
+        "民良量"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Cursor"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-14",
+      "forms": [
+        "丰全女",
+        "丰全目"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Data Forge"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-15",
+      "forms": [
+        "造老输",
+        "造老神"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Datadog"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-16",
+      "forms": [
+        "同证字",
+        "同证佳"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Debian"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-17",
+      "forms": [
+        "动园谈",
+        "动园数"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Deno"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-18",
+      "forms": [
+        "语来华",
+        "语来体"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Deploy Dock"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-19",
+      "forms": [
+        "以红压",
+        "以红坐"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Discord"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-20",
+      "forms": [
+        "艺买业",
+        "艺买经"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Docker"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-21",
+      "forms": [
+        "楼加怀",
+        "楼加语"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "DotNet"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-22",
+      "forms": [
+        "度中也",
+        "度中打"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "DuckDB"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-23",
+      "forms": [
+        "谷向小",
+        "谷向良"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Edge Mesh"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-24",
+      "forms": [
+        "知成持",
+        "知成则"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Elasticsearch"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-25",
+      "forms": [
+        "布次试",
+        "布次落"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Elixir"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-26",
+      "forms": [
+        "山数度",
+        "山数木"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Emacs"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-27",
+      "forms": [
+        "前专建",
+        "前专状"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Erlang"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-28",
+      "forms": [
+        "问有强",
+        "问有恩"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Event Bus"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-29",
+      "forms": [
+        "佳落果",
+        "佳落老"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "FFmpeg"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-30",
+      "forms": [
+        "分源色",
+        "分源地"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Fedora"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-31",
+      "forms": [
+        "模菲全",
+        "模菲知"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Figma"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-32",
+      "forms": [
+        "桥能量",
+        "桥能采"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Flow Dock"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-33",
+      "forms": [
+        "贝平临",
+        "贝平友"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "GPT"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-34",
+      "forms": [
+        "证校朝",
+        "证校艺"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Gemini"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-35",
+      "forms": [
+        "设资科",
+        "设资据"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "GitHub"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-36",
+      "forms": [
+        "于经消",
+        "于经光"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "GitLab"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-37",
+      "forms": [
+        "口近启",
+        "口近服"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Go"
+    },
+    {
+      "category": "cross_script",
+      "domain": "technical",
+      "family_id": "T-MX-CRO-38",
+      "forms": [
+        "习如收",
+        "习如满"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "cross_script",
+      "suite": "test",
+      "term": "Godot"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-01",
+      "forms": [
+        "Ku米医",
+        "Ku米手"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Kubernetes"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-02",
+      "forms": [
+        "Li冷权",
+        "Li冷登"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Linux"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-03",
+      "forms": [
+        "Lo端文",
+        "Lo端临"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Lock Box"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-04",
+      "forms": [
+        "Lo收常",
+        "Lo收归"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Log Lens"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-05",
+      "forms": [
+        "Me金常",
+        "Me金白"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Metric Deck"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-06",
+      "forms": [
+        "Mo城开",
+        "Mo城普"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Model Yard"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-07",
+      "forms": [
+        "Mo望春",
+        "Mo望置"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "MongoDB"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-08",
+      "forms": [
+        "My艺据",
+        "My艺黑"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "MySQL"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-09",
+      "forms": [
+        "Ne盘选",
+        "Ne盘巴"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Neovim"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-10",
+      "forms": [
+        "Ne李平",
+        "Ne李情"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Net Pulse"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-11",
+      "forms": [
+        "Ne临则",
+        "Ne临早"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Netlify"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-12",
+      "forms": [
+        "Ne优雪",
+        "Ne优密"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Next.js"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-13",
+      "forms": [
+        "Ng湖邦",
+        "Ng湖蓝"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Nginx"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-14",
+      "forms": [
+        "No景京",
+        "No景优"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Node.js"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-15",
+      "forms": [
+        "No比静",
+        "No比白"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Notion"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-16",
+      "forms": [
+        "OB增查",
+        "OB增教"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "OBS Studio"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-17",
+      "forms": [
+        "Ob改巧",
+        "Ob改密"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Obsidian"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-18",
+      "forms": [
+        "Op近药",
+        "Op近阳"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "OpenAI"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-19",
+      "forms": [
+        "PH性为",
+        "PH性言"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "PHP"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-20",
+      "forms": [
+        "Pa组义",
+        "Pa组活"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Pandas"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-21",
+      "forms": [
+        "Pi科节",
+        "Pi科少"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Pipeline Kit"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-22",
+      "forms": [
+        "Po良机",
+        "Po良福"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Podman"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-23",
+      "forms": [
+        "Po朝采",
+        "Po朝送"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "PostgreSQL"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-24",
+      "forms": [
+        "Po商手",
+        "Po商矿"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Postman"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-25",
+      "forms": [
+        "Po作手",
+        "Po作真"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "PowerShell"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-26",
+      "forms": [
+        "Pr桥图",
+        "Pr桥博"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Prometheus"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-27",
+      "forms": [
+        "Py满正",
+        "Py满丹"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "PyTorch"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-28",
+      "forms": [
+        "Py长李",
+        "Py长据"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Python"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-29",
+      "forms": [
+        "Qu口太",
+        "Qu口深"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Query Lab"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-30",
+      "forms": [
+        "Qu方效",
+        "Qu方早"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Queue Dock"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-31",
+      "forms": [
+        "Ra创迪",
+        "Ra创训"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "RabbitMQ"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-32",
+      "forms": [
+        "Re能常",
+        "Re能日"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "React"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-33",
+      "forms": [
+        "Re贝移",
+        "Re贝在"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Redis"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-34",
+      "forms": [
+        "Re太模",
+        "Re太消"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Replica Set"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-35",
+      "forms": [
+        "Re结识",
+        "Re结飞"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Restore Point"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-36",
+      "forms": [
+        "Ru统南",
+        "Ru统验"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Ruby"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-37",
+      "forms": [
+        "Ru配边",
+        "Ru配转"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "Rust"
+    },
+    {
+      "category": "intra_word_mixed",
+      "domain": "technical",
+      "family_id": "T-MX-INT-38",
+      "forms": [
+        "SQ入农",
+        "SQ入冷"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "intra_word_mixed",
+      "suite": "test",
+      "term": "SQLite"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-01",
+      "forms": [
+        "花我ck",
+        "花师ck"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Slack"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-02",
+      "forms": [
+        "服花pe",
+        "服户pe"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Stream Pipe"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-03",
+      "forms": [
+        "列头xt",
+        "列菲xt"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Sublime Text"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-04",
+      "forms": [
+        "派速te",
+        "派活te"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Svelte"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-05",
+      "forms": [
+        "圆进ft",
+        "圆观ft"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Swift"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-06",
+      "forms": [
+        "司造nd",
+        "司复nd"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Tailwind"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-07",
+      "forms": [
+        "城北ow",
+        "城歌ow"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Task Flow"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-08",
+      "forms": [
+        "力乐ow",
+        "力试ow"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "TensorFlow"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-09",
+      "forms": [
+        "深旅rm",
+        "深者rm"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Terraform"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-10",
+      "forms": [
+        "司细lt",
+        "司谷lt"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Ticket Vault"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-11",
+      "forms": [
+        "国楼ap",
+        "国引ap"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Trace Map"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-12",
+      "forms": [
+        "度然op",
+        "度下op"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Train Loop"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-13",
+      "forms": [
+        "静训pt",
+        "静临pt"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "TypeScript"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-14",
+      "forms": [
+        "收力tu",
+        "收会tu"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Ubuntu"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-15",
+      "forms": [
+        "红息ty",
+        "红线ty"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Unity"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-16",
+      "forms": [
+        "安企ne",
+        "安持ne"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Unreal Engine"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-17",
+      "forms": [
+        "张湖de",
+        "张书de"
+      ],
+      "group": "mixed",
+      "spaced_compound": true,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "VS Code"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-18",
+      "forms": [
+        "环户el",
+        "环问el"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Vercel"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-19",
+      "forms": [
+        "程约im",
+        "程恩im"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Vim"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-20",
+      "forms": [
+        "用坐te",
+        "用街te"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Vite"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-21",
+      "forms": [
+        "消多ck",
+        "消入ck"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Webpack"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-22",
+      "forms": [
+        "书成ws",
+        "书在ws"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Windows"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-23",
+      "forms": [
+        "建问sh",
+        "建谈sh"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "Zsh"
+    },
+    {
+      "category": "sentence_boundary",
+      "domain": "technical",
+      "family_id": "T-MX-SEN-24",
+      "forms": [
+        "明下OS",
+        "明入OS"
+      ],
+      "group": "mixed",
+      "spaced_compound": false,
+      "stratum": "sentence_boundary",
+      "suite": "test",
+      "term": "macOS"
+    }
+  ],
+  "provenance": "self-authored synthetic term families; no real speech or personal data",
+  "seed": 20261221,
+  "version": 1
+}

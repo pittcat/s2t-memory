@@ -27,9 +27,30 @@ impl Segmenter for JiebaSeg {
     }
 }
 
+fn dict_hit() -> i32 {
+    use std::io::BufRead;
+    let jieba = jieba_rs::Jieba::new();
+    let stdin = std::io::stdin();
+    for line in stdin.lock().lines() {
+        let Ok(word) = line else {
+            return 2;
+        };
+        let word = word.trim_end_matches('\r').to_string();
+        if word.is_empty() {
+            continue;
+        }
+        println!("{}\t{}", word, jieba.has_word(&word));
+    }
+    0
+}
+
 fn main() {
+    let raw_args: Vec<String> = std::env::args().skip(1).collect();
+    if raw_args.first().map(String::as_str) == Some("dict-hit") {
+        std::process::exit(dict_hit());
+    }
     let code = cli::run_with(
-        std::env::args().skip(1).collect(),
+        raw_args,
         Some(Variant::E),
         |lexicon, hmm| -> Result<Box<dyn Segmenter>, String> {
             let mut jieba = jieba_rs::Jieba::new();

@@ -1,0 +1,95 @@
+{
+  "checks": {
+    "answer_keys_absent_from_inputs": "pass",
+    "byte_ranges_and_edits_reconstruct": "pass",
+    "counts_match_locked_spec": "pass",
+    "duplicate_normalized_sentences": "pass",
+    "lexicon_k0_k1_k2_and_normalized_variants": "pass",
+    "manifest_sha256": "pass",
+    "three_sentence_contexts_distinct": "pass",
+    "unique_ids": "pass",
+    "validation_test_family_and_form_isolation": "pass"
+  },
+  "counts": {
+    "test": {
+      "families_en": 50,
+      "families_mixed": 100,
+      "families_zh": 150,
+      "groups_by_category": {
+        "boundary": 60,
+        "cross_script": 76,
+        "english": 100,
+        "homophone": 60,
+        "intra_word_mixed": 76,
+        "long_compound": 60,
+        "missing_extra": 60,
+        "multi_edit": 60,
+        "sentence_boundary": 48
+      },
+      "groups_en": 100,
+      "groups_mixed": 200,
+      "groups_total": 600,
+      "groups_zh": 300,
+      "inputs": 1900,
+      "negative": 600,
+      "positive": 600,
+      "protection": 50,
+      "revoke": 50,
+      "teaching": 600
+    },
+    "validation": {
+      "families_en": 20,
+      "families_mixed": 30,
+      "families_zh": 50,
+      "groups_by_category": {
+        "boundary": 20,
+        "cross_script": 24,
+        "english": 40,
+        "homophone": 20,
+        "intra_word_mixed": 24,
+        "long_compound": 20,
+        "missing_extra": 20,
+        "multi_edit": 20,
+        "sentence_boundary": 12
+      },
+      "groups_en": 40,
+      "groups_mixed": 60,
+      "groups_total": 200,
+      "groups_zh": 100,
+      "inputs": 640,
+      "negative": 200,
+      "positive": 200,
+      "protection": 20,
+      "revoke": 20,
+      "teaching": 200
+    }
+  },
+  "dataset_manifest_sha256": "6c1cd759b3a73c2d9a6cea40ecc9a450d41d1a539f887075ba723860fce02a7f",
+  "kind": "jieba-reeval-corpus-review",
+  "self_tests": {
+    "duplicate_sentence_detected": {
+      "message": "duplicate normalized sentence V-ZH-BND-E01-F2:positive.sentence and V-ZH-BND-E01-F1:positive.sentence",
+      "pass": true
+    },
+    "negative_false_edit_detected": {
+      "false_edits": 1,
+      "pass": true
+    },
+    "out_of_bounds_range_detected": {
+      "message": "byte range out of bounds [36, 10047) for text length 108",
+      "pass": true
+    },
+    "test_term_k0_leak_detected": {
+      "message": "lexicon hierarchy invalid validation",
+      "pass": true
+    },
+    "truncated_mapping_detected": {
+      "extraction_exact": false,
+      "failure_reasons": [
+        "not_proposed_by_alignment_or_tokenizer"
+      ],
+      "pass": true
+    }
+  },
+  "version": 1
+}

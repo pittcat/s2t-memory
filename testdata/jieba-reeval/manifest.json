@@ -1,0 +1,80 @@
+{
+  "counts": {
+    "test": {
+      "families_en": 50,
+      "families_mixed": 100,
+      "families_zh": 150,
+      "groups_by_category": {
+        "boundary": 60,
+        "cross_script": 76,
+        "english": 100,
+        "homophone": 60,
+        "intra_word_mixed": 76,
+        "long_compound": 60,
+        "missing_extra": 60,
+        "multi_edit": 60,
+        "sentence_boundary": 48
+      },
+      "groups_en": 100,
+      "groups_mixed": 200,
+      "groups_total": 600,
+      "groups_zh": 300,
+      "inputs": 1900,
+      "negative": 600,
+      "positive": 600,
+      "protection": 50,
+      "revoke": 50,
+      "teaching": 600
+    },
+    "validation": {
+      "families_en": 20,
+      "families_mixed": 30,
+      "families_zh": 50,
+      "groups_by_category": {
+        "boundary": 20,
+        "cross_script": 24,
+        "english": 40,
+        "homophone": 20,
+        "intra_word_mixed": 24,
+        "long_compound": 20,
+        "missing_extra": 20,
+        "multi_edit": 20,
+        "sentence_boundary": 12
+      },
+      "groups_en": 40,
+      "groups_mixed": 60,
+      "groups_total": 200,
+      "groups_zh": 100,
+      "inputs": 640,
+      "negative": 200,
+      "positive": 200,
+      "protection": 20,
+      "revoke": 20,
+      "teaching": 200
+    }
+  },
+  "description": "Sealed synthetic Jieba Chinese re-evaluation dataset; no real speech or personal data.",
+  "files": {
+    "answers_test.json": "95eb5fa20bc5a8ff8545f00b2718d5ca21f59a0664c89abcbae2ba71119ff63b",
+    "answers_validation.json": "1d363198810d6843a6b2973d40890d5db70e6d49033275eb541f88755ea414b7",
+    "config.json": "f85e34547ad1338b3260a2aec90216227b2498f54e7600821603851179dea01e",
+    "inputs_test.json": "5ba51e54d955fec6e9dfaac0c147adf8390ae7e0ed61261085e7f00dad263573",
+    "inputs_validation.json": "c1ff3cd105cf305af8609bab883fa384e47eadc2aa4eb83c136f4b95d114aea1",
+    "lexicons/test_k0.json": "95ad8e7ce1fcd5085d0f0dbfbe6d0151937eb7e48d7855132cbc9fa5a7129ae0",
+    "lexicons/test_k1.json": "94ae17dbb7b7d5a059ce91f9154e1149923d1a0984736318988ecdbfa89ef372",
+    "lexicons/test_k2.json": "7d231b2d51d045f577466529522080c2591f0df314b5cc8572da5daa1d8e4d6d",
+    "lexicons/validation_k0.json": "ff391a2c2ea54d14058748491d1273e5c89f70a8b6094dcb36ed868c63ff833a",
+    "lexicons/validation_k1.json": "081baf316d83ac7cb0353fb67cd59d27e88f05409745e73fd2d3c5d3135b9c48",
+    "lexicons/validation_k2.json": "0d81938534d50166482f02e4dffd04af7d52f446573dce5b5d7b2209b4486924",
+    "terms.json": "6855d71d872d1ca8ef3c8507fba448c9d4871b6a84d57110af7d0896231d482a"
+  },
+  "generator": "scripts/generate_jieba_reeval.py",
+  "notes": "Test answers live only in answers_test.json for the Python scorer.",
+  "seed": 20261221,
+  "template_family_isolation": "validation and test use disjoint sentence template strings and slot pools",
+  "term_family_isolation": {
+    "test": "300 disjoint term families used for the one-shot held-out evaluation",
+    "validation": "100 disjoint term families reserved for selection"
+  },
+  "version": 1
+}

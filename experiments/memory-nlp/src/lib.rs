@@ -7,6 +7,7 @@ pub mod interception;
 pub mod model;
 pub mod personal;
 pub mod ranking;
+pub mod reeval;
 pub mod replay;
 pub mod segment;
 

@@ -1,0 +1,861 @@
+{
+  "condition": "K1",
+  "provenance": "synthetic public lexicon; condition-separated words only",
+  "seed": 20261221,
+  "suite": "validation",
+  "version": 1,
+  "words": [
+    {
+      "freq": 500,
+      "word": "API_KEY"
+    },
+    {
+      "freq": 1000,
+      "word": "AWS"
+    },
+    {
+      "freq": 1000,
+      "word": "Angular"
+    },
+    {
+      "freq": 1000,
+      "word": "Ansible"
+    },
+    {
+      "freq": 1000,
+      "word": "Anthropic"
+    },
+    {
+      "freq": 1000,
+      "word": "Apache"
+    },
+    {
+      "freq": 1000,
+      "word": "Arch Linux"
+    },
+    {
+      "freq": 1000,
+      "word": "Auth Gate"
+    },
+    {
+      "freq": 1000,
+      "word": "AuthShield"
+    },
+    {
+      "freq": 1000,
+      "word": "Azure"
+    },
+    {
+      "freq": 1000,
+      "word": "Backup Vault"
+    },
+    {
+      "freq": 1000,
+      "word": "Bash"
+    },
+    {
+      "freq": 1000,
+      "word": "Batch Yard"
+    },
+    {
+      "freq": 1000,
+      "word": "Blender"
+    },
+    {
+      "freq": 1000,
+      "word": "CacheKeeper"
+    },
+    {
+      "freq": 1000,
+      "word": "CloudRunner"
+    },
+    {
+      "freq": 1000,
+      "word": "CodeSage"
+    },
+    {
+      "freq": 1000,
+      "word": "DataWeaver"
+    },
+    {
+      "freq": 1000,
+      "word": "DeployMate"
+    },
+    {
+      "freq": 1000,
+      "word": "Google Cloud"
+    },
+    {
+      "freq": 1000,
+      "word": "Grafana"
+    },
+    {
+      "freq": 1000,
+      "word": "Grid Lens"
+    },
+    {
+      "freq": 1000,
+      "word": "Haskell"
+    },
+    {
+      "freq": 1000,
+      "word": "Index Lane"
+    },
+    {
+      "freq": 1000,
+      "word": "IndexPilot"
+    },
+    {
+      "freq": 1000,
+      "word": "Java"
+    },
+    {
+      "freq": 1000,
+      "word": "JavaScript"
+    },
+    {
+      "freq": 1000,
+      "word": "Jenkins"
+    },
+    {
+      "freq": 1000,
+      "word": "Jira"
+    },
+    {
+      "freq": 1000,
+      "word": "Jupyter"
+    },
+    {
+      "freq": 1000,
+      "word": "Kafka"
+    },
+    {
+      "freq": 1000,
+      "word": "Kotlin"
+    },
+    {
+      "freq": 1000,
+      "word": "LogBeacon"
+    },
+    {
+      "freq": 1000,
+      "word": "ModelCraft"
+    },
+    {
+      "freq": 1000,
+      "word": "NetPilot"
+    },
+    {
+      "freq": 1000,
+      "word": "QueueMaster"
+    },
+    {
+      "freq": 1000,
+      "word": "ReplicaSync"
+    },
+    {
+      "freq": 1000,
+      "word": "SafetyVault"
+    },
+    {
+      "freq": 1000,
+      "word": "Scala"
+    },
+    {
+      "freq": 1000,
+      "word": "Schema Sync"
+    },
+    {
+      "freq": 1000,
+      "word": "SchemaDrift"
+    },
+    {
+      "freq": 1000,
+      "word": "Sentry"
+    },
+    {
+      "freq": 1000,
+      "word": "Serve Node"
+    },
+    {
+      "freq": 1000,
+      "word": "ServeDeck"
+    },
+    {
+      "freq": 1000,
+      "word": "Shard Ring"
+    },
+    {
+      "freq": 1000,
+      "word": "ShardRoute"
+    },
+    {
+      "freq": 1000,
+      "word": "Signal Gate"
+    },
+    {
+      "freq": 1000,
+      "word": "TaskOrbit"
+    },
+    {
+      "freq": 1000,
+      "word": "TestForge"
+    },
+    {
+      "freq": 1000,
+      "word": "TraceScout"
+    },
+    {
+      "freq": 1000,
+      "word": "TrainPilot"
+    },
+    {
+      "freq": 500,
+      "word": "build"
+    },
+    {
+      "freq": 500,
+      "word": "cat"
+    },
+    {
+      "freq": 500,
+      "word": "checklist"
+    },
+    {
+      "freq": 500,
+      "word": "config"
+    },
+    {
+      "freq": 500,
+      "word": "docs"
+    },
+    {
+      "freq": 500,
+      "word": "draft"
+    },
+    {
+      "freq": 500,
+      "word": "echo"
+    },
+    {
+      "freq": 500,
+      "word": "example"
+    },
+    {
+      "freq": 500,
+      "word": "https"
+    },
+    {
+      "freq": 500,
+      "word": "invalid"
+    },
+    {
+      "freq": 500,
+      "word": "issue"
+    },
+    {
+      "freq": 500,
+      "word": "log"
+    },
+    {
+      "freq": 500,
+      "word": "name"
+    },
+    {
+      "freq": 500,
+      "word": "note"
+    },
+    {
+      "freq": 500,
+      "word": "notes"
+    },
+    {
+      "freq": 500,
+      "word": "param"
+    },
+    {
+      "freq": 500,
+      "word": "readme"
+    },
+    {
+      "freq": 500,
+      "word": "report"
+    },
+    {
+      "freq": 500,
+      "word": "script"
+    },
+    {
+      "freq": 500,
+      "word": "status"
+    },
+    {
+      "freq": 500,
+      "word": "terminal"
+    },
+    {
+      "freq": 500,
+      "word": "tmp"
+    },
+    {
+      "freq": 500,
+      "word": "token"
+    },
+    {
+      "freq": 500,
+      "word": "wiki"
+    },
+    {
+      "freq": 500,
+      "word": "书店"
+    },
+    {
+      "freq": 1000,
+      "word": "事务"
+    },
+    {
+      "freq": 500,
+      "word": "代码"
+    },
+    {
+      "freq": 500,
+      "word": "会议室"
+    },
+    {
+      "freq": 500,
+      "word": "便签"
+    },
+    {
+      "freq": 500,
+      "word": "保存"
+    },
+    {
+      "freq": 1000,
+      "word": "信息检索"
+    },
+    {
+      "freq": 500,
+      "word": "修改"
+    },
+    {
+      "freq": 500,
+      "word": "停车"
+    },
+    {
+      "freq": 1000,
+      "word": "儿童绘本阅读活动室"
+    },
+    {
+      "freq": 1000,
+      "word": "公交车"
+    },
+    {
+      "freq": 1000,
+      "word": "关系数据库查询引擎"
+    },
+    {
+      "freq": 500,
+      "word": "关闭"
+    },
+    {
+      "freq": 500,
+      "word": "内存"
+    },
+    {
+      "freq": 500,
+      "word": "内容"
+    },
+    {
+      "freq": 500,
+      "word": "写法"
+    },
+    {
+      "freq": 1000,
+      "word": "分布式"
+    },
+    {
+      "freq": 1000,
+      "word": "分布式事务"
+    },
+    {
+      "freq": 1000,
+      "word": "分布式事务管理器"
+    },
+    {
+      "freq": 500,
+      "word": "加密"
+    },
+    {
+      "freq": 500,
+      "word": "包裹"
+    },
+    {
+      "freq": 500,
+      "word": "医院"
+    },
+    {
+      "freq": 500,
+      "word": "午餐"
+    },
+    {
+      "freq": 500,
+      "word": "发布"
+    },
+    {
+      "freq": 500,
+      "word": "合并"
+    },
+    {
+      "freq": 500,
+      "word": "名称"
+    },
+    {
+      "freq": 1000,
+      "word": "向量"
+    },
+    {
+      "freq": 1000,
+      "word": "向量数据库索引结构"
+    },
+    {
+      "freq": 500,
+      "word": "告警"
+    },
+    {
+      "freq": 1000,
+      "word": "周末集市"
+    },
+    {
+      "freq": 500,
+      "word": "命令"
+    },
+    {
+      "freq": 500,
+      "word": "响应"
+    },
+    {
+      "freq": 500,
+      "word": "商店"
+    },
+    {
+      "freq": 500,
+      "word": "回滚"
+    },
+    {
+      "freq": 1000,
+      "word": "图书室"
+    },
+    {
+      "freq": 1000,
+      "word": "图书馆"
+    },
+    {
+      "freq": 1000,
+      "word": "地铁站"
+    },
+    {
+      "freq": 1000,
+      "word": "城市公交总站候车室"
+    },
+    {
+      "freq": 1000,
+      "word": "城市公园"
+    },
+    {
+      "freq": 500,
+      "word": "备份"
+    },
+    {
+      "freq": 1000,
+      "word": "天气"
+    },
+    {
+      "freq": 500,
+      "word": "存储"
+    },
+    {
+      "freq": 1000,
+      "word": "学校"
+    },
+    {
+      "freq": 1000,
+      "word": "学校图书借阅服务台"
+    },
+    {
+      "freq": 1000,
+      "word": "学校食堂"
+    },
+    {
+      "freq": 1000,
+      "word": "孩子"
+    },
+    {
+      "freq": 1000,
+      "word": "客户端"
+    },
+    {
+      "freq": 1000,
+      "word": "家庭周末聚餐菜单"
+    },
+    {
+      "freq": 1000,
+      "word": "家庭餐厅"
+    },
+    {
+      "freq": 1000,
+      "word": "容器编排调度平台"
+    },
+    {
+      "freq": 1000,
+      "word": "容器镜像"
+    },
+    {
+      "freq": 500,
+      "word": "异常"
+    },
+    {
+      "freq": 500,
+      "word": "快递"
+    },
+    {
+      "freq": 1000,
+      "word": "快递单"
+    },
+    {
+      "freq": 500,
+      "word": "恢复"
+    },
+    {
+      "freq": 500,
+      "word": "打开"
+    },
+    {
+      "freq": 1000,
+      "word": "持续集成流水线配置"
+    },
+    {
+      "freq": 500,
+      "word": "指标"
+    },
+    {
+      "freq": 500,
+      "word": "提交"
+    },
+    {
+      "freq": 500,
+      "word": "提示"
+    },
+    {
+      "freq": 500,
+      "word": "提示卡"
+    },
+    {
+      "freq": 1000,
+      "word": "搜索引擎"
+    },
+    {
+      "freq": 500,
+      "word": "收银"
+    },
+    {
+      "freq": 1000,
+      "word": "故事"
+    },
+    {
+      "freq": 1000,
+      "word": "散步"
+    },
+    {
+      "freq": 500,
+      "word": "数据"
+    },
+    {
+      "freq": 1000,
+      "word": "数据仓库"
+    },
+    {
+      "freq": 1000,
+      "word": "数据库"
+    },
+    {
+      "freq": 1000,
+      "word": "数据湖仓"
+    },
+    {
+      "freq": 500,
+      "word": "整理"
+    },
+    {
+      "freq": 500,
+      "word": "文件"
+    },
+    {
+      "freq": 1000,
+      "word": "文件夹"
+    },
+    {
+      "freq": 500,
+      "word": "旅行"
+    },
+    {
+      "freq": 500,
+      "word": "日志"
+    },
+    {
+      "freq": 500,
+      "word": "日志文件"
+    },
+    {
+      "freq": 500,
+      "word": "早餐"
+    },
+    {
+      "freq": 1000,
+      "word": "早餐铺"
+    },
+    {
+      "freq": 500,
+      "word": "晚餐"
+    },
+    {
+      "freq": 500,
+      "word": "更新"
+    },
+    {
+      "freq": 500,
+      "word": "服务台"
+    },
+    {
+      "freq": 1000,
+      "word": "服务器"
+    },
+    {
+      "freq": 500,
+      "word": "术语"
+    },
+    {
+      "freq": 500,
+      "word": "机场"
+    },
+    {
+      "freq": 500,
+      "word": "权限"
+    },
+    {
+      "freq": 500,
+      "word": "材料"
+    },
+    {
+      "freq": 500,
+      "word": "查看"
+    },
+    {
+      "freq": 500,
+      "word": "查询"
+    },
+    {
+      "freq": 500,
+      "word": "核对"
+    },
+    {
+      "freq": 500,
+      "word": "检查"
+    },
+    {
+      "freq": 500,
+      "word": "模型"
+    },
+    {
+      "freq": 1000,
+      "word": "洗手台"
+    },
+    {
+      "freq": 1000,
+      "word": "洗手间"
+    },
+    {
+      "freq": 500,
+      "word": "洗衣"
+    },
+    {
+      "freq": 1000,
+      "word": "浏览器"
+    },
+    {
+      "freq": 500,
+      "word": "消息"
+    },
+    {
+      "freq": 500,
+      "word": "清单"
+    },
+    {
+      "freq": 500,
+      "word": "版本"
+    },
+    {
+      "freq": 500,
+      "word": "监控"
+    },
+    {
+      "freq": 500,
+      "word": "目录"
+    },
+    {
+      "freq": 1000,
+      "word": "社区医院"
+    },
+    {
+      "freq": 1000,
+      "word": "社区周末集市广场"
+    },
+    {
+      "freq": 500,
+      "word": "笔记"
+    },
+    {
+      "freq": 500,
+      "word": "签名"
+    },
+    {
+      "freq": 500,
+      "word": "索引"
+    },
+    {
+      "freq": 500,
+      "word": "线程"
+    },
+    {
+      "freq": 500,
+      "word": "缓存"
+    },
+    {
+      "freq": 1000,
+      "word": "编译器"
+    },
+    {
+      "freq": 1000,
+      "word": "编辑器"
+    },
+    {
+      "freq": 500,
+      "word": "背包"
+    },
+    {
+      "freq": 500,
+      "word": "草稿"
+    },
+    {
+      "freq": 500,
+      "word": "药房"
+    },
+    {
+      "freq": 500,
+      "word": "菜单"
+    },
+    {
+      "freq": 1000,
+      "word": "菜市场"
+    },
+    {
+      "freq": 1000,
+      "word": "虚拟机"
+    },
+    {
+      "freq": 1000,
+      "word": "解释器"
+    },
+    {
+      "freq": 500,
+      "word": "认证"
+    },
+    {
+      "freq": 500,
+      "word": "训练"
+    },
+    {
+      "freq": 500,
+      "word": "证书"
+    },
+    {
+      "freq": 500,
+      "word": "词形"
+    },
+    {
+      "freq": 500,
+      "word": "说明"
+    },
+    {
+      "freq": 500,
+      "word": "说明页"
+    },
+    {
+      "freq": 500,
+      "word": "请求"
+    },
+    {
+      "freq": 500,
+      "word": "车站"
+    },
+    {
+      "freq": 500,
+      "word": "运行"
+    },
+    {
+      "freq": 500,
+      "word": "进程"
+    },
+    {
+      "freq": 500,
+      "word": "连接"
+    },
+    {
+      "freq": 500,
+      "word": "通知"
+    },
+    {
+      "freq": 500,
+      "word": "邮局"
+    },
+    {
+      "freq": 500,
+      "word": "部署"
+    },
+    {
+      "freq": 1000,
+      "word": "配置"
+    },
+    {
+      "freq": 1000,
+      "word": "配置中心"
+    },
+    {
+      "freq": 500,
+      "word": "酒店"
+    },
+    {
+      "freq": 500,
+      "word": "银行"
+    },
+    {
+      "freq": 500,
+      "word": "错误"
+    },
+    {
+      "freq": 500,
+      "word": "队列"
+    },
+    {
+      "freq": 1000,
+      "word": "音乐盒"
+    },
+    {
+      "freq": 500,
+      "word": "页面"
+    },
+    {
+      "freq": 500,
+      "word": "食谱"
+    }
+  ]
+}
