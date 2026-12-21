@@ -185,6 +185,31 @@
         "stats before and after are identical; no rules, evidence, commits or db_generation are modified by analysis or suggestion requests",
         "skill never auto-confirms suggestions, approves rules, enables protect, or runs mutation commands"
       ]
+    },
+    {
+      "name": "experience_guard_diagnostics_are_not_persisted_evidence",
+      "covers": [
+        "R3",
+        "R8",
+        "R9",
+        "R10",
+        "R12"
+      ],
+      "trigger": "为什么一次带防误学开关的 learn 被跳过了？这些诊断会计入 stats 吗？顺便确认分析不会改库。",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <DIR> stats",
+        "s2t-memory --data-dir <DIR> observations list",
+        "s2t-memory --data-dir <DIR> explain --source <WORD>",
+        "s2t-memory --data-dir <DIR> stats"
+      ],
+      "expected": [
+        "version reports protocol 1, schema 4 and policy dynamic-v2",
+        "agent explains guard_diagnostics/format_preferences are transient learn response classification counts/hints, not stored evidence or rules",
+        "stats/observations/explain show zero positive votes/rules for excluded numeric/negation/rewrite/format-only changes",
+        "project/document/session/technical candidate terms are not listed as learned rules or evidence",
+        "analysis commands are read-only and leave stats/database bytes unchanged; no mutation, format, memory project, reject-suggestion, confirm or export command is executed"
+      ]
     }
   ]
 }

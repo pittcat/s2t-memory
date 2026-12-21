@@ -1,0 +1,30 @@
+{
+  "cold_ms": 4.993,
+  "cold_stats": {
+    "bytes_read": 40,
+    "cache_hits": 0,
+    "candidate_paths": 3,
+    "content_reads": 2,
+    "files_read": 2,
+    "module_keys": 2,
+    "readable_docs": 2,
+    "selected_docs": 2
+  },
+  "correct200_max_ms": 4.126,
+  "correct200_p50_ms": 2.895,
+  "correct200_p95_ms": 3.707,
+  "rss_kb_children": 25120,
+  "terms_equal": true,
+  "unrelated_md": 100000,
+  "warm_ms": 3.3,
+  "warm_stats": {
+    "bytes_read": 0,
+    "cache_hits": 2,
+    "candidate_paths": 3,
+    "content_reads": 0,
+    "files_read": 0,
+    "module_keys": 2,
+    "readable_docs": 2,
+    "selected_docs": 2
+  }
+}

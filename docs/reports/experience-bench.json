@@ -1,0 +1,151 @@
+{
+  "baseline": "target/baseline-bins/s2t-memory-v0.1.0-qualified",
+  "binaries": {
+    "baseline": {
+      "sha256": "25f27802bea9f7f9f201fc06bc6e45d3e29d5a958e84fc88aa883f77964d372b",
+      "size_bytes": 5907624
+    },
+    "new": {
+      "sha256": "deb150aee8b99d74495df0e1a4916726b97c8484bc889e79f3113ae26f425a14",
+      "size_bytes": 7195312
+    }
+  },
+  "configs": [
+    {
+      "baseline": {
+        "errors": 0,
+        "first_ms": 4.08,
+        "max_ms": 5.319,
+        "p50_ms": 3.734,
+        "p95_ms": 5.031,
+        "peak_rss_kb": 7432
+      },
+      "new": {
+        "errors": 0,
+        "first_ms": 4.651,
+        "max_ms": 5.587,
+        "p50_ms": 3.675,
+        "p95_ms": 5.266,
+        "peak_rss_kb": 8640
+      },
+      "p95_increase_ratio": 0.0467,
+      "rules": 100,
+      "text": "short",
+      "text_bytes": 25
+    },
+    {
+      "baseline": {
+        "errors": 0,
+        "first_ms": 7.643,
+        "max_ms": 12.557,
+        "p50_ms": 7.89,
+        "p95_ms": 10.045,
+        "peak_rss_kb": 10332
+      },
+      "new": {
+        "errors": 0,
+        "first_ms": 7.877,
+        "max_ms": 12.874,
+        "p50_ms": 8.338,
+        "p95_ms": 10.952,
+        "peak_rss_kb": 12088
+      },
+      "p95_increase_ratio": 0.0903,
+      "rules": 1000,
+      "text": "short",
+      "text_bytes": 25
+    },
+    {
+      "baseline": {
+        "errors": 0,
+        "first_ms": 57.826,
+        "max_ms": 72.439,
+        "p50_ms": 57.301,
+        "p95_ms": 65.849,
+        "peak_rss_kb": 43540
+      },
+      "new": {
+        "errors": 0,
+        "first_ms": 65.513,
+        "max_ms": 86.095,
+        "p50_ms": 66.508,
+        "p95_ms": 75.222,
+        "peak_rss_kb": 51884
+      },
+      "p95_increase_ratio": 0.1423,
+      "rules": 10000,
+      "text": "short",
+      "text_bytes": 25
+    },
+    {
+      "baseline": {
+        "errors": 0,
+        "first_ms": 9.977,
+        "max_ms": 12.453,
+        "p50_ms": 9.077,
+        "p95_ms": 10.753,
+        "peak_rss_kb": 7444
+      },
+      "new": {
+        "errors": 0,
+        "first_ms": 9.875,
+        "max_ms": 14.326,
+        "p50_ms": 11.306,
+        "p95_ms": 13.561,
+        "peak_rss_kb": 8692
+      },
+      "p95_increase_ratio": 0.2611,
+      "rules": 100,
+      "text": "long",
+      "text_bytes": 1396
+    },
+    {
+      "baseline": {
+        "errors": 0,
+        "first_ms": 56.518,
+        "max_ms": 76.479,
+        "p50_ms": 56.912,
+        "p95_ms": 65.912,
+        "peak_rss_kb": 10344
+      },
+      "new": {
+        "errors": 0,
+        "first_ms": 73.629,
+        "max_ms": 100.582,
+        "p50_ms": 73.686,
+        "p95_ms": 82.354,
+        "peak_rss_kb": 12240
+      },
+      "p95_increase_ratio": 0.2495,
+      "rules": 1000,
+      "text": "long",
+      "text_bytes": 1396
+    },
+    {
+      "baseline": {
+        "errors": 0,
+        "first_ms": 534.861,
+        "max_ms": 709.877,
+        "p50_ms": 538.113,
+        "p95_ms": 684.364,
+        "peak_rss_kb": 43396
+      },
+      "new": {
+        "errors": 0,
+        "first_ms": 677.107,
+        "max_ms": 877.205,
+        "p50_ms": 684.903,
+        "p95_ms": 695.028,
+        "peak_rss_kb": 51844
+      },
+      "p95_increase_ratio": 0.0156,
+      "rules": 10000,
+      "text": "long",
+      "text_bytes": 1396
+    }
+  ],
+  "iterations": 200,
+  "new": "target/release/s2t-memory",
+  "v": 1,
+  "warm": 20
+}

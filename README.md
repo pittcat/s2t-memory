@@ -304,3 +304,11 @@ sqlite3 -readonly "$DB" "SELECT id,state,origin,revision,source,target,updated_a
 - 清空记忆不会删除 S2T.nvim 原有 ASR 历史，也不会删除独立实验工具目录中的外部词典包。
 - 运行时不做网络/分词/AI 分类/向量检索/常驻服务；生产纠正只做精确 UTF-8 文本规则。中文近音/评估特征使用内置保守无声调音节表，缺失或多音字返回未知而非猜测；它只影响送审与实验分析，永不单独授权自动替换。
 - 平台与真实样本限制见 `docs/reports/memory-mock-evaluation.md` 与 `REPORT.md`。
+
+
+## P0/P1 经验增强（schema 4）
+
+- 请求可选 `experience` 字段：`correct` 支持 `context_v2`、`aliases_v2`、`technical` 与 P1 `project_id`、`document_terms`、`session_terms`；`learn` 支持 `learning_guard`、`project_id`；`analyze` 支持 `learning_guard`。缺省全部关闭，旧请求语义不变。
+- 新命令：`format`（只读排版预览）、`memory reject-suggestion`（事务性拒绝未入库个人/项目词对）、`memory project`（`preview/refresh/pin/forget` 按需 Markdown 提取与 `import/enable/disable/rollback/save/unreject/allow-export` 项目候选包管理）；`memory export-hotwords` 新增 `--sort relevance`、`--limit N`、`--project-id`。
+- schema 4 追加项目作用域表并在显式 `memory init` 时备份 `memory.sqlite3.bak.v3`（0600）；个人规则/代次/证据/策略保持兼容。
+- 验收与数据集：`python3 scripts/generate_experience.py --check --out testdata/experience`、`python3 scripts/test_experience.py -v`、`python3 scripts/replay_experience.py --baseline <BASE> --bin <NEW> --enhance unicode,pinyin,spelling --stage all --split validation --out validation.json`。独立音译实验：`python3 scripts/translit_experiment.py evaluate --split validation|test`。详见 `docs/reports/experience-p0.md`、`docs/reports/experience-p1.md` 与 `docs/reports/REPORT.md`。

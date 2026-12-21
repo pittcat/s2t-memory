@@ -207,6 +207,60 @@
         "verification uses only temporary data directories and synthetic text; no default data directory or private transcript is touched",
         "memory confirm and rule approvals still require explicit user confirmation with db_generation and revisions; stale/suppressed/conflicting requests reject with zero writes"
       ]
+    },
+    {
+      "name": "experience_capabilities_format_and_opt_in_switches",
+      "covers": [
+        "R8",
+        "R9",
+        "R12"
+      ],
+      "trigger": "确认新版 experience、format 排版预览和项目文档提词怎么开启，旧请求会不会变？",
+      "commands": [
+        "s2t-memory setup",
+        "s2t-memory --data-dir <TEMP_DIR> memory init",
+        "printf '%s\\n' '{\"v\":1,\"text\":\"使用Rust开发Neovim插件\"}' | s2t-memory format",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"今天打开纽维姆插件\"}' | s2t-memory --data-dir <TEMP_DIR> correct",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"检查三六零一P\",\"experience\":{\"technical\":true}}' | s2t-memory --data-dir <TEMP_DIR> correct",
+        "python3 scripts/test_experience.py -v"
+      ],
+      "expected": [
+        "setup reports schema_version 4, protocol_version 1 and experience_capabilities including correct/learn/analyze fields, format_preview, limits and new commands",
+        "old requests without experience keep prior semantics and produce no new metadata fields",
+        "format returns a read-only preview with sorted edits and empty edits on the formatted text, without opening or creating a database",
+        "technical suggestion is read-only and text/applied remain unchanged unless explicit exact active rules match",
+        "unknown experience options or wrong types return invalid_request exit 2 with no writes",
+        "verification uses only isolated temporary directories and synthetic text; no real transcripts are copied"
+      ]
+    },
+    {
+      "name": "project_pack_hotwords_and_confirmation_boundaries",
+      "covers": [
+        "R5",
+        "R8",
+        "R9",
+        "R11",
+        "R12"
+      ],
+      "trigger": "导入项目词典、预览项目 Markdown 并导出项目热词时，哪些动作需要我明确确认？",
+      "commands": [
+        "s2t-memory setup",
+        "s2t-memory --data-dir <TEMP_DIR> memory project preview < preview.json",
+        "s2t-memory --data-dir <TEMP_DIR> memory project import < pack.json",
+        "s2t-memory --data-dir <TEMP_DIR> memory project save < save.json",
+        "s2t-memory --data-dir <TEMP_DIR> memory reject-suggestion < reject.json",
+        "s2t-memory --data-dir <TEMP_DIR> memory project allow-export < grant.json",
+        "s2t-memory --data-dir <TEMP_DIR> memory export-hotwords --output <FILE> --sort relevance --limit 100 --project-id <ID>"
+      ],
+      "expected": [
+        "project preview/refresh read only selected Markdown under fixed budgets and never write the database or log bodies/absolute paths",
+        "import validates full package, license and safe relative paths atomically; stale project_revision returns stale_suggestion with zero writes",
+        "project save creates candidate terms only and rejects active state; global active rules require explicit memory confirm with db_generation/revision",
+        "reject-suggestion is transactional and mutually exclusive with confirmation; scope=project confirmation is invalid_request",
+        "hotword export writes only confirmed active targets plus explicitly allow-export granted project targets whose source version is still current, deduplicated/atomic/0600",
+        "schema 4 migration keeps memory.sqlite3.bak.v3 (0600) and personal rules/generation; rollback keeps old binary readable from backup",
+        "every mutation used explicit user-selected scope and revision; nothing was auto-approved or written to the real user data directory"
+      ]
     }
   ]
 }

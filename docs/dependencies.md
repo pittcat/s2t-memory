@@ -79,3 +79,13 @@
 - 词表资源 `crates/memory-cli/resources/lexicon.json`（22,193 字节，SHA-256 `9f9d1a449f2d6e08a8f7f66cfd1727306fce7b62a91561acf9d7cd08d7587d9c`）通过 `include_str!` 嵌入二进制，内容与实验 C 使用的合成词频表一致，来源为仓库自撰脚本 `scripts/generate_nlp.py`/MIT，不含第三方词典或模型数据；运行时可用 `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` 覆盖。
 - dev 测试新增依赖均为既有锁定版本：`rusqlite` 0.44.0（bundled，已有）、`tempfile` 3.27.0（已有）；进程级 E2E 覆盖建议只读、确认事务、回退和失败降级。
 - 生产发布包含单一 `s2t-memory` 二进制，不包含 `jieba-rs`、Jieba 词典/模型资源或独立实验工程；体积与峰值 RSS 记录见 `docs/reports/lightweight-nlp.md`。
+
+## P0/P1 经验增强新增依赖（2026-12-21）
+
+| 依赖 | 解析版本 | 许可证 | 使用位置 | 说明 |
+|---|---|---|---|---|
+| `pulldown-cmark` | 0.12.2 | MIT | `crates/memory-cli` `documents.rs` | 按需读取 Markdown 结构（表格/标题/代码块/链接/HTML/行内代码），不枚举目录、不建后台索引；仅本地解析。 |
+| `pulldown-cmark-escape` | 0.11.0 | MIT | 传递依赖 | pulldown-cmark 的转义辅助。 |
+| `libc` | 0.2.192 | MIT OR Apache-2.0 | `crates/memory-cli` `documents.rs` | 以根目录句柄逐层 `openat`/`O_NOFOLLOW`/`fstat` 实现可信根内安全读取与符号链接拒绝；不引入异步或动态库。 |
+
+新增嵌入资源 `crates/memory-cli/resources/technical.json` 为自撰有限技术词典（MIT），由 `include_str!` 嵌入二进制；`--resources-dir` 可覆盖。`testdata/experience/` 为种子 `20261221` 的自撰合成 P0/P1 数据集（10,000 条主集 + resources/manifest/smoke），`testdata/translit-config.json` 为独立音译实验仅用 calibration 调参、validation 冻结的配置；均不含真实语音/转写/令牌/用户数据。生产发布仍为单一 `s2t-memory` 二进制，不包含实验工具或 Jieba 词典。

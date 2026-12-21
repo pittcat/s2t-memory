@@ -1,6 +1,6 @@
 ---
 name: s2t-memory-setup
-description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions, optional compiled term-suggestion enhancements (--enhance), and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 4", "配置 s2t-memory", "导出个人热词", "建议模式", "enhance 选项", "protect 模式", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
+description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions, optional compiled term-suggestion enhancements (--enhance), experience switches, format preview, project packs/Markdown preview, hotword export options, and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 4", "配置 s2t-memory", "导出个人热词", "建议模式", "enhance 选项", "protect 模式", "format 排版", "项目词典", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
 ---
 
 # s2t-memory-setup
@@ -54,6 +54,25 @@ global agent skill directories, and prepare an explicit data directory safely.
     override falls back to exact behavior with `enhancement:"unavailable"`. Keep schema
     4 and the same data directory; no migration is needed. Never copy real transcripts
     into tests/benchmarks.
+11. Experience features are opt-in per request through `experience`; never make old
+    requests send new fields, and read the optional `setup.experience_capabilities`
+    before using new commands/fields. Unknown or wrongly typed options return
+    `invalid_request` (exit 2) with no writes. `format` is a read-only preview without
+    a database; cancel/close writes no learning evidence. `memory project preview` /
+    `refresh` are read-only, respect the fixed path/budget/ignore/symlink rules, and
+    must not log document bodies or absolute paths. Project/document/session/technical
+    suggestions are read-only candidates and never become active rules; project terms
+    require explicit `memory project save` (candidate only) and only an explicit user
+    global confirmation may create a personal active rule. `memory reject-suggestion`
+    and project `import/enable/disable/rollback/unreject/allow-export` require explicit
+    user decisions, `db_generation`/project revision checks and confirmation window;
+    never auto-confirm or auto-approve for the user. Hotword export with
+    `--sort relevance`/`--limit`/`--project-id` includes project targets only with an
+    explicit `memory project allow-export` grant whose source version is still current;
+    default old export behavior remains unchanged. Verify new workflows with synthetic
+    data only in an isolated temporary directory, keep analysis read-only, and record
+    why no skill change is needed if a CLI change does not affect this skill.
+
 ## Install workflow
 
 1. **Install/upgrade the binary from the repository**

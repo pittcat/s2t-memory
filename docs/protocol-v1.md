@@ -217,3 +217,77 @@
 - 插件版本握手还要求 `protocol_version == 1`；兼容 schema 4 的客户端接受 `schema_version <= 4`。旧客户端遇到更高 schema 时以 `schema_too_new` 拒绝写入并降级原文，不得绕过握手或隐式删库。升级前先备份，再换兼容客户端与新二进制并显式执行 `memory init`。
 - `correct` 只读路径对 schema 1/2 旧库返回原文与 `not_ready:true`，不迁移、不覆盖；只有显式 `memory init`（或写路径打开）才在串行立即写事务中升级并生成 `memory.sqlite3.bak.v<old>`（`0600`）。缺失、损坏、未来版本库同样按既有降级语义处理。
 - schema 2 新增表：`policy_state`、`rule_meta`、`observations`、`daily_stats`、`skip_daily`、`telemetry_daily`、`competitions`。schema 3 追加 `observations.extra_hits`、`feedback_daily`、`feedback_occurrences` 与 `strategy_coverage` 表。schema 4 追加 `projects`、`project_packs`、`project_terms`、`project_rejections` 与 `project_export_grants` 表。JSON 导出仍只包含规则与版本信息，不含观察、反馈、统计、录音 ID 或证据；热词导出只包含确认目标词正文。
+
+## P0/P1 经验增强协议（协议 1 兼容增字段，schema 4）
+
+所有新增字段均为协议 v1 的可选增字段；旧客户端不携带 `experience` 时保持既有语义、输出字段和存储副作用。未知选项、类型错误、缺少必填作用域或超限列表返回 `{"v":1,"error":{"code":"invalid_request"}}`，退出 2，且无写入。
+
+### correct：`experience` 对象
+
+可选字段（均默认关闭）：
+- `context_v2`：局部语境与完整词边界；时间和日常话题只作弱证据，强证据要求紧邻动作动词/技术后缀或同分句同目标可靠形式；短窗不得截断完整词或绕过拒绝。理由使用稳定枚举（`context_technical_template:<anchor>`、`context_strong_target`、`context_v2_weak_negative:<marker>` 等）。
+- `aliases_v2`：多别名独立支持与 `related_rules` 元数据（`[{"id":"r-...","revision":N}]`），同一规则/规范化别名/事件只计一次；只读查询不增加证据。
+- `technical`：有限词典识别拆分字母、逐位中文数字、数字型号、受限版本号（含 `点`）与 `加加` 符号读法；未知缩写/普通数量/任意数字串不产生建议。词典来自嵌入 `resources/technical.json`，`--resources-dir` 中存在 `technical.json` 时覆盖。
+- P1：`project_id`（本机不透明 ID）、`project_revision`（可选，不匹配返回 `stale_suggestion`；项目不存在/缺失来源返回 `not_found`）、`document_terms`（最多 32 项 `{"target":..,"alias":..}`）、`session_terms`（最多 64 项 `{"source":..,"target":..,"age_seconds":N}`，`age_seconds >= 1800` 的条目忽略）。
+
+响应保留原字段；`suggestions` 最多 3 条、不重叠、`start`/`end` 为原文 UTF-8 字节半开区间、`source` 必须等于原文切片，不能修改 `text`/`applied`。启用新评分时建议按起点升序返回；原字段语义不变。可选建议元数据 `related_rules`、`origin_kind`（`personal|project|document|session|technical`）；项目请求响应带顶层 `project_revision`。精确 active 规则仍先应用且不参与建议；项目/文档/会话/技术来源均为只读建议，不生成 active，不进入学习证据或热词导出。`mode=off` 不加载增强资源；`observe=true` 返回原文与空 `applied`，可携带只读建议。
+
+### analyze / learn：`experience`
+
+- `analyze` 可带 `{"learning_guard":true}`，响应新增 `guard` 原因计数对象；决策本身不变。
+- `learn` 可带 `{"learning_guard":true,"project_id":"..."}`。开启后按附录 B 共用分类只允许 `Revert`/`ReliableTerm` 产生规则或正票；数值、否定、意图重写、纯格式偏好、保护区等被排除项在 `guard_diagnostics` 与 `skipped` 中以 `guard_*` 原因计数，不创建规则/观察/证据/反馈。人工纯大小写/分隔符修改仅在响应 `format_preferences` 中给出本次 `{"kind":"format_preference","source":..,"target":..}` 提示，不进入 `enhanced_candidates` 或任何票表；无人工修改的自动排版不产生提示。项目 `project_id` 启用时在事务内追加项目拒绝对抑制（`project_rejected_suppressed`），不绕过全局拒绝；项目不存在返回 `not_found`。关闭 `learning_guard` 时完整保留既有 legacy/shadow/auto 策略。
+
+### format（独立只读命令）
+
+stdin：`{"v":1,"text":"..."}`；无需、也不打开数据库。输出：
+```json
+{"v":1,"status":"ok","text":"预览稿","edits":[{"start":6,"end":6,"replacement":" "}]}
+```
+`edits` 按原文起点排序，当前只允许在汉字与完整拉丁术语或含字母的数字型号（如 `3601P`）交界插入一个空格，纯数字不处理；保护区、行尾、缩进、换行、Emoji、组合字符和受保护字节保持不变。`status:"unavailable"`（例如测试钩子 `S2T_MEMORY_FORMAT_ENGINE=off|unavailable`）时返回原文、空 `edits`。预览取消/关闭不写任何学习证据。
+
+### memory reject-suggestion
+
+stdin：
+```json
+{"v":1,"db_generation":"g-...","source":"未入库来源","target":"目标","scope":"personal|project","project_id":"prj-...","project_revision":2,"related_rules":[{"id":"r-...","revision":1}]}
+```
+- `scope` 缺省为 `personal`；项目拒绝必须显式提供 `scope="project"` 与 `project_id`、`project_revision`，个人拒绝携带项目字段或缺少必填作用域返回 `invalid_request`。
+- 个人：单事务校验代次（`stale_generation`）、`related_rules` 存在且 revision 一致、词对合法且尚未入库（`stale_suggestion`），插入一条 `origin=manual,state=rejected,revision=1` 记录；不产生正证据/观察，拒绝只绑定该词对。失败零写入；后续确认遇到该拒绝返回 `suppressed`。解除用 `memory delete <id> --yes`。
+- 项目：单事务校验代次/项目 revision，写独立 `project_rejections`，不修改词典，递增项目 revision；返回 `{"v":1,"ok":true,"scope":"project","project_id":..,"revision":N,"source":..,"target":..}`。局部拒绝只影响本项目，全局拒绝优先且在所有项目生效；项目拒绝不停止全局 active 精确规则。
+
+### memory project
+
+全部命令读取 stdin JSON（含 `v:1`，持久变更另需 `db_generation`、`project_id`、`project_revision`）。持久变更成功响应带 `{"v":1,"ok":true,...,"revision":N}`：
+
+| 子命令 | 输入与语义 |
+|---|---|
+| `preview` / `refresh` | 只读 Markdown 按需提取；`refresh` 等同强制重读（`force_refresh=true`），不写数据库。 |
+| `pin` / `forget` | 校验固定配置/清除临时状态；缓存与持久配置由适配层管理，不写数据库。 |
+| `import` | 完整校验包（`format_version:1`, `pack_id`, `version>=1`, `license` 非 NOASSERTION/unknown, `source`, 非空 `terms` `[{source,target}]`, 可选 `files` 相对路径且禁止越界/反斜杠/隐藏穿越与总大小上限）后在单事务写入并切换为当前版本；新项目使用 `project_revision:0`，已有项目必须等于当前 revision。同版本同 digest 幂等，不同 digest 报 `conflict`。 |
+| `enable` / `disable` | 按 `pack_id`（可选，缺省作用于当前包）启停；不删除数据；递增项目 revision。 |
+| `rollback` | 按 `pack_id` 回滚到 `to_version` 或上一个版本；递增项目 revision，不复用旧 revision。 |
+| `save` | 保存人工项目候选词（`source`,`target`，可选 `state` 仅允许 `candidate`，`active` 返回 `invalid_rule`）；只作候选，不得 active；递增项目 revision。 |
+| `unreject` | 显式移除项目拒绝对；不存在返回 `not_found`；递增项目 revision。 |
+| `allow-export` | 显式授权项目目标词及来源版本导出（`target`,`source`，可选 `pack_id`,`pack_version`）；被拒返回 `suppressed`，当前版本不含该来源返回 `stale_suggestion`；递增项目 revision。失效、停用、被拒或换版本后旧授权不沿用。 |
+
+预览/缓存请求字段：`root`、可选 `current_file`、`module`、`pinned`（最多 2 个项目内 `.md` 相对路径）、`force_refresh`、`saved_path`、`cache.docs`、`state`、`options.{initial_limit,batch_limit,max_table}`。响应含 `status`（`ok|baseline`）、`module`、`terms`（每项 `key/display/count/docs/pinned/glossary/change`）、`removed`、`reasons`（仅原因码与相对路径/计数，不含正文与绝对路径）、`stats`（`candidate_paths/files_read/bytes_read/cache_hits/content_reads/module_keys` 等）、`next_state`、`next_cache`。
+
+- 选源顺序：固定文档（≤2）→ 当前 Markdown（≤1，已保存版本）→ 最近模块 `README.md`（当前目录起最多向上 3 级，遇首份可用即停）→ 根 `README.md`（≤1）；按序去重，空位不搜索补齐。最多 7 个候选路径探测、读取 5 份、单份 128 KiB、总计 384 KiB；读取前按元数据检查预算，读取中增长/变化整份丢弃。
+- 从可信根目录句柄逐层 `openat` 并拒绝符号链接，`fstat` 核对常规文件、dev/ino/大小/mtime；隐藏目录、第三方/生成目录、`.gitignore` 忽略文件（状态不确定时跳过）及任一层符号链接均不读；固定文档同样受限。
+- 只使用真实文件解析结构（`pulldown-cmark`），跳过代码块/HTML/图片地址/链接 URL/命令/路径/哈希/纯数字/函数调用等，提取术语表首列、标题、独立行内短术语和正文技术词；全半角规范化合并，超长术语跳过；模块唯一规范化键超过 8192 时撤掉本轮模块结果、状态回 `baseline`。初始最多 100 项、每批补入/替换最多 10 项、临时表上限 500 项；频次归零立即移除，满表仅严格更高频可替换末位；未入选不排队，个人确认规则不受淘汰影响。
+- 会话词每次 `correct` 最多 32 个 `document_terms`；`correct` 永不访问项目文件；适配层缓存失效、模块切换撤旧结果、请求序号丢弃过期任务。
+
+### memory export-hotwords 增项
+
+新增 `--sort legacy|relevance`（缺省 `legacy` 保持旧输出）、`--limit N`、`--project-id <ID>`。`relevance` 先按作用域/拒绝/暂停过滤，再按当前项目相关性、近期确认/使用时间、使用频次、纠错次数、稳定目标键排序；只输出人工确认 active 目标与已显式 `allow-export` 且来源版本仍有效的项目目标，去重、原子替换、权限 `0600`。未确认项目词、文档候选、会话临时词与未确认推断不导出。
+
+### setup 能力协商与 schema 4
+
+`setup` 响应新增 `experience_capabilities`（协议/schema 版本、各命令支持的 `experience` 字段、`format_preview`、文档/会话/项目限制、能力命令清单）。新客户端应先读取能力，再仅发送已声明能力字段；缺少作用域或确认能力时禁止退化为个人批准。schema 4 在 schema 3 基础上新增 `projects`、`project_packs`、`project_terms`、`project_rejections`、`project_export_grants`（外键关联项目，个人规则表保持 `scope='personal'` 不变）。显式 `memory init` 在锁内备份 `memory.sqlite3.bak.v3`（0600）、目录 0700，保留个人 generation/revision/证据/策略；`clear --yes` 同事务清除项目表并轮换 generation，不删除库外文档/包文件。个人导出不含项目表。错误码新增 `fault_injected`（仅测试故障注入钩子触发）；测试钩子 `S2T_MEMORY_FAULT` 支持 `migration_abort`、`project_import_abort`、`project_rollback_abort`、`reject_abort`，与 `S2T_MEMORY_NOW`/`S2T_MEMORY_GENERATION` 同类，仅用于隔离故障夹具，不绕过代次、时间窗或作用域校验。
+
+### S2T.nvim 适配层接入说明
+
+- 本地生成不透明 `project_id` 并持久映射可信项目根；不同根不复用同名 ID。`correct`/`learn` 不发送绝对路径；预览请求的路径必须是项目相对安全路径，固定/缓存以项目、模块、配置版本和文档相对路径为键。
+- 适配层在内存维护模块文档缓存（按大小/mtime/保存事件失效，手动刷新强制重读）与学生会话表（随机会话 ID、默认 1800 秒闲置过期、最多 64 项 LRU，切换项目清空；“仅本次接受”不传长期学习证据）。CLI 每次独立进程，不持久化会话或文档状态。
+- 适配层保留原文、精确纠正展示稿、`applied` 与原文↔展示范围映射；仅最终成功投递才提交一次 `learn`（人工编辑快照排除已接受建议/工具排版；精确 `applied` 引用随展示位移更新）；取消/失败不写库。确认/拒绝/项目保存须在确认窗口后显式执行。
+- 进度/预览 UI 必须能展示 `format` 预览并支持取消/撤销；不能展示时保持排版关闭。所有新能力通过 `setup.experience_capabilities` 协商，未知选项错误按 `invalid_request` 处理。

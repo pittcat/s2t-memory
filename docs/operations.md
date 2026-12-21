@@ -261,3 +261,13 @@ s2t-memory --data-dir "$MEM" memory policy --mode auto --confirm-version dynamic
 ### 5.6 Linux 补跑
 
 - Linux 使用相同 CLI 回归命令（`cargo fmt/clippy/test`、roundtrip、engine bench、release build）；平台目录按 XDG 规则。当前本机为 macOS arm64，原生 Linux runner 构建/测试需在 Linux 环境补跑，细节见 `REPORT.md`。
+
+## P0/P1 经验增强操作与回滚
+
+- 新请求通过 `experience` 对象逐项开启，缺省全部关闭；旧客户端/旧请求字段与行为保持不变。`setup` 返回 `experience_capabilities` 供客户端协商。
+- `format` 为独立只读命令（无需数据库）；预览 `edits` 可撤销，取消/关闭不写入任何学习证据。测试钩子 `S2T_MEMORY_FORMAT_ENGINE=off|unavailable` 可验证引擎不可用回退。
+- `memory reject-suggestion` 事务性拒绝未入库个人词对或项目词对，需要显式 `db_generation`、`related_rules`/项目 `revision`；确认与拒绝互斥，失败零写入。确认仍走 `memory confirm` 的显式确认流程，项目 `scope=project` 确认返回 `invalid_request`，项目候选保存走 `memory project save`。
+- `memory project preview|refresh|pin|forget` 仅按需读取固定/当前/最近模块 README/根 README 的 Markdown，受 7 路径/5 文件/128 KiB/384 KiB 预算、忽略与符号链接安全限制；不写库、不记录正文/绝对路径。持久项目包通过 `memory project import|enable|disable|rollback|save|unreject|allow-export` 管理，均需显式项目与代次/revision 校验；schema 4 新增项目表，迁移前备份 `memory.sqlite3.bak.v3`（0600）。
+- `memory export-hotwords --sort relevance [--limit N] [--project-id ID]` 仅导出确认 active 与显式授权且来源版本有效的项目目标，原子写入 0600。
+- 回滚：关闭新请求 `experience`、换回旧二进制并恢复对应 schema 备份；项目/文档/会话数据与个人规则隔离，`clear --yes` 清除项目表但保留库外文件。故障注入测试钩子 `S2T_MEMORY_FAULT=migration_abort|project_import_abort|project_rollback_abort|reject_abort` 仅用于隔离夹具，验证事务回滚且不改变正常路径。
+- 验证入口：`python3 scripts/generate_experience.py --check --out testdata/experience`、`python3 scripts/test_experience.py -v`、`python3 scripts/replay_experience.py --baseline <BASE> --bin <NEW> --enhance unicode,pinyin,spelling --stage all --split validation --out validation.json`（以及独立音译实验 `python3 scripts/translit_experiment.py evaluate --split validation|test`）。

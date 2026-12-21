@@ -61,6 +61,10 @@ Use this structure for detailed analyses. Include only sections supported by CLI
      evidence, commits or generation. `mode=protect` only filters current-revision auto
      rules; confirm through the user and `memory confirm`/`add`/`approve`, never
      automatically.
+   - P0/P1 experience diagnostics (`guard_*` counts, `format_preferences`) are
+     transient classification outputs, not persisted rules/evidence; project,
+     document and session terms are read-only candidates and are absent from
+     `stats`/`explain`/export unless an explicit personal global rule was approved.
    - Any missing runtime/binary/DB blocks analysis rather than being guessed.
 7. **Next safe actions**
    - Read-only suggestions only (inspect another named source, run `evaluate` again

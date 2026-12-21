@@ -1,0 +1,281 @@
+{
+  "baseline_bin": "target/baseline-bins/s2t-memory-v0.1.0-qualified",
+  "baseline_default_bin": "target/baseline-bins/s2t-memory-v0.1.0-default",
+  "binary": "target/release/s2t-memory",
+  "binary_sha256": "deb150aee8b99d74495df0e1a4916726b97c8484bc889e79f3113ae26f425a14",
+  "failed": 0,
+  "passed": 53,
+  "results": [
+    {
+      "id": "A01",
+      "seconds": 0.064,
+      "status": "passed"
+    },
+    {
+      "id": "A02",
+      "seconds": 0.07,
+      "status": "passed"
+    },
+    {
+      "id": "A03",
+      "seconds": 0.082,
+      "status": "passed"
+    },
+    {
+      "id": "A04",
+      "seconds": 0.087,
+      "status": "passed"
+    },
+    {
+      "id": "A05",
+      "seconds": 0.341,
+      "status": "passed"
+    },
+    {
+      "id": "A06",
+      "seconds": 0.064,
+      "status": "passed"
+    },
+    {
+      "id": "A07",
+      "seconds": 0.115,
+      "status": "passed"
+    },
+    {
+      "id": "A08",
+      "seconds": 0.087,
+      "status": "passed"
+    },
+    {
+      "id": "A09",
+      "seconds": 0.123,
+      "status": "passed"
+    },
+    {
+      "id": "A10",
+      "seconds": 0.128,
+      "status": "passed"
+    },
+    {
+      "id": "A11",
+      "seconds": 0.105,
+      "status": "passed"
+    },
+    {
+      "id": "A12",
+      "seconds": 0.046,
+      "status": "passed"
+    },
+    {
+      "id": "A13",
+      "seconds": 0.063,
+      "status": "passed"
+    },
+    {
+      "id": "A14",
+      "seconds": 0.07,
+      "status": "passed"
+    },
+    {
+      "id": "A15",
+      "seconds": 0.005,
+      "status": "passed"
+    },
+    {
+      "id": "A16",
+      "seconds": 0.003,
+      "status": "passed"
+    },
+    {
+      "id": "A17",
+      "seconds": 0.068,
+      "status": "passed"
+    },
+    {
+      "id": "B01",
+      "seconds": 0.1,
+      "status": "passed"
+    },
+    {
+      "id": "B02",
+      "seconds": 0.163,
+      "status": "passed"
+    },
+    {
+      "id": "B03",
+      "seconds": 0.181,
+      "status": "passed"
+    },
+    {
+      "id": "B04",
+      "seconds": 0.06,
+      "status": "passed"
+    },
+    {
+      "id": "B05",
+      "seconds": 0.102,
+      "status": "passed"
+    },
+    {
+      "id": "B06",
+      "seconds": 0.081,
+      "status": "passed"
+    },
+    {
+      "id": "B07",
+      "seconds": 2.613,
+      "status": "passed"
+    },
+    {
+      "id": "B08",
+      "seconds": 0.11,
+      "status": "passed"
+    },
+    {
+      "id": "B09",
+      "seconds": 0.096,
+      "status": "passed"
+    },
+    {
+      "id": "B10",
+      "seconds": 0.111,
+      "status": "passed"
+    },
+    {
+      "id": "B11",
+      "seconds": 0.048,
+      "status": "passed"
+    },
+    {
+      "id": "B12",
+      "seconds": 0.0,
+      "status": "passed"
+    },
+    {
+      "id": "B13",
+      "seconds": 0.097,
+      "status": "passed"
+    },
+    {
+      "id": "B14",
+      "seconds": 3.14,
+      "status": "passed"
+    },
+    {
+      "id": "B15",
+      "seconds": 0.26,
+      "status": "passed"
+    },
+    {
+      "id": "B16",
+      "seconds": 0.068,
+      "status": "passed"
+    },
+    {
+      "id": "C01",
+      "seconds": 0.293,
+      "status": "passed"
+    },
+    {
+      "id": "C02",
+      "seconds": 0.098,
+      "status": "passed"
+    },
+    {
+      "id": "C03",
+      "seconds": 0.19,
+      "status": "passed"
+    },
+    {
+      "id": "C04",
+      "seconds": 0.248,
+      "status": "passed"
+    },
+    {
+      "id": "C05",
+      "seconds": 0.171,
+      "status": "passed"
+    },
+    {
+      "id": "C06",
+      "seconds": 0.215,
+      "status": "passed"
+    },
+    {
+      "id": "C07",
+      "seconds": 0.085,
+      "status": "passed"
+    },
+    {
+      "id": "D01",
+      "seconds": 0.136,
+      "status": "passed"
+    },
+    {
+      "id": "D02",
+      "seconds": 0.145,
+      "status": "passed"
+    },
+    {
+      "id": "D03",
+      "seconds": 0.161,
+      "status": "passed"
+    },
+    {
+      "id": "D04",
+      "seconds": 0.296,
+      "status": "passed"
+    },
+    {
+      "id": "D05",
+      "seconds": 0.092,
+      "status": "passed"
+    },
+    {
+      "id": "D06",
+      "seconds": 0.569,
+      "status": "passed"
+    },
+    {
+      "id": "D07",
+      "seconds": 1.515,
+      "status": "passed"
+    },
+    {
+      "id": "D08",
+      "seconds": 0.145,
+      "status": "passed"
+    },
+    {
+      "id": "D09",
+      "seconds": 0.081,
+      "status": "passed"
+    },
+    {
+      "id": "D10",
+      "seconds": 0.15,
+      "status": "passed"
+    },
+    {
+      "id": "D11",
+      "seconds": 0.324,
+      "status": "passed"
+    },
+    {
+      "id": "D12",
+      "seconds": 0.14,
+      "status": "passed"
+    },
+    {
+      "id": "generator_validator",
+      "seconds": 1.36,
+      "status": "passed"
+    }
+  ],
+  "total": 53,
+  "unverified": [
+    "B16 ASR engine recognition benefit (export-only verified; no ASR engine)",
+    "C05 real Neovim plugin UI interaction (CLI protocol fixture verified only)"
+  ],
+  "v": 1
+}
