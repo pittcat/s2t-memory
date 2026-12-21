@@ -813,8 +813,16 @@ impl Store {
                 return Err(StorageError::InvalidRequest("invalid_scope"));
             }
         }
+        if project_id.is_none() && project_revision.is_some() {
+            return Err(StorageError::InvalidRequest(
+                "project_revision_without_project",
+            ));
+        }
         if let Some(project_id) = project_id {
             crate::project::validate_project_id(project_id)?;
+            if scope.is_none() {
+                return Err(StorageError::InvalidRequest("missing_scope"));
+            }
             let Some(expected) = project_revision else {
                 return Err(StorageError::InvalidRequest("missing_project_revision"));
             };

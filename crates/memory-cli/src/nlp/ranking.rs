@@ -13,6 +13,7 @@ use crate::nlp::context::{
     assess_context, complete_ascii_edges, ContextAssessment, ContextSupport,
 };
 use crate::nlp::personal::{FormKind, OriginKind, PersonalLexicon};
+use memory_storage::STATE_ACTIVE;
 
 #[derive(Debug, Clone)]
 pub struct Candidate {
@@ -458,33 +459,41 @@ impl<'a> RequestContext<'a> {
         let zones = build_exclusion_zones(text, lexicon, protected, scanner_mode);
         let spans = grapheme_spans(text);
         let mut recognized_spans = Vec::new();
-        let mut recognized_forms: Vec<String> = Vec::new();
+        let mut recognized_forms: Vec<&str> = Vec::new();
         for known in lexicon.all_known_forms() {
             if !known.form.is_empty() {
-                recognized_forms.push(known.form.clone());
+                recognized_forms.push(known.form.as_str());
             }
         }
         // 用户拒绝/暂停/禁用的完整词形同样视为已识别完整词，短窗不得截断绕过抑制。
+        // 已确认的 active 规则源词与目标词已在 known_forms 中，跳过重复构造以保持
+        // 大词表下的时延与峰值内存接近基线。
         for rule in &lexicon.rules {
+            if rule.state == STATE_ACTIVE
+                && rule.is_confirmed_at_current_revision()
+                && !rule.is_auto_at_current_revision()
+            {
+                continue;
+            }
             if !rule.source.is_empty() {
-                recognized_forms.push(rule.source.clone());
+                recognized_forms.push(rule.source.as_str());
             }
             if !rule.target.is_empty() {
-                recognized_forms.push(rule.target.clone());
+                recognized_forms.push(rule.target.as_str());
             }
         }
         for (source, target) in lexicon.project_suppressed_pairs() {
             if !source.is_empty() {
-                recognized_forms.push(source.clone());
+                recognized_forms.push(source.as_str());
             }
             if !target.is_empty() {
-                recognized_forms.push(target.clone());
+                recognized_forms.push(target.as_str());
             }
         }
-        recognized_forms.sort();
+        recognized_forms.sort_unstable();
         recognized_forms.dedup();
         for form in &recognized_forms {
-            for (offset, _) in text.match_indices(form.as_str()) {
+            for (offset, _) in text.match_indices(*form) {
                 let end = offset + form.len();
                 if complete_ascii_edges(text, offset, end, form) {
                     recognized_spans.push(ByteRange::new(offset, end));
@@ -560,11 +569,14 @@ impl<'a> RequestContext<'a> {
         assessment: &ContextAssessment,
     ) {
         candidate.score -= self.weak_context_penalty(assessment);
-        if matches!(self.cfg.enhancements, _) && candidate.score < 0.0 {
+        if self.cfg.new_scoring_enabled() && candidate.score < 0.0 {
             candidate.score = 0.0;
         }
         let alias_bonus = self.alias_support_bonus(candidate);
-        candidate.score = (candidate.score + alias_bonus).min(1.0);
+        candidate.score += alias_bonus;
+        if self.cfg.new_scoring_enabled() && candidate.score > 1.0 {
+            candidate.score = 1.0;
+        }
         if alias_bonus > 0.0 {
             candidate
                 .reasons
@@ -861,13 +873,13 @@ pub(crate) fn cmp_score_desc(a: &Candidate, b: &Candidate) -> Ordering {
 /// one span across different targets abstain; scores below the frozen
 /// threshold also abstain.
 pub fn select_suggestions(candidates: &[Candidate], cfg: &SuggestionConfig) -> Vec<Suggestion> {
-    // 同一目标若存在严格更长的完整候选区间，丢弃被截断的短窗（包括长度
-    // ±1 滑窗造成的截断），避免短窗绕过抑制或吞入相邻文字。
+    // 若存在严格更长的完整候选区间，丢弃被截断的短窗（包括长度 ±1
+    // 滑窗造成的截断），避免短窗绕过抑制、吞入相邻文字或在完整词并列
+    // 弃答时泄漏一个第三目标的截断建议。
     let mut filtered: Vec<&Candidate> = Vec::with_capacity(candidates.len());
     for candidate in candidates {
         let contained = candidates.iter().any(|other| {
-            other.target == candidate.target
-                && (other.start, other.end) != (candidate.start, candidate.end)
+            (other.start, other.end) != (candidate.start, candidate.end)
                 && other.start <= candidate.start
                 && other.end >= candidate.end
                 && (other.start < candidate.start || other.end > candidate.end)
@@ -923,12 +935,16 @@ pub fn select_suggestions(candidates: &[Candidate], cfg: &SuggestionConfig) -> V
         }
         accepted.push(candidate);
     }
-    accepted.sort_by(|a, b| {
-        a.start
-            .cmp(&b.start)
-            .then_with(|| a.end.cmp(&b.end))
-            .then_with(|| a.target.cmp(&b.target))
-    });
+    if cfg.new_scoring_enabled() {
+        accepted.sort_by(|a, b| {
+            a.start
+                .cmp(&b.start)
+                .then_with(|| a.end.cmp(&b.end))
+                .then_with(|| a.target.cmp(&b.target))
+        });
+    } else {
+        accepted.sort_by(cmp_score_desc);
+    }
     accepted
         .into_iter()
         .map(|candidate| Suggestion {

@@ -277,6 +277,16 @@ fn open_and_migrate(data_dir: &Path, create: bool) -> Result<Prepared, StorageEr
             create_backup(&db_path, version)?;
         }
         migration::migrate_in_transaction(&tx, version, CURRENT_SCHEMA_VERSION)?;
+        if std::env::var("S2T_MEMORY_FAULT")
+            .map(|value| {
+                value
+                    .split(',')
+                    .any(|item| item.trim() == "migration_abort")
+            })
+            .unwrap_or(false)
+        {
+            return Err(StorageError::MigrationFailed("fault_injected".to_string()));
+        }
     }
     tx.commit().map_err(map_sqlite_error)?;
     if version < CURRENT_SCHEMA_VERSION {

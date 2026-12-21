@@ -357,7 +357,7 @@ fn gitignore_pattern_matches(pattern: &str, rel_from_dir: &str, is_dir: bool) ->
 fn load_gitignore_rules(
     root_fd: &OwnedFd,
     rel: &str,
-) -> Result<Vec<(String, String)>, OpenFailure> {
+) -> Result<Vec<(String, String, bool)>, OpenFailure> {
     // 读取根目录及目标路径各级目录中的 .gitignore；只读固定路径，不枚举目录。
     let mut dirs = vec![".".to_string()];
     let parts: Vec<&str> = rel.split('/').collect();
@@ -393,6 +393,9 @@ fn load_gitignore_rules(
                     current = -1;
                     break;
                 }
+                if errno == libc::ELOOP {
+                    return Err(OpenFailure::new("symlink_rejected"));
+                }
                 return Err(OpenFailure::new("ignore_uncertain"));
             }
             unsafe { libc::close(current) };
@@ -417,14 +420,20 @@ fn load_gitignore_rules(
             };
             for line in text.lines() {
                 let line = line.trim();
-                if line.is_empty() || line.starts_with('#') || line.starts_with('!') {
-                    // 保守策略：含否定规则时视为忽略状态不确定，不自动读取。
-                    if line.starts_with('!') {
-                        return Err(OpenFailure::new("ignore_uncertain"));
-                    }
+                if line.is_empty() || line.starts_with('#') {
                     continue;
                 }
-                rules.push((base.clone(), line.to_string()));
+                let (negated, pattern) = if let Some(rest) = line.strip_prefix('!') {
+                    (true, rest.trim())
+                } else if let Some(rest) = line.strip_prefix("\\!") {
+                    (false, rest)
+                } else {
+                    (false, line)
+                };
+                if pattern.is_empty() {
+                    continue;
+                }
+                rules.push((base.clone(), pattern.to_string(), negated));
             }
         }
     }
@@ -437,27 +446,35 @@ fn path_allowed(root_fd: &OwnedFd, rel: &str) -> Result<(), &'static str> {
         Ok(rules) => rules,
         Err(failure) => return Err(failure.code),
     };
-    for (base, pattern) in &rules {
+    let mut ignored = false;
+    for (base, pattern, negated) in &rules {
         let sub = if base.is_empty() {
             rel
         } else {
             rel.strip_prefix(base).unwrap_or(rel)
         };
-        if gitignore_pattern_matches(pattern, sub, false) {
-            return Err("ignored_rejected");
-        }
-        let parts: Vec<&str> = rel.split('/').collect();
-        for depth in 1..parts.len() {
-            let dir_path = parts[..depth].join("/");
-            let dir_sub = if base.is_empty() {
-                dir_path.as_str()
-            } else {
-                dir_path.strip_prefix(base).unwrap_or(dir_path.as_str())
-            };
-            if gitignore_pattern_matches(pattern, dir_sub, true) {
-                return Err("ignored_rejected");
+        let mut matched = gitignore_pattern_matches(pattern, sub, false);
+        if !matched {
+            let parts: Vec<&str> = rel.split('/').collect();
+            for depth in 1..parts.len() {
+                let dir_path = parts[..depth].join("/");
+                let dir_sub = if base.is_empty() {
+                    dir_path.as_str()
+                } else {
+                    dir_path.strip_prefix(base).unwrap_or(dir_path.as_str())
+                };
+                if gitignore_pattern_matches(pattern, dir_sub, true) {
+                    matched = true;
+                    break;
+                }
             }
         }
+        if matched {
+            ignored = !*negated;
+        }
+    }
+    if ignored {
+        return Err("ignored_rejected");
     }
     Ok(())
 }

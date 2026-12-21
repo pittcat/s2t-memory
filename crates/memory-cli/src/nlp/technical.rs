@@ -270,20 +270,20 @@ fn sequence_matches(
             }
             let start = items[i].start;
             let end = items[j].end;
-            if start > 0
+            if items[i].char_start > 0
                 && chars
-                    .iter()
-                    .find(|(pos, _)| *pos == start)
-                    .and_then(|(idx, _)| idx.checked_sub(1).and_then(|p| chars.get(p)))
+                    .get(items[i].char_start - 1)
                     .map(|(_, c)| is_ascii_alnum(*c))
                     .unwrap_or(false)
             {
                 continue;
             }
-            if let Some((_, next)) = chars.iter().find(|(pos, _)| *pos == end) {
-                if is_ascii_alnum(*next) {
-                    continue;
-                }
+            if chars
+                .get(items[j].char_end)
+                .map(|(_, c)| is_ascii_alnum(*c))
+                .unwrap_or(false)
+            {
+                continue;
             }
             if let Some(entry) = dictionary.lookup(&canonical) {
                 out.push((start, end, entry.clone(), "sequence".to_string()));

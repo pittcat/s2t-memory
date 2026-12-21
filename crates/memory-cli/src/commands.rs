@@ -738,10 +738,18 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
             }
             let personal = PersonalLexicon::from_snapshot(&snapshot.memory);
             let forms = collect_experience_forms(&request.experience, snapshot.project.as_ref());
-            let lexicon = personal.with_experience_data(forms.additions, forms.project_suppressed);
             match request.mode {
                 Mode::Suggest => {
-                    let confusion = ConfusionModel::from_lexicon(&lexicon);
+                    let extended_lexicon;
+                    let lexicon: &PersonalLexicon =
+                        if forms.additions.is_empty() && forms.project_suppressed.is_empty() {
+                            &personal
+                        } else {
+                            extended_lexicon = personal
+                                .with_experience_data(forms.additions, forms.project_suppressed);
+                            &extended_lexicon
+                        };
+                    let confusion = ConfusionModel::from_lexicon(lexicon);
                     let mut suggestions_cfg =
                         SuggestionConfig::final_config().with_enhancements(enhancements);
                     suggestions_cfg.context_v2 = request.experience.context_v2;
@@ -760,7 +768,7 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                     };
                     let outcome = suggest_with_technical(
                         &request.text,
-                        &lexicon,
+                        lexicon,
                         &confusion,
                         &suggestions_cfg,
                         technical_dictionary.as_ref(),
@@ -1445,17 +1453,14 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
         }
         MemoryCommand::RejectSuggestion => {
             let request: RejectSuggestionRequest = parse_protocol_stdin()?;
-            let scope = request.scope.clone().unwrap_or_else(|| {
-                if request.project_id.is_some() {
-                    "project".to_string()
-                } else {
-                    "personal".to_string()
-                }
-            });
+            let scope = request
+                .scope
+                .clone()
+                .unwrap_or_else(|| "personal".to_string());
             let store = open_write_store(cli)?;
             match scope.as_str() {
                 "personal" => {
-                    if request.project_id.is_some() {
+                    if request.project_id.is_some() || request.project_revision.is_some() {
                         return Err(CliError::Protocol("invalid_request"));
                     }
                     let rule = store.reject_personal_pair(
