@@ -6,29 +6,29 @@
       "size_bytes": 5907624
     },
     "new": {
-      "sha256": "deb150aee8b99d74495df0e1a4916726b97c8484bc889e79f3113ae26f425a14",
-      "size_bytes": 7195312
+      "sha256": "3fa7e60a359555c980786ce1d9f4d373dbf993061a091c29d2ac88864c0853ca",
+      "size_bytes": 7205680
     }
   },
   "configs": [
     {
       "baseline": {
         "errors": 0,
-        "first_ms": 4.08,
-        "max_ms": 5.319,
-        "p50_ms": 3.734,
-        "p95_ms": 5.031,
-        "peak_rss_kb": 7432
+        "first_ms": 5.005,
+        "max_ms": 6.203,
+        "p50_ms": 3.467,
+        "p95_ms": 5.08,
+        "peak_rss_kb": 7132
       },
       "new": {
         "errors": 0,
-        "first_ms": 4.651,
-        "max_ms": 5.587,
-        "p50_ms": 3.675,
-        "p95_ms": 5.266,
-        "peak_rss_kb": 8640
+        "first_ms": 4.317,
+        "max_ms": 7.357,
+        "p50_ms": 3.686,
+        "p95_ms": 5.204,
+        "peak_rss_kb": 8748
       },
-      "p95_increase_ratio": 0.0467,
+      "p95_increase_ratio": 0.0244,
       "rules": 100,
       "text": "short",
       "text_bytes": 25
@@ -36,21 +36,21 @@
     {
       "baseline": {
         "errors": 0,
-        "first_ms": 7.643,
-        "max_ms": 12.557,
-        "p50_ms": 7.89,
-        "p95_ms": 10.045,
-        "peak_rss_kb": 10332
+        "first_ms": 8.13,
+        "max_ms": 11.555,
+        "p50_ms": 7.926,
+        "p95_ms": 9.869,
+        "peak_rss_kb": 10284
       },
       "new": {
         "errors": 0,
-        "first_ms": 7.877,
-        "max_ms": 12.874,
-        "p50_ms": 8.338,
-        "p95_ms": 10.952,
-        "peak_rss_kb": 12088
+        "first_ms": 8.742,
+        "max_ms": 12.452,
+        "p50_ms": 8.628,
+        "p95_ms": 10.856,
+        "peak_rss_kb": 12460
       },
-      "p95_increase_ratio": 0.0903,
+      "p95_increase_ratio": 0.1,
       "rules": 1000,
       "text": "short",
       "text_bytes": 25
@@ -58,21 +58,21 @@
     {
       "baseline": {
         "errors": 0,
-        "first_ms": 57.826,
-        "max_ms": 72.439,
-        "p50_ms": 57.301,
-        "p95_ms": 65.849,
-        "peak_rss_kb": 43540
+        "first_ms": 57.439,
+        "max_ms": 77.009,
+        "p50_ms": 57.565,
+        "p95_ms": 66.273,
+        "peak_rss_kb": 43292
       },
       "new": {
         "errors": 0,
-        "first_ms": 65.513,
-        "max_ms": 86.095,
-        "p50_ms": 66.508,
-        "p95_ms": 75.222,
-        "peak_rss_kb": 51884
+        "first_ms": 66.505,
+        "max_ms": 87.878,
+        "p50_ms": 66.521,
+        "p95_ms": 76.415,
+        "peak_rss_kb": 51896
       },
-      "p95_increase_ratio": 0.1423,
+      "p95_increase_ratio": 0.153,
       "rules": 10000,
       "text": "short",
       "text_bytes": 25
@@ -80,21 +80,21 @@
     {
       "baseline": {
         "errors": 0,
-        "first_ms": 9.977,
-        "max_ms": 12.453,
-        "p50_ms": 9.077,
-        "p95_ms": 10.753,
-        "peak_rss_kb": 7444
+        "first_ms": 10.798,
+        "max_ms": 12.814,
+        "p50_ms": 8.968,
+        "p95_ms": 10.589,
+        "peak_rss_kb": 7264
       },
       "new": {
         "errors": 0,
-        "first_ms": 9.875,
-        "max_ms": 14.326,
-        "p50_ms": 11.306,
-        "p95_ms": 13.561,
-        "peak_rss_kb": 8692
+        "first_ms": 11.225,
+        "max_ms": 15.631,
+        "p50_ms": 11.225,
+        "p95_ms": 13.077,
+        "peak_rss_kb": 8660
       },
-      "p95_increase_ratio": 0.2611,
+      "p95_increase_ratio": 0.235,
       "rules": 100,
       "text": "long",
       "text_bytes": 1396
@@ -102,21 +102,21 @@
     {
       "baseline": {
         "errors": 0,
-        "first_ms": 56.518,
-        "max_ms": 76.479,
-        "p50_ms": 56.912,
-        "p95_ms": 65.912,
-        "peak_rss_kb": 10344
+        "first_ms": 63.014,
+        "max_ms": 77.908,
+        "p50_ms": 57.125,
+        "p95_ms": 73.055,
+        "peak_rss_kb": 10540
       },
       "new": {
         "errors": 0,
-        "first_ms": 73.629,
-        "max_ms": 100.582,
-        "p50_ms": 73.686,
-        "p95_ms": 82.354,
-        "peak_rss_kb": 12240
+        "first_ms": 80.899,
+        "max_ms": 100.515,
+        "p50_ms": 74.001,
+        "p95_ms": 94.979,
+        "peak_rss_kb": 12332
       },
-      "p95_increase_ratio": 0.2495,
+      "p95_increase_ratio": 0.3001,
       "rules": 1000,
       "text": "long",
       "text_bytes": 1396
@@ -124,21 +124,21 @@
     {
       "baseline": {
         "errors": 0,
-        "first_ms": 534.861,
-        "max_ms": 709.877,
-        "p50_ms": 538.113,
-        "p95_ms": 684.364,
-        "peak_rss_kb": 43396
+        "first_ms": 550.93,
+        "max_ms": 1139.414,
+        "p50_ms": 547.151,
+        "p95_ms": 647.901,
+        "peak_rss_kb": 43520
       },
       "new": {
         "errors": 0,
-        "first_ms": 677.107,
-        "max_ms": 877.205,
-        "p50_ms": 684.903,
-        "p95_ms": 695.028,
-        "peak_rss_kb": 51844
+        "first_ms": 684.655,
+        "max_ms": 1371.59,
+        "p50_ms": 694.86,
+        "p95_ms": 826.148,
+        "peak_rss_kb": 52172
       },
-      "p95_increase_ratio": 0.0156,
+      "p95_increase_ratio": 0.2751,
       "rules": 10000,
       "text": "long",
       "text_bytes": 1396

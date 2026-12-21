@@ -110,7 +110,7 @@ python3 scripts/replay_experience.py --baseline target/release/s2t-memory --base
 
 - 旧基线 vs 新版全关（`--variant off --baseline-supported-only`，validation 1,660 条旧版支持用例）：旧错→新对 6、旧对→新错 **0**、都对 501、都错 441；6 个改善均来自共享保护路径修复，无关回退。该配置关闭 `learning_guard` 后按设计恢复旧学习行为，`safety_mislearning` 为 18，仅作兼容性对照，不是发布配置。
 - 新版全开 vs 新版全关（validation 2,000 条，基线为显式全 `false` 的新版二进制）：旧（全关）错→新对 577、旧对→新错 **0**、都对 507、都错 61；配对 1,445 个目标，手输 61 vs 638，减少 **90.44%**（点击 1384 vs 807；总操作 1445=1445）。
-- 逐项单开关消融（validation，基线为显式全关）：结果见 `docs/reports/experience-ablation-validation.json`；各开关在对应类别产生收益且无旧对→新错回退，安全五项在默认全开与单开配置均为 0。
+- 逐项单开关消融（validation，基线为显式全关）：结果见 `docs/reports/experience-ablation-validation.json`。`context_v2` 160/0、`technical` 184/0、`project_enabled` 197/0、`session_enabled` 36/0（旧关→新对/旧对→新错），手改减少率分别 25.08%/28.84%/30.88%/5.64%；`aliases_v2` 单开未触发（需先决语境项），`document_enabled` 无文档词数据集由 B04–B07 覆盖，`learning_guard` 五项安全计数为 0；单开配置关闭守卫时 `safety_mislearning`=18 为预期旧行为，其余四类安全计数始终为 0。默认全开五项安全计数均为 0。
 
 ### 分项验收（手写 A/B/C/D + 生成数据）
 
@@ -120,7 +120,7 @@ python3 scripts/replay_experience.py --baseline target/release/s2t-memory --base
 - P0-3 技术缩写/数字/型号：A12–A14、C07 通过；`technical_abbrev` validation 160/160、test 240/240；`numeric_model` validation 140/140、test 210/210；普通数量/日期/验证码/未知型号零误改，保护区保持原样。
 - P0-2 可撤销排版：A15–A17、C07 通过；第二次零差异、取消/撤销还原原文、受保护行逐字节不变、引擎不可用返回原文/空 edits/`status:"unavailable"`、数据库零写入。
 - P0-6 累计回归：C01–C08、D01–D12 全部通过；C08 验证默认开启/逐项关闭/调用方上下文/实验边界；D06 默认构建与正式增强构建在显式关闭新开关时旧请求输出与副作用核对通过（排除版本元数据）；C03/D03 并发确认/拒绝零半写；D08 符号链接/增长测试通过；D12 schema3→4 迁移中断/损坏副本/备份恢复通过。
-- 性能：见 `docs/reports/REPORT.md` 的性能章节（200 进程实测：1,000 词短句新版 P95 **10.95 ms ≤ 50 ms**，相对正式基线 **+9.03% ≤ 20%**；二进制 7,195,312 bytes；10,000 词/长句与峰值 RSS 全部记录，B07 十万文件专项冷 4.99 ms/热 3.30 ms/200 次 correct P95 3.71 ms）。
+- 性能：见 `docs/reports/REPORT.md` 的性能章节（200 进程实测：1,000 词短句新版 P95 **10.856 ms ≤ 50 ms**，相对正式基线 **+10.00% ≤ 20%**；二进制 7,205,680 bytes；10,000 词与长句各配置真实记录并披露长句超过 20% 的默认开销，B07 十万文件专项冷 4.99 ms/热 3.30 ms/200 次 correct P95 3.71 ms）。
 
 ## 失败样本、修复与回归记录（首次失败保留）
 
