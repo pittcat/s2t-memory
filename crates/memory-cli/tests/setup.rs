@@ -77,11 +77,16 @@ fn setup_and_help_are_read_only_and_report_build_capabilities() {
         .unwrap()
         .contains("--features unicode,pinyin,spelling"));
     assert!(!enhancement["notes"].as_array().unwrap().is_empty());
-    // Baseline build command stays default (no enhancements compiled).
+    // Default build compiles the qualified set; the minimal baseline uses
+    // --no-default-features and is reported explicitly.
     assert!(!value["setup"]["binary"]["build_command"]
         .as_str()
         .unwrap()
         .contains("--features"));
+    assert!(value["setup"]["binary"]["baseline_build_command"]
+        .as_str()
+        .unwrap()
+        .contains("--no-default-features"));
 
     let help = run(&["--help"], &home);
     assert!(help.status.success());

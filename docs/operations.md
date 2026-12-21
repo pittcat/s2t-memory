@@ -6,10 +6,12 @@
 
 ```bash
 # macOS / Linux，需要 C 编译器（bundled SQLite 编译）
-# 正式增强构建（推荐；默认关闭的增强 features 经资格评估后启用）
-cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling
+# 默认/正式增强构建（默认 features 已包含 unicode,pinyin,spelling；仍由 --enhance 显式开启）
+cargo build --release --locked -p memory-cli --bin s2t-memory
+# 等价显式命令
+# cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling
 # 基线构建（不编译增强；如需回退或最小依赖）
-# cargo build --release --locked -p memory-cli --bin s2t-memory
+# cargo build --release --locked -p memory-cli --bin s2t-memory --no-default-features
 # 实验构建（含 index 已知词扫描实验项，不进入正式发布组合）
 # cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling,index
 install -d "$HOME/.local/bin"
@@ -147,7 +149,7 @@ done
 3. 如需回退二进制，先保存当前数据目录副本；只有在确认需要恢复旧数据时，才从匹配版本的备份恢复 `memory.sqlite3`。不要把高 schema 库交给旧二进制写入（旧二进制会以 `schema_too_new` 拒绝）。
 4. schema 3 回滚：停止写入后保留当前 `memory.sqlite3` 副本；若要回到旧二进制，先将数据库恢复为匹配升级前备份 `memory.sqlite3.bak.v<old>`（例如从 schema 2 升级时用 `memory.sqlite3.bak.v2`，复制为 `memory.sqlite3`，保持 `0600`），再换回旧二进制与旧客户端；升级后新增的规则/观察/反馈/统计不在该备份中。不要用旧二进制写入 schema 3 库。回滚演练应在独立临时目录完成，确认 `PRAGMA user_version` 与备份一致后再恢复现场。
 5. 保持 S2T.nvim 原历史与接收端数据不动。验证 `nvim --headless -u tests/minimal_init.lua -l tests/run.lua` 或手动确认流程正常。
-6. 关闭/回退增强：省略或清空 `correct --enhance`（回到基线建议）、把请求 `mode` 设为 `off`（不加载词表、回退精确/核心路径）、换回无增强 features 的基线/旧二进制，或移除 `--resources-dir`/外部资源覆盖；数据库 schema 3、`db_generation`、已批准规则、反馈与统计均保持不变，不降级、不清空。不要对 schema 3 库使用只会写旧 schema 的旧客户端。
+6. 关闭/回退增强：省略或清空 `correct --enhance`（回到基线建议）、把请求 `mode` 设为 `off`（不加载词表、回退精确/核心路径）、换回 `--no-default-features` 基线/旧二进制，或移除 `--resources-dir`/外部资源覆盖；数据库 schema 3、`db_generation`、已批准规则、反馈与统计均保持不变，不降级、不清空。不要对 schema 3 库使用只会写旧 schema 的旧客户端。
 
 ## 5. 查看数据、效果与故障排查
 

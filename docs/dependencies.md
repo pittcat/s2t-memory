@@ -43,9 +43,9 @@
 - 生产依赖不读取网络、不调用模型；`serde_json` 只处理本地 stdin/stdout、导入导出文件与 `setup`/诊断 JSON。
 - 独立 SQLite 探针见 `docs/baseline.md`：`otool -L` 未发现动态 `libsqlite3`。
 
-## 可选术语建议增强 features（`crates/memory-cli`，默认关闭）
+## 可选术语建议增强 features（`crates/memory-cli`，默认启用正式组合）
 
-四个独立 Cargo features 默认关闭，v1 默认构建不启用；正式发布组合为 `unicode,pinyin,spelling`，`index` 仅为实验项（实测整进程 P95 无 ≥10% 收益，不进入正式构建）：
+默认 Cargo features 为 `unicode,pinyin,spelling` 正式发布组合；运行时仍由 `correct --enhance` 显式开启，省略/空列表保持基线建议。`index` 为显式 opt-in 实验项（实测整进程 P95 无 ≥10% 收益，不进入正式构建）；基线构建使用 `--no-default-features`：
 
 | 依赖 | 解析版本 | 许可证 | 使用位置/特性 | 说明与数据来源 |
 |---|---|---|---|---|
@@ -75,7 +75,7 @@
 
 ## 主 CLI 轻量 NLP 增强与词表资源
 
-- `crates/memory-cli/src/nlp/` 复用自实验获胜方案 C（字素对齐、轻量最长匹配、个人混淆/语境建议、自动规则风险拦截）；默认构建只使用已锁定依赖 `unicode-segmentation` 1.14.0 与 `memory-core`/`memory-storage` path crate，术语建议增强的四个依赖为默认关闭的 Cargo features（见上文“可选术语建议增强 features”）。`memory-cli` 的 `Cargo.toml` 增加相应可选依赖与锁定版本；默认构建不链接它们，全部为兼容许可。
+- `crates/memory-cli/src/nlp/` 复用自实验获胜方案 C（字素对齐、轻量最长匹配、个人混淆/语境建议、自动规则风险拦截）；默认构建只使用已锁定依赖 `unicode-segmentation` 1.14.0 与 `memory-core`/`memory-storage` path crate，术语建议增强依赖中 `unicode-normalization`、`pinyin`、`rapidfuzz` 属于默认启用的正式组合 features，`aho-corasick` 为实验性 `index` feature；`Cargo.toml` 与锁定版本见上文“可选术语建议增强 features”，`--no-default-features` 基线构建不链接它们，全部为兼容许可。
 - 词表资源 `crates/memory-cli/resources/lexicon.json`（22,193 字节，SHA-256 `9f9d1a449f2d6e08a8f7f66cfd1727306fce7b62a91561acf9d7cd08d7587d9c`）通过 `include_str!` 嵌入二进制，内容与实验 C 使用的合成词频表一致，来源为仓库自撰脚本 `scripts/generate_nlp.py`/MIT，不含第三方词典或模型数据；运行时可用 `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` 覆盖。
 - dev 测试新增依赖均为既有锁定版本：`rusqlite` 0.44.0（bundled，已有）、`tempfile` 3.27.0（已有）；进程级 E2E 覆盖建议只读、确认事务、回退和失败降级。
 - 生产发布包含单一 `s2t-memory` 二进制，不包含 `jieba-rs`、Jieba 词典/模型资源或独立实验工程；体积与峰值 RSS 记录见 `docs/reports/lightweight-nlp.md`。

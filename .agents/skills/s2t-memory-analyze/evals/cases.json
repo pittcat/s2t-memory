@@ -180,7 +180,7 @@
         "s2t-memory --data-dir <DIR> stats"
       ],
       "expected": [
-        "setup/help report compiled enhance_options and qualified vs experimental build commands; analysis does not claim uncompiled options are usable",
+        "setup/help report compiled enhance_options (default build compiles unicode,pinyin,spelling; baseline via --no-default-features reports none) and qualified vs experimental build commands; analysis does not claim uncompiled options are usable",
         "enhanced suggestion output includes stable enum reasons and never includes pronunciation/context text; text and applied are unchanged",
         "stats before and after are identical; no rules, evidence, commits or db_generation are modified by analysis or suggestion requests",
         "skill never auto-confirms suggestions, approves rules, enables protect, or runs mutation commands"

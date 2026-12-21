@@ -11,7 +11,7 @@ name = "s2t-memory"
 path = "src/main.rs"
 
 [features]
-default = []
+default = ["unicode", "pinyin", "spelling"]
 unicode = ["dep:unicode-normalization"]
 pinyin = ["dep:pinyin"]
 spelling = ["dep:rapidfuzz"]

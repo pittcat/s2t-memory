@@ -64,8 +64,10 @@ policy, or the database.
    current-revision auto rules); never treat suggestions as approved rules, never
    auto-confirm them, and never enable `protect` without explicit user instruction.
    Optional `correct --enhance` options (`unicode`, `pinyin`, `spelling`, experimental
-   `index`) only refine read-only suggestions and accept only options compiled into the
-   binary (unknown/uncompiled return `bad_arguments`); reasons are stable enums without
+   `index`) only refine read-only suggestions; the default build compiles
+   `unicode,pinyin,spelling` and accepts only options compiled into the binary
+   (unknown/uncompiled return `bad_arguments`, and a `--no-default-features` baseline
+   build accepts none); reasons are stable enums without
    pronunciation or context text, and enhancement switches never change text, applied,
    rules, evidence, commits, generation or analyze statistics. Suggestions and `learn`
    enhanced candidates are read-only; confirmation requires the user's explicit

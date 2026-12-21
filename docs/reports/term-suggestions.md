@@ -5,7 +5,7 @@
 ## 1. 基线与架构适配说明
 
 - 计划原假设存在独立 `v2/` 工作区。实施期间基线提交 `5ff3f05`（`feat: integrate lightweight NLP suggestions and protection into single CLI`）已把建议/保护入口合并入单一 `s2t-memory` CLI 与 protocol v1（`mode=off|suggest|protect`，默认 `suggest`），不再保留独立 `v2/` 二进制。
-- 因此本计划按现行可复现基线落地在 `crates/memory-cli/src/nlp/`，使用默认关闭的独立 Cargo features：`unicode`、`pinyin`、`spelling`、`index`。CLI 通过 `correct --enhance <LIST>` 显式开启已编译选项；缺省或空列表保持 U1 基线输出。由于不再有独立 `v2/` 锁文件，四个可选依赖解析进根 `Cargo.lock`；v1 默认构建（无 features）不启用它们，但 lockfile 包含可选包清单。
+- 因此本计划按现行可复现基线落地在 `crates/memory-cli/src/nlp/`，使用可独立开关的 Cargo features：`unicode`、`pinyin`、`spelling`、`index`。初版实现将这些 features 设为默认关闭以保留基线构建；后续已将默认 features 对齐正式发布组合 `unicode,pinyin,spelling`，`index` 仍为 opt-in 实验项，基线构建通过 `--no-default-features` 获得。CLI 仍通过 `correct --enhance <LIST>` 显式开启已编译选项；缺省或空列表保持 U1 基线输出。由于不再有独立 `v2/` 锁文件，四个可选依赖解析进根 `Cargo.lock`；lockfile 包含可选包清单。
 - 基线文件：
   - `testdata/learning/term-suggestions.json`（生成器 `scripts/generate_term_cases.py`，seed `20261220`，SHA-256 `39e77f700ac1d4e5d848b16579b7b3ec022e1ec5523dfedab2c70b862530f426`）
   - `testdata/learning/term-suggestions-baseline.json`：增强关闭时逐用例建议输出；`tests/term_baseline.rs` 校验 no-enhance 与此基线逐字段一致。
@@ -93,9 +93,10 @@ python3 scripts/bench_term_suggestions.py --offline-only
 
 - 正式发布组合：`unicode` + `pinyin` + `spelling`，构建：
   ```bash
-  cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling
+  cargo build --release --locked -p memory-cli --bin s2t-memory
+  # 等价显式命令：--features unicode,pinyin,spelling
   ```
-  默认构建（无 features）保持基线行为，`--enhance` 仅接受已编译子集。
+  默认构建已启用正式组合 `unicode,pinyin,spelling`，运行时仍由 `--enhance` 显式开启；基线构建使用 `--no-default-features`，`--enhance` 仅接受已编译子集。
 - 未发布选项：`index` 仅用于实验（`--features unicode,pinyin,spelling,index`），正式构建的 `correct --enhance index` 返回 `bad_arguments`。
 - 每项可单独开启/关闭：`--enhance unicode,pinyin,spelling` 任意子集，重复项去重；省略或空列表回到 U1 基线；`mode=off|protect` 忽略有效增强列表。
 - 只读/事务：增强不修改正文、`applied`、规则、证据、提交、generation 或数据库；确认仍走 `memory confirm` 的 generation/related revisions/冲突/抑制事务校验（`tests/enhanced_cli.rs`）。

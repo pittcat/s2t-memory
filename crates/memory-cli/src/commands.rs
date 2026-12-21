@@ -635,6 +635,7 @@ fn setup_command() -> Result<Value, CliError> {
                 "current_executable": executable,
                 "recommended_install_path": "~/.local/bin/s2t-memory",
                 "build_command": "cargo build --release --locked -p memory-cli --bin s2t-memory",
+                "baseline_build_command": "cargo build --release --locked -p memory-cli --bin s2t-memory --no-default-features",
                 "install_command": "install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory",
                 "verify_command": "s2t-memory --version"
             },
@@ -651,7 +652,8 @@ fn setup_command() -> Result<Value, CliError> {
                 "qualified_build_command": "cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling",
                 "experimental_build_command": "cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling,index",
                 "enhance_notes": [
-                    "Default is an empty enhancement set (baseline suggestions).",
+                    "Default build compiles unicode, pinyin and spelling; --enhance remains runtime opt-in and an omitted or empty list is the baseline empty set.",
+                    "A --no-default-features build is the minimal baseline binary with no compiled enhancements.",
                     "Only options compiled into this binary are accepted; unknown or uncompiled items return bad_arguments.",
                     "Duplicate items are deduplicated; empty string is the baseline empty set; mode=off|protect ignores valid enhancement lists.",
                     "Enhancement switches never change text, applied, learning, undo or database state.",

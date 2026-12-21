@@ -40,9 +40,10 @@ global agent skill directories, and prepare an explicit data directory safely.
    corrections.
 10. Enhanced modes are built into the single `s2t-memory` binary (embedded self-authored
     lexicon; no separate resource install is required). Optional term-suggestion
-    enhancements are default-off Cargo features; the qualified release build uses
-    `--features unicode,pinyin,spelling`, while `index` is experimental and excluded
-    from the qualified build. `correct --enhance <LIST>` accepts only options compiled
+    enhancements are Cargo features; the default build compiles the qualified set
+    `unicode,pinyin,spelling` (equivalent to `--features unicode,pinyin,spelling`),
+    while `index` is experimental and excluded; a `--no-default-features` build is the
+    minimal baseline. `correct --enhance <LIST>` accepts only options compiled
     into the installed binary; unknown or uncompiled items return `bad_arguments`
     without creating a data directory. Omitted/empty lists are the baseline empty set;
     duplicates are deduplicated; `mode=off|protect` ignore valid enhancement lists.
@@ -57,10 +58,12 @@ global agent skill directories, and prepare an explicit data directory safely.
 
 1. **Install/upgrade the binary from the repository**
    ```bash
-   # Qualified term-suggestion enhancements (recommended release build)
-   cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling
+   # Default/qualified term-suggestion enhancements (recommended release build)
+   cargo build --release --locked -p memory-cli --bin s2t-memory
+   # Equivalent explicit feature selection
+   # cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling
    # Baseline build without enhancement features (use only when exact baseline is required)
-   # cargo build --release --locked -p memory-cli --bin s2t-memory
+   # cargo build --release --locked -p memory-cli --bin s2t-memory --no-default-features
    # Experimental build with index scan (not part of the qualified release)
    # cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling,index
    install -d ~/.local/bin
@@ -71,8 +74,9 @@ global agent skill directories, and prepare an explicit data directory safely.
    Expected version format: `0.1.0 (protocol 1, schema 3)` with current policy
    version `dynamic-v2`. Confirm `command -v s2t-memory` resolves to the intended
    installed binary and that help/setup accept only compiled `--enhance` options.
-   A build with `--features unicode,pinyin,spelling` reports `enhance_options`
-   `["unicode","pinyin","spelling"]`; a default build reports `[]`.
+   The default build and a `--features unicode,pinyin,spelling` build report
+   `enhance_options` `["unicode","pinyin","spelling"]`; only a
+   `--no-default-features` baseline build reports `[]`.
 
 2. **Install both project skills globally**
    ```bash

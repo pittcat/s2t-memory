@@ -2,8 +2,8 @@
 """End-to-end acceptance test for optional term-suggestion enhancements (U8).
 
 Uses only isolated temporary HOME/data directories and synthetic mock text.
-Requires a qualified release binary (--features unicode,pinyin,spelling) and a
-baseline release binary (no enhancement features) for rollback checks.
+Requires a qualified release binary (default build or --features unicode,pinyin,spelling)
+and a baseline release binary (--no-default-features) for rollback checks.
 """
 from __future__ import annotations
 

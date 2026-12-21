@@ -162,7 +162,7 @@ $SUG --packs-dir "$ROOT" packs remove synthetic-mock-lexicon
 - `suggest`：`correct` 在单次只读快照上返回独立 `suggestions`（UTF-8 半开字节范围、目标、匹配词形、理由、分值），不修改 `text`/`applied`；`learn` 返回独立 `enhanced_candidates` 待确认建议，不自动写库；
 - `protect`：仅对当前 revision 明确自动生效的 active 规则过滤高风险短词命中并重算偏移，人工规则仅给 `warnings`、输出不变。
 
-可选术语建议增强（默认关闭的 Cargo features）通过 `correct --enhance <LIST>` 显式开启，正式发布组合为 `unicode,pinyin,spelling`：
+可选术语建议增强的正式发布组合为 `unicode,pinyin,spelling`，已作为默认 Cargo features 编译进默认构建；运行时仍通过 `correct --enhance <LIST>` 显式开启，省略或空列表保持基线建议：
 
 - `unicode`：NFC 等价字符 + 受控全半角 ASCII 字母数字宽度折叠（拒绝全句 NFKC，圈号/标点不折叠）；
 - `pinyin`：基于 `pinyin` 多音枚举的等长汉语音节比较，区分带调一致、仅声调差与受限 z/zh、c/ch、s/sh 近音（近音需强目标语境，多音/未知不猜首字读音）；
@@ -170,10 +170,12 @@ $SUG --packs-dir "$ROOT" packs remove synthetic-mock-lexicon
 - `index`：Aho-Corasick 已知词排除区扫描实验项，因整进程 P95 未达到 ≥10% 收益不进入正式构建。
 
 ```bash
-# 基线构建（无增强 feature；--enhance 仅接受空集合）
+# 默认构建（已编译正式增强 unicode,pinyin,spelling；仍由 --enhance 显式开启）
 cargo build --release --locked -p memory-cli --bin s2t-memory
-# 正式增强构建（已通过 mock 资格评估）
+# 等价显式命令
 cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling
+# 基线构建（无增强 feature；--enhance 仅接受空集合，用于最小依赖/回退）
+cargo build --release --locked -p memory-cli --bin s2t-memory --no-default-features
 # 实验构建（含 index，仅用于复现实验）
 cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling,index
 
@@ -246,9 +248,9 @@ cargo test --locked -p memory-cli --features unicode,pinyin,spelling --test enha
 cargo build --release --locked -p memory-cli --example replay_terms --features unicode,pinyin,spelling,index
 python3 scripts/bench_term_suggestions.py --offline-only
 # build qualified and baseline binaries, then run the isolated E2E acceptance suite
-cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling
-cp target/release/s2t-memory target/release/s2t-memory-qualified
 cargo build --release --locked -p memory-cli --bin s2t-memory
+cp target/release/s2t-memory target/release/s2t-memory-qualified
+cargo build --release --locked -p memory-cli --bin s2t-memory --no-default-features
 cp target/release/s2t-memory target/release/s2t-memory-baseline
 python3 scripts/test_term_e2e.py --bin target/release/s2t-memory-qualified --baseline-bin target/release/s2t-memory-baseline
 python3 scripts/test_replay_memory.py -v

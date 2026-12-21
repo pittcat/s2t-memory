@@ -8,7 +8,7 @@
 - **Never create a new Git branch without explicit user permission.** Work on the current branch unless the user authorizes a branch creation.
 - Never add real speech transcripts, audio, tokens, session IDs, or private text to fixtures. Use synthetic data only (`testdata/README.md`).
 - Preserve protocol v1 compatibility, UTF-8 byte-range semantics, lossless diff reconstruction, storage transactionality, and privacy guarantees. See the sections below before changing behavior.
-- Keep runtime local/offline: no pinyin, AI classification, vector search, network calls, daemon, or background service. The built-in lightweight tokenizer uses the self-authored embedded lexicon in `crates/memory-cli/resources/lexicon.json` (no third-party segmentation library or Jieba in production). Suggestions are read-only and separated from `applied`; user confirmation is always required before writing rules.
+- Keep runtime local/offline: no AI classification, vector search, network calls, daemon, or background service. The built-in lightweight tokenizer uses the self-authored embedded lexicon in `crates/memory-cli/resources/lexicon.json` (no third-party segmentation library or Jieba in production). Optional term-suggestion enhancements (`unicode`, `pinyin`, `spelling`) are default Cargo features for the qualified release build but remain opt-in at runtime via `correct --enhance`; `index` is experimental only. Suggestions are read-only and separated from `applied`; user confirmation is always required before writing rules.
 
 ## Project Overview
 
@@ -155,7 +155,7 @@ S2T_MEMORY_BIN=/path/to/s2t-memory nvim --headless -u tests/minimal_init.lua -l 
 - **Persistence and migrations**: append a new embedded migration and bump `CURRENT_SCHEMA_VERSION`; never edit an already-shipped migration. Preserve the pre-migration backup (`memory.sqlite3.bak.v<old>`, `0600`), per-migration transaction rollback, refusal of newer schemas, and never overwrite a corrupt database.
 - **Privacy and permissions**: persist only rule data and minimal evidence/commit metadata (IDs, counts, stage, timestamps). Do not store full sentences, surrounding context, audio, prompts, or target parameters. Data directories are `0700`; databases, backups, and exports are `0600`. Exports omit IDs, evidence, and history. Clearing memory never touches S2T.nvim's `history.json`.
 - **Deterministic test hooks**: `S2T_MEMORY_NOW`, `S2T_MEMORY_GENERATION`, and `S2T_MEMORY_DATA_DIR` are production-compiled environment hooks used by tests and manual diagnostics. Preserve their behavior.
-- **Dependency policy**: consult `docs/dependencies.md` before adding crates. Avoid unneeded/deferred dependencies such as async runtimes, pinyin/tokenization libraries, alternative diff engines, vector search, or AI clients.
+- **Dependency policy**: consult `docs/dependencies.md` before adding crates. Avoid unneeded/deferred dependencies such as async runtimes, tokenization libraries (Jieba remains experimental-only), alternative diff engines, vector search, or AI clients; the qualified default `pinyin`/`unicode-normalization`/`rapidfuzz` enhancements are documented in `docs/dependencies.md` and stay opt-in at runtime.
 
 ## Important Files
 
