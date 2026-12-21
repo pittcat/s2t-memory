@@ -18,6 +18,7 @@ pub enum OriginKind {
     Document,
     Session,
     Technical,
+    Dictionary,
 }
 
 impl OriginKind {
@@ -28,6 +29,7 @@ impl OriginKind {
             OriginKind::Document => "document",
             OriginKind::Session => "session",
             OriginKind::Technical => "technical",
+            OriginKind::Dictionary => "dictionary",
         }
     }
 }
@@ -184,7 +186,15 @@ impl PersonalLexicon {
         let mut by_target = next.by_target.clone();
         let mut by_form = next.by_form.clone();
         for form in additions {
-            if form.form.is_empty() || form.target.is_empty() || form.form == form.target {
+            if form.form.is_empty() || form.target.is_empty() {
+                continue;
+            }
+            // 个人词形仍仅来自已确认规则；词库标准词（target）需要保留在
+            // 已知词形中供拼写/规范化/拼音通道生成只读建议，但它们不会被
+            // 当作确认别名或自动替换证据。
+            let allow_dictionary_target =
+                form.kind == FormKind::Target && form.origin == OriginKind::Dictionary;
+            if form.form == form.target && !allow_dictionary_target {
                 continue;
             }
             if next.is_pair_suppressed(&form.form, &form.target) {

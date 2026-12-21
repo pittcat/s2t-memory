@@ -147,6 +147,8 @@ pub struct CorrectExperience {
     pub document_terms: Vec<DocumentTermJson>,
     #[serde(default)]
     pub session_terms: Vec<SessionTermJson>,
+    #[serde(default)]
+    pub dictionary_diagnostics: bool,
 }
 
 impl Default for CorrectExperience {
@@ -162,6 +164,7 @@ impl Default for CorrectExperience {
             project_revision: None,
             document_terms: Vec::new(),
             session_terms: Vec::new(),
+            dictionary_diagnostics: false,
         }
     }
 }

@@ -89,3 +89,11 @@
 | `libc` | 0.2.192 | MIT OR Apache-2.0 | `crates/memory-cli` `documents.rs` | 以根目录句柄逐层 `openat`/`O_NOFOLLOW`/`fstat` 实现可信根内安全读取与符号链接拒绝；不引入异步或动态库。 |
 
 新增嵌入资源 `crates/memory-cli/resources/technical.json` 为自撰有限技术词典（MIT），由 `include_str!` 嵌入二进制；`--resources-dir` 可覆盖。`testdata/experience/` 为种子 `20261221` 的自撰合成 P0/P1 数据集（10,000 条主集 + resources/manifest/smoke），`testdata/translit-config.json` 为独立音译实验仅用 calibration 调参、validation 冻结的配置；均不含真实语音/转写/令牌/用户数据。生产发布仍为单一 `s2t-memory` 二进制，不包含实验工具或 Jieba 词典。
+
+
+## 代理词典导入、索引与增量维护（2026-12-21）
+
+- CSV 纠错词对解析器为仓库自撰的 RFC 4180 子集状态机（`memory-cli/src/dictionary.rs`），支持 BOM/CRLF、标准引号与双引号转义、逗号字段和稳定行号；**未新增 CSV 解析 crate**，生产锁文件与 MSRV 不变。
+- JSON/TXT 解析使用既有 `serde`/`serde_json`；词典版本、不可变内容、索引与导出授权继续使用已锁定 `rusqlite` bundled SQLite（迁移 `0005_dictionaries.sql`）。事实校验与哈希为自撰确定性 FNV 辅助函数，不引入加密/序列化新依赖。
+- 检索索引 `dictionary_index` 在导入时按能力版本生成：`literal_v1` 始终生成；`unicode_fold_v1` 复用现有可选 `unicode-normalization`；`pinyin_v1` 复用 `pinyin` 与保守唯一读音读取；`spelling_v1` 复用 `rapidfuzz` 拼写距离。未编译对应 feature 时不生成也不伪报该通道，请求缺能力时在 `dictionary_report.skipped_channels` 报告；不新增分词、向量或网络依赖。
+- `s2t-memory-dictionary` Skill 的 `scripts/refresh.py` 仅使用 Python 3 标准库（`hashlib`/`json`/`subprocess`/`os`），只读 Git 元数据与文件摘要，不执行项目内容、不写 SQLite。

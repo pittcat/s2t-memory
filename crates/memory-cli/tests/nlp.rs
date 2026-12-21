@@ -82,7 +82,7 @@ fn init_dir(dir: &Path) -> Value {
     let value = ok(dir, &["memory", "init"], None);
     assert_eq!(value["v"], 1);
     assert_eq!(value["protocol_version"], 1);
-    assert_eq!(value["schema_version"], 4);
+    assert_eq!(value["schema_version"], 5);
     assert_eq!(value["db_generation"], GEN);
     value
 }
@@ -140,7 +140,7 @@ fn version_mode_contract_and_unknown_version_rejection() {
     let dir = TempDir::new().unwrap();
     init_dir(dir.path());
     let version = Command::new(BIN).arg("--version").output().unwrap();
-    assert!(String::from_utf8_lossy(&version.stdout).contains("protocol 1, schema 4"));
+    assert!(String::from_utf8_lossy(&version.stdout).contains("protocol 1, schema 5"));
 
     let bad = run_cli(
         Some(dir.path()),
@@ -738,7 +738,7 @@ fn help_and_setup_match_modes_and_create_no_files() {
     assert_eq!(value["v"], 1);
     assert_eq!(value["ok"], true);
     assert_eq!(value["setup"]["binary"]["protocol_version"], 1);
-    assert_eq!(value["setup"]["binary"]["schema_version"], 4);
+    assert_eq!(value["setup"]["binary"]["schema_version"], 5);
     let modes: Vec<&str> = value["setup"]["enhancement"]["modes"]
         .as_array()
         .unwrap()

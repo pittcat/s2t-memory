@@ -1,4 +1,5 @@
 mod commands;
+mod dictionary;
 mod documents;
 mod format;
 mod nlp;
