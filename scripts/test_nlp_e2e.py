@@ -82,7 +82,7 @@ def main() -> int:
         for skill in ("s2t-memory-analyze", "s2t-memory-setup", "s2t-memory-dictionary"):
             for target in (home / ".agents" / "skills", home / ".claude" / "skills"):
                 target.mkdir(parents=True, exist_ok=True)
-                shutil.copytree(ROOT / ".agents" / "skills" / skill, target / skill)
+                shutil.copytree(ROOT / "skills" / skill, target / skill)
                 assert (target / skill / "SKILL.md").is_file()
                 assert (target / skill / "evals" / "cases.json").is_file()
 

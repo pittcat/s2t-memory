@@ -207,10 +207,10 @@ flowchart LR
 
 ### CLI and skill compatibility
 
-R12 随各单元验收，U9 汇总结果。以仓库内 `.agents/skills/` 为维护源。以下文件属于对应单元的变更范围。
+R12 随各单元验收，U9 汇总结果。以仓库内 `skills/` 为维护源。以下文件属于对应单元的变更范围。
 
-- **安装与升级** 更新 `.agents/skills/s2t-memory-setup/SKILL.md`、`.agents/skills/s2t-memory-setup/evals/cases.json` 和 `crates/memory-cli/src/commands.rs` 中的帮助、setup JSON 与验证示例。
-- **只读分析** 更新 `.agents/skills/s2t-memory-analyze/SKILL.md`、`.agents/skills/s2t-memory-analyze/references/report.md`、`.agents/skills/s2t-memory-analyze/references/sample-draft.json` 和 `.agents/skills/s2t-memory-analyze/evals/cases.json` 中受影响的内容。
+- **安装与升级** 更新 `skills/s2t-memory-setup/SKILL.md`、`skills/s2t-memory-setup/evals/cases.json` 和 `crates/memory-cli/src/commands.rs` 中的帮助、setup JSON 与验证示例。
+- **只读分析** 更新 `skills/s2t-memory-analyze/SKILL.md`、`skills/s2t-memory-analyze/references/report.md`、`skills/s2t-memory-analyze/references/sample-draft.json` 和 `skills/s2t-memory-analyze/evals/cases.json` 中受影响的内容。
 - **验证** 在 `crates/memory-cli/tests/cli.rs` 覆盖真实命令、JSON 字段和退出码，再逐条核对行为用例的触发语、所选命令和解释。进程测试无法单独证明 skill 会选对命令。
 
 | 单元 | 同步检查 | Mock 验收 |

@@ -259,7 +259,7 @@ flowchart TB
 ### U7. P0 Analysis skill
 
 - **目标与依赖** R1, R4, R9。依赖 U6。Codex 创建并验证项目级 Skill。
-- **文件** `.agents/skills/s2t-memory-analyze/SKILL.md`、`.agents/skills/s2t-memory-analyze/references/report.md`、`.agents/skills/s2t-memory-analyze/evals/cases.json`。
+- **文件** `skills/s2t-memory-analyze/SKILL.md`、`skills/s2t-memory-analyze/references/report.md`、`skills/s2t-memory-analyze/evals/cases.json`。
 - **做法** 定义“最近学得怎么样”“为什么没学到”“补一组模拟案例”等触发语。先检查版本再读取汇总，仅对用户点名词查询明细。生成模式只输出虚构样例草稿，禁止复制真实观察。缺少运行环境时报告缺项。禁止直接访问 SQLite、修改规则或发送数据到其他服务。
 - **测试场景**
   - Covers AE3. 在新会话用自然语言触发，结果可追溯至 CLI 原始计数。

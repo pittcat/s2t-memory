@@ -160,7 +160,7 @@ execution: code
 
 **目标** R6、R7。依赖 U6。
 
-**文件** README.md、docs/operations.md、scripts/package_release.sh、两套 .agents/skills/s2t-memory-{setup,analyze}/ 的 SKILL.md、references/、evals/cases.json 及 CLI 帮助和 setup 示例。
+**文件** README.md、docs/operations.md、scripts/package_release.sh、两套 skills/s2t-memory-{setup,analyze}/ 的 SKILL.md、references/、evals/cases.json 及 CLI 帮助和 setup 示例。
 
 **方法** 分开打包并校验版本与资源许可。保持 v1 为默认。先让显式选择的用户使用建议模式，自动拦截独立开启。关闭增强或切回 v1 二进制即可回退，数据库不降级、不清空。用户已确认的规则继续保留，需要撤销时由用户单独审核。
 

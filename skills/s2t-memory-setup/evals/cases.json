@@ -15,17 +15,14 @@
         "s2t-memory setup",
         "cargo build --release --locked -p memory-cli --bin s2t-memory",
         "install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory",
-        "install -d ~/.agents/skills ~/.claude/skills",
-        "cp -R .agents/skills/s2t-memory-analyze ~/.agents/skills/",
-        "cp -R .agents/skills/s2t-memory-setup ~/.agents/skills/",
-        "cp -R .agents/skills/s2t-memory-analyze ~/.claude/skills/",
-        "cp -R .agents/skills/s2t-memory-setup ~/.claude/skills/",
+        "s2t-memory install-skills --scope global",
+        "s2t-memory install-skills --scope project --project-dir <PROJECT>",
         "s2t-memory --version"
       ],
       "expected": [
         "installed binary reports protocol 1, schema 5",
         "setup JSON reports schema_version 4 and policy_version dynamic-v2",
-        "all three s2t-memory-analyze, s2t-memory-setup and s2t-memory-dictionary exist under ~/.agents/skills and ~/.claude/skills",
+        "install-skills --scope global installs all three skills under ~/.agents/skills and ~/.claude/skills; --scope project --project-dir <PROJECT> installs them under <PROJECT>/.agents/skills and <PROJECT>/.claude/skills without touching the database",
         "no data directory is created during binary/skill installation",
         "agent reports that a new session may be needed to discover the skills"
       ]
@@ -43,9 +40,9 @@
         "s2t-memory setup"
       ],
       "expected": [
-        "top-level --help lists setup and includes agent install quick-start guidance",
+        "top-level --help lists setup and includes agent install quick-start guidance for the binary, all three skills from skills/, data directory, and S2T.nvim memory config",
         "help setup prints detailed setup help without opening a database",
-        "setup JSON contains binary build/install/verify commands, all three skill names and targets, database steps, and safety notes",
+        "setup JSON contains binary build/install/verify commands, all three skill sources under skills/ with global/project targets, setup.skill_install global/project commands and source precedence, setup.config (data-dir precedence, env vars, S2T.nvim memory example), database steps, and safety notes",
         "setup database steps include dynamic-v2 auto confirmation and schema 1/2 backup safety",
         "read-only setup command creates no files"
       ]

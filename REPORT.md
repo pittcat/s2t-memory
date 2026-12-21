@@ -16,7 +16,7 @@
 | U6 | 按术语分组审核、显式审核词形与 revision 校验批量批准 | `review_rules_grouped`、`approve-batch`、CLI 测试；过期 revision/未确认冲突整批回滚 |
 | U7 | 确认目标热词导出与独立词典包生命周期 | `memory export-hotwords`、`experiments/memory-suggest/src/packs.rs` 与 `tests/packs.rs`；文件模式 0600、禁用/卸载隔离 |
 | U8 | 建议-only 通道、上下文消歧/弃答、只读快照与 replay | `experiments/memory-suggest/src/{pipeline,lexicon,phones}.rs`、`tests/poc.rs`；AE6/AE7、穷举范围、稳定排序、快照不可读与生产隔离通过 |
-| U9 | 验证/测试双集评估、Python 单测、报告、文档与两套 skill 同步 | `scripts/{replay_memory,test_replay_memory}.py`、`docs/reports/memory-mock-evaluation.md`、`README.md`、`docs/{protocol-v1,operations,dependencies}.md`、两套 `.agents/skills/`；最终评测见下 |
+| U9 | 验证/测试双集评估、Python 单测、报告、文档与两套 skill 同步 | `scripts/{replay_memory,test_replay_memory}.py`、`docs/reports/memory-mock-evaluation.md`、`README.md`、`docs/{protocol-v1,operations,dependencies}.md`、两套 `skills/`；最终评测见下 |
 
 ### 最终验证命令与结果（2026-12-20，macOS arm64，rustc/cargo 1.100.1）
 
@@ -267,7 +267,7 @@ INTEGRATION_OK
 | U4 | `crates/memory-core/src/policy.rs`、`crates/memory-storage/src/experiment.rs`、`tests/shadow.rs` | 四策略逐事件回放与 U1 对齐；一致/冲突/未知/已应用/保护/推翻分组；重试/陈旧代次/事务回滚不重复统计；跨 UTC 日与窗口 |
 | U5 | repository/u5 逻辑与 `tests/shadow.rs`、`storage.rs` | 仅晋升实验生成 `learned` pending 且需新证据；手动/导入/历史 pending 不晋升；拒绝/禁用/暂停/竞争/人工批准优先；自动遇新竞争暂停清观察；撤销暂停且无反向规则；自动→shadow/legacy 退回 pending；人工确认版本保留 |
 | U6 | `crates/memory-cli/src/commands.rs`、`tests/cli.rs`、`docs/protocol-v1.md` | `stats`/`evaluate`/`observations list`/`explain --source`/`memory policy`；空报告/纯 unknown 拒绝 auto；非法模式不写；只读命令不建库；AE3 解释；完整进程链路与 schema 兼容 |
-| U7 | `.agents/skills/s2t-memory-analyze/{SKILL.md,references/report.md,references/sample-draft.json,evals/cases.json}`、`.agents/skills/s2t-memory-setup/{SKILL.md,evals/cases.json}`、CLI `setup` | 项目内与全局 `~/.agents/skills`、`~/.claude/skills` 均可发现；`s2t-memory --help`/`help setup`/`setup` 输出 agent 安装升级步骤；触发语/只读命令/输出预期/脚本注入与生成草稿用例；示例草稿通过 core 序列格式测试；隔离 CLI trace 验证只读且 stats 不变 |
+| U7 | `skills/s2t-memory-analyze/{SKILL.md,references/report.md,references/sample-draft.json,evals/cases.json}`、`skills/s2t-memory-setup/{SKILL.md,evals/cases.json}`、CLI `setup` | 项目内与全局 `~/.agents/skills`、`~/.claude/skills` 均可发现；`s2t-memory --help`/`help setup`/`setup` 输出 agent 安装升级步骤；触发语/只读命令/输出预期/脚本注入与生成草稿用例；示例草稿通过 core 序列格式测试；隔离 CLI trace 验证只读且 stats 不变 |
 | U8 | `README.md`、`docs/operations.md`、`docs/baseline.md`、`docs/dependencies.md`、`scripts/bench_cli.py`、`tests/cli.rs` | 记录平台、样本、耗时、并发锁、升级/降级/回滚结果；明确隔离验收与真实外部环境未验证边界 |
 
 ### 9.2 最终验证命令与结果

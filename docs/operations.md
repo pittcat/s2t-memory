@@ -29,16 +29,26 @@ s2t-memory setup       # 查看 enhance_options 与 qualified/experimental 构�
 Agent 安装/升级入口：
 
 ```bash
-s2t-memory --help          # 包含 Setup 快速步骤
+s2t-memory --help          # 包含 Setup 快速步骤、skill 安装与配置说明
 s2t-memory help setup      # 详细 setup 子命令帮助
-s2t-memory setup           # 输出机器可读安装/升级/技能复制/数据库安全步骤
+s2t-memory setup           # 输出机器可读安装/升级/技能复制/配置/数据库安全步骤
 
-# 全局安装两个项目 skill（新会话可能需要重新加载才能自动发现）
+# 全局安装三个项目 skill：~/.agents/skills 与 ~/.claude/skills
+s2t-memory install-skills --scope global
+# 项目级安装：<PROJECT>/.agents/skills 与 <PROJECT>/.claude/skills
+s2t-memory install-skills --scope project --project-dir <PROJECT>
+# 源目录解析顺序：--skills-dir > S2T_MEMORY_SKILLS_DIR > ./skills > <二进制目录>/skills
+# 新会话可能需要重新加载才能自动发现 skill
+```
+
+手动复制（等价、从仓库根目录执行）：
+
+```bash
 install -d ~/.agents/skills ~/.claude/skills
-for skill in s2t-memory-analyze s2t-memory-setup; do
+for skill in s2t-memory-analyze s2t-memory-setup s2t-memory-dictionary; do
   rm -rf "$HOME/.agents/skills/$skill" "$HOME/.claude/skills/$skill"
-  cp -R ".agents/skills/$skill" "$HOME/.agents/skills/"
-  cp -R ".agents/skills/$skill" "$HOME/.claude/skills/"
+  cp -R "skills/$skill" "$HOME/.agents/skills/"
+  cp -R "skills/$skill" "$HOME/.claude/skills/"
 done
 ```
 

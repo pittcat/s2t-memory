@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::PathBuf;
+use std::fs;
+use std::path::{Path, PathBuf};
 
 use clap::{CommandFactory, Parser, Subcommand};
 use serde_json::{json, Value};
@@ -34,15 +35,7 @@ use crate::protocol::{
 pub const BINARY_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 5)");
 
-pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 5.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).
-  6. Experience switches default on. Set individual `experience` switches
-     (context_v2, aliases_v2, technical, learning_guard, project_enabled,
-     document_enabled, session_enabled) to false to disable them. Project, document
-     and session suggestions require caller-supplied context (project_id,
-     document_terms, session_terms). `format` previews spacing edits, `memory
-     reject-suggestion` transactionally rejects unsaved personal/project pairs,
-     and `memory project` manages project-scoped candidate packs and Markdown
-     previews; cross-language transliteration remains an independent experiment.";
+pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install all three project skills (s2t-memory-analyze, s2t-memory-setup,\n     s2t-memory-dictionary) at global or project level:\n     s2t-memory install-skills --scope global\n     s2t-memory install-skills --scope project --project-dir <PROJECT>\n     Global targets: ~/.agents/skills/ and ~/.claude/skills/; project targets:\n     <PROJECT>/.agents/skills/ and <PROJECT>/.claude/skills/.\n     Source resolution: --skills-dir > S2T_MEMORY_SKILLS_DIR > ./skills >\n     <binary dir>/skills (see `s2t-memory setup` for manual commands and verify).\n  3. Verify `s2t-memory --version` reports protocol 1, schema 5.\n  4. Configure the data directory (precedence: --data-dir <PATH> >\n     S2T_MEMORY_DATA_DIR > platform default; optional --resources-dir or\n     S2T_MEMORY_RESOURCES_DIR overrides the embedded lexicon).\n     Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. Configure S2T.nvim in <stdpath(data)>/s2t/config.json under \"memory\" (see\n     `s2t-memory setup` for setup.config with an example): bin is the installed\n     binary, data_dir matches --data-dir, mode starts \"off\" then \"observe\" then\n     \"active\" only after review, cli_mode is off|suggest|protect (default suggest),\n     enhance passes compiled options to correct --enhance, plus resources_dir,\n     timeout_ms/learn_timeout_ms/manage_timeout_ms and highlight.\n  6. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).\n  7. Experience switches default on. Set individual `experience` switches\n     (context_v2, aliases_v2, technical, learning_guard, project_enabled,\n     document_enabled, session_enabled) to false to disable them. Project, document\n     and session suggestions require caller-supplied context (project_id,\n     document_terms, session_terms). `format` previews spacing edits, `memory\n     reject-suggestion` transactionally rejects unsaved personal/project pairs,\n     and `memory project` manages project-scoped candidate packs and Markdown\n     previews; cross-language transliteration remains an independent experiment.";
 
 pub fn command() -> clap::Command {
     let compiled = Enhancements::compiled_names();
@@ -52,7 +45,7 @@ pub fn command() -> clap::Command {
         compiled.join(",")
     };
     let extra = format!(
-        "  7. `correct --enhance <LIST>` enables compiled suggestion enhancements only\n     (compiled: {options}); omitted/empty means baseline suggestions; mode=off|protect\n     ignores valid enhancement lists; unknown/uncompiled items return bad_arguments."
+        "  8. `correct --enhance <LIST>` enables compiled suggestion enhancements only\n     (compiled: {options}); omitted/empty means baseline suggestions; mode=off|protect\n     ignores valid enhancement lists; unknown/uncompiled items return bad_arguments."
     );
     Cli::command().after_help(format!("{BASE_AFTER_HELP}\n{extra}"))
 }
@@ -104,9 +97,24 @@ pub enum Command {
     },
     /// Print agent-friendly installation and setup instructions (read-only, no database)
     #[command(
-        long_about = "Print agent-friendly installation and setup instructions without opening or creating a database.\n\nIncludes:\n- current binary version/executable and install/verify commands\n- skill names, source paths, global targets, and copy commands\n- explicit database initialization, policy rollout, and verification commands\n- safety notes for schema upgrades, auto policy, and isolated test data directories"
+        long_about = "Print agent-friendly installation and setup instructions without opening or creating a database.\n\nIncludes:\n- current binary version/executable and install/verify commands\n- skill names, source paths under skills/, global targets, and copy commands\n- configuration: data directory precedence, environment variables, and S2T.nvim memory config example\n- explicit database initialization, policy rollout, and verification commands\n- safety notes for schema upgrades, auto policy, and isolated test data directories"
     )]
     Setup,
+    /// Install agent skills globally or into a project (writes skill directories only)
+    #[command(
+        long_about = "Copy the three s2t-memory agent skills into agent skill directories without opening or creating a database.\n\nScopes:\n- global: $HOME/.agents/skills and $HOME/.claude/skills\n- project: <PROJECT>/.agents/skills and <PROJECT>/.claude/skills (project root must already exist)\n\nSource resolution: --skills-dir > S2T_MEMORY_SKILLS_DIR > ./skills > <binary dir>/skills.\nAll three skills are validated before any target is written; unrelated skills are left untouched."
+    )]
+    InstallSkills {
+        /// Installation scope: global or project
+        #[arg(long, value_name = "SCOPE", value_parser = ["global", "project"])]
+        scope: String,
+        /// Existing project root for --scope project
+        #[arg(long, value_name = "PATH")]
+        project_dir: Option<PathBuf>,
+        /// Source skills directory containing s2t-memory-analyze/setup/dictionary
+        #[arg(long, value_name = "PATH")]
+        skills_dir: Option<PathBuf>,
+    },
     /// Manage personal terminology memory
     Memory {
         #[command(subcommand)]
@@ -421,6 +429,11 @@ pub fn run(cli: &Cli) -> Result<Value, CliError> {
         Command::Explain { source } => explain_command(cli, source),
         Command::Observations { command } => observations_command(cli, command),
         Command::Setup => setup_command(),
+        Command::InstallSkills {
+            scope,
+            project_dir,
+            skills_dir,
+        } => install_skills_command(scope, project_dir.as_deref(), skills_dir.as_deref()),
         Command::Memory { command } => memory_command(cli, command),
     }
 }
@@ -1207,6 +1220,164 @@ fn degraded_correct(mode: Mode, text: String, code: &str, enhancement: &str) -> 
     )
 }
 
+const SKILL_NAMES: [&str; 3] = [
+    "s2t-memory-analyze",
+    "s2t-memory-setup",
+    "s2t-memory-dictionary",
+];
+
+fn skills_source_is_valid(dir: &Path) -> bool {
+    SKILL_NAMES
+        .iter()
+        .all(|name| dir.join(name).join("SKILL.md").is_file())
+}
+
+fn resolve_skills_source(explicit: Option<&Path>) -> Result<PathBuf, CliError> {
+    if let Some(dir) = explicit {
+        if skills_source_is_valid(dir) {
+            return Ok(dir.to_path_buf());
+        }
+        return Err(CliError::Protocol("skills_not_found"));
+    }
+    if let Some(dir) = std::env::var_os("S2T_MEMORY_SKILLS_DIR") {
+        if !dir.is_empty() {
+            let dir = PathBuf::from(dir);
+            if skills_source_is_valid(&dir) {
+                return Ok(dir);
+            }
+            return Err(CliError::Protocol("skills_not_found"));
+        }
+    }
+    let local = PathBuf::from("skills");
+    if skills_source_is_valid(&local) {
+        return Ok(local);
+    }
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(parent) = exe.parent() {
+            let sibling = parent.join("skills");
+            if skills_source_is_valid(&sibling) {
+                return Ok(sibling);
+            }
+        }
+    }
+    Err(CliError::Protocol("skills_not_found"))
+}
+
+fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<(), CliError> {
+    fs::create_dir_all(dst)?;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let file_type = entry.file_type()?;
+        let target = dst.join(entry.file_name());
+        if file_type.is_dir() {
+            copy_dir_recursive(&entry.path(), &target)?;
+        } else if file_type.is_file() {
+            fs::copy(entry.path(), &target)?;
+        } else {
+            return Err(CliError::Protocol("skills_not_found"));
+        }
+    }
+    Ok(())
+}
+
+fn replace_skill_dir(src: &Path, dst: &Path) -> Result<(), CliError> {
+    let parent = dst.parent().ok_or(CliError::Io)?;
+    fs::create_dir_all(parent)?;
+    let name = dst
+        .file_name()
+        .and_then(|name| name.to_str())
+        .ok_or(CliError::Io)?;
+    let staging = parent.join(format!(".{name}.tmp-{}", std::process::id()));
+    if staging.exists() {
+        fs::remove_dir_all(&staging)?;
+    }
+    copy_dir_recursive(src, &staging)?;
+    if dst.exists() {
+        fs::remove_dir_all(dst)?;
+    }
+    fs::rename(&staging, dst)?;
+    Ok(())
+}
+
+fn install_skills_command(
+    scope: &str,
+    project_dir: Option<&Path>,
+    skills_dir: Option<&Path>,
+) -> Result<Value, CliError> {
+    let source = resolve_skills_source(skills_dir)?;
+    let (root_label, bases) = match scope {
+        "global" => {
+            if project_dir.is_some() {
+                return Err(CliError::Protocol("bad_arguments"));
+            }
+            let home = std::env::var_os("HOME")
+                .filter(|value| !value.is_empty())
+                .map(PathBuf::from)
+                .ok_or(CliError::Io)?;
+            (
+                home.display().to_string(),
+                vec![home.join(".agents/skills"), home.join(".claude/skills")],
+            )
+        }
+        "project" => {
+            let root = project_dir.ok_or(CliError::Protocol("bad_arguments"))?;
+            if !root.is_dir() {
+                return Err(CliError::Protocol("not_found"));
+            }
+            (
+                root.display().to_string(),
+                vec![root.join(".agents/skills"), root.join(".claude/skills")],
+            )
+        }
+        _ => return Err(CliError::Protocol("bad_arguments")),
+    };
+
+    let mut installed = Vec::new();
+    for name in SKILL_NAMES {
+        let src = source.join(name);
+        let mut targets = Vec::new();
+        for base in &bases {
+            let dst = base.join(name);
+            replace_skill_dir(&src, &dst)?;
+            targets.push(dst.display().to_string());
+        }
+        installed.push(json!({
+            "name": name,
+            "targets": targets,
+        }));
+    }
+
+    let targets: Vec<String> = bases.iter().map(|p| p.display().to_string()).collect();
+    let verify_commands: Vec<String> = bases
+        .iter()
+        .map(|base| {
+            SKILL_NAMES
+                .iter()
+                .map(|name| format!("test -f \"{}/{}/SKILL.md\"", base.display(), name))
+                .collect::<Vec<_>>()
+                .join(" && ")
+        })
+        .collect();
+    Ok(json!({
+        "v": PROTOCOL_VERSION,
+        "ok": true,
+        "install_skills": {
+            "scope": scope,
+            "root": root_label,
+            "source": source.display().to_string(),
+            "skills": SKILL_NAMES,
+            "targets": targets,
+            "installed": installed,
+            "verify_commands": verify_commands,
+            "next_steps": [
+                "Start a new agent session to discover newly installed skills.",
+                "Run `s2t-memory setup` for data-directory and S2T.nvim configuration guidance."
+            ],
+            "notice": "Only s2t-memory-* skill directories were replaced; no database or data directory was touched."
+        }
+    }))
+}
+
 fn setup_command() -> Result<Value, CliError> {
     let executable = std::env::current_exe()
         .ok()
@@ -1214,40 +1385,52 @@ fn setup_command() -> Result<Value, CliError> {
     let skills = json!([
         {
             "name": "s2t-memory-analyze",
-            "source": ".agents/skills/s2t-memory-analyze",
+            "source": "skills/s2t-memory-analyze",
             "targets": [
                 "~/.agents/skills/s2t-memory-analyze",
                 "~/.claude/skills/s2t-memory-analyze"
+            ],
+            "project_targets": [
+                ".agents/skills/s2t-memory-analyze",
+                ".claude/skills/s2t-memory-analyze"
             ],
             "purpose": "Read-only learning statistics, evaluation, targeted explain, and synthetic drafts"
         },
         {
             "name": "s2t-memory-setup",
-            "source": ".agents/skills/s2t-memory-setup",
+            "source": "skills/s2t-memory-setup",
             "targets": [
                 "~/.agents/skills/s2t-memory-setup",
                 "~/.claude/skills/s2t-memory-setup"
+            ],
+            "project_targets": [
+                ".agents/skills/s2t-memory-setup",
+                ".claude/skills/s2t-memory-setup"
             ],
             "purpose": "Agent installation, upgrade, skill copy, and safe database setup workflow"
         },
         {
             "name": "s2t-memory-dictionary",
-            "source": ".agents/skills/s2t-memory-dictionary",
+            "source": "skills/s2t-memory-dictionary",
             "targets": [
                 "~/.agents/skills/s2t-memory-dictionary",
                 "~/.claude/skills/s2t-memory-dictionary"
+            ],
+            "project_targets": [
+                ".agents/skills/s2t-memory-dictionary",
+                ".claude/skills/s2t-memory-dictionary"
             ],
             "purpose": "On-demand dictionary draft generation, project extraction, incremental refresh, and preview/apply workflow"
         }
     ]);
     let skill_install_commands = json!([
         "install -d ~/.agents/skills ~/.claude/skills",
-        "rm -rf ~/.agents/skills/s2t-memory-analyze && cp -R .agents/skills/s2t-memory-analyze ~/.agents/skills/",
-        "rm -rf ~/.claude/skills/s2t-memory-analyze && cp -R .agents/skills/s2t-memory-analyze ~/.claude/skills/",
-        "rm -rf ~/.agents/skills/s2t-memory-setup && cp -R .agents/skills/s2t-memory-setup ~/.agents/skills/",
-        "rm -rf ~/.claude/skills/s2t-memory-setup && cp -R .agents/skills/s2t-memory-setup ~/.claude/skills/",
-        "rm -rf ~/.agents/skills/s2t-memory-dictionary && cp -R .agents/skills/s2t-memory-dictionary ~/.agents/skills/",
-        "rm -rf ~/.claude/skills/s2t-memory-dictionary && cp -R .agents/skills/s2t-memory-dictionary ~/.claude/skills/"
+        "rm -rf ~/.agents/skills/s2t-memory-analyze && cp -R skills/s2t-memory-analyze ~/.agents/skills/",
+        "rm -rf ~/.claude/skills/s2t-memory-analyze && cp -R skills/s2t-memory-analyze ~/.claude/skills/",
+        "rm -rf ~/.agents/skills/s2t-memory-setup && cp -R skills/s2t-memory-setup ~/.agents/skills/",
+        "rm -rf ~/.claude/skills/s2t-memory-setup && cp -R skills/s2t-memory-setup ~/.claude/skills/",
+        "rm -rf ~/.agents/skills/s2t-memory-dictionary && cp -R skills/s2t-memory-dictionary ~/.agents/skills/",
+        "rm -rf ~/.claude/skills/s2t-memory-dictionary && cp -R skills/s2t-memory-dictionary ~/.claude/skills/"
     ]);
     Ok(json!({
         "v": PROTOCOL_VERSION,
@@ -1296,6 +1479,72 @@ fn setup_command() -> Result<Value, CliError> {
             "skills": skills,
             "skill_install_commands": skill_install_commands,
             "skill_verify_command": "test -f ~/.agents/skills/s2t-memory-analyze/SKILL.md && test -f ~/.agents/skills/s2t-memory-setup/SKILL.md && test -f ~/.agents/skills/s2t-memory-dictionary/SKILL.md",
+            "skill_install": {
+                "command": "s2t-memory install-skills --scope <global|project> [--project-dir <PROJECT>] [--skills-dir <DIR>]",
+                "source_precedence": [
+                    "--skills-dir <DIR>",
+                    "S2T_MEMORY_SKILLS_DIR",
+                    "./skills",
+                    "<binary dir>/skills"
+                ],
+                "global": {
+                    "command": "s2t-memory install-skills --scope global",
+                    "targets": [
+                        "~/.agents/skills",
+                        "~/.claude/skills"
+                    ],
+                    "verify_command": "test -f ~/.agents/skills/s2t-memory-analyze/SKILL.md && test -f ~/.claude/skills/s2t-memory-analyze/SKILL.md"
+                },
+                "project": {
+                    "command": "s2t-memory install-skills --scope project --project-dir <PROJECT>",
+                    "targets": [
+                        "<PROJECT>/.agents/skills",
+                        "<PROJECT>/.claude/skills"
+                    ],
+                    "verify_command": "test -f <PROJECT>/.agents/skills/s2t-memory-analyze/SKILL.md && test -f <PROJECT>/.claude/skills/s2t-memory-analyze/SKILL.md"
+                },
+                "notes": [
+                    "All three skill sources are validated (SKILL.md present) before any target is written.",
+                    "Only s2t-memory-analyze/setup/dictionary directories are replaced; unrelated skills are left untouched.",
+                    "Project scope requires --project-dir to be an existing directory; global scope requires HOME.",
+                    "Installation never opens or creates a database or data directory.",
+                    "Start a new agent session after installing to discover the skills."
+                ]
+            },
+            "config": {
+                "data_dir_precedence": [
+                    "--data-dir <PATH>",
+                    "S2T_MEMORY_DATA_DIR",
+                    "platform default (macOS ~/Library/Application Support/s2t-memory/; Linux ${XDG_DATA_HOME:-~/.local/share}/s2t-memory/)"
+                ],
+                "environment_variables": {
+                    "S2T_MEMORY_DATA_DIR": "Default data directory when --data-dir is omitted",
+                    "S2T_MEMORY_RESOURCES_DIR": "Optional external lexicon resource directory overriding the embedded lexicon",
+                    "S2T_MEMORY_NOW": "Deterministic test clock override",
+                    "S2T_MEMORY_GENERATION": "Deterministic test generation override"
+                },
+                "s2t_nvim_config_file": "stdpath(\"data\")/s2t/config.json (for example ~/.local/share/nvim/s2t/config.json)",
+                "s2t_nvim_config_example": {
+                    "memory": {
+                        "mode": "off",
+                        "cli_mode": "suggest",
+                        "bin": "s2t-memory",
+                        "data_dir": "~/Library/Application Support/s2t-memory",
+                        "enhance": "",
+                        "resources_dir": "",
+                        "timeout_ms": 100,
+                        "learn_timeout_ms": 2000,
+                        "manage_timeout_ms": 5000,
+                        "highlight": true
+                    }
+                },
+                "notes": [
+                    "Start with mode off, then observe, then active only after the user reviews and approves rules.",
+                    "cli_mode is off|suggest|protect and defaults to suggest; enhance passes compiled options to correct --enhance.",
+                    "The plugin passes data_dir through --data-dir; manual commands must use the same directory.",
+                    "The S2T.nvim configuration file is separate from the memory data directory."
+                ]
+            },
             "database": [
                 {
                     "step": "initialize_explicit_data_dir",

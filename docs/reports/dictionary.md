@@ -64,7 +64,7 @@
 
 ### 2.4 U4/U5 字典 Skill 与增量刷新
 
-- 新增 `.agents/skills/s2t-memory-dictionary/`（`SKILL.md`、`references/{formats,project-sources,update}.md`、`scripts/refresh.py`、`evals/cases.json`），并同步 `s2t-memory-setup`、`s2t-memory-analyze` 到 schema 5 与三项 Skill 安装/验证命令。
+- 新增 `skills/s2t-memory-dictionary/`（`SKILL.md`、`references/{formats,project-sources,update}.md`、`scripts/refresh.py`、`evals/cases.json`），并同步 `s2t-memory-setup`、`s2t-memory-analyze` 到 schema 5 与三项 Skill 安装/验证命令。
 - `test_dictionary_skill.py` 实测：
   - 合成项目扫描排除 `.env`、敏感哨兵、符号链接、越界链接；仅跟踪普通文件，未跟踪文件需 `--allow-untracked`；日志/输出无哨兵。
   - AE2 增量：Git 改名转移来源、删除单一来源只移除该来源、最后来源消失标 `suspected_stale`、人工锁定保留、人工删除转为排除、已拒绝别名抑制、重复刷新 `changes` 为空。

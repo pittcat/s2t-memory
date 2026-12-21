@@ -208,7 +208,7 @@ stateDiagram-v2
 ### U4. Domain and project dictionary skill
 
 - **目标与依赖** R1、R2、R4、R6，依赖 U1、U2。让用户仅靠自然语言生成可检查的草稿。
-- **文件** 新建 `.agents/skills/s2t-memory-dictionary/SKILL.md`、`references/formats.md`、`references/project-sources.md`、`evals/cases.json`，后三项相对该技能目录。新增 `scripts/test_dictionary_skill.py`。
+- **文件** 新建 `skills/s2t-memory-dictionary/SKILL.md`、`references/formats.md`、`references/project-sources.md`、`evals/cases.json`，后三项相对该技能目录。新增 `scripts/test_dictionary_skill.py`。
 - **做法**
   1. 先读取 setup 能力。缺少导入能力时只生成草稿并说明升级要求。用户只要求生成时到此为止。
   2. 领域模式根据用途列出标准拼法、缩写和可选音译。项目模式先列允许范围，分批提取 README、文档、依赖名、模块和公开符号，保留可追溯来源。过滤通用标识符和无意义路径。
@@ -223,7 +223,7 @@ stateDiagram-v2
 ### U5. Incremental refresh
 
 - **目标与依赖** R1–R4、R6、R8，依赖 U4。实施 KTD5 的来源追踪与更新决策。
-- **文件** `.agents/skills/s2t-memory-dictionary/references/update.md`、`.agents/skills/s2t-memory-dictionary/scripts/refresh.py`、`.agents/skills/s2t-memory-dictionary/evals/cases.json`、`scripts/test_dictionary_skill.py`。
+- **文件** `skills/s2t-memory-dictionary/references/update.md`、`skills/s2t-memory-dictionary/scripts/refresh.py`、`skills/s2t-memory-dictionary/evals/cases.json`、`scripts/test_dictionary_skill.py`。
 - **做法** 由确定性脚本比较上次接受内容、当前人工版本和新提取结果。仅让 Agent 判断变化的术语。手动增删及排除项优先。提交前重新核对参与文件的摘要，变化时废弃旧预览。成功后原子替换本地记录，无法保存时报告已提交版本并引导下次重建。
 - **测试** 临时 Git 仓库验证更新状态，领域词是否有用由 U7 评测。
   1. Covers AE2. 变更涉及重命名、删除、共享来源和人工修订，重复刷新结果为空。

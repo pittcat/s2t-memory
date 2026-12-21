@@ -161,7 +161,7 @@ def main(argv: list[str] | None = None) -> int:
 
         # 2) Isolated skill install and documentation checks.
         for skill in ("s2t-memory-analyze", "s2t-memory-setup", "s2t-memory-dictionary"):
-            source = ROOT / ".agents" / "skills" / skill
+            source = ROOT / "skills" / skill
             for target in (home / ".agents" / "skills", home / ".claude" / "skills"):
                 target.mkdir(parents=True, exist_ok=True)
                 shutil.copytree(source, target / skill)

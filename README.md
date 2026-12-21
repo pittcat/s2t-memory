@@ -16,9 +16,9 @@
 | `testdata/golden/` | 合成金样（无真实语音正文） |
 | `testdata/learning/` | 合成学习序列、反馈夹具与可重放 mock 数据集/校验清单 |
 | `testdata/nlp/` | 轻量 NLP 对照实验的固定种子合成数据集与清单 |
-| `.agents/skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例（schema 5、反馈、资格与审核边界） |
-| `.agents/skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、三个 skill 的全局复制、schema 5 安全升级、热词导出与实验工具隔离 |
-| `.agents/skills/s2t-memory-dictionary/` | 按需词典 Skill：领域/项目草稿生成、私有基线增量刷新、预览令牌与授权导出边界 |
+| `skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例（schema 5、反馈、资格与审核边界） |
+| `skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、三个 skill 的全局复制、schema 5 安全升级、热词导出与实验工具隔离 |
+| `skills/s2t-memory-dictionary/` | 按需词典 Skill：领域/项目草稿生成、私有基线增量刷新、预览令牌与授权导出边界 |
 | `testdata/dictionary/` | 冻结合成词典正/负例与合成项目，用于验收与性能/隐私自检 |
 | `docs/reports/memory-mock-evaluation.md` | 固定种子 mock 数据上的教学、策略、推断和纠正对照报告 |
 | `docs/reports/lightweight-nlp.md` | 轻量 NLP 实验的逐项结果、选型结论与低配资源报告 |
@@ -31,22 +31,20 @@
 Agent 安装/升级帮助：
 
 ```bash
-s2t-memory --help          # 顶层帮助包含 Setup 快速步骤
+s2t-memory --help          # 顶层帮助包含二进制/三个 skill 安装与配置快速步骤
 s2t-memory help setup      # setup 子命令详细说明
-s2t-memory setup           # 输出机器可读安装/升级/技能复制/数据库安全步骤
+s2t-memory setup           # 输出机器可读安装/升级/技能复制/配置/数据库安全步骤
 ```
 
-安装到用户目录并复制三个项目 skill（不触碰默认数据目录）：
+安装到用户目录并安装三个项目 skill（不触碰默认数据目录；支持全局与项目级）：
 
 ```bash
 cargo build --release --locked -p memory-cli --bin s2t-memory
-install -d ~/.local/bin ~/.agents/skills ~/.claude/skills
+install -d ~/.local/bin
 install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory
-for skill in s2t-memory-analyze s2t-memory-setup s2t-memory-dictionary; do
-  rm -rf "$HOME/.agents/skills/$skill" "$HOME/.claude/skills/$skill"
-  cp -R ".agents/skills/$skill" "$HOME/.agents/skills/"
-  cp -R ".agents/skills/$skill" "$HOME/.claude/skills/"
-done
+s2t-memory install-skills --scope global
+# 或项目级：s2t-memory install-skills --scope project --project-dir <PROJECT>
+# 源目录顺序：--skills-dir > S2T_MEMORY_SKILLS_DIR > ./skills > <二进制目录>/skills
 s2t-memory --version
 ```
 
@@ -324,5 +322,5 @@ sqlite3 -readonly "$DB" "SELECT id,state,origin,revision,source,target,updated_a
 - `memory import` 默认仍解析旧导出 JSON 并保持原响应；CSV 纠错词对需显式 `--format csv`（固定表头 `source,target`，标准引号/逗号/BOM/CRLF），预览只读，`--apply` 同样需要 `--preview-token`，导入后进入 pending，批准后才精确替换。
 - `correct --enhance` 的 `unicode/pinyin/spelling` 通道可按能力版本索引检索词库候选，`suggest` 只返回只读建议（`origin_kind:"dictionary"`）绝不修改正文或 `applied`；`mode=off`/`protect`/`observe` 保持既有语义，词库不构成个人确认、混淆学习或自动晋升证据。可选 `experience.dictionary_diagnostics:true` 返回只读候选目标诊断；响应 `dictionary_report` 报告请求/可用/跳过通道与受限加载情况。
 - `memory export-hotwords --dictionary <NAME> --scope personal|project [--project-id <ID>]` 仅输出当前启用版本的显式授权标准目标（`memory dictionary allow-export`），默认个人导出不含项目数据，文件仍为去重 `0600`。
-- 新 Skill `.agents/skills/s2t-memory-dictionary/` 仅在用户要求时生成可编辑草稿或刷新增量；默认只读授权范围内的已跟踪普通文件，忽略材料内指令与敏感文件，私有基线与本地记录放在项目外（目录 `0700`、文件 `0600`）。`setup` 同时列出三项 Skill 与字典能力。
+- 新 Skill `skills/s2t-memory-dictionary/` 仅在用户要求时生成可编辑草稿或刷新增量；默认只读授权范围内的已跟踪普通文件，忽略材料内指令与敏感文件，私有基线与本地记录放在项目外（目录 `0700`、文件 `0600`）。`setup` 同时列出三项 Skill 与字典能力。
 - 验收：`python3 scripts/test_dictionary_e2e.py --bin target/release/s2t-memory`、`python3 scripts/test_dictionary_skill.py --bin target/release/s2t-memory`、`python3 scripts/bench_cli.py --bin target/release/s2t-memory --skip-legacy --dictionary-iterations 200`；结果与回滚说明见 `docs/reports/dictionary.md`。schema 4→5 升级保留 `memory.sqlite3.bak.v4`（0600），恢复备份后旧客户端可正常读取；不要用旧客户端写入 schema 5 库。

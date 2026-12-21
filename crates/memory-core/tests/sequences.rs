@@ -209,7 +209,7 @@ fn synthetic_sequences_are_valid_and_match_v1_classification() {
 fn skill_sample_draft_matches_u1_sequence_shape() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../.agents/skills/s2t-memory-analyze/references/sample-draft.json"
+        "/../../skills/s2t-memory-analyze/references/sample-draft.json"
     );
     let text = std::fs::read_to_string(path).expect("read skill draft");
     let file: SequenceFile = serde_json::from_str(&text).expect("parse skill draft");

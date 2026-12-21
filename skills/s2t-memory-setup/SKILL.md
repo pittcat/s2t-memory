@@ -80,14 +80,24 @@ global agent skill directories, and prepare an explicit data directory safely.
    `enhance_options` `["unicode","pinyin","spelling"]`; only a
    `--no-default-features` baseline build reports `[]`.
 
-2. **Install all three project skills globally**
+2. **Install all three project skills globally or at project level**
+   ```bash
+   # Global: ~/.agents/skills and ~/.claude/skills
+   s2t-memory install-skills --scope global
+   # Project: <PROJECT>/.agents/skills and <PROJECT>/.claude/skills
+   s2t-memory install-skills --scope project --project-dir <PROJECT>
+   ```
+   The command validates all three skills in the source directory before writing,
+   replaces only `s2t-memory-*` directories, and never opens or creates a database.
+   Source resolution is `--skills-dir` > `S2T_MEMORY_SKILLS_DIR` > `./skills` >
+   `<binary dir>/skills`. Manual fallback (from the repository root):
    ```bash
    install -d ~/.agents/skills ~/.claude/skills
    for skill in s2t-memory-analyze s2t-memory-setup s2t-memory-dictionary; do
      rm -rf "$HOME/.agents/skills/$skill"
-     cp -R ".agents/skills/$skill" "$HOME/.agents/skills/"
+     cp -R "skills/$skill" "$HOME/.agents/skills/"
      rm -rf "$HOME/.claude/skills/$skill"
-     cp -R ".agents/skills/$skill" "$HOME/.claude/skills/"
+     cp -R "skills/$skill" "$HOME/.claude/skills/"
    done
    ```
    Verify required files exist:
@@ -99,6 +109,9 @@ global agent skill directories, and prepare an explicit data directory safely.
    test -f ~/.claude/skills/s2t-memory-setup/SKILL.md
    test -f ~/.claude/skills/s2t-memory-dictionary/SKILL.md
    ```
+   Project skill sources live under `skills/` in the repository; the CLI copies
+   them to `~/.agents/skills/` and `~/.claude/skills/` for global scope, or to
+   `<PROJECT>/.agents/skills/` and `<PROJECT>/.claude/skills/` for project scope.
    A new agent session may be needed before skills are auto-discovered.
 
 3. **Choose and initialize a data directory explicitly**
@@ -153,8 +166,10 @@ global agent skill directories, and prepare an explicit data directory safely.
      stdin request to `memory approve-batch` with selected IDs/revisions. Never run
      either mutation automatically.
 
-6. **Optional S2T.nvim configuration**
-   Point `memory.bin` to `~/.local/bin/s2t-memory` (or PATH) and set the same
+6. **Configure S2T.nvim (optional)**
+   Inspect `setup.config` from `s2t-memory setup` for data-directory precedence,
+   environment variables, and the S2T.nvim `memory` config example. Point
+   `memory.bin` to `~/.local/bin/s2t-memory` (or PATH) and set the same
    `memory.data_dir`. Start with `"mode": "off"`, then `observe`, then `active` only
    after the user approves changes. The plugin passes `cli_mode`
    (`off|suggest|protect`, default `suggest`) in requests, `enhance` (for example

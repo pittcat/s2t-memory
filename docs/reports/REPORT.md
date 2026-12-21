@@ -14,7 +14,7 @@
 - P0：语境/边界 v2（A01–A04）、防误学共享归因（A05–A08）、多别名关联与拒绝词对（A09–A11）、有限技术词典/数字型号（A12–A14）、独立可撤销排版预览（A15–A17）、新评分与完整候选/保护区修复。
 - P1：schema 4 项目作用域表与事务/迁移/回滚（0004 + backup 0600）、`memory project` 持久包与按需 Markdown 预览/缓存/预算/安全读取、会话短期记忆协议与适配器夹具、显式热词排序/限制/项目授权导出、独立跨语言音译实验。
 - 默认与回滚：已完成 P0/P1 开关默认开启（`context_v2`、`aliases_v2`、`technical`、`learning_guard`、`project_enabled`、`document_enabled`、`session_enabled`），逐项发送 `false` 可关闭；全部显式 `false` 可复现 P0 之前行为（C01/D06/D07 验证旧字段/退出码/副作用一致）。项目/文档/会话候选需调用方提供上下文；`format` 与 Markdown 预览为显式只读命令；跨语言音译、`--enhance index` 与自动策略仍属实验/显式通道。协议 1 增字段，`mode=off`/`observe`/`protect` 语义保持；schema 3→4 显式 `init` 迁移并保留 `memory.sqlite3.bak.v<old>`（0600）。
-- 协议/技能同步：`docs/protocol-v1.md`、`docs/operations.md`、`README.md`、`AGENTS.md`、`.agents/skills/s2t-memory-{setup,analyze}`（SKILL.md、references、evals/cases.json）已更新默认开启、逐项关闭、调用方上下文、实验边界、回滚与部署迁移规则；隔离临时目录验证技能工作流通过（setup 能力/默认开关、analyze 只读、format 不建库、confirm 校验、preview 不写库且无绝对路径）。
+- 协议/技能同步：`docs/protocol-v1.md`、`docs/operations.md`、`README.md`、`AGENTS.md`、`skills/s2t-memory-{setup,analyze}`（SKILL.md、references、evals/cases.json）已更新默认开启、逐项关闭、调用方上下文、实验边界、回滚与部署迁移规则；隔离临时目录验证技能工作流通过（setup 能力/默认开关、analyze 只读、format 不建库、confirm 校验、preview 不写库且无绝对路径）。
 
 ## 3. 功能与安全验收汇总
 

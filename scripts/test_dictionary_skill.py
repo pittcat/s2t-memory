@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL = ROOT / ".agents" / "skills" / "s2t-memory-dictionary"
+SKILL = ROOT / "skills" / "s2t-memory-dictionary"
 REFRESH = SKILL / "scripts" / "refresh.py"
 NOW = "2026-12-21T03:00:00Z"
 
@@ -133,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
     assert any("ae2" in name for name in names)
     for other in ["s2t-memory-setup", "s2t-memory-analyze"]:
         other_evals = json.loads(
-            (ROOT / ".agents" / "skills" / other / "evals" / "cases.json").read_text(
+            (ROOT / "skills" / other / "evals" / "cases.json").read_text(
                 encoding="utf-8"
             )
         )

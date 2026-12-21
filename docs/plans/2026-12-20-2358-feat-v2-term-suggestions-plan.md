@@ -252,7 +252,7 @@ flowchart TB
 
 **目标与依赖** R7、R8，依赖 U7。确保用户和自动化调用方可以识别、启用和撤回能力。
 
-**文件** `README.md`、`docs/dependencies.md`、`docs/operations.md`、`docs/protocol-v2.md`、`v2/src/commands.rs`、`v2/tests/setup.rs`。同步检查 `.agents/skills/s2t-memory-setup/` 与 `.agents/skills/s2t-memory-analyze/` 下的 `SKILL.md`、`references/` 和 `evals/cases.json`。安装测试核对可发现性，人工确认约束另用技能场景验证。
+**文件** `README.md`、`docs/dependencies.md`、`docs/operations.md`、`docs/protocol-v2.md`、`v2/src/commands.rs`、`v2/tests/setup.rs`。同步检查 `skills/s2t-memory-setup/` 与 `skills/s2t-memory-analyze/` 下的 `SKILL.md`、`references/` 和 `evals/cases.json`。安装测试核对可发现性，人工确认约束另用技能场景验证。
 
 **做法** 对齐 help、setup、实际编译能力、原因码和原文范围示例。发布说明列出已通过的平台、开关、预算和未入选库。撤回时先去掉单项开关，再验证全关，必要时恢复旧二进制，无需迁移或清库。
 

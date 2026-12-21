@@ -1270,12 +1270,66 @@ fn setup_command_exposes_agent_install_instructions_without_touching_database() 
         .as_str()
         .unwrap()
         .contains("install -m 0755"));
+    assert!(
+        help_text.contains("install-skills --scope global"),
+        "{help_text}"
+    );
+    assert!(
+        help_text.contains("install-skills --scope project --project-dir <PROJECT>"),
+        "{help_text}"
+    );
+    assert!(help_text.contains("S2T_MEMORY_DATA_DIR"), "{help_text}");
+    assert!(help_text.contains("S2T.nvim"), "{help_text}");
     let skills = value["setup"]["skills"].as_array().unwrap();
     assert_eq!(skills.len(), 3);
     let names: Vec<&str> = skills.iter().map(|s| s["name"].as_str().unwrap()).collect();
     assert!(names.contains(&"s2t-memory-analyze"));
     assert!(names.contains(&"s2t-memory-setup"));
     assert!(names.contains(&"s2t-memory-dictionary"));
+    for skill in skills {
+        let name = skill["name"].as_str().unwrap();
+        assert_eq!(skill["source"], format!("skills/{name}"));
+        assert!(skill["targets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| { t.as_str().unwrap() == format!("~/.agents/skills/{name}") }));
+        assert!(skill["targets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| { t.as_str().unwrap() == format!("~/.claude/skills/{name}") }));
+        assert!(skill["project_targets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| { t.as_str().unwrap() == format!(".agents/skills/{name}") }));
+        assert!(skill["project_targets"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|t| { t.as_str().unwrap() == format!(".claude/skills/{name}") }));
+    }
+    let install = &value["setup"]["skill_install"];
+    assert!(install["global"]["command"]
+        .as_str()
+        .unwrap()
+        .contains("install-skills --scope global"));
+    assert!(install["project"]["command"]
+        .as_str()
+        .unwrap()
+        .contains("install-skills --scope project --project-dir"));
+    let config = &value["setup"]["config"];
+    assert!(config["data_dir_precedence"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .any(|p| p.as_str().unwrap().contains("S2T_MEMORY_DATA_DIR")));
+    assert_eq!(config["s2t_nvim_config_example"]["memory"]["mode"], "off");
+    assert_eq!(
+        config["s2t_nvim_config_example"]["memory"]["cli_mode"],
+        "suggest"
+    );
     let commands = value["setup"]["skill_install_commands"].as_array().unwrap();
     assert!(commands
         .iter()
@@ -1288,7 +1342,10 @@ fn setup_command_exposes_agent_install_instructions_without_touching_database() 
         .any(|c| c.as_str().unwrap().contains("s2t-memory-dictionary")));
     assert!(commands
         .iter()
-        .any(|c| c.as_str().unwrap().contains(".agents/skills")));
+        .any(|c| c.as_str().unwrap().contains("skills/s2t-memory-analyze")));
+    assert!(commands
+        .iter()
+        .any(|c| c.as_str().unwrap().contains("skills/s2t-memory-dictionary")));
     assert!(commands
         .iter()
         .any(|c| c.as_str().unwrap().contains(".claude/skills")));

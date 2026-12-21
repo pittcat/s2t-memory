@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "testdata" / "dictionary"
 NOW = "2026-12-21T04:00:00Z"
 GEN = "g-dictionary-e2e"
-REFRESH = ROOT / ".agents" / "skills" / "s2t-memory-dictionary" / "scripts" / "refresh.py"
+REFRESH = ROOT / "skills" / "s2t-memory-dictionary" / "scripts" / "refresh.py"
 
 
 class Ctx:

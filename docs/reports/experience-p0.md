@@ -58,7 +58,7 @@ python3 scripts/replay_experience.py --baseline target/release/s2t-memory --base
 ```
 
 - Cargo fmt/clippy（默认与 all-features，`-D warnings`）全部通过；`cargo test --workspace --locked` 与 `--all-features` 全部通过；既有生成器检查、`test_replay_memory.py`、`test_nlp_e2e.py`、`test_term_e2e.py` 全部通过。
-- 手写验收 53 项（A01–A17、B01–B16、C01–C07、D01–D12）+ 新增默认/开关用例 C08 + 生成器校验器负向注入：**54/54 通过，0 失败**；未验证项：B16 真 ASR 引擎识别收益（仅验证导出功能）、C05 真 S2T.nvim 插件 UI 交互（仅验证 CLI 协议夹具）。技能工作流在隔离临时目录用合成数据验证：`setup.experience_capabilities`、analyze 只读字节不变、`format` 不创建数据库、`memory confirm` 过期代次拒绝、`memory project preview` 不写库且输出不含绝对路径，全部通过；`.agents/skills/` 与 evals 已同步（见 PR 说明与 git diff）。
+- 手写验收 53 项（A01–A17、B01–B16、C01–C07、D01–D12）+ 新增默认/开关用例 C08 + 生成器校验器负向注入：**54/54 通过，0 失败**；未验证项：B16 真 ASR 引擎识别收益（仅验证导出功能）、C05 真 S2T.nvim 插件 UI 交互（仅验证 CLI 协议夹具）。技能工作流在隔离临时目录用合成数据验证：`setup.experience_capabilities`、analyze 只读字节不变、`format` 不创建数据库、`memory confirm` 过期代次拒绝、`memory project preview` 不写库且输出不含绝对路径，全部通过；`skills/` 与 evals 已同步（见 PR 说明与 git diff）。
 
 ## P0 数据集回放结果
 
