@@ -4,9 +4,9 @@ Use this structure for detailed analyses. Include only sections supported by CLI
 
 1. **Scope**
    - Data directory alias (never print secrets or full home paths unless the user asks).
-   - CLI version/protocol/schema from `s2t-memory --version` (current `protocol 1, schema 4`).
+   - CLI version/protocol/schema from `s2t-memory --version` (current `protocol 1, schema 5`).
    - Rolling window (`days`, `start_date`, `end_date`) from `stats`/`evaluate`.
-   - Active policy mode and policy version (`dynamic-v2` for schema 4); auto confirmation
+   - Active policy mode and policy version (`dynamic-v2` for schema 5); auto confirmation
      version if present.
 2. **Raw counts**
    - Effective recordings, observation votes, occurrences, distinct pairs, rule counts

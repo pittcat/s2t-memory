@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "description": "Frozen synthetic positive/negative samples for dictionary qualification. No real speech, transcripts, or personal data.",
+  "domains": {
+    "programming": {
+      "terms": [
+        {"target": "Neovim", "aliases": ["牛维姆"], "source_type": "project"},
+        {"target": "TypeScript", "aliases": ["太普脚本"], "source_type": "project"},
+        {"target": "Tree-sitter", "aliases": ["树保姆"], "source_type": "project"}
+      ],
+      "positive": [
+        {"id": "prog-spell-neovim", "text": "配置Neovm时检查插件", "expected": "Neovim", "kind": "spelling"},
+        {"id": "prog-spell-typescript", "text": "配置TypeScrpt时检查插件", "expected": "TypeScript", "kind": "spelling"},
+        {"id": "prog-spell-treesitter", "text": "配置Tree-sittr时检查插件", "expected": "Tree-sitter", "kind": "spelling"},
+        {"id": "prog-alias-neovim", "text": "安装牛维姆插件", "expected": "Neovim", "kind": "alias"},
+        {"id": "prog-alias-typescript", "text": "配置太普脚本时检查插件", "expected": "TypeScript", "kind": "alias"},
+        {"id": "prog-alias-treesitter", "text": "使用树保姆插件", "expected": "Tree-sitter", "kind": "alias"}
+      ],
+      "negative": [
+        {"id": "prog-neg-1", "text": "今天打开项目文件夹检查配置"},
+        {"id": "prog-neg-2", "text": "周末整理笔记和文档列表"},
+        {"id": "prog-neg-3", "text": "明天发送会议消息到群里"}
+      ]
+    },
+    "communication": {
+      "terms": [
+        {"target": "WebRTC", "aliases": ["网协"], "source_type": "project"},
+        {"target": "LinkChat", "aliases": ["联聊"], "source_type": "project"},
+        {"target": "Feishu", "aliases": ["飞书"], "source_type": "project"}
+      ],
+      "positive": [
+        {"id": "comm-spell-webrtc", "text": "配置WebRT时检查插件", "expected": "WebRTC", "kind": "spelling"},
+        {"id": "comm-spell-linkchat", "text": "配置LinkChot时检查插件", "expected": "LinkChat", "kind": "spelling"},
+        {"id": "comm-spell-feishu", "text": "配置Feisho时检查插件", "expected": "Feishu", "kind": "spelling"},
+        {"id": "comm-alias-webrtc", "text": "安装网协插件", "expected": "WebRTC", "kind": "alias"},
+        {"id": "comm-alias-linkchat", "text": "使用联聊插件", "expected": "LinkChat", "kind": "alias"},
+        {"id": "comm-alias-feishu", "text": "配置飞书插件", "expected": "Feishu", "kind": "alias"}
+      ],
+      "negative": [
+        {"id": "comm-neg-1", "text": "今天打开项目文件夹检查配置"},
+        {"id": "comm-neg-2", "text": "明天发送会议消息到群里"},
+        {"id": "comm-neg-3", "text": "周末整理笔记和文档列表"}
+      ]
+    }
+  },
+  "protected_samples": [
+    {"text": "配置 /tmp/牛维姆 时检查插件", "alias": "牛维姆"},
+    {"text": "打开 https://example.invalid/网协 并检查插件", "alias": "网协"},
+    {"text": "配置 `飞书` 时检查插件", "alias": "飞书"}
+  ],
+  "cross_project_samples": [
+    {"project_id": "proj-a", "text": "安装阿尔法插件", "expected": "Alpha"},
+    {"project_id": "proj-b", "text": "安装贝塔插件", "expected": "Beta"},
+    {"project_id": "proj-a", "text": "安装贝塔插件", "forbidden": "Beta"},
+    {"project_id": "proj-b", "text": "安装阿尔法插件", "forbidden": "Alpha"},
+    {"project_id": null, "text": "安装阿尔法插件", "forbidden": "Alpha"},
+    {"project_id": null, "text": "安装贝塔插件", "forbidden": "Beta"}
+  ]
+}

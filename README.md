@@ -9,15 +9,17 @@
 | 路径 | 职责 |
 |---|---|
 | `crates/memory-core` | 纯函数：UTF-8 字素映射、Myers diff、无损重建、保护区间、完整词对提取、实验特征（英文近形、内置保守无声调音节表与 Wilson 类别评估）、规则匹配与范围追踪 |
-| `crates/memory-storage` | SQLite（bundled）schema 4 与迁移、单事务 learn、反馈归因、观察/影子评估/类别资格/自动晋升、审核状态机、去重、隐私清理、导出导入与热词导出 |
+| `crates/memory-storage` | SQLite（bundled）schema 5 与迁移、单事务 learn、反馈归因、观察/影子评估/类别资格/自动晋升、审核状态机、去重、隐私清理、导出导入与热词导出 |
 | `crates/memory-cli` | 二进制 `s2t-memory`；stdin/stdout 单 JSON 协议、诊断/策略/热词与审核命令、按需打开数据库 |
 | `experiments/memory-suggest/` | **独立实验工具**：本地词典包生命周期、只读个人快照适配、格式/受限编辑/音近建议与 `replay` 入口；建议无 `applied`，生产工作区不依赖它 |
 | `experiments/memory-nlp/` | **独立 NLP 对照实验**：Diff 对齐/轻量最长匹配/精简与完整 Jieba A–E 变体、个人混淆/语境建议与 `replay` 评估；独立 workspace，不进入生产构建 |
 | `testdata/golden/` | 合成金样（无真实语音正文） |
 | `testdata/learning/` | 合成学习序列、反馈夹具与可重放 mock 数据集/校验清单 |
 | `testdata/nlp/` | 轻量 NLP 对照实验的固定种子合成数据集与清单 |
-| `.agents/skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例（schema 4、反馈、资格与审核边界） |
-| `.agents/skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、两个 skill 的全局复制、schema 4 安全升级、热词导出与实验工具隔离 |
+| `.agents/skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例（schema 5、反馈、资格与审核边界） |
+| `.agents/skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、三个 skill 的全局复制、schema 5 安全升级、热词导出与实验工具隔离 |
+| `.agents/skills/s2t-memory-dictionary/` | 按需词典 Skill：领域/项目草稿生成、私有基线增量刷新、预览令牌与授权导出边界 |
+| `testdata/dictionary/` | 冻结合成词典正/负例与合成项目，用于验收与性能/隐私自检 |
 | `docs/reports/memory-mock-evaluation.md` | 固定种子 mock 数据上的教学、策略、推断和纠正对照报告 |
 | `docs/reports/lightweight-nlp.md` | 轻量 NLP 实验的逐项结果、选型结论与低配资源报告 |
 | `docs/` | 协议、基线、依赖、运维、研究结论与回滚说明 |
@@ -34,13 +36,13 @@ s2t-memory help setup      # setup 子命令详细说明
 s2t-memory setup           # 输出机器可读安装/升级/技能复制/数据库安全步骤
 ```
 
-安装到用户目录并复制两个项目 skill（不触碰默认数据目录）：
+安装到用户目录并复制三个项目 skill（不触碰默认数据目录）：
 
 ```bash
 cargo build --release --locked -p memory-cli --bin s2t-memory
 install -d ~/.local/bin ~/.agents/skills ~/.claude/skills
 install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory
-for skill in s2t-memory-analyze s2t-memory-setup; do
+for skill in s2t-memory-analyze s2t-memory-setup s2t-memory-dictionary; do
   rm -rf "$HOME/.agents/skills/$skill" "$HOME/.claude/skills/$skill"
   cp -R ".agents/skills/$skill" "$HOME/.agents/skills/"
   cp -R ".agents/skills/$skill" "$HOME/.claude/skills/"
@@ -51,7 +53,7 @@ s2t-memory --version
 ```bash
 cargo build --release --locked -p memory-cli --bin s2t-memory
 ./target/release/s2t-memory --version
-# 0.1.0 (protocol 1, schema 4)
+# 0.1.0 (protocol 1, schema 5)
 
 printf '%s\n' '{"v":1,"before":"用牛维姆。","after":"用Neovim。","applied":[]}' |
   ./target/release/s2t-memory analyze
@@ -103,7 +105,7 @@ $BIN --data-dir "$DIR" memory export-hotwords --output "$DIR/hotwords.txt"
 - `memory review --group-by-term` 显式展示分组词形与风险，不批准/不修改规则；它属于管理命令并可能打开写库路径（迁移/清理），日常只读分析请使用 `stats`/`evaluate`/`explain`。`memory approve-batch` 需要 stdin 提交所选 ID 与 `expected_revision`，任一项过期/冲突整批回滚。
 - 详细协议见 `docs/protocol-v1.md`；安装、迁移、清空与回滚见 `docs/operations.md`。
 
-## 自适应学习、反馈与类别资格（schema 4 / dynamic-v2）
+## 自适应学习、反馈与类别资格（schema 5 / dynamic-v2）
 
 新库与升级库默认仍是 `legacy`（一次候选送审流程）。切到 `shadow` 后，`learn` 从安全终态 ASR 人工编辑累计独立录音票数、出现次数和反馈，并对固定 1/2/3 次、`dynamic-v1` 与当前 `dynamic-v2` 逐事件预测；不会改变展示文本或已有规则。
 
@@ -306,10 +308,21 @@ sqlite3 -readonly "$DB" "SELECT id,state,origin,revision,source,target,updated_a
 - 平台与真实样本限制见 `docs/reports/memory-mock-evaluation.md` 与 `REPORT.md`。
 
 
-## P0/P1 经验增强（schema 4）
+## P0/P1 经验增强（schema 5）
 
 - 请求可选 `experience` 字段（默认开启）：`correct` 支持 `context_v2`、`aliases_v2`、`technical`、`project_enabled`、`document_enabled`、`session_enabled` 与 P1 上下文 `project_id`、`project_revision`、`document_terms`、`session_terms`；`learn` 支持 `learning_guard`、`project_enabled`、`project_id`；`analyze` 支持 `learning_guard`。不携带 `experience` 即默认启用已实现能力；逐项发送 `false` 可关闭，对应开关全部为 `false` 可复现 P0 之前的旧行为/旧响应字段。
 - 需要调用方提供上下文：项目候选需 `project_id`（已存储项目包），文档候选需适配层传入 `document_terms`（≤32），会话候选需适配层维护并传入 `session_terms`（≤64、`age_seconds < 1800`）；`correct` 不扫描项目文件。`format` 与 `memory project preview|refresh` 是显式只读命令；跨语言音译仍为独立实验，未接入生产 CLI。
 - 新命令：`format`（只读排版预览）、`memory reject-suggestion`（事务性拒绝未入库个人/项目词对）、`memory project`（`preview/refresh/pin/forget` 按需 Markdown 提取与 `import/enable/disable/rollback/save/unreject/allow-export` 项目候选包管理）；`memory export-hotwords` 新增 `--sort relevance`、`--limit N`、`--project-id`。
-- schema 4 追加项目作用域表并在显式 `memory init` 时备份 `memory.sqlite3.bak.v3`（0600）；个人规则/代次/证据/策略保持兼容。回滚：逐项 `false` 或换回兼容旧 schema 的旧二进制并恢复对应备份。
+- schema 5 追加项目作用域表并在显式 `memory init` 时备份 `memory.sqlite3.bak.v3`（0600）；个人规则/代次/证据/策略保持兼容。回滚：逐项 `false` 或换回兼容旧 schema 的旧二进制并恢复对应备份。
 - 验收与数据集：`python3 scripts/generate_experience.py --check --out testdata/experience`、`python3 scripts/test_experience_metrics.py`、`python3 scripts/test_experience.py -v`、`python3 scripts/replay_experience.py --baseline <BASE> --bin <NEW> --enhance unicode,pinyin,spelling --stage all --split validation --out validation.json`（公平对照加 `--baseline-supported-only`，单开/全关用 `--variant off|<switch>|all`，新版本自身对照用 `--baseline <NEW> --baseline-variant off|all`）。独立音译实验：`python3 scripts/translit_experiment.py evaluate --split validation|test`。详见 `docs/reports/experience-p0.md`、`docs/reports/experience-p1.md` 与 `docs/reports/REPORT.md`。
+
+
+## 候选词库导入与增量维护（schema 5）
+
+- 新增版本化候选词库：schema 5 追加 `dictionaries`、`dictionary_versions`、`dictionary_terms`、`dictionary_aliases`、`dictionary_index`、`dictionary_export_grants`；当前版本指针与单调 revision 分离，版本不可变，最多 10,000 个标准词与别名合计（不截断）。
+- 新入口 `memory dictionary import/list/show/enable/disable/rollback/delete/allow-export/revoke-export`：`import` 必须显式 `--format txt|json`、`--name` 与 `--scope personal|project`，默认只读预览并返回 `preview_token`；`--apply` 必须同时提供该 token，内容/状态变化返回 `stale_suggestion`，冲突/无效整批拒绝零写入。删除需 `--yes`，停用/回滚/更新/删除清除旧导出授权。
+- `memory import` 默认仍解析旧导出 JSON 并保持原响应；CSV 纠错词对需显式 `--format csv`（固定表头 `source,target`，标准引号/逗号/BOM/CRLF），预览只读，`--apply` 同样需要 `--preview-token`，导入后进入 pending，批准后才精确替换。
+- `correct --enhance` 的 `unicode/pinyin/spelling` 通道可按能力版本索引检索词库候选，`suggest` 只返回只读建议（`origin_kind:"dictionary"`）绝不修改正文或 `applied`；`mode=off`/`protect`/`observe` 保持既有语义，词库不构成个人确认、混淆学习或自动晋升证据。可选 `experience.dictionary_diagnostics:true` 返回只读候选目标诊断；响应 `dictionary_report` 报告请求/可用/跳过通道与受限加载情况。
+- `memory export-hotwords --dictionary <NAME> --scope personal|project [--project-id <ID>]` 仅输出当前启用版本的显式授权标准目标（`memory dictionary allow-export`），默认个人导出不含项目数据，文件仍为去重 `0600`。
+- 新 Skill `.agents/skills/s2t-memory-dictionary/` 仅在用户要求时生成可编辑草稿或刷新增量；默认只读授权范围内的已跟踪普通文件，忽略材料内指令与敏感文件，私有基线与本地记录放在项目外（目录 `0700`、文件 `0600`）。`setup` 同时列出三项 Skill 与字典能力。
+- 验收：`python3 scripts/test_dictionary_e2e.py --bin target/release/s2t-memory`、`python3 scripts/test_dictionary_skill.py --bin target/release/s2t-memory`、`python3 scripts/bench_cli.py --bin target/release/s2t-memory --skip-legacy --dictionary-iterations 200`；结果与回滚说明见 `docs/reports/dictionary.md`。schema 4→5 升级保留 `memory.sqlite3.bak.v4`（0600），恢复备份后旧客户端可正常读取；不要用旧客户端写入 schema 5 库。

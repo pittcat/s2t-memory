@@ -2,7 +2,7 @@
 """Measure real release-binary latency for correct and learn.
 
 Correct measurements use fresh s2t-memory processes with 0/100/1000/10000
-active rules. Learn measurements use schema 4 in shadow mode with 1000 active
+active rules. Learn measurements use schema 5 in shadow mode with 1000 active
 rules and 5000 synthetic observations, then one concurrent learn batch to
 observe SQLite write-lock contention. No body text is written to logs; only
 synthetic fixture text, timings, and counts are printed.
@@ -10,6 +10,7 @@ synthetic fixture text, timings, and counts are printed.
 
 import argparse
 import json
+import os
 import sqlite3
 import subprocess
 import tempfile
@@ -312,27 +313,228 @@ def concurrent_learn(
     }
 
 
+def seed_dictionary(binary: str, data_dir: Path, count: int) -> None:
+    if count <= 0:
+        return
+    terms = []
+    first_target = "DictTerm00000"
+    terms.append(
+        {
+            "target": first_target,
+            "aliases": ["词典术语42"],
+            "source_type": "project",
+        }
+    )
+    for index in range(1, count - 1):
+        terms.append(
+            {
+                "target": f"DictTerm{index:05d}",
+                "aliases": None,
+                "source_type": "project",
+            }
+        )
+    assert len(terms) + 1 == count
+    path = data_dir.parent / f"dictionary-{count}.json"
+    path.write_text(
+        json.dumps(
+            {
+                "kind": "s2t-memory-dictionary",
+                "format_version": 1,
+                "source": "synthetic:bench",
+                "license": "MIT",
+                "terms": terms,
+            },
+            ensure_ascii=False,
+        ),
+        encoding="utf-8",
+    )
+    base = [binary, "--data-dir", str(data_dir), "memory", "dictionary", "import"]
+    preview = subprocess.run(
+        [
+            *base,
+            "--input",
+            str(path),
+            "--format",
+            "json",
+            "--name",
+            "bench",
+            "--scope",
+            "personal",
+        ],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+        env=bench_env(),
+    )
+    token = json.loads(preview.stdout)["preview_token"]
+    subprocess.run(
+        [
+            *base,
+            "--input",
+            str(path),
+            "--format",
+            "json",
+            "--name",
+            "bench",
+            "--scope",
+            "personal",
+            "--apply",
+            "--preview-token",
+            token,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        check=True,
+        env=bench_env(),
+    )
+
+
+def run_with_rusage(binary: str, data_dir: Path, request: str, timeout_s: float):
+    io_dir = data_dir.parent / "io"
+    io_dir.mkdir(exist_ok=True)
+    in_path = io_dir / "stdin.json"
+    out_path = io_dir / "stdout.json"
+    err_path = io_dir / "stderr.txt"
+    in_path.write_text(request, encoding="utf-8")
+    out_handle = open(out_path, "wb")
+    err_handle = open(err_path, "wb")
+    in_handle = open(in_path, "rb")
+    try:
+        command = [binary, "--data-dir", str(data_dir), "correct"]
+        started = time.perf_counter()
+        pid = os.posix_spawn(
+            command[0],
+            command,
+            bench_env(),
+            file_actions=[
+                (os.POSIX_SPAWN_DUP2, in_handle.fileno(), 0),
+                (os.POSIX_SPAWN_DUP2, out_handle.fileno(), 1),
+                (os.POSIX_SPAWN_DUP2, err_handle.fileno(), 2),
+            ],
+        )
+        timed_out = False
+        while True:
+            waited_pid, status, rusage = os.wait4(pid, os.WNOHANG)
+            if waited_pid == pid:
+                break
+            if time.perf_counter() - started > timeout_s:
+                timed_out = True
+                try:
+                    os.kill(pid, 9)
+                except OSError:
+                    pass
+                _, status, rusage = os.wait4(pid, 0)
+                break
+            time.sleep(0.0005)
+        elapsed = (time.perf_counter() - started) * 1000.0
+        exit_code = os.waitstatus_to_exitcode(status)
+        return elapsed, exit_code, rusage.ru_maxrss, timed_out
+    finally:
+        in_handle.close()
+        out_handle.close()
+        err_handle.close()
+
+
+def measure_dictionary(binary: str, data_dir: Path, iterations: int, timeout_s: float):
+    request = json.dumps(
+        {"v": 1, "text": "用术语42打开项目，配置词典术语42时检查插件。"},
+        ensure_ascii=False,
+    )
+    run_with_rusage(binary, data_dir, request, timeout_s)
+    durations = []
+    rss_values = []
+    timeouts = 0
+    errors = 0
+    for _ in range(iterations):
+        elapsed, exit_code, maxrss, timed_out = run_with_rusage(
+            binary, data_dir, request, timeout_s
+        )
+        if timed_out:
+            timeouts += 1
+            continue
+        if exit_code != 0:
+            errors += 1
+            continue
+        durations.append(elapsed)
+        rss_values.append(maxrss)
+    return {
+        "p50_ms": round(percentile(durations, 0.50), 3),
+        "p95_ms": round(percentile(durations, 0.95), 3),
+        "p99_ms": round(percentile(durations, 0.99), 3),
+        "max_ms": round(max(durations) if durations else 0.0, 3),
+        "peak_rss_kb": max(rss_values) if rss_values else 0,
+        "median_rss_kb": int(percentile(rss_values, 0.50)) if rss_values else 0,
+        "timeout_rate": round(timeouts / iterations, 4),
+        "timeouts": timeouts,
+        "errors": errors,
+        "runs": iterations,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bin", required=True)
     parser.add_argument("--iterations", type=int, default=50)
+    parser.add_argument("--dictionary-iterations", type=int, default=200)
     parser.add_argument("--learn-iterations", type=int, default=30)
     parser.add_argument("--timeout", type=float, default=0.5)
     parser.add_argument("--learn-timeout", type=float, default=2.0)
+    parser.add_argument("--skip-legacy", action="store_true")
+    parser.add_argument("--out")
     args = parser.parse_args()
+    report = {
+        "binary": args.bin,
+        "iterations": {
+            "rule_correct": args.iterations,
+            "dictionary_correct": args.dictionary_iterations,
+            "learn": args.learn_iterations,
+        },
+        "timeout_ms": int(args.timeout * 1000),
+        "rules": [],
+        "dictionary": [],
+    }
 
-    counts = [0, 100, 1000, 10000]
-    print(f"binary={args.bin} iterations={args.iterations} timeout_ms={int(args.timeout*1000)}")
-    print("rules\tfirst_ms\tp50_ms\tp95_ms\tmax_ms\ttimeout_rate\terrors")
-    for count in counts:
-        with tempfile.TemporaryDirectory(prefix="s2t-memory-bench-") as tmp:
+    if not args.skip_legacy:
+        counts = [0, 100, 1000, 10000]
+        print(f"binary={args.bin} iterations={args.iterations} timeout_ms={int(args.timeout*1000)}")
+        print("rules\tfirst_ms\tp50_ms\tp95_ms\tmax_ms\ttimeout_rate\terrors")
+        for count in counts:
+            with tempfile.TemporaryDirectory(prefix="s2t-memory-bench-") as tmp:
+                data_dir = Path(tmp) / "data"
+                seed_rules(args.bin, data_dir, count)
+                result = measure(args.bin, data_dir, args.iterations, args.timeout)
+                report["rules"].append({"rules": count, **result})
+                print(
+                    f"{count}\t{result['first_ms']}\t{result['p50_ms']}\t{result['p95_ms']}\t"
+                    f"{result['max_ms']}\t{result['timeout_rate']}\t{result['errors']}"
+                )
+
+    print(
+        "dictionary\titerations\tp50_ms\tp95_ms\tp99_ms\tpeak_rss_kb\ttimeout_rate\terrors"
+    )
+    for count in [0, 500, 1200, 10000]:
+        with tempfile.TemporaryDirectory(prefix="s2t-memory-bench-dict-") as tmp:
             data_dir = Path(tmp) / "data"
-            seed_rules(args.bin, data_dir, count)
-            result = measure(args.bin, data_dir, args.iterations, args.timeout)
-            print(
-                f"{count}\t{result['first_ms']}\t{result['p50_ms']}\t{result['p95_ms']}\t"
-                f"{result['max_ms']}\t{result['timeout_rate']}\t{result['errors']}"
+            seed_rules(args.bin, data_dir, 1000)
+            seed_dictionary(args.bin, data_dir, count)
+            result = measure_dictionary(
+                args.bin, data_dir, args.dictionary_iterations, args.timeout
             )
+            report["dictionary"].append({"dictionary_entries": count, **result})
+            print(
+                f"{count}\t{result['runs']}\t{result['p50_ms']}\t{result['p95_ms']}\t"
+                f"{result['p99_ms']}\t{result['peak_rss_kb']}\t"
+                f"{result['timeout_rate']}\t{result['errors']}"
+            )
+
+    if args.skip_legacy:
+        if args.out:
+            Path(args.out).write_text(
+                json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+        return
 
     with tempfile.TemporaryDirectory(prefix="s2t-memory-bench-learn-") as tmp:
         data_dir = Path(tmp) / "data"
@@ -355,6 +557,12 @@ def main():
             "learn_concurrent\tconcurrency\telapsed_ms\tfailures\tlock_errors\n"
             f"8\t{concurrent['concurrency']}\t{concurrent['elapsed_ms']}\t"
             f"{concurrent['failures']}\t{concurrent['lock_errors']}"
+        )
+        report["learn"] = result
+        report["learn_concurrent"] = concurrent
+    if args.out:
+        Path(args.out).write_text(
+            json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
 
 

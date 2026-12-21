@@ -1,6 +1,6 @@
 ---
 name: s2t-memory-setup
-description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions, optional compiled term-suggestion enhancements (--enhance), experience switches, format preview, project packs/Markdown preview, hotword export options, and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 4", "配置 s2t-memory", "导出个人热词", "建议模式", "enhance 选项", "protect 模式", "format 排版", "项目词典", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
+description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions, optional compiled term-suggestion enhancements (--enhance), experience switches, format preview, project packs/Markdown preview, versioned candidate dictionaries and incremental refresh, hotword export options, and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 5", "配置 s2t-memory", "导出个人热词", "建议模式", "enhance 选项", "protect 模式", "format 排版", "项目词典", "生成词库", "更新词库", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
 ---
 
 # s2t-memory-setup
@@ -26,8 +26,8 @@ global agent skill directories, and prepare an explicit data directory safely.
 5. Do not download from the network. Build from the current repository workspace.
 6. If the repository or required files are missing, report the exact missing path and
    stop; do not fabricate a binary or skill installation.
-7. Preserve schema compatibility: deploy a schema-4-compatible client before migrating
-   a real database. Old clients must not write schema 4. Read-only `correct` does not
+7. Preserve schema compatibility: deploy a schema-5-compatible client before migrating
+   a real database. Old clients must not write schema 5. Read-only `correct` does not
    implicitly migrate older schemas; explicit `memory init` creates
    `memory.sqlite3.bak.v<old>` (`0600`; e.g. `.bak.v1`, `.bak.v2`, or `.bak.v3`).
 8. `memory review --group-by-term` and `memory approve-batch` are management workflows,
@@ -73,17 +73,17 @@ global agent skill directories, and prepare an explicit data directory safely.
    s2t-memory --version
    s2t-memory setup   # verify enhancement.enhance_options matches the compiled build
    ```
-   Expected version format: `0.1.0 (protocol 1, schema 4)` with current policy
+   Expected version format: `0.1.0 (protocol 1, schema 5)` with current policy
    version `dynamic-v2`. Confirm `command -v s2t-memory` resolves to the intended
    installed binary and that help/setup accept only compiled `--enhance` options.
    The default build and a `--features unicode,pinyin,spelling` build report
    `enhance_options` `["unicode","pinyin","spelling"]`; only a
    `--no-default-features` baseline build reports `[]`.
 
-2. **Install both project skills globally**
+2. **Install all three project skills globally**
    ```bash
    install -d ~/.agents/skills ~/.claude/skills
-   for skill in s2t-memory-analyze s2t-memory-setup; do
+   for skill in s2t-memory-analyze s2t-memory-setup s2t-memory-dictionary; do
      rm -rf "$HOME/.agents/skills/$skill"
      cp -R ".agents/skills/$skill" "$HOME/.agents/skills/"
      rm -rf "$HOME/.claude/skills/$skill"
@@ -94,8 +94,10 @@ global agent skill directories, and prepare an explicit data directory safely.
    ```bash
    test -f ~/.agents/skills/s2t-memory-analyze/SKILL.md
    test -f ~/.agents/skills/s2t-memory-setup/SKILL.md
+   test -f ~/.agents/skills/s2t-memory-dictionary/SKILL.md
    test -f ~/.claude/skills/s2t-memory-analyze/SKILL.md
    test -f ~/.claude/skills/s2t-memory-setup/SKILL.md
+   test -f ~/.claude/skills/s2t-memory-dictionary/SKILL.md
    ```
    A new agent session may be needed before skills are auto-discovered.
 
@@ -106,8 +108,8 @@ global agent skill directories, and prepare an explicit data directory safely.
    - Use the user's real data directory only after they choose it; for verification use
      a temporary directory.
    - Existing older-schema databases are backed up as `memory.sqlite3.bak.v<old>`
-     (`0600`) before migration to schema 4. Schema 3 adds feedback attribution tables
-     (`feedback_occurrences`, `feedback_daily`); schema 4 adds project-scoped tables
+     (`0600`) before migration to schema 5. Schema 3 adds feedback attribution tables
+     (`feedback_occurrences`, `feedback_daily`); schema 5 adds project-scoped tables
      (`projects`, `project_packs`, `project_terms`, `project_rejections`,
      `project_export_grants`).
    - Default learning policy after init/upgrade is `legacy`.
@@ -135,6 +137,13 @@ global agent skill directories, and prepare an explicit data directory safely.
      ```
      The file is `0600`, contains one deduplicated target term per line, excludes
      wrong forms/counts/history, and is separate from `memory export` JSON.
+   - Dictionary hotwords are separate and require an explicit selected dictionary,
+     `--scope personal|project`, optional `--project-id`, current enabled version and
+     per-target `memory dictionary allow-export` grants. Default personal export never
+     includes project data. `memory dictionary import` preview is read-only; apply
+     requires `--apply --preview-token`; delete requires `--yes`; never auto-apply or
+     approve grants on the user's behalf. `memory import --format csv` also requires
+     a preview token for `--apply`; legacy JSON import without `--format` is unchanged.
    - Inspect review groups only after an explicit user request:
      ```bash
      s2t-memory --data-dir <DIR> memory review --group-by-term
@@ -168,14 +177,16 @@ global agent skill directories, and prepare an explicit data directory safely.
    The enhancement verification uses synthetic text only and must keep the temporary
    data directory; read-only suggestions never write rules. Confirm `setup` reports
    `experience_capabilities.default_enabled` with all P0/P1 switches `true`,
-   `opt_out`/`rollback`, `requires_caller_context`, and `experimental` entries;
+   `dictionary_format` 1, `dictionary_index_version` 1, `dictionary_limits`,
+   dictionary commands, `opt_out`/`rollback`, `requires_caller_context`, and
+   `experimental` entries;
    verify an omitted `experience` object enables defaults and explicit `false`
    disables an individual switch. Remove temporary directories after verification.
 
 ## Upgrade and rollback notes
 
 - Check `s2t-memory --help` includes the `setup` command and `s2t-memory setup` lists
-  the two skill names, install commands, schema-4 safety notes, and the `dynamic-v2`
+  all three skill names, install commands, schema-5 safety notes, and the `dynamic-v2`
   auto-confirmation example.
 - After feature development and verification in the repository, update the local
   installation and safely migrate the local database: install the verified binary,

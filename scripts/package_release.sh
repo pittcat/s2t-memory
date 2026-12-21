@@ -13,7 +13,7 @@ features="${S2T_MEMORY_RELEASE_FEATURES:-unicode,pinyin,spelling}"
 cargo build --release --locked -p memory-cli --bin s2t-memory --features "$features"
 binary_version="$(target/release/s2t-memory --version)"
 case "$binary_version" in
-  *"protocol 1, schema 4"*) ;;
+  *"protocol 1, schema 5"*) ;;
   *) echo "unexpected binary version: $binary_version" >&2; exit 1 ;;
 esac
 if grep -q 'jieba' Cargo.lock; then
@@ -31,12 +31,25 @@ if [ "$features" = "unicode,pinyin,spelling" ]; then
     *) echo "qualified build help does not report compiled options" >&2; exit 1 ;;
   esac
 fi
+dictionary_help="$(target/release/s2t-memory memory dictionary --help)"
+case "$dictionary_help" in
+  *"import"*"list"*"show"*"allow-export"*) ;;
+  *) echo "binary help missing dictionary commands" >&2; exit 1 ;;
+esac
 test -f crates/memory-cli/resources/lexicon.json
+for skill in s2t-memory-analyze s2t-memory-setup s2t-memory-dictionary; do
+  test -f ".agents/skills/$skill/SKILL.md"
+  test -f ".agents/skills/$skill/evals/cases.json"
+done
 rm -rf "$out"
-mkdir -p "$out/docs"
+mkdir -p "$out/docs" "$out/.agents/skills"
 install -m 0755 target/release/s2t-memory "$out/s2t-memory"
 install -m 0644 README.md LICENSE "$out/"
-install -m 0644 docs/protocol-v1.md docs/operations.md docs/reports/term-suggestions.md "$out/docs/"
+install -m 0644 docs/protocol-v1.md docs/operations.md docs/reports/term-suggestions.md docs/reports/dictionary.md "$out/docs/"
+for skill in s2t-memory-analyze s2t-memory-setup s2t-memory-dictionary; do
+  cp -R ".agents/skills/$skill" "$out/.agents/skills/"
+done
+chmod -R u+rwX,go+rX "$out/.agents/skills"
 
 tar -C dist -czf "dist/${name}.tar.gz" "$name"
 if command -v shasum >/dev/null 2>&1; then
