@@ -252,6 +252,8 @@ pub struct ImportIssue {
     pub existing_target: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub existing_state: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub line: Option<usize>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
@@ -263,6 +265,19 @@ pub struct ImportReport {
     pub imported: usize,
     pub duplicates: Vec<ImportIssue>,
     pub conflicts: Vec<ImportIssue>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct CsvImportPreview {
+    pub applied: bool,
+    pub total: usize,
+    pub valid: usize,
+    pub to_import: usize,
+    pub imported: usize,
+    pub duplicates: Vec<ImportIssue>,
+    pub conflicts: Vec<ImportIssue>,
+    pub invalid: Vec<ImportIssue>,
+    pub preview_token: String,
 }
 
 const RULE_COLUMNS: &str =
@@ -1405,6 +1420,7 @@ impl Store {
         tx.execute("DELETE FROM rules", [])
             .map_err(map_sqlite_error)?;
         Self::clear_project_tables(&tx)?;
+        crate::dictionary::dictionary_tables_clear(&tx)?;
         tx.execute(
             "UPDATE policy_state
              SET mode = 'legacy', policy_version = ?1, auto_confirmed_version = NULL, updated_at = ?2
@@ -2701,73 +2717,11 @@ impl Store {
             Some(tx) => tx,
             None => &self.conn,
         };
-
-        let mut duplicates = Vec::new();
-        let mut conflicts = Vec::new();
-        let mut seen: std::collections::BTreeSet<(String, String, String)> =
-            std::collections::BTreeSet::new();
-        let mut unique_new: Vec<&ExportRule> = Vec::new();
-
-        for rule in &document.rules {
-            let key = (rule.scope.clone(), rule.source.clone(), rule.target.clone());
-            if !seen.insert(key) {
-                duplicates.push(ImportIssue {
-                    source: rule.source.clone(),
-                    target: rule.target.clone(),
-                    reason: "duplicate_in_file".to_string(),
-                    existing_id: None,
-                    existing_target: None,
-                    existing_state: None,
-                });
-                continue;
-            }
-            if let Some(existing) = find_rule_by_key(conn, &rule.scope, &rule.source, &rule.target)?
-            {
-                duplicates.push(ImportIssue {
-                    source: rule.source.clone(),
-                    target: rule.target.clone(),
-                    reason: "already_exists".to_string(),
-                    existing_id: Some(existing.id),
-                    existing_target: Some(existing.target),
-                    existing_state: Some(existing.state),
-                });
-                continue;
-            }
-            let conflicts_for_rule = find_source_conflicts(conn, &rule.scope, &rule.source)?;
-            for existing in conflicts_for_rule {
-                conflicts.push(ImportIssue {
-                    source: rule.source.clone(),
-                    target: rule.target.clone(),
-                    reason: format!("{}_conflict", existing.state),
-                    existing_id: Some(existing.id),
-                    existing_target: Some(existing.target),
-                    existing_state: Some(existing.state),
-                });
-            }
-            unique_new.push(rule);
-        }
-
-        let to_import = unique_new.len();
+        let plan = plan_import(conn, document)?;
+        let to_import = plan.unique_new.len();
         let mut imported = 0usize;
         if let Some(tx) = tx {
-            for rule in unique_new {
-                let id = new_rule_id();
-                tx.execute(
-                    "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
-                     VALUES (?1, ?2, ?3, ?4, 'pending', ?5, ?6, ?7, ?7)",
-                    params![
-                        id,
-                        SCOPE_PERSONAL,
-                        rule.source,
-                        rule.target,
-                        ORIGIN_IMPORTED,
-                        rule.revision.max(1) as i64,
-                        self.now_str,
-                    ],
-                )
-                .map_err(map_sqlite_error)?;
-                imported += 1;
-            }
+            imported = insert_import_rules(&tx, &plan.unique_new, &self.now_str)?;
             tx.commit().map_err(map_sqlite_error)?;
         }
 
@@ -2777,9 +2731,259 @@ impl Store {
             valid: document.rules.len(),
             to_import,
             imported,
-            duplicates,
-            conflicts,
+            duplicates: plan.duplicates,
+            conflicts: plan.conflicts,
         })
+    }
+}
+
+struct ImportPlan {
+    duplicates: Vec<ImportIssue>,
+    conflicts: Vec<ImportIssue>,
+    unique_new: Vec<ExportRule>,
+}
+
+fn plan_import(conn: &Connection, document: &ExportDocument) -> Result<ImportPlan, StorageError> {
+    let mut duplicates = Vec::new();
+    let mut conflicts = Vec::new();
+    let mut seen: std::collections::BTreeSet<(String, String, String)> =
+        std::collections::BTreeSet::new();
+    let mut unique_new: Vec<ExportRule> = Vec::new();
+    for rule in &document.rules {
+        let key = (rule.scope.clone(), rule.source.clone(), rule.target.clone());
+        if !seen.insert(key) {
+            duplicates.push(ImportIssue {
+                source: rule.source.clone(),
+                target: rule.target.clone(),
+                reason: "duplicate_in_file".to_string(),
+                existing_id: None,
+                existing_target: None,
+                existing_state: None,
+                line: None,
+            });
+            continue;
+        }
+        if let Some(existing) = find_rule_by_key(conn, &rule.scope, &rule.source, &rule.target)? {
+            duplicates.push(ImportIssue {
+                source: rule.source.clone(),
+                target: rule.target.clone(),
+                reason: "already_exists".to_string(),
+                existing_id: Some(existing.id),
+                existing_target: Some(existing.target),
+                existing_state: Some(existing.state),
+                line: None,
+            });
+            continue;
+        }
+        for existing in find_source_conflicts(conn, &rule.scope, &rule.source)? {
+            conflicts.push(ImportIssue {
+                source: rule.source.clone(),
+                target: rule.target.clone(),
+                reason: format!("{}_conflict", existing.state),
+                existing_id: Some(existing.id),
+                existing_target: Some(existing.target),
+                existing_state: Some(existing.state),
+                line: None,
+            });
+        }
+        unique_new.push(rule.clone());
+    }
+    Ok(ImportPlan {
+        duplicates,
+        conflicts,
+        unique_new,
+    })
+}
+
+fn insert_import_rules(
+    tx: &Transaction<'_>,
+    rules: &[ExportRule],
+    now_str: &str,
+) -> Result<usize, StorageError> {
+    let mut imported = 0usize;
+    for rule in rules {
+        let id = new_rule_id();
+        tx.execute(
+            "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
+             VALUES (?1, ?2, ?3, ?4, 'pending', ?5, ?6, ?7, ?7)",
+            params![
+                id,
+                SCOPE_PERSONAL,
+                rule.source,
+                rule.target,
+                ORIGIN_IMPORTED,
+                rule.revision.max(1) as i64,
+                now_str,
+            ],
+        )
+        .map_err(map_sqlite_error)?;
+        imported += 1;
+    }
+    Ok(imported)
+}
+
+fn import_issue_fingerprint(prefix: &str, issues: &[ImportIssue]) -> String {
+    let rendered: Vec<String> = issues
+        .iter()
+        .map(|issue| {
+            format!(
+                "{}|{}|{}|{}|{}|{}|{}",
+                prefix,
+                issue.reason,
+                issue.source,
+                issue.target,
+                issue.existing_id.as_deref().unwrap_or(""),
+                issue.existing_target.as_deref().unwrap_or(""),
+                issue.line.map(|v| v.to_string()).unwrap_or_default()
+            )
+        })
+        .collect();
+    let refs: Vec<&str> = rendered.iter().map(String::as_str).collect();
+    crate::dictionary::hash_hex(&refs)
+}
+
+fn csv_import_token(
+    generation: &str,
+    total: usize,
+    content_fingerprint: &str,
+    invalid: &[ImportIssue],
+    duplicates: &[ImportIssue],
+    conflicts: &[ImportIssue],
+) -> String {
+    let parts = [
+        "csv-import-preview-v1".to_string(),
+        generation.to_string(),
+        total.to_string(),
+        content_fingerprint.to_string(),
+        import_issue_fingerprint("invalid", invalid),
+        import_issue_fingerprint("duplicate", duplicates),
+        import_issue_fingerprint("conflict", conflicts),
+    ];
+    let refs: Vec<&str> = parts.iter().map(String::as_str).collect();
+    format!("itok-{}", crate::dictionary::hash_hex(&refs))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn build_csv_preview(
+    conn: &Connection,
+    generation: &str,
+    document: &ExportDocument,
+    total: usize,
+    content_fingerprint: &str,
+    parse_invalid: &[ImportIssue],
+    parse_duplicates: &[ImportIssue],
+    applied: bool,
+    imported: usize,
+) -> Result<CsvImportPreview, StorageError> {
+    validate_export(document)?;
+    let plan = plan_import(conn, document)?;
+    let mut duplicates = parse_duplicates.to_vec();
+    duplicates.extend(plan.duplicates);
+    let invalid = parse_invalid.to_vec();
+    let conflicts = plan.conflicts;
+    let token = csv_import_token(
+        generation,
+        total,
+        content_fingerprint,
+        &invalid,
+        &duplicates,
+        &conflicts,
+    );
+    Ok(CsvImportPreview {
+        applied,
+        total,
+        valid: document.rules.len(),
+        to_import: plan.unique_new.len(),
+        imported,
+        duplicates,
+        conflicts,
+        invalid,
+        preview_token: token,
+    })
+}
+
+impl ReadOnlyStore {
+    pub fn import_preview_csv(
+        &self,
+        document: &ExportDocument,
+        total: usize,
+        content_fingerprint: &str,
+        parse_invalid: &[ImportIssue],
+        parse_duplicates: &[ImportIssue],
+    ) -> Result<CsvImportPreview, StorageError> {
+        let tx = self
+            .conn
+            .unchecked_transaction()
+            .map_err(map_sqlite_error)?;
+        let preview = build_csv_preview(
+            &tx,
+            &self.generation,
+            document,
+            total,
+            content_fingerprint,
+            parse_invalid,
+            parse_duplicates,
+            false,
+            0,
+        )?;
+        tx.commit().map_err(map_sqlite_error)?;
+        Ok(preview)
+    }
+}
+
+impl Store {
+    #[allow(clippy::too_many_arguments)]
+    pub fn import_apply_csv(
+        &self,
+        document: &ExportDocument,
+        total: usize,
+        content_fingerprint: &str,
+        parse_invalid: &[ImportIssue],
+        parse_duplicates: &[ImportIssue],
+        preview_token: &str,
+    ) -> Result<CsvImportPreview, StorageError> {
+        validate_export(document)?;
+        let tx = begin_immediate(&self.conn)?;
+        let generation: String = tx
+            .query_row(
+                "SELECT value FROM meta WHERE key = 'db_generation'",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(map_sqlite_error)?;
+        let preview = build_csv_preview(
+            &tx,
+            &generation,
+            document,
+            total,
+            content_fingerprint,
+            parse_invalid,
+            parse_duplicates,
+            true,
+            0,
+        )?;
+        if preview.preview_token != preview_token {
+            return Err(StorageError::StaleSuggestion);
+        }
+        if !preview.invalid.is_empty() {
+            return Err(StorageError::InvalidExport("invalid_entry"));
+        }
+        if !preview.conflicts.is_empty() {
+            return Err(StorageError::Conflict {
+                existing_id: preview.conflicts[0].reason.clone(),
+                existing_target: preview.conflicts[0]
+                    .existing_target
+                    .clone()
+                    .unwrap_or_default(),
+            });
+        }
+        let plan = plan_import(&tx, document)?;
+        let imported = insert_import_rules(&tx, &plan.unique_new, &self.now_str)?;
+        tx.commit().map_err(map_sqlite_error)?;
+        let mut result = preview;
+        result.to_import = plan.unique_new.len();
+        result.imported = imported;
+        Ok(result)
     }
 }
 

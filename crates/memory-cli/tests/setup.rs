@@ -53,7 +53,7 @@ fn setup_and_help_are_read_only_and_report_build_capabilities() {
     assert_eq!(value["v"], 1);
     assert_eq!(value["ok"], true);
     assert_eq!(value["setup"]["binary"]["protocol_version"], 1);
-    assert_eq!(value["setup"]["binary"]["schema_version"], 4);
+    assert_eq!(value["setup"]["binary"]["schema_version"], 5);
     let enhancement = &value["setup"]["enhancement"];
     assert_eq!(
         enhancement["modes"],
@@ -131,9 +131,25 @@ fn skills_docs_and_evals_are_synced_with_enhance_cli() {
     .unwrap();
     assert!(report.contains("--enhance"));
 
+    let dictionary_skill =
+        fs::read_to_string(repo_path(".agents/skills/s2t-memory-dictionary/SKILL.md")).unwrap();
+    assert!(dictionary_skill.contains("draft-only"));
+    assert!(dictionary_skill.contains("preview_token"));
+    assert!(dictionary_skill.contains("Never edit SQLite"));
+    for relative_ref in [
+        "references/formats.md",
+        "references/project-sources.md",
+        "references/update.md",
+    ] {
+        assert!(repo_path(".agents/skills/s2t-memory-dictionary")
+            .join(relative_ref)
+            .is_file());
+    }
+
     for relative in [
         ".agents/skills/s2t-memory-setup/evals/cases.json",
         ".agents/skills/s2t-memory-analyze/evals/cases.json",
+        ".agents/skills/s2t-memory-dictionary/evals/cases.json",
     ] {
         let text = fs::read_to_string(repo_path(relative)).unwrap();
         let value: Value = serde_json::from_str(&text).unwrap();
@@ -206,4 +222,5 @@ fn release_and_operations_docs_describe_qualified_build_and_rollback() {
     assert!(script.contains("unicode,pinyin,spelling"));
     assert!(script.contains("--features \"$features\""));
     assert!(script.contains("compiled: unicode,pinyin,spelling"));
+    assert!(script.contains("s2t-memory-dictionary"));
 }

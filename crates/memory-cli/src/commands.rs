@@ -32,9 +32,9 @@ use crate::protocol::{
 };
 
 pub const BINARY_VERSION: &str = env!("CARGO_PKG_VERSION");
-pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 4)");
+pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 5)");
 
-pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 4.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).
+pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 5.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).
   6. Experience switches default on. Set individual `experience` switches
      (context_v2, aliases_v2, technical, learning_guard, project_enabled,
      document_enabled, session_enabled) to false to disable them. Project, document
@@ -211,13 +211,25 @@ pub enum MemoryCommand {
         /// Include explicitly export-approved terms for this project
         #[arg(long)]
         project_id: Option<String>,
+        /// Export only authorized current-version targets from a named dictionary
+        #[arg(long)]
+        dictionary: Option<String>,
+        /// Explicit dictionary scope for --dictionary: personal or project
+        #[arg(long)]
+        scope: Option<String>,
     },
     /// Validate an export and preview conflicts; --apply imports as pending
     Import {
         #[arg(long)]
         input: PathBuf,
+        /// Import format: json (legacy export default) or csv
+        #[arg(long, default_value = "json")]
+        format: String,
         #[arg(long)]
         apply: bool,
+        /// Preview token required together with --apply for CSV imports
+        #[arg(long)]
+        preview_token: Option<String>,
     },
     /// Remove expired pending rules/evidence, observations, and old deduplication records
     Cleanup,
@@ -229,6 +241,11 @@ pub enum MemoryCommand {
     Project {
         #[command(subcommand)]
         command: ProjectCommand,
+    },
+    /// Manage versioned personal/project candidate dictionaries
+    Dictionary {
+        #[command(subcommand)]
+        command: DictionaryCommand,
     },
     /// Read or change the database learning policy (legacy, shadow, auto)
     Policy {
@@ -263,6 +280,134 @@ pub enum ProjectCommand {
     Unreject,
     /// Explicitly approve a project term target for hotword export (stdin)
     AllowExport,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum DictionaryCommand {
+    /// Validate/txt/json preview or apply a versioned candidate dictionary
+    Import {
+        #[arg(long)]
+        input: PathBuf,
+        /// Required input format: txt or json
+        #[arg(long)]
+        format: String,
+        #[arg(long)]
+        name: String,
+        /// Explicit scope: personal or project
+        #[arg(long)]
+        scope: String,
+        #[arg(long)]
+        project_id: Option<String>,
+        /// Required source metadata for TXT input
+        #[arg(long)]
+        source: Option<String>,
+        /// Required license metadata for TXT input
+        #[arg(long)]
+        license: Option<String>,
+        /// Term source type for TXT input (default user)
+        #[arg(long)]
+        source_type: Option<String>,
+        #[arg(long)]
+        apply: bool,
+        #[arg(long)]
+        preview_token: Option<String>,
+    },
+    /// List dictionaries in an explicit scope (read-only)
+    List {
+        #[arg(long)]
+        scope: String,
+        #[arg(long)]
+        project_id: Option<String>,
+    },
+    /// Show one dictionary version and its editable terms (read-only)
+    Show {
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        scope: String,
+        #[arg(long)]
+        project_id: Option<String>,
+        #[arg(long)]
+        version: Option<u64>,
+    },
+    /// Enable a dictionary at its expected revision
+    Enable {
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        scope: String,
+        #[arg(long)]
+        project_id: Option<String>,
+        #[arg(long)]
+        expected_revision: u64,
+    },
+    /// Disable a dictionary without deleting versions
+    Disable {
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        scope: String,
+        #[arg(long)]
+        project_id: Option<String>,
+        #[arg(long)]
+        expected_revision: u64,
+    },
+    /// Roll a dictionary back to an earlier version (clears export grants)
+    Rollback {
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        scope: String,
+        #[arg(long)]
+        project_id: Option<String>,
+        #[arg(long)]
+        expected_revision: u64,
+        #[arg(long)]
+        to_version: Option<u64>,
+    },
+    /// Delete a dictionary and all versions/index (requires --yes)
+    Delete {
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        scope: String,
+        #[arg(long)]
+        project_id: Option<String>,
+        #[arg(long)]
+        expected_revision: u64,
+        #[arg(long)]
+        yes: bool,
+    },
+    /// Explicitly authorize one standard term for current-version hotword export
+    AllowExport {
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        scope: String,
+        #[arg(long)]
+        project_id: Option<String>,
+        #[arg(long)]
+        expected_revision: u64,
+        #[arg(long)]
+        target: String,
+        #[arg(long)]
+        version: Option<u64>,
+    },
+    /// Revoke a standard-term export authorization
+    RevokeExport {
+        #[arg(long)]
+        name: String,
+        #[arg(long)]
+        scope: String,
+        #[arg(long)]
+        project_id: Option<String>,
+        #[arg(long)]
+        expected_revision: u64,
+        #[arg(long)]
+        target: String,
+        #[arg(long)]
+        version: Option<u64>,
+    },
 }
 
 pub fn run(cli: &Cli) -> Result<Value, CliError> {
@@ -728,7 +873,21 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                 .project_id
                 .as_deref()
                 .filter(|_| request.experience.project_enabled);
-            let snapshot = match store.experience_snapshot(project_id) {
+            let dictionary_channels = if request.mode == Mode::Suggest {
+                crate::dictionary::requested_index_channels(enhancements)
+            } else {
+                Vec::new()
+            };
+            let snapshot_text = if request.mode == Mode::Suggest {
+                request.text.as_str()
+            } else {
+                ""
+            };
+            let snapshot = match store.experience_snapshot_for_correct(
+                project_id,
+                snapshot_text,
+                &dictionary_channels,
+            ) {
                 Ok(snapshot) => snapshot,
                 Err(err) => {
                     return Ok(degraded_correct(
@@ -740,10 +899,30 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                 }
             };
             if let Some(project_id) = project_id {
+                let has_project_dictionary = snapshot.dictionaries.iter().any(|item| {
+                    item.scope == "project" && item.project_id.as_deref() == Some(project_id)
+                });
                 let Some(project) = snapshot.project.as_ref() else {
-                    return Err(CliError::Storage(memory_storage::StorageError::NotFound));
+                    if !has_project_dictionary {
+                        return Err(CliError::Storage(memory_storage::StorageError::NotFound));
+                    }
+                    if request.experience.project_revision.is_some() {
+                        return Err(CliError::Storage(memory_storage::StorageError::NotFound));
+                    }
+                    // 项目快照缺失但项目词库存在时仍允许只读建议。
+                    let personal = PersonalLexicon::from_snapshot(&snapshot.memory);
+                    let forms = collect_experience_forms(&request.experience, None);
+                    return run_suggest_with_snapshot(
+                        cli,
+                        &request,
+                        &snapshot,
+                        &personal,
+                        forms,
+                        enhancements,
+                        &dictionary_channels,
+                        enhancement,
+                    );
                 };
-                let _ = project_id;
                 if let Some(expected) = request.experience.project_revision {
                     if expected != project.revision {
                         return Err(CliError::Storage(
@@ -756,6 +935,20 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
             let forms = collect_experience_forms(&request.experience, snapshot.project.as_ref());
             match request.mode {
                 Mode::Suggest => {
+                    let mut forms = forms;
+                    let mut suggestions_cfg =
+                        SuggestionConfig::final_config().with_enhancements(enhancements);
+                    suggestions_cfg.context_v2 = request.experience.context_v2;
+                    suggestions_cfg.aliases_v2 = request.experience.aliases_v2;
+                    suggestions_cfg.technical_enabled = request.experience.technical;
+                    let (dictionary_forms, dictionary_report) =
+                        crate::dictionary::retrieve_dictionary_forms(
+                            &request.text,
+                            &snapshot.dictionaries,
+                            &dictionary_channels,
+                            &suggestions_cfg,
+                        );
+                    forms.additions.extend(dictionary_forms);
                     let extended_lexicon;
                     let lexicon: &PersonalLexicon =
                         if forms.additions.is_empty() && forms.project_suppressed.is_empty() {
@@ -766,11 +959,6 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                             &extended_lexicon
                         };
                     let confusion = ConfusionModel::from_lexicon(lexicon);
-                    let mut suggestions_cfg =
-                        SuggestionConfig::final_config().with_enhancements(enhancements);
-                    suggestions_cfg.context_v2 = request.experience.context_v2;
-                    suggestions_cfg.aliases_v2 = request.experience.aliases_v2;
-                    suggestions_cfg.technical_enabled = request.experience.technical;
                     let technical_dictionary = if suggestions_cfg.technical_enabled {
                         match TechnicalDictionary::load(explicit_resources_dir(cli).as_deref()) {
                             Ok(dictionary) => Some(dictionary),
@@ -789,6 +977,28 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                         &suggestions_cfg,
                         technical_dictionary.as_ref(),
                     );
+                    let dictionary_diagnostics = if request.experience.dictionary_diagnostics {
+                        let mut dictionary_targets: BTreeSet<String> = BTreeSet::new();
+                        for candidate in &outcome.candidates {
+                            if candidate.origin == OriginKind::Dictionary {
+                                dictionary_targets.insert(candidate.target.clone());
+                            }
+                        }
+                        let mut suggested_targets: Vec<String> = outcome
+                            .suggestions
+                            .iter()
+                            .map(|suggestion| suggestion.target.clone())
+                            .collect();
+                        suggested_targets.sort();
+                        suggested_targets.dedup();
+                        Some(json!({
+                            "dictionary_candidates": dictionary_targets.into_iter().collect::<Vec<_>>(),
+                            "suggested_targets": suggested_targets,
+                            "candidate_count": outcome.candidates.len(),
+                        }))
+                    } else {
+                        None
+                    };
                     let suggestions = json!(outcome.suggestions);
                     let response = if request.observe {
                         correct_response(
@@ -819,6 +1029,12 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                     let mut response = response;
                     if let Some(project) = snapshot.project.as_ref() {
                         response["project_revision"] = json!(project.revision);
+                    }
+                    if !snapshot.dictionaries.is_empty() {
+                        response["dictionary_report"] = dictionary_report;
+                    }
+                    if let Some(diagnostics) = dictionary_diagnostics {
+                        response["dictionary_diagnostics"] = diagnostics;
                     }
                     Ok(response)
                 }
@@ -868,6 +1084,114 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
     }
 }
 
+#[allow(clippy::too_many_arguments)]
+fn run_suggest_with_snapshot(
+    cli: &Cli,
+    request: &CorrectRequest,
+    snapshot: &memory_storage::ExperienceSnapshot,
+    personal: &PersonalLexicon,
+    mut forms: ExperienceForms,
+    enhancements: Enhancements,
+    dictionary_channels: &[String],
+    enhancement: &str,
+) -> Result<Value, CliError> {
+    let mut suggestions_cfg = SuggestionConfig::final_config().with_enhancements(enhancements);
+    suggestions_cfg.context_v2 = request.experience.context_v2;
+    suggestions_cfg.aliases_v2 = request.experience.aliases_v2;
+    suggestions_cfg.technical_enabled = request.experience.technical;
+    let (dictionary_forms, dictionary_report) = crate::dictionary::retrieve_dictionary_forms(
+        &request.text,
+        &snapshot.dictionaries,
+        dictionary_channels,
+        &suggestions_cfg,
+    );
+    forms.additions.extend(dictionary_forms);
+    let extended_lexicon;
+    let lexicon: &PersonalLexicon = if forms.additions.is_empty()
+        && forms.project_suppressed.is_empty()
+    {
+        personal
+    } else {
+        extended_lexicon = personal.with_experience_data(forms.additions, forms.project_suppressed);
+        &extended_lexicon
+    };
+    let confusion = ConfusionModel::from_lexicon(lexicon);
+    let technical_dictionary = if suggestions_cfg.technical_enabled {
+        match TechnicalDictionary::load(explicit_resources_dir(cli).as_deref()) {
+            Ok(dictionary) => Some(dictionary),
+            Err(_) => {
+                suggestions_cfg.technical_enabled = false;
+                None
+            }
+        }
+    } else {
+        None
+    };
+    let outcome = suggest_with_technical(
+        &request.text,
+        lexicon,
+        &confusion,
+        &suggestions_cfg,
+        technical_dictionary.as_ref(),
+    );
+    let dictionary_diagnostics = if request.experience.dictionary_diagnostics {
+        let mut dictionary_targets: BTreeSet<String> = BTreeSet::new();
+        for candidate in &outcome.candidates {
+            if candidate.origin == OriginKind::Dictionary {
+                dictionary_targets.insert(candidate.target.clone());
+            }
+        }
+        let mut suggested_targets: Vec<String> = outcome
+            .suggestions
+            .iter()
+            .map(|suggestion| suggestion.target.clone())
+            .collect();
+        suggested_targets.sort();
+        suggested_targets.dedup();
+        Some(json!({
+            "dictionary_candidates": dictionary_targets.into_iter().collect::<Vec<_>>(),
+            "suggested_targets": suggested_targets,
+            "candidate_count": outcome.candidates.len(),
+        }))
+    } else {
+        None
+    };
+    let suggestions = json!(outcome.suggestions);
+    let corrected = correct(&request.text, &personal.active_rules);
+    let mut response = if request.observe {
+        correct_response(
+            request.mode,
+            &request.text,
+            Vec::new(),
+            Some(&snapshot.memory.generation),
+            false,
+            enhancement,
+            suggestions,
+            json!([]),
+            json!([]),
+        )
+    } else {
+        correct_response(
+            request.mode,
+            &corrected.text,
+            corrected.applied,
+            Some(&snapshot.memory.generation),
+            false,
+            enhancement,
+            suggestions,
+            json!([]),
+            json!([]),
+        )
+    };
+    if !snapshot.dictionaries.is_empty() {
+        response["dictionary_report"] = dictionary_report;
+    }
+    if let Some(diagnostics) = dictionary_diagnostics {
+        response["dictionary_diagnostics"] = diagnostics;
+    }
+    Ok(response)
+}
+
 fn degraded_correct(mode: Mode, text: String, code: &str, enhancement: &str) -> Value {
     eprintln!("s2t-memory: {code}");
     correct_response(
@@ -905,6 +1229,15 @@ fn setup_command() -> Result<Value, CliError> {
                 "~/.claude/skills/s2t-memory-setup"
             ],
             "purpose": "Agent installation, upgrade, skill copy, and safe database setup workflow"
+        },
+        {
+            "name": "s2t-memory-dictionary",
+            "source": ".agents/skills/s2t-memory-dictionary",
+            "targets": [
+                "~/.agents/skills/s2t-memory-dictionary",
+                "~/.claude/skills/s2t-memory-dictionary"
+            ],
+            "purpose": "On-demand dictionary draft generation, project extraction, incremental refresh, and preview/apply workflow"
         }
     ]);
     let skill_install_commands = json!([
@@ -912,7 +1245,9 @@ fn setup_command() -> Result<Value, CliError> {
         "rm -rf ~/.agents/skills/s2t-memory-analyze && cp -R .agents/skills/s2t-memory-analyze ~/.agents/skills/",
         "rm -rf ~/.claude/skills/s2t-memory-analyze && cp -R .agents/skills/s2t-memory-analyze ~/.claude/skills/",
         "rm -rf ~/.agents/skills/s2t-memory-setup && cp -R .agents/skills/s2t-memory-setup ~/.agents/skills/",
-        "rm -rf ~/.claude/skills/s2t-memory-setup && cp -R .agents/skills/s2t-memory-setup ~/.claude/skills/"
+        "rm -rf ~/.claude/skills/s2t-memory-setup && cp -R .agents/skills/s2t-memory-setup ~/.claude/skills/",
+        "rm -rf ~/.agents/skills/s2t-memory-dictionary && cp -R .agents/skills/s2t-memory-dictionary ~/.agents/skills/",
+        "rm -rf ~/.claude/skills/s2t-memory-dictionary && cp -R .agents/skills/s2t-memory-dictionary ~/.claude/skills/"
     ]);
     Ok(json!({
         "v": PROTOCOL_VERSION,
@@ -921,7 +1256,7 @@ fn setup_command() -> Result<Value, CliError> {
             "binary": {
                 "version": VERSION_STRING,
                 "protocol_version": PROTOCOL_VERSION,
-                "schema_version": 4,
+                "schema_version": 5,
                 "policy_version": CURRENT_POLICY_VERSION,
                 "current_executable": executable,
                 "recommended_install_path": "~/.local/bin/s2t-memory",
@@ -960,7 +1295,7 @@ fn setup_command() -> Result<Value, CliError> {
             },
             "skills": skills,
             "skill_install_commands": skill_install_commands,
-            "skill_verify_command": "test -f ~/.agents/skills/s2t-memory-analyze/SKILL.md && test -f ~/.agents/skills/s2t-memory-setup/SKILL.md",
+            "skill_verify_command": "test -f ~/.agents/skills/s2t-memory-analyze/SKILL.md && test -f ~/.agents/skills/s2t-memory-setup/SKILL.md && test -f ~/.agents/skills/s2t-memory-dictionary/SKILL.md",
             "database": [
                 {
                     "step": "initialize_explicit_data_dir",
@@ -990,13 +1325,23 @@ fn setup_command() -> Result<Value, CliError> {
             ],
             "experience_capabilities": {
                 "protocol_version": PROTOCOL_VERSION,
-                "schema_version": 4,
+                "schema_version": 5,
                 "correct_experience": ["context_v2", "aliases_v2", "technical", "project_enabled", "document_enabled", "session_enabled", "project_id", "document_terms", "session_terms"],
                 "learn_experience": ["learning_guard", "project_enabled", "project_id"],
                 "analyze_experience": ["learning_guard"],
                 "format_preview": true,
                 "format_engine": "lightweight-spacing-v1",
                 "project_pack_format": 1,
+                "dictionary_format": 1,
+                "dictionary_index_version": 1,
+                "dictionary_limits": {
+                    "max_terms_and_aliases": 10000,
+                    "term_bytes": 256,
+                    "csv_header": "source,target",
+                    "json_kind": "s2t-memory-dictionary",
+                    "json_format_version": 1,
+                    "source_types": ["project", "document", "user", "inferred"]
+                },
                 "document_preview": true,
                 "document_limits": {
                     "candidate_paths": 7,
@@ -1026,7 +1371,17 @@ fn setup_command() -> Result<Value, CliError> {
                     "memory project save",
                     "memory project unreject",
                     "memory project allow-export",
-                    "memory export-hotwords --sort relevance --limit N"
+                    "memory import --format csv",
+                    "memory dictionary import --format txt|json",
+                    "memory dictionary list",
+                    "memory dictionary show",
+                    "memory dictionary enable",
+                    "memory dictionary disable",
+                    "memory dictionary rollback",
+                    "memory dictionary delete --yes",
+                    "memory dictionary allow-export",
+                    "memory dictionary revoke-export",
+                    "memory export-hotwords --dictionary NAME --scope personal|project --project-id ID"
                 ],
                 "default_enabled": {
                     "context_v2": true,
@@ -1060,7 +1415,7 @@ fn setup_command() -> Result<Value, CliError> {
             },
             "safety": [
                 "Existing schema 1/2/3 databases are not migrated by read-only correct; explicit memory init creates memory.sqlite3.bak.v<old> with mode 0600.",
-                "Deploy a schema-4-compatible client before upgrading a real database; old clients must not write schema 4.",
+                "Deploy a schema-5-compatible client before upgrading a real database; old clients must not write schema 5.",
                 "Keep observe mode when unsure; auto still updates stored rules even when the plugin display mode is observe.",
                 "Use isolated temporary --data-dir paths for tests and evaluation; do not copy real transcripts into fixtures.",
                 "Suggestions are read-only and separate from applied; confirming a suggestion never happens automatically."
@@ -1434,9 +1789,32 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
             sort,
             limit,
             project_id,
+            dictionary,
+            scope,
         } => {
             if *sort != "legacy" && *sort != "relevance" {
                 return Err(CliError::Protocol("invalid_request"));
+            }
+            if let Some(dictionary) = dictionary {
+                let scope = scope
+                    .as_deref()
+                    .filter(|value| !value.is_empty())
+                    .ok_or(CliError::Protocol("invalid_request"))?;
+                if scope != "personal" && scope != "project" {
+                    return Err(CliError::Protocol("invalid_request"));
+                }
+                if scope == "personal" && project_id.is_some() {
+                    return Err(CliError::Protocol("invalid_request"));
+                }
+                return crate::dictionary::export_hotwords_dictionary_command(
+                    cli.data_dir.clone(),
+                    output,
+                    scope,
+                    project_id.as_deref(),
+                    dictionary,
+                    sort,
+                    *limit,
+                );
             }
             let store = open_write_store(cli)?;
             let legacy_default = *sort == "legacy" && limit.is_none() && project_id.is_none();
@@ -1460,26 +1838,40 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 "project_id": project_id,
             }))
         }
-        MemoryCommand::Import { input, apply } => {
-            let bytes = std::fs::read(input)?;
-            let text =
-                String::from_utf8(bytes).map_err(|_| CliError::Protocol("invalid_export"))?;
-            let document: ExportDocument =
-                serde_json::from_str(&text).map_err(|_| CliError::Protocol("invalid_export"))?;
-            let store = open_write_store(cli)?;
-            let report = store.import_document(&document, *apply)?;
-            Ok(json!({
-                "v": PROTOCOL_VERSION,
-                "ok": true,
-                "applied": report.applied,
-                "total": report.total,
-                "valid": report.valid,
-                "to_import": report.to_import,
-                "imported": report.imported,
-                "duplicates": report.duplicates,
-                "conflicts": report.conflicts,
-            }))
-        }
+        MemoryCommand::Import {
+            input,
+            format,
+            apply,
+            preview_token,
+        } => match format.as_str() {
+            "csv" => crate::dictionary::csv_import_command(
+                cli.data_dir.clone(),
+                input,
+                *apply,
+                preview_token.as_deref(),
+            ),
+            "json" => {
+                let bytes = std::fs::read(input)?;
+                let text =
+                    String::from_utf8(bytes).map_err(|_| CliError::Protocol("invalid_export"))?;
+                let document: ExportDocument = serde_json::from_str(&text)
+                    .map_err(|_| CliError::Protocol("invalid_export"))?;
+                let store = open_write_store(cli)?;
+                let report = store.import_document(&document, *apply)?;
+                Ok(json!({
+                    "v": PROTOCOL_VERSION,
+                    "ok": true,
+                    "applied": report.applied,
+                    "total": report.total,
+                    "valid": report.valid,
+                    "to_import": report.to_import,
+                    "imported": report.imported,
+                    "duplicates": report.duplicates,
+                    "conflicts": report.conflicts,
+                }))
+            }
+            _ => Err(CliError::Protocol("bad_arguments")),
+        },
         MemoryCommand::Cleanup => {
             let now = env_clock()?;
             let data_dir = resolve_data_dir(cli.data_dir.clone())?;
@@ -1548,6 +1940,7 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 _ => Err(CliError::Protocol("invalid_request")),
             }
         }
+        MemoryCommand::Dictionary { command } => dictionary_command(cli, command),
         MemoryCommand::Project { command } => project_command(cli, command),
         MemoryCommand::Confirm => {
             let request: ConfirmRequestJson = parse_protocol_stdin()?;
@@ -1623,6 +2016,164 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 Ok(response)
             }
         },
+    }
+}
+
+fn dictionary_command(cli: &Cli, command: &DictionaryCommand) -> Result<Value, CliError> {
+    match command {
+        DictionaryCommand::Import {
+            input,
+            format,
+            name,
+            scope,
+            project_id,
+            source,
+            license,
+            source_type,
+            apply,
+            preview_token,
+        } => crate::dictionary::dictionary_import_command(
+            cli.data_dir.clone(),
+            &crate::dictionary::DictionaryImportArgs {
+                input: input.clone(),
+                format: format.clone(),
+                name: name.clone(),
+                scope: scope.clone(),
+                project_id: project_id.clone(),
+                source: source.clone(),
+                license: license.clone(),
+                source_type: source_type.clone(),
+                apply: *apply,
+                preview_token: preview_token.clone(),
+            },
+        ),
+        DictionaryCommand::List { scope, project_id } => {
+            crate::dictionary::dictionary_list_command(
+                cli.data_dir.clone(),
+                scope,
+                project_id.as_deref(),
+            )
+        }
+        DictionaryCommand::Show {
+            name,
+            scope,
+            project_id,
+            version,
+        } => crate::dictionary::dictionary_show_command(
+            cli.data_dir.clone(),
+            scope,
+            project_id.as_deref(),
+            name,
+            *version,
+        ),
+        DictionaryCommand::Enable {
+            name,
+            scope,
+            project_id,
+            expected_revision,
+        } => crate::dictionary::dictionary_mutation_command(
+            cli.data_dir.clone(),
+            "enable",
+            scope,
+            project_id.as_deref(),
+            name,
+            *expected_revision,
+            None,
+            None,
+            None,
+            false,
+        ),
+        DictionaryCommand::Disable {
+            name,
+            scope,
+            project_id,
+            expected_revision,
+        } => crate::dictionary::dictionary_mutation_command(
+            cli.data_dir.clone(),
+            "disable",
+            scope,
+            project_id.as_deref(),
+            name,
+            *expected_revision,
+            None,
+            None,
+            None,
+            false,
+        ),
+        DictionaryCommand::Rollback {
+            name,
+            scope,
+            project_id,
+            expected_revision,
+            to_version,
+        } => crate::dictionary::dictionary_mutation_command(
+            cli.data_dir.clone(),
+            "rollback",
+            scope,
+            project_id.as_deref(),
+            name,
+            *expected_revision,
+            *to_version,
+            None,
+            None,
+            false,
+        ),
+        DictionaryCommand::Delete {
+            name,
+            scope,
+            project_id,
+            expected_revision,
+            yes,
+        } => crate::dictionary::dictionary_mutation_command(
+            cli.data_dir.clone(),
+            "delete",
+            scope,
+            project_id.as_deref(),
+            name,
+            *expected_revision,
+            None,
+            None,
+            None,
+            *yes,
+        ),
+        DictionaryCommand::AllowExport {
+            name,
+            scope,
+            project_id,
+            expected_revision,
+            target,
+            version,
+        } => crate::dictionary::dictionary_mutation_command(
+            cli.data_dir.clone(),
+            "allow-export",
+            scope,
+            project_id.as_deref(),
+            name,
+            *expected_revision,
+            None,
+            Some(target.as_str()),
+            *version,
+            false,
+        ),
+        DictionaryCommand::RevokeExport {
+            name,
+            scope,
+            project_id,
+            expected_revision,
+            target,
+            version,
+        } => crate::dictionary::dictionary_mutation_command(
+            cli.data_dir.clone(),
+            "revoke-export",
+            scope,
+            project_id.as_deref(),
+            name,
+            *expected_revision,
+            None,
+            Some(target.as_str()),
+            *version,
+            false,
+        ),
     }
 }
 

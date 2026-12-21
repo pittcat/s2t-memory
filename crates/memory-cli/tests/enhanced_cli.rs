@@ -103,7 +103,7 @@ fn error(dir: &Path, args: &[&str], input: Option<&str>, code: &str) -> Value {
 
 fn init_dir(dir: &Path) -> Value {
     let value = ok(dir, &["memory", "init"], None);
-    assert_eq!(value["schema_version"], 4);
+    assert_eq!(value["schema_version"], 5);
     value
 }
 

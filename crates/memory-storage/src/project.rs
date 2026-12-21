@@ -83,10 +83,11 @@ pub struct ProjectSnapshot {
     pub export_grants: Vec<(String, String, String, u64)>,
 }
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct ExperienceSnapshot {
     pub memory: MemorySnapshot,
     pub project: Option<ProjectSnapshot>,
+    pub dictionaries: Vec<crate::dictionary::DictionarySnapshot>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -516,6 +517,17 @@ impl ReadOnlyStore {
         &self,
         project_id: Option<&str>,
     ) -> Result<ExperienceSnapshot, StorageError> {
+        self.experience_snapshot_for_correct(project_id, "", &[])
+    }
+
+    /// 同一只读事务内读取个人规则、可选项目快照及启用词库的索引检索结果，
+    /// 确保一次 correct 不会混用跨代次/跨 revision 的数据。
+    pub fn experience_snapshot_for_correct(
+        &self,
+        project_id: Option<&str>,
+        text: &str,
+        channels: &[String],
+    ) -> Result<ExperienceSnapshot, StorageError> {
         let tx = self
             .conn
             .unchecked_transaction()
@@ -542,12 +554,18 @@ impl ReadOnlyStore {
             Some(id) => load_project_snapshot(&tx, id)?,
             None => None,
         };
+        let dictionaries =
+            crate::dictionary::load_dictionary_snapshots(&tx, project_id, text, channels)?;
         let memory = MemorySnapshot {
             generation: self.generation.clone(),
             rules,
         };
         tx.commit().map_err(map_sqlite_error)?;
-        Ok(ExperienceSnapshot { memory, project })
+        Ok(ExperienceSnapshot {
+            memory,
+            project,
+            dictionaries,
+        })
     }
 
     pub fn project_snapshot(

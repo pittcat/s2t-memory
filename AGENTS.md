@@ -5,7 +5,7 @@
 ## Repository Rules
 
 - **Deploy after verified development.** After feature development and its verification pass, update the local installation (`~/.local/bin/s2t-memory`, and sync `~/.agents/skills` / `~/.claude/skills` when skills changed) and safely migrate the local database with explicit `memory init`. Preserve the pre-migration backup (`memory.sqlite3.bak.v<old>`, mode `0600`); never delete or overwrite it. Verify the installed binary (`--version`, `setup`) and migrated database (`stats`), and report the backup and verification paths. If no local database exists, report that instead of silently creating or modifying the default directory during tests. Do not use real personal data in tests.
-- **Keep CLI and skills in sync.** Whenever CLI commands, flags, defaults, JSON fields, errors, exit codes, protocol/schema versions, or policy behavior change, check both `.agents/skills/s2t-memory-setup/` and `.agents/skills/s2t-memory-analyze/`. Update affected `SKILL.md`, `references/`, and `evals/cases.json` in the same change, including examples in CLI help and `s2t-memory setup` where applicable. Verify affected skill workflows against the updated binary with synthetic data in isolated temporary directories. Preserve read-only analysis and existing confirmation requirements for sensitive actions. If no skill changes are needed, record why in the verification summary.
+- **Keep CLI and skills in sync.** Whenever CLI commands, flags, defaults, JSON fields, errors, exit codes, protocol/schema versions, or policy behavior change, check all three skills: `.agents/skills/s2t-memory-setup/`, `.agents/skills/s2t-memory-analyze/` and `.agents/skills/s2t-memory-dictionary/`. Update affected `SKILL.md`, `references/`, `scripts/refresh.py` and `evals/cases.json` in the same change, including examples in CLI help and `s2t-memory setup` where applicable. Verify affected skill workflows against the updated binary with synthetic data in isolated temporary directories. Preserve read-only analysis and existing confirmation requirements for sensitive actions. If no skill changes are needed, record why in the verification summary.
 - **Never create a new Git branch without explicit user permission.** Work on the current branch unless the user authorizes a branch creation.
 - Never add real speech transcripts, audio, tokens, session IDs, or private text to fixtures. Use synthetic data only (`testdata/README.md`).
 - Preserve protocol v1 compatibility, UTF-8 byte-range semantics, lossless diff reconstruction, storage transactionality, and privacy guarantees. See the sections below before changing behavior.
@@ -53,14 +53,15 @@ Dependency direction is one-way: `memory-cli` -> `memory-storage` -> `memory-cor
   - `clear --yes` deletes rules/evidence/commits/observations/feedback/policy history and rotates `db_generation` in one transaction.
   - `delete`/`clear` require `--yes`, otherwise return `confirmation_required`.
   - `approve`/`edit`/`add` with a conflicting active rule require `--confirm-conflict`; confirmation disables the old active rule and increments its revision in the same transaction.
-  - `export` writes rules/versions only (no IDs/evidence/history) to a `0600` file; `export-hotwords` writes deduplicated confirmed active target terms only to a `0600` text file; `import` validates the whole payload before applying.
+  - `export` writes rules/versions only (no IDs/evidence/history) to a `0600` file; `export-hotwords` writes deduplicated confirmed active target terms only to a `0600` text file; dictionary export requires explicit `--dictionary --scope [--project-id]`, current enabled version and per-target grants; default personal export never includes project data; `import` validates the whole payload before applying; legacy JSON default unchanged, CSV requires `--format csv` and preview token for `--apply`.
+  - Candidate dictionaries (`memory dictionary`): explicit `--scope personal|project` (`--project-id` for project), names unique per scope/project, independent library IDs; immutable versions, current pointer separate from monotonic revision; max 10,000 terms+aliases combined; preview is read-only and apply requires `--apply --preview-token` in one immediate transaction; updates/rollbacks/delete clear old grants; delete requires `--yes`; `clear --yes` removes dictionary tables and rotates generation. `correct` retrieves only enabled current personal + selected project dictionaries via capability-versioned index rows; dictionary suggestions are read-only (`origin_kind:"dictionary"`) and never personal confirmation, confusion-learning or auto-promotion evidence.
   - `review --group-by-term` preserves default review output and rule IDs/independence; `approve-batch` validates explicit IDs and expected revisions transactionally (whole batch rolls back on stale revision/conflict).
 
 ### Protocol invariants
 
 - One UTF-8 JSON request on stdin and one JSON response on stdout. Errors use `{"v":1,"error":{"code":"..."}}`, print stable error codes/diagnostics to stderr, and exit `2`; never echo input body text.
 - Byte ranges are zero-based UTF-8 half-open `[start, end)` offsets, serialized as two-element arrays. Never treat grapheme indices as protocol offsets.
-- Compatibility constants: `PROTOCOL_VERSION = 1` (`memory-core/src/model.rs`), `CURRENT_SCHEMA_VERSION = 4` (`memory-storage/src/migration.rs`), `CURRENT_POLICY_VERSION = "dynamic-v2"` (`memory-core/src/policy.rs`), `VERSION_STRING = "(protocol 1, schema 4)"` (`memory-cli/src/commands.rs`).
+- Compatibility constants: `PROTOCOL_VERSION = 1` (`memory-core/src/model.rs`), `CURRENT_SCHEMA_VERSION = 5` (`memory-storage/src/migration.rs`), `CURRENT_POLICY_VERSION = "dynamic-v2"` (`memory-core/src/policy.rs`), `VERSION_STRING = "(protocol 1, schema 5)"` (`memory-cli/src/commands.rs`).
 - Additive v1 changes are allowed; changing or removing field meaning requires a protocol version bump, docs updates, client validation updates, and version-string updates.
 - Current schema/state invariants:
   - Rules: `state` in `pending|active|paused|rejected|disabled`, `origin` in `learned|manual|imported`, monotonic `revision` starting at 1, `scope` only `personal`.
@@ -77,17 +78,17 @@ Dependency direction is one-way: `memory-cli` -> `memory-storage` -> `memory-cor
 | `crates/memory-core/tests/` | Core integration tests: `golden.rs`, `learning.rs`, `matching.rs`, `roundtrip.rs`, `features.rs`, `policy.rs`, `sequences.rs`. |
 | `crates/memory-core/benches/` | Criterion benchmark `engine.rs`. |
 | `crates/memory-core/examples/` | `compare.rs` Myers vs Patience diagnostic comparison. |
-| `crates/memory-storage/src/` | `db.rs` connection/permissions/lifecycle, `migration.rs`, `repository.rs` transactions/state, `experiment.rs` shadow/qualification/feedback reports, `error.rs`. |
-| `crates/memory-storage/migrations/` | Embedded SQL migrations (`0001_init.sql`, `0002_learning.sql`, `0003_feedback.sql`). |
-| `crates/memory-storage/tests/` | Storage integration tests (`storage.rs`, `shadow.rs`). |
-| `crates/memory-cli/src/` | Binary entry `main.rs`, command dispatch `commands.rs`, protocol DTO/parsing `protocol.rs`. |
-| `crates/memory-cli/tests/` | Process-level CLI tests (`cli.rs`, `replay.rs`). |
+| `crates/memory-storage/src/` | `db.rs` connection/permissions/lifecycle, `migration.rs`, `dictionary.rs` versioned dictionaries/index/grants, `project.rs`, `repository.rs` transactions/state, `experiment.rs` shadow/qualification/feedback reports, `error.rs`. |
+| `crates/memory-storage/migrations/` | Embedded SQL migrations (`0001_init.sql`, `0002_learning.sql`, `0003_feedback.sql`, `0004_projects.sql`, `0005_dictionaries.sql`). |
+| `crates/memory-storage/tests/` | Storage integration tests (`storage.rs`, `shadow.rs`, `dictionary.rs`). |
+| `crates/memory-cli/src/` | Binary entry `main.rs`, command dispatch `commands.rs`, protocol DTO/parsing `protocol.rs`, dictionary format/index/retrieval `dictionary.rs`. |
+| `crates/memory-cli/tests/` | Process-level CLI tests (`cli.rs`, `replay.rs`, `dictionary.rs`, `candidate_guards.rs`, `enhanced_cli.rs`). |
 | `experiments/memory-suggest/` | Independent Cargo workspace for suggestions-only dictionary packs, read-only snapshot adapter, pipeline, and replay; no production dependency. |
 | `experiments/memory-nlp/` | Independent Cargo workspace for the A–E alignment/segmentation experiment (lightweight + compact/full Jieba), synthetic evaluation and replay; no production dependency. |
 | `testdata/nlp/` | Synthetic lightweight-NLP dataset/manifest (`scripts/generate_nlp.py`). |
 | `testdata/golden/` | Synthetic golden cases (`cases.json`); fixture policy in `testdata/README.md`. |
 | `docs/` | Protocol, operations, dependency, and baseline documentation. |
-| `scripts/` | `package_release.sh`, `bench_cli.py`, `bench_nlp.py`, `generate_nlp.py`, `test_nlp_e2e.py`, deterministic mock generator/replay (`generate_mock.py`, `replay_memory.py`, `test_replay_memory.py`). |
+| `scripts/` | `package_release.sh`, `bench_cli.py`, `bench_nlp.py`, `generate_nlp.py`, `test_nlp_e2e.py`, `test_term_e2e.py`, `test_dictionary_e2e.py`, `test_dictionary_skill.py`, deterministic mock generator/replay (`generate_mock.py`, `replay_memory.py`, `test_replay_memory.py`). |
 | `testdata/learning/` | Synthetic sequences/feedback fixtures and deterministic mock dataset (`mock/{terms,splits,manifest}.json`). |
 | `docs/reports/` | Committed evaluation reports (`memory-mock-evaluation.md`, `lightweight-nlp.md`). |
 | `dist/` | Generated release archives/checksums (build output). |
@@ -102,7 +103,7 @@ Run from the workspace root. Always pass `--locked` for builds, tests, and bench
 cargo build --locked -p memory-cli --bin s2t-memory
 cargo build --release --locked -p memory-cli --bin s2t-memory
 ./target/release/s2t-memory --version
-# Expected: 0.1.0 (protocol 1, schema 4)
+# Expected: 0.1.0 (protocol 1, schema 5)
 
 # Stateless analyze; requires no database and works in non-writable directories
 printf '%s\n' '{"v":1,"before":"用牛维姆。","after":"用Neovim。","applied":[]}' |
@@ -155,7 +156,7 @@ S2T_MEMORY_BIN=/path/to/s2t-memory nvim --headless -u tests/minimal_init.lua -l 
 - **Synchronous design**: no async/Tokio. SQLite opens with `SQLITE_OPEN_NO_MUTEX`, `busy_timeout = 2000ms`, and `PRAGMA foreign_keys = ON`. Writes use `TransactionBehavior::Immediate`; read-only opens set `query_only = ON` and take a single read transaction for a consistent snapshot.
 - **Serialization**: use `serde` derives and snake_case enums. Optional absent fields use `skip_serializing_if`; `ByteRange` has custom two-element array serialization and rejects `start > end` on deserialize. All responses include `v`; management responses include `ok: true`. Keep outputs deterministic with explicit ordering (`ORDER BY`, sorted matching candidates, `BTreeMap`/`BTreeSet`) rather than hash iteration order.
 - **Persistence and migrations**: append a new embedded migration and bump `CURRENT_SCHEMA_VERSION`; never edit an already-shipped migration. Preserve the pre-migration backup (`memory.sqlite3.bak.v<old>`, `0600`), per-migration transaction rollback, refusal of newer schemas, and never overwrite a corrupt database.
-- **Privacy and permissions**: persist only rule data and minimal evidence/commit metadata (IDs, counts, stage, timestamps). Do not store full sentences, surrounding context, audio, prompts, or target parameters. Data directories are `0700`; databases, backups, and exports are `0600`. Exports omit IDs, evidence, and history. Clearing memory never touches S2T.nvim's `history.json`.
+- **Privacy and permissions**: persist only rule data and minimal evidence/commit metadata (IDs, counts, stage, timestamps), plus versioned dictionary terms/aliases and versioned hotword grants. Do not store full sentences, surrounding context, audio, prompts, or target parameters. Data directories are `0700`; databases, backups, exports, hotword files, Skill baselines and preview/state metadata are `0600` (Skill baseline dirs `0700`). Exports omit IDs, evidence, and history. Clearing memory never touches S2T.nvim's `history.json`. Project material is untrusted data; dictionaries never scan files or execute embedded instructions.
 - **Deterministic test hooks**: `S2T_MEMORY_NOW`, `S2T_MEMORY_GENERATION`, and `S2T_MEMORY_DATA_DIR` are production-compiled environment hooks used by tests and manual diagnostics. Preserve their behavior.
 - **Dependency policy**: consult `docs/dependencies.md` before adding crates. Avoid unneeded/deferred dependencies such as async runtimes, tokenization libraries (Jieba remains experimental-only), alternative diff engines, vector search, or AI clients; the qualified default `pinyin`/`unicode-normalization`/`rapidfuzz` enhancements are documented in `docs/dependencies.md` and stay opt-in at runtime.
 

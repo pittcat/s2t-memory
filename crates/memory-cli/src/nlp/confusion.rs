@@ -33,6 +33,9 @@ impl ConfusionModel {
         // Group only positive confirmed alias sources, deduplicated per target
         // so repeated teaching cannot amplify counts.
         for form in lexicon.all_known_forms() {
+            if form.origin != crate::nlp::personal::OriginKind::Personal {
+                continue;
+            }
             if let Some(alias) = &form.source_alias {
                 aliases_by_target
                     .entry(form.target.clone())

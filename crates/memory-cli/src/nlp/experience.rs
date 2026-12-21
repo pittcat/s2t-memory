@@ -59,6 +59,7 @@ pub(crate) fn generate_candidates(ctx: &RequestContext<'_>) -> Vec<Candidate> {
                 OriginKind::Document => 0.1,
                 OriginKind::Session => 0.0,
                 OriginKind::Technical => 0.0,
+                OriginKind::Dictionary => 0.0,
                 OriginKind::Personal => 0.0,
             };
             let base = base_score(ctx.cfg, weight) + support_bonus(ctx.cfg, assessment.support);

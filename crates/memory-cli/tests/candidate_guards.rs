@@ -189,3 +189,59 @@ fn paused_rejected_and_disabled_evidence_are_suppressed() {
     let disabled_only = suggest_rules(vec![rule("r3", "蓝图", "BlueMap", "disabled")], text);
     assert!(disabled_only.is_empty());
 }
+
+#[test]
+fn dictionary_forms_are_suggestions_only_and_never_confusion_or_positive_evidence() {
+    use nlp::personal::{KnownForm, OriginKind};
+
+    let lexicon = PersonalLexicon::from_rules("guards-dict".to_string(), Vec::new());
+    let dict_forms = vec![
+        KnownForm {
+            form: "牛维姆".to_string(),
+            target: "Neovim".to_string(),
+            kind: FormKind::Alias,
+            source_alias: Some("牛维姆".to_string()),
+            origin: OriginKind::Dictionary,
+            rule_id: None,
+            revision: None,
+        },
+        KnownForm {
+            form: "内维姆".to_string(),
+            target: "Neovim".to_string(),
+            kind: FormKind::Alias,
+            source_alias: Some("内维姆".to_string()),
+            origin: OriginKind::Dictionary,
+            rule_id: None,
+            revision: None,
+        },
+        KnownForm {
+            form: "Neovim".to_string(),
+            target: "Neovim".to_string(),
+            kind: FormKind::Target,
+            source_alias: None,
+            origin: OriginKind::Dictionary,
+            rule_id: None,
+            revision: None,
+        },
+    ];
+    let extended = lexicon.with_experience_data(dict_forms, std::collections::BTreeSet::new());
+    assert!(extended
+        .all_known_forms()
+        .iter()
+        .any(|form| form.form == "Neovim"));
+    assert!(extended.active_rules.is_empty());
+    let confusion = ConfusionModel::from_lexicon(&extended);
+    assert_eq!(
+        confusion.local_pairs("Neovim"),
+        std::collections::BTreeMap::new()
+    );
+    assert!(suggest(
+        "配置牛维姆时检查插件",
+        &extended,
+        &confusion,
+        &SuggestionConfig::default()
+    )
+    .suggestions
+    .iter()
+    .any(|item| item.target == "Neovim" && item.origin_kind.as_deref() == Some("dictionary")));
+}
