@@ -208,8 +208,11 @@ S2T 配置文件（默认 `stdpath("data")/s2t/config.json`）中的记忆段示
 {
   "memory": {
     "mode": "off",
+    "cli_mode": "suggest",
     "bin": "s2t-memory",
     "data_dir": "~/Library/Application Support/s2t-memory",
+    "enhance": "",
+    "resources_dir": "",
     "timeout_ms": 100,
     "learn_timeout_ms": 2000,
     "manage_timeout_ms": 5000,
@@ -218,7 +221,7 @@ S2T 配置文件（默认 `stdpath("data")/s2t/config.json`）中的记忆段示
 }
 ```
 
-`mode` 支持 `off`（默认，不启动任何记忆进程）、`observe`（只收集待审项，不改展示文本）、`active`（应用已批准规则，可选高亮与原文标记）。首次启用时会说明：用户批准的纠错文字可能随既有润色或投递流程发送。
+`mode` 支持 `off`（默认，不启动任何记忆进程）、`observe`（只收集待审项，不改展示文本）、`active`（后台自动应用已批准规则，可选高亮与原文标记）。`cli_mode=off|suggest|protect`（默认 `suggest`）随请求发送；`enhance` 传给 `correct --enhance`（正式构建 `unicode,pinyin,spelling`）；`resources_dir` 非空时覆盖内嵌词表目录。插件校验新响应字段、后台运行且不增加确认/弹出操作，不自动确认建议。首次启用时会说明：用户批准的纠错文字可能随既有润色或投递流程发送。
 
 ## 验证
 

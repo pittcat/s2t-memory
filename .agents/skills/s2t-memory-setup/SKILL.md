@@ -139,7 +139,12 @@ global agent skill directories, and prepare an explicit data directory safely.
 6. **Optional S2T.nvim configuration**
    Point `memory.bin` to `~/.local/bin/s2t-memory` (or PATH) and set the same
    `memory.data_dir`. Start with `"mode": "off"`, then `observe`, then `active` only
-   after the user approves changes.
+   after the user approves changes. The plugin passes `cli_mode`
+   (`off|suggest|protect`, default `suggest`) in requests, `enhance` (for example
+   `unicode,pinyin,spelling` verified via `s2t-memory setup`) to `correct --enhance`,
+   and optional `resources_dir` as `--resources-dir`; memory work stays background-only
+   with no extra UI prompts, and `:S2TMemory confirm`/`memory confirm` still requires
+   explicit user confirmation with `db_generation` and rule revisions.
 
 7. **Verify**
    ```bash

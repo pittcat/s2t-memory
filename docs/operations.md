@@ -48,8 +48,11 @@ done
 {
   "memory": {
     "mode": "off",
+    "cli_mode": "suggest",
     "bin": "s2t-memory",
     "data_dir": "~/Library/Application Support/s2t-memory",
+    "enhance": "",
+    "resources_dir": "",
     "timeout_ms": 100,
     "learn_timeout_ms": 2000,
     "manage_timeout_ms": 5000,
@@ -59,6 +62,8 @@ done
 ```
 
 默认 `mode=off`，不启动任何记忆进程，原行为完全不变。上线顺序固定：`off → observe → active`。首次显式启用时，需向用户说明：已批准的纠错文字可能随既有润色或投递流程发送到原目标。
+
+- `mode` 是插件展示/学习模式；`cli_mode=off|suggest|protect`（默认 `suggest`）是随 `correct`/`learn` stdin 发送的 CLI 请求模式；`enhance` 仅通过 `correct --enhance` 传给正式构建已编译选项（建议 `unicode,pinyin,spelling`）；`resources_dir` 非空时作为 `--resources-dir` 覆盖内嵌词表。所有新响应字段由插件校验并在后台处理，不新增弹窗/确认步骤，不自动确认建议。
 
 - `observe`：在确认窗前异步调用 `correct`（`observe=true`）只读库代次，永不修改展示文本，终态成功仍收集待审项。若库未初始化/超时/响应无效，本次不学习，保持原流程。
 - `active`：调用 `correct` 应用已批准规则，可选高亮命中范围并在行尾显示 `← 原别名`；同时收集新的待审项。
