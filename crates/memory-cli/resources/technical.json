@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "entries": [
+    {"target": "IMS", "category": "abbreviation"},
+    {"target": "APC2", "category": "model"},
+    {"target": "3601P", "category": "model"},
+    {"target": "C++", "category": "symbol"},
+    {"target": "Python 3.12", "category": "version"},
+    {"target": "RPMSG", "category": "abbreviation"}
+  ]
+}

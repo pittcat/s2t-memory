@@ -156,6 +156,14 @@ pub struct LearnOutcome {
     pub conflicts: u32,
     pub feedback: FeedbackEventCounts,
     pub skipped: BTreeMap<String, u32>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub guard_hints: Vec<String>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct LearnOptions {
+    pub learning_guard: bool,
+    pub project_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -177,6 +185,7 @@ impl LearnOutcome {
             conflicts: 0,
             feedback: FeedbackEventCounts::default(),
             skipped: BTreeMap::new(),
+            guard_hints: Vec::new(),
         }
     }
 }
@@ -510,8 +519,8 @@ fn approve_rule_in_tx(
 }
 
 pub struct ReadOnlyStore {
-    conn: Connection,
-    generation: String,
+    pub(crate) conn: Connection,
+    pub(crate) generation: String,
 }
 
 impl ReadOnlyStore {
@@ -733,12 +742,12 @@ fn load_active_rules(conn: &Connection) -> Result<Vec<ActiveRule>, StorageError>
 }
 
 pub struct Store {
-    conn: Connection,
-    data_dir: PathBuf,
-    db_path: PathBuf,
-    now: OffsetDateTime,
-    now_str: String,
-    generation: String,
+    pub(crate) conn: Connection,
+    pub(crate) data_dir: PathBuf,
+    pub(crate) db_path: PathBuf,
+    pub(crate) now: OffsetDateTime,
+    pub(crate) now_str: String,
+    pub(crate) generation: String,
 }
 
 impl Store {
@@ -785,7 +794,42 @@ impl Store {
     /// all re-read inside this transaction; any mismatch rolls back with zero
     /// writes.
     pub fn confirm_suggestion(&self, request: &ConfirmRequest) -> Result<RuleRecord, StorageError> {
+        self.confirm_suggestion_scoped(request, None, None, None)
+    }
+
+    pub fn confirm_suggestion_scoped(
+        &self,
+        request: &ConfirmRequest,
+        project_id: Option<&str>,
+        project_revision: Option<u64>,
+        scope: Option<&str>,
+    ) -> Result<RuleRecord, StorageError> {
         let tx = begin_immediate(&self.conn)?;
+        if let Some(scope) = scope {
+            if scope == "project" {
+                return Err(StorageError::InvalidRequest("project_scope_not_allowed"));
+            }
+            if scope != "personal" {
+                return Err(StorageError::InvalidRequest("invalid_scope"));
+            }
+        }
+        if let Some(project_id) = project_id {
+            crate::project::validate_project_id(project_id)?;
+            let Some(expected) = project_revision else {
+                return Err(StorageError::InvalidRequest("missing_project_revision"));
+            };
+            let actual: Option<i64> = tx
+                .query_row(
+                    "SELECT revision FROM projects WHERE project_id = ?1",
+                    [project_id],
+                    |row| row.get(0),
+                )
+                .optional()
+                .map_err(map_sqlite_error)?;
+            if actual.map(|v| v as u64) != Some(expected) {
+                return Err(StorageError::StaleSuggestion);
+            }
+        }
         let current_generation: Option<String> = tx
             .query_row(
                 "SELECT value FROM meta WHERE key = 'db_generation'",
@@ -1352,6 +1396,7 @@ impl Store {
             .map_err(map_sqlite_error)?;
         tx.execute("DELETE FROM rules", [])
             .map_err(map_sqlite_error)?;
+        Self::clear_project_tables(&tx)?;
         tx.execute(
             "UPDATE policy_state
              SET mode = 'legacy', policy_version = ?1, auto_confirmed_version = NULL, updated_at = ?2
@@ -1381,6 +1426,14 @@ impl Store {
     }
 
     pub fn learn(&self, request: &LearnRequest) -> Result<LearnOutcome, StorageError> {
+        self.learn_with_options(request, &LearnOptions::default())
+    }
+
+    pub fn learn_with_options(
+        &self,
+        request: &LearnRequest,
+        options: &LearnOptions,
+    ) -> Result<LearnOutcome, StorageError> {
         if request.event_id.trim().is_empty() || request.utterance_id.trim().is_empty() {
             return Err(StorageError::InvalidRequest("empty_event_id"));
         }
@@ -1435,10 +1488,18 @@ impl Store {
             return Ok(outcome);
         }
 
+        let project_rejections = load_learn_project_rejections(&tx, options)?;
         let policy = load_policy_state(&tx)?;
         let feedback_records = collect_feedback_records(&tx, request, &self.now_str)?;
         if policy.mode != MODE_LEGACY {
-            let outcome = self.learn_experiment(&tx, request, &policy, feedback_records)?;
+            let outcome = self.learn_experiment(
+                &tx,
+                request,
+                &policy,
+                feedback_records,
+                options,
+                &project_rejections,
+            )?;
             tx.commit().map_err(map_sqlite_error)?;
             return Ok(outcome);
         }
@@ -1448,6 +1509,7 @@ impl Store {
         let mut skipped: BTreeMap<String, u32> = BTreeMap::new();
         let mut asr_candidates: Vec<(usize, String, String, ByteRange)> = Vec::new();
         let mut reverts: Vec<(String, u64, String, String)> = Vec::new();
+        let mut guard_hints: Vec<String> = Vec::new();
         for (idx, segment) in request.segments.iter().enumerate() {
             if segment.stage.is_empty() || segment.stage.len() > 64 {
                 return Err(StorageError::InvalidRequest("invalid_stage"));
@@ -1463,12 +1525,40 @@ impl Store {
             let detailed = analyze_detailed(&segment.before, &segment.after, &segment.applied)?;
             let is_asr = segment.stage == "asr";
             for (decision_index, decision) in detailed.analysis.decisions.iter().enumerate() {
+                let guard = if options.learning_guard {
+                    let range = detailed.ranges[decision_index];
+                    let classified = memory_core::guard::classify_decision(decision, &range);
+                    bump(
+                        &mut skipped,
+                        memory_core::guard::guard_reason(classified.class),
+                    );
+                    if let Some(hint) =
+                        memory_core::guard::format_preference_hint(decision, &classified)
+                    {
+                        if !guard_hints.contains(&hint) {
+                            guard_hints.push(hint);
+                        }
+                    }
+                    if !classified.allows_learning
+                        && !matches!(classified.class, memory_core::GuardClass::Revert)
+                    {
+                        continue;
+                    }
+                    Some(classified)
+                } else {
+                    None
+                };
+                let _ = &guard;
                 match decision.kind {
                     DecisionKind::Candidate => {
                         if is_asr {
                             let from = decision.from.clone().unwrap_or_default();
                             let to = decision.to.clone().unwrap_or_default();
                             if from.is_empty() || to.is_empty() || from == to {
+                                continue;
+                            }
+                            if project_rejections.contains(&(from.clone(), to.clone())) {
+                                bump(&mut skipped, "project_rejected_suppressed");
                                 continue;
                             }
                             let after_range = detailed.ranges[decision_index].after;
@@ -1650,6 +1740,7 @@ impl Store {
             conflicts,
             feedback,
             skipped,
+            guard_hints,
         })
     }
 
@@ -1659,9 +1750,12 @@ impl Store {
         request: &LearnRequest,
         policy: &PolicyState,
         feedback_records: Vec<FeedbackRecord>,
+        options: &LearnOptions,
+        project_rejections: &BTreeSet<(String, String)>,
     ) -> Result<LearnOutcome, StorageError> {
         let day = format_date(self.now);
         let mut skipped: BTreeMap<String, u32> = BTreeMap::new();
+        let mut guard_hints: Vec<String> = Vec::new();
         let mut reverts: Vec<(String, u64, String, String)> = Vec::new();
         let mut eval_segments: Vec<Option<EvalSegment>> =
             Vec::with_capacity(request.segments.len());
@@ -1699,7 +1793,40 @@ impl Store {
                 eval_segments.push(None);
                 continue;
             }
-            let extracted = extract_candidates(&segment.before, &segment.after, &detailed)?;
+            let mut extracted = extract_candidates(&segment.before, &segment.after, &detailed)?;
+            if options.learning_guard {
+                let mut allowed: BTreeSet<usize> = BTreeSet::new();
+                let mut format_hints: Vec<String> = Vec::new();
+                for (decision_index, decision) in detailed.analysis.decisions.iter().enumerate() {
+                    let range = detailed.ranges[decision_index];
+                    let classified = memory_core::guard::classify_decision(decision, &range);
+                    bump(
+                        &mut skipped,
+                        memory_core::guard::guard_reason(classified.class),
+                    );
+                    if let Some(hint) =
+                        memory_core::guard::format_preference_hint(decision, &classified)
+                    {
+                        if !format_hints.contains(&hint) {
+                            format_hints.push(hint);
+                        }
+                    }
+                    if classified.class == memory_core::GuardClass::ReliableTerm {
+                        allowed.insert(decision_index);
+                    }
+                }
+                for hint in format_hints {
+                    if !guard_hints.contains(&hint) {
+                        guard_hints.push(hint);
+                    }
+                }
+                extracted
+                    .candidates
+                    .retain(|candidate| allowed.contains(&candidate.decision_index));
+                extracted
+                    .review_candidates
+                    .retain(|candidate| allowed.contains(&candidate.decision_index));
+            }
             for reason in &extracted.unknown_reasons {
                 bump(&mut skipped, reason);
             }
@@ -1942,6 +2069,10 @@ impl Store {
         let mut kept_observations: BTreeMap<(String, String, Category), (u32, bool)> =
             BTreeMap::new();
         for (key, occurrences) in proposed {
+            if project_rejections.contains(&(key.0.clone(), key.1.clone())) {
+                bump(&mut skipped, "project_rejected_suppressed");
+                continue;
+            }
             if let Some(rule) = snapshot.find(&key.0, &key.1) {
                 match rule.state.as_str() {
                     STATE_REJECTED => {
@@ -1963,6 +2094,10 @@ impl Store {
         }
         let mut kept_review: BTreeMap<(String, String), u32> = BTreeMap::new();
         for ((source, target), occurrences) in proposed_review {
+            if project_rejections.contains(&(source.clone(), target.clone())) {
+                bump(&mut skipped, "project_rejected_suppressed");
+                continue;
+            }
             if let Some(rule) = snapshot.find(&source, &target) {
                 match rule.state.as_str() {
                     STATE_REJECTED => {
@@ -2421,6 +2556,7 @@ impl Store {
             conflicts,
             feedback,
             skipped,
+            guard_hints,
         })
     }
 
@@ -3360,6 +3496,40 @@ pub(crate) fn run_cleanup_on_connection(
     let report = cleanup_in_tx(&tx, now)?;
     tx.commit().map_err(map_sqlite_error)?;
     Ok(report)
+}
+
+fn load_learn_project_rejections(
+    conn: &Connection,
+    options: &LearnOptions,
+) -> Result<BTreeSet<(String, String)>, StorageError> {
+    let Some(project_id) = options.project_id.as_deref() else {
+        return Ok(BTreeSet::new());
+    };
+    crate::project::validate_project_id(project_id)?;
+    let exists: Option<i64> = conn
+        .query_row(
+            "SELECT revision FROM projects WHERE project_id = ?1",
+            [project_id],
+            |row| row.get(0),
+        )
+        .optional()
+        .map_err(map_sqlite_error)?;
+    if exists.is_none() {
+        return Err(StorageError::NotFound);
+    }
+    let mut stmt = conn
+        .prepare("SELECT source, target FROM project_rejections WHERE project_id = ?1")
+        .map_err(map_sqlite_error)?;
+    let rows = stmt
+        .query_map([project_id], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+        })
+        .map_err(map_sqlite_error)?;
+    let mut out = BTreeSet::new();
+    for row in rows {
+        out.insert(row.map_err(map_sqlite_error)?);
+    }
+    Ok(out)
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]

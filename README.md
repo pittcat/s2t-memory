@@ -9,15 +9,15 @@
 | 路径 | 职责 |
 |---|---|
 | `crates/memory-core` | 纯函数：UTF-8 字素映射、Myers diff、无损重建、保护区间、完整词对提取、实验特征（英文近形、内置保守无声调音节表与 Wilson 类别评估）、规则匹配与范围追踪 |
-| `crates/memory-storage` | SQLite（bundled）schema 3 与迁移、单事务 learn、反馈归因、观察/影子评估/类别资格/自动晋升、审核状态机、去重、隐私清理、导出导入与热词导出 |
+| `crates/memory-storage` | SQLite（bundled）schema 4 与迁移、单事务 learn、反馈归因、观察/影子评估/类别资格/自动晋升、审核状态机、去重、隐私清理、导出导入与热词导出 |
 | `crates/memory-cli` | 二进制 `s2t-memory`；stdin/stdout 单 JSON 协议、诊断/策略/热词与审核命令、按需打开数据库 |
 | `experiments/memory-suggest/` | **独立实验工具**：本地词典包生命周期、只读个人快照适配、格式/受限编辑/音近建议与 `replay` 入口；建议无 `applied`，生产工作区不依赖它 |
 | `experiments/memory-nlp/` | **独立 NLP 对照实验**：Diff 对齐/轻量最长匹配/精简与完整 Jieba A–E 变体、个人混淆/语境建议与 `replay` 评估；独立 workspace，不进入生产构建 |
 | `testdata/golden/` | 合成金样（无真实语音正文） |
 | `testdata/learning/` | 合成学习序列、反馈夹具与可重放 mock 数据集/校验清单 |
 | `testdata/nlp/` | 轻量 NLP 对照实验的固定种子合成数据集与清单 |
-| `.agents/skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例（schema 3、反馈、资格与审核边界） |
-| `.agents/skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、两个 skill 的全局复制、schema 3 安全升级、热词导出与实验工具隔离 |
+| `.agents/skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例（schema 4、反馈、资格与审核边界） |
+| `.agents/skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、两个 skill 的全局复制、schema 4 安全升级、热词导出与实验工具隔离 |
 | `docs/reports/memory-mock-evaluation.md` | 固定种子 mock 数据上的教学、策略、推断和纠正对照报告 |
 | `docs/reports/lightweight-nlp.md` | 轻量 NLP 实验的逐项结果、选型结论与低配资源报告 |
 | `docs/` | 协议、基线、依赖、运维、研究结论与回滚说明 |
@@ -51,7 +51,7 @@ s2t-memory --version
 ```bash
 cargo build --release --locked -p memory-cli --bin s2t-memory
 ./target/release/s2t-memory --version
-# 0.1.0 (protocol 1, schema 3)
+# 0.1.0 (protocol 1, schema 4)
 
 printf '%s\n' '{"v":1,"before":"用牛维姆。","after":"用Neovim。","applied":[]}' |
   ./target/release/s2t-memory analyze
@@ -103,7 +103,7 @@ $BIN --data-dir "$DIR" memory export-hotwords --output "$DIR/hotwords.txt"
 - `memory review --group-by-term` 显式展示分组词形与风险，不批准/不修改规则；它属于管理命令并可能打开写库路径（迁移/清理），日常只读分析请使用 `stats`/`evaluate`/`explain`。`memory approve-batch` 需要 stdin 提交所选 ID 与 `expected_revision`，任一项过期/冲突整批回滚。
 - 详细协议见 `docs/protocol-v1.md`；安装、迁移、清空与回滚见 `docs/operations.md`。
 
-## 自适应学习、反馈与类别资格（schema 3 / dynamic-v2）
+## 自适应学习、反馈与类别资格（schema 4 / dynamic-v2）
 
 新库与升级库默认仍是 `legacy`（一次候选送审流程）。切到 `shadow` 后，`learn` 从安全终态 ASR 人工编辑累计独立录音票数、出现次数和反馈，并对固定 1/2/3 次、`dynamic-v1` 与当前 `dynamic-v2` 逐事件预测；不会改变展示文本或已有规则。
 

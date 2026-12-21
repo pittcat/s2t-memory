@@ -147,6 +147,8 @@ fn small_sample_denominator_counts_only_exact_hits() {
         support: "technical".to_string(),
         reasons: vec!["spelling_levenshtein_2".to_string()],
         score: 0.9,
+        related_rules: Vec::new(),
+        origin_kind: None,
     };
     let wrong_suggestion = Suggestion {
         start: target_suggestion.start + 1,

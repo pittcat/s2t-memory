@@ -13,7 +13,7 @@ features="${S2T_MEMORY_RELEASE_FEATURES:-unicode,pinyin,spelling}"
 cargo build --release --locked -p memory-cli --bin s2t-memory --features "$features"
 binary_version="$(target/release/s2t-memory --version)"
 case "$binary_version" in
-  *"protocol 1, schema 3"*) ;;
+  *"protocol 1, schema 4"*) ;;
   *) echo "unexpected binary version: $binary_version" >&2; exit 1 ;;
 esac
 if grep -q 'jieba' Cargo.lock; then

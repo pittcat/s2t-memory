@@ -254,8 +254,32 @@ pub fn looks_like_command(text: &str) -> bool {
         "cat ", "echo ", "sed ", "grep ", "find ", "ssh ", "scp ", "tar ", "make ", "go ",
         "rustc ", "chmod ", "chown ", "kill ", "ps ",
     ] {
-        if lower.starts_with(prefix) {
-            return true;
+        if let Some(rest) = lower.strip_prefix(prefix) {
+            let first = rest.split_whitespace().next().unwrap_or("");
+            // “python 三点一二”这类整段中文数字/点读法不是命令行参数。
+            let number_reading = !first.is_empty()
+                && first.chars().all(|c| {
+                    matches!(
+                        c,
+                        '零' | '〇'
+                            | '一'
+                            | '二'
+                            | '两'
+                            | '三'
+                            | '四'
+                            | '五'
+                            | '六'
+                            | '七'
+                            | '八'
+                            | '九'
+                            | '点'
+                            | '十'
+                            | '版'
+                    )
+                });
+            if first.is_empty() || !number_reading {
+                return true;
+            }
         }
     }
     false

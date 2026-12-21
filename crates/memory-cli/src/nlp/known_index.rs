@@ -21,7 +21,9 @@ pub enum ScannerMode {
 pub fn collect_patterns(lexicon: &PersonalLexicon) -> Vec<String> {
     let mut set: BTreeSet<String> = BTreeSet::new();
     for form in lexicon.all_known_forms() {
-        if !form.form.is_empty() {
+        // 只有个人确认词形进入精确命中排除区；项目/文档/会话来源必须
+        // 能作为候选被建议，但仍受个人与作用域拒绝过滤。
+        if form.origin == crate::nlp::personal::OriginKind::Personal && !form.form.is_empty() {
             set.insert(form.form.clone());
         }
     }

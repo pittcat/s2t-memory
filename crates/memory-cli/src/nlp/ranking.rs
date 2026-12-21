@@ -12,7 +12,7 @@ use crate::nlp::confusion::{normalized_pair, ConfusionModel, SubstitutionPair};
 use crate::nlp::context::{
     assess_context, complete_ascii_edges, ContextAssessment, ContextSupport,
 };
-use crate::nlp::personal::{FormKind, PersonalLexicon};
+use crate::nlp::personal::{FormKind, OriginKind, PersonalLexicon};
 
 #[derive(Debug, Clone)]
 pub struct Candidate {
@@ -30,6 +30,57 @@ pub struct Candidate {
     pub support: ContextSupport,
     pub reasons: Vec<String>,
     pub score: f64,
+    pub origin: OriginKind,
+    pub related_rules: Vec<RelatedRule>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RelatedRule {
+    pub id: String,
+    pub revision: u64,
+}
+
+impl Candidate {
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn from_known(
+        start: usize,
+        end: usize,
+        surface: String,
+        known: &crate::nlp::personal::KnownForm,
+        unit_distance: usize,
+        weighted_cost: f64,
+        substitutions: Vec<SubstitutionPair>,
+        confusion_pairs: Vec<SubstitutionPair>,
+        support: ContextSupport,
+        reasons: Vec<String>,
+        score: f64,
+    ) -> Self {
+        let mut related_rules = Vec::new();
+        if let (Some(id), Some(revision)) = (&known.rule_id, known.revision) {
+            related_rules.push(RelatedRule {
+                id: id.clone(),
+                revision,
+            });
+        }
+        Self {
+            start,
+            end,
+            surface,
+            target: known.target.clone(),
+            matched_form: known.form.clone(),
+            matched_kind: known.kind,
+            source_alias: known.source_alias.clone(),
+            unit_distance,
+            weighted_cost,
+            substitutions,
+            confusion_pairs,
+            support,
+            reasons,
+            score,
+            origin: known.origin,
+            related_rules,
+        }
+    }
 }
 
 impl Candidate {
@@ -49,6 +100,10 @@ pub struct Suggestion {
     pub support: String,
     pub reasons: Vec<String>,
     pub score: f64,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub related_rules: Vec<RelatedRule>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub origin_kind: Option<String>,
 }
 
 #[derive(Debug, Clone, Default)]
@@ -383,6 +438,7 @@ pub(crate) struct RequestContext<'a> {
     pub(crate) cfg: &'a SuggestionConfig,
     pub(crate) spans: Vec<GraphemeSpan<'a>>,
     pub(crate) zones: Vec<ByteRange>,
+    recognized_spans: Vec<ByteRange>,
     context_cache: RefCell<BTreeMap<(usize, usize, String), ContextAssessment>>,
 }
 
@@ -401,6 +457,20 @@ impl<'a> RequestContext<'a> {
         };
         let zones = build_exclusion_zones(text, lexicon, protected, scanner_mode);
         let spans = grapheme_spans(text);
+        let mut recognized_spans = Vec::new();
+        for known in lexicon.all_known_forms() {
+            if known.form.is_empty() {
+                continue;
+            }
+            for (offset, _) in text.match_indices(&known.form) {
+                let end = offset + known.form.len();
+                if complete_ascii_edges(text, offset, end, &known.form) {
+                    recognized_spans.push(ByteRange::new(offset, end));
+                }
+            }
+        }
+        recognized_spans.sort();
+        recognized_spans.dedup();
         Self {
             text,
             lexicon,
@@ -409,8 +479,96 @@ impl<'a> RequestContext<'a> {
             cfg,
             spans,
             zones,
+            recognized_spans,
             context_cache: RefCell::new(BTreeMap::new()),
         }
+    }
+
+    pub(crate) fn span_truncates_recognized(&self, span: ByteRange) -> bool {
+        self.recognized_spans.iter().any(|recognized| {
+            *recognized != span
+                && recognized.overlaps(span)
+                && (recognized.contains_range(span) || span.contains_range(*recognized))
+        })
+    }
+
+    pub(crate) fn weak_context_penalty(&self, assessment: &ContextAssessment) -> f64 {
+        if assessment
+            .reasons
+            .iter()
+            .any(|reason| reason.starts_with("context_v2_weak_negative:"))
+        {
+            0.03
+        } else {
+            0.0
+        }
+    }
+
+    pub(crate) fn alias_related_rules(&self, candidate: &Candidate) -> Vec<RelatedRule> {
+        let mut out = candidate.related_rules.clone();
+        if self.cfg.aliases_v2 {
+            for form in self.lexicon.forms_for_target(&candidate.target) {
+                if form.kind != FormKind::Alias || form.form == candidate.matched_form {
+                    continue;
+                }
+                if !self.text.contains(&form.form) {
+                    continue;
+                }
+                if let (Some(id), Some(revision)) = (&form.rule_id, form.revision) {
+                    if !out
+                        .iter()
+                        .any(|rule| rule.id == *id && rule.revision == revision)
+                    {
+                        out.push(RelatedRule {
+                            id: id.clone(),
+                            revision,
+                        });
+                    }
+                }
+            }
+        }
+        out.sort_by(|a, b| a.id.cmp(&b.id).then_with(|| a.revision.cmp(&b.revision)));
+        out.dedup();
+        out
+    }
+
+    pub(crate) fn adjust_candidate(
+        &self,
+        candidate: &mut Candidate,
+        assessment: &ContextAssessment,
+    ) {
+        candidate.score -= self.weak_context_penalty(assessment);
+        if matches!(self.cfg.enhancements, _) && candidate.score < 0.0 {
+            candidate.score = 0.0;
+        }
+        let alias_bonus = self.alias_support_bonus(candidate);
+        candidate.score = (candidate.score + alias_bonus).min(1.0);
+        if alias_bonus > 0.0 {
+            candidate
+                .reasons
+                .push("alias_support_independent".to_string());
+        }
+        candidate.related_rules = self.alias_related_rules(candidate);
+    }
+
+    pub(crate) fn alias_support_bonus(&self, candidate: &Candidate) -> f64 {
+        if !self.cfg.aliases_v2 {
+            return 0.0;
+        }
+        let mut ids: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+        for form in self.lexicon.forms_for_target(&candidate.target) {
+            if form.kind != FormKind::Alias || form.form == candidate.matched_form {
+                continue;
+            }
+            if !self.text.contains(&form.form) {
+                continue;
+            }
+            let key = form.rule_id.clone().unwrap_or_else(|| form.form.clone());
+            if ids.len() < 2 {
+                ids.insert(key);
+            }
+        }
+        (ids.len() as f64 * 0.03).min(0.06)
     }
 
     pub(crate) fn overlaps_zone(&self, span: ByteRange) -> bool {
@@ -446,7 +604,17 @@ impl<'a> RequestContext<'a> {
         if let Some(existing) = self.context_cache.borrow().get(&key) {
             return existing.clone();
         }
-        let assessment = assess_context(self.text, span, target, self.lexicon, self.protected);
+        let assessment = if self.cfg.context_v2 {
+            crate::nlp::context::assess_context_v2(
+                self.text,
+                span,
+                target,
+                self.lexicon,
+                self.protected,
+            )
+        } else {
+            assess_context(self.text, span, target, self.lexicon, self.protected)
+        };
         self.context_cache
             .borrow_mut()
             .insert(key, assessment.clone());
@@ -482,7 +650,8 @@ impl<'a> RequestContext<'a> {
                 for start in 0..=(total_graphemes - window_len) {
                     let end = start + window_len;
                     let span_range = self.span_range(start, end);
-                    if self.overlaps_zone(span_range) {
+                    if self.overlaps_zone(span_range) || self.span_truncates_recognized(span_range)
+                    {
                         continue;
                     }
                     let window_slice = &self.spans[start..end];
@@ -527,6 +696,11 @@ impl<'a> RequestContext<'a> {
                     if surface == known.form || surface == known.target {
                         continue;
                     }
+                    // 个人/higher origin 的已知完整形式不产生模糊候选；项目/文档/
+                    // 会话形式由显式候选通道生成且仍需完整边界与语境。
+                    if known.origin == OriginKind::Personal {
+                        // keep legacy behavior below
+                    }
                     if !complete_ascii_edges(self.text, byte_start, byte_end, &surface) {
                         continue;
                     }
@@ -548,7 +722,7 @@ impl<'a> RequestContext<'a> {
                     };
                     let assessment = self.assess(span_range, &known.target);
                     if self.cfg.context_enabled {
-                        if assessment.negative.is_some() {
+                        if !self.cfg.context_v2 && assessment.negative.is_some() {
                             continue;
                         }
                         if self.cfg.require_context_support
@@ -568,24 +742,37 @@ impl<'a> RequestContext<'a> {
                         reasons.push(format!("confusion_observed:{}{}", pair.0, pair.1));
                     }
                     reasons.extend(assessment.reasons.clone());
-                    let score = base_score(self.cfg, weighted_cost)
-                        + support_bonus(self.cfg, assessment.support);
-                    candidates.push(Candidate {
-                        start: byte_start,
-                        end: byte_end,
+                    let mut score = base_score(self.cfg, weighted_cost)
+                        + support_bonus(self.cfg, assessment.support)
+                        - self.weak_context_penalty(&assessment);
+                    if self.cfg.new_scoring_enabled() && score < 0.0 {
+                        score = 0.0;
+                    }
+                    let mut candidate = Candidate::from_known(
+                        byte_start,
+                        byte_end,
                         surface,
-                        target: known.target.clone(),
-                        matched_form: known.form.clone(),
-                        matched_kind: known.kind,
-                        source_alias: known.source_alias.clone(),
+                        known,
                         unit_distance,
                         weighted_cost,
                         substitutions,
                         confusion_pairs,
-                        support: assessment.support,
+                        assessment.support,
                         reasons,
                         score,
-                    });
+                    );
+                    let alias_bonus = self.alias_support_bonus(&candidate);
+                    candidate.score += alias_bonus;
+                    if self.cfg.new_scoring_enabled() && candidate.score > 1.0 {
+                        candidate.score = 1.0;
+                    }
+                    if alias_bonus > 0.0 {
+                        candidate
+                            .reasons
+                            .push("alias_support_independent".to_string());
+                    }
+                    candidate.related_rules = self.alias_related_rules(&candidate);
+                    candidates.push(candidate);
                 }
             }
         }
@@ -601,6 +788,17 @@ pub fn generate_candidates(
     protected: &[ProtectedSpan],
     cfg: &SuggestionConfig,
 ) -> Vec<Candidate> {
+    generate_candidates_with_technical_dictionary(text, lexicon, confusion, protected, cfg, None)
+}
+
+pub(crate) fn generate_candidates_with_technical_dictionary(
+    text: &str,
+    lexicon: &PersonalLexicon,
+    confusion: &ConfusionModel,
+    protected: &[ProtectedSpan],
+    cfg: &SuggestionConfig,
+    technical: Option<&crate::nlp::technical::TechnicalDictionary>,
+) -> Vec<Candidate> {
     if !cfg.personal_enabled {
         return Vec::new();
     }
@@ -609,6 +807,15 @@ pub fn generate_candidates(
     candidates.extend(crate::nlp::normalization::generate_candidates(&ctx));
     candidates.extend(crate::nlp::phonetic::generate_candidates(&ctx));
     candidates.extend(crate::nlp::spelling::generate_candidates(&ctx));
+    candidates.extend(crate::nlp::experience::generate_candidates(&ctx));
+    if ctx.cfg.technical_enabled {
+        match technical {
+            Some(dictionary) => candidates.extend(
+                crate::nlp::technical::generate_candidates_with_dictionary(&ctx, dictionary),
+            ),
+            None => candidates.extend(crate::nlp::technical::generate_candidates(&ctx)),
+        }
+    }
     candidates
 }
 
@@ -679,7 +886,12 @@ pub fn select_suggestions(candidates: &[Candidate], cfg: &SuggestionConfig) -> V
         }
         accepted.push(candidate);
     }
-    accepted.sort_by(cmp_score_desc);
+    accepted.sort_by(|a, b| {
+        a.start
+            .cmp(&b.start)
+            .then_with(|| a.end.cmp(&b.end))
+            .then_with(|| a.target.cmp(&b.target))
+    });
     accepted
         .into_iter()
         .map(|candidate| Suggestion {
@@ -692,6 +904,20 @@ pub fn select_suggestions(candidates: &[Candidate], cfg: &SuggestionConfig) -> V
             support: format!("{:?}", candidate.support).to_lowercase(),
             reasons: candidate.reasons,
             score: (candidate.score * 1_000_000.0).round() / 1_000_000.0,
+            related_rules: if cfg.aliases_v2 || candidate.origin != OriginKind::Personal {
+                candidate.related_rules
+            } else {
+                Vec::new()
+            },
+            origin_kind: if cfg.aliases_v2
+                || candidate.origin != OriginKind::Personal
+                || cfg.context_v2
+                || cfg.technical_enabled
+            {
+                Some(candidate.origin.as_str().to_string())
+            } else {
+                None
+            },
         })
         .collect()
 }
@@ -713,10 +939,34 @@ pub fn suggest_with_protected(
     protected: &[ProtectedSpan],
     cfg: &SuggestionConfig,
 ) -> SuggestionOutcome {
-    let candidates = generate_candidates(text, lexicon, confusion, protected, cfg);
+    suggest_with_protected_and_technical(text, lexicon, confusion, protected, cfg, None)
+}
+
+pub fn suggest_with_protected_and_technical(
+    text: &str,
+    lexicon: &PersonalLexicon,
+    confusion: &ConfusionModel,
+    protected: &[ProtectedSpan],
+    cfg: &SuggestionConfig,
+    technical: Option<&crate::nlp::technical::TechnicalDictionary>,
+) -> SuggestionOutcome {
+    let candidates = generate_candidates_with_technical_dictionary(
+        text, lexicon, confusion, protected, cfg, technical,
+    );
     let suggestions = select_suggestions(&candidates, cfg);
     SuggestionOutcome {
         suggestions,
         candidates,
     }
+}
+
+pub fn suggest_with_technical(
+    text: &str,
+    lexicon: &PersonalLexicon,
+    confusion: &ConfusionModel,
+    cfg: &SuggestionConfig,
+    technical: Option<&crate::nlp::technical::TechnicalDictionary>,
+) -> SuggestionOutcome {
+    let protected = find_protected_spans(text);
+    suggest_with_protected_and_technical(text, lexicon, confusion, &protected, cfg, technical)
 }

@@ -53,7 +53,7 @@ fn setup_and_help_are_read_only_and_report_build_capabilities() {
     assert_eq!(value["v"], 1);
     assert_eq!(value["ok"], true);
     assert_eq!(value["setup"]["binary"]["protocol_version"], 1);
-    assert_eq!(value["setup"]["binary"]["schema_version"], 3);
+    assert_eq!(value["setup"]["binary"]["schema_version"], 4);
     let enhancement = &value["setup"]["enhancement"];
     assert_eq!(
         enhancement["modes"],

@@ -73,7 +73,7 @@ def main() -> int:
         cli = [str(BIN)]
         setup = ok_json([*cli, "setup"], env)
         assert setup["v"] == 1
-        assert setup["setup"]["binary"]["schema_version"] == 3
+        assert setup["setup"]["binary"]["schema_version"] == 4
         assert setup["setup"]["enhancement"]["default_mode"] == "suggest"
         assert setup["setup"]["enhancement"]["modes"] == ["off", "suggest", "protect"]
         help_text = run([str(BIN), "--help"], env).stdout
@@ -89,7 +89,7 @@ def main() -> int:
         # 2) init -> permission and rollback-safe state.
         init = ok_json([*cli, "--data-dir", str(data), "memory", "init"], env)
         generation = init["db_generation"]
-        assert init["schema_version"] == 3 and init["protocol_version"] == 1
+        assert init["schema_version"] == 4 and init["protocol_version"] == 1
         assert mode(data) == 0o700 and mode(data / "memory.sqlite3") == 0o600
         added = ok_json(
             [

@@ -48,6 +48,8 @@ fn candidate(start: usize, end: usize, target: &str, score: f64) -> Candidate {
         support: ContextSupport::Technical,
         reasons: vec!["test".to_string()],
         score,
+        origin: nlp::personal::OriginKind::Personal,
+        related_rules: Vec::new(),
     }
 }
 

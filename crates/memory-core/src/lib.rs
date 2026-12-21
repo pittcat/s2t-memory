@@ -1,6 +1,7 @@
 pub mod boundary;
 pub mod diff;
 pub mod features;
+pub mod guard;
 pub mod learning;
 pub mod matching;
 pub mod model;
@@ -10,6 +11,9 @@ pub mod protection;
 pub use features::{
     extract_candidates, extract_pair_features, Category, FeatureCandidate, FeatureDetails,
     FeatureExtraction, ReviewCandidate, FEATURE_VERSION,
+};
+pub use guard::{
+    classify_decision, format_preference_hint, guard_reason, GuardClass, GuardDecision,
 };
 pub use learning::{analyze, analyze_detailed};
 pub use matching::{correct, ActiveRule, Corrected};

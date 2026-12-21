@@ -100,7 +100,7 @@ python3 scripts/bench_term_suggestions.py --offline-only
 - 未发布选项：`index` 仅用于实验（`--features unicode,pinyin,spelling,index`），正式构建的 `correct --enhance index` 返回 `bad_arguments`。
 - 每项可单独开启/关闭：`--enhance unicode,pinyin,spelling` 任意子集，重复项去重；省略或空列表回到 U1 基线；`mode=off|protect` 忽略有效增强列表。
 - 只读/事务：增强不修改正文、`applied`、规则、证据、提交、generation 或数据库；确认仍走 `memory confirm` 的 generation/related revisions/冲突/抑制事务校验（`tests/enhanced_cli.rs`）。
-- 回退：去掉 `--enhance` 或使用旧二进制即可；无需数据库迁移或清库；schema 3 与已有规则保持不变。
+- 回退：去掉 `--enhance` 或使用旧二进制即可；无需数据库迁移或清库；schema 4 与已有规则保持不变。
 - 未验证/限制：仅在 macOS（M1 Pro）实测，2 核 4 GiB Linux 平台未运行；拼音数据仅接受带明确声调数字的单音字读音（无调/多音读音按未知弃用），不支持从英文目标推导中文音译；拼写通道仅完整 ASCII 标识符（≥5 字符、距离 ≤2、嵌套标识符拒绝）；本地词典/词表仍为合成数据。
 
 ## 6. U8 验证摘要

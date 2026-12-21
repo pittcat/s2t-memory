@@ -1,6 +1,6 @@
 ---
 name: s2t-memory-setup
-description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions, optional compiled term-suggestion enhancements (--enhance), and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 3", "配置 s2t-memory", "导出个人热词", "建议模式", "enhance 选项", "protect 模式", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
+description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions, optional compiled term-suggestion enhancements (--enhance), and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 4", "配置 s2t-memory", "导出个人热词", "建议模式", "enhance 选项", "protect 模式", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
 ---
 
 # s2t-memory-setup
@@ -26,10 +26,10 @@ global agent skill directories, and prepare an explicit data directory safely.
 5. Do not download from the network. Build from the current repository workspace.
 6. If the repository or required files are missing, report the exact missing path and
    stop; do not fabricate a binary or skill installation.
-7. Preserve schema compatibility: deploy a schema-3-compatible client before migrating
-   a real database. Old clients must not write schema 3. Read-only `correct` does not
-   implicitly migrate schema 1/2; explicit `memory init` creates
-   `memory.sqlite3.bak.v<old>` (`0600`; e.g. `.bak.v1` or `.bak.v2`).
+7. Preserve schema compatibility: deploy a schema-4-compatible client before migrating
+   a real database. Old clients must not write schema 4. Read-only `correct` does not
+   implicitly migrate older schemas; explicit `memory init` creates
+   `memory.sqlite3.bak.v<old>` (`0600`; e.g. `.bak.v1`, `.bak.v2`, or `.bak.v3`).
 8. `memory review --group-by-term` and `memory approve-batch` are management workflows,
    not installation verification. Do not approve rules on the user's behalf. Bulk
    approval requires the user to select explicit rule IDs and expected revisions;
@@ -52,7 +52,7 @@ global agent skill directories, and prepare an explicit data directory safely.
     instruction. `mode` defaults to `suggest`: suggestions are read-only and separate
     from `applied`; `off` disables lexicon loading; missing explicit `--resources-dir`
     override falls back to exact behavior with `enhancement:"unavailable"`. Keep schema
-    3 and the same data directory; no migration is needed. Never copy real transcripts
+    4 and the same data directory; no migration is needed. Never copy real transcripts
     into tests/benchmarks.
 ## Install workflow
 
@@ -71,7 +71,7 @@ global agent skill directories, and prepare an explicit data directory safely.
    s2t-memory --version
    s2t-memory setup   # verify enhancement.enhance_options matches the compiled build
    ```
-   Expected version format: `0.1.0 (protocol 1, schema 3)` with current policy
+   Expected version format: `0.1.0 (protocol 1, schema 4)` with current policy
    version `dynamic-v2`. Confirm `command -v s2t-memory` resolves to the intended
    installed binary and that help/setup accept only compiled `--enhance` options.
    The default build and a `--features unicode,pinyin,spelling` build report
@@ -103,9 +103,11 @@ global agent skill directories, and prepare an explicit data directory safely.
    ```
    - Use the user's real data directory only after they choose it; for verification use
      a temporary directory.
-   - Existing schema 1/2 databases are backed up as `memory.sqlite3.bak.v<old>`
-     (`0600`) before migration to schema 3. Schema 3 adds feedback attribution tables
-     (`feedback_occurrences`, `feedback_daily`).
+   - Existing older-schema databases are backed up as `memory.sqlite3.bak.v<old>`
+     (`0600`) before migration to schema 4. Schema 3 adds feedback attribution tables
+     (`feedback_occurrences`, `feedback_daily`); schema 4 adds project-scoped tables
+     (`projects`, `project_packs`, `project_terms`, `project_rejections`,
+     `project_export_grants`).
    - Default learning policy after init/upgrade is `legacy`.
 
 4. **Prepare the experimental policy (optional, read-only safe)**
@@ -168,17 +170,17 @@ global agent skill directories, and prepare an explicit data directory safely.
 ## Upgrade and rollback notes
 
 - Check `s2t-memory --help` includes the `setup` command and `s2t-memory setup` lists
-  the two skill names, install commands, schema-3 safety notes, and the `dynamic-v2`
+  the two skill names, install commands, schema-4 safety notes, and the `dynamic-v2`
   auto-confirmation example.
-- If a real database is upgraded from schema 1 or 2, keep the pre-upgrade backup
-  (`memory.sqlite3.bak.v1` or `.bak.v2`). To roll back to an old binary, stop writes,
+- If a real database is upgraded from an older schema, keep the pre-upgrade backup
+  (`memory.sqlite3.bak.v<old>`). To roll back to an old binary, stop writes,
   preserve a copy of the current database, restore the matching pre-upgrade backup as
   `memory.sqlite3` (`0600`), and use the matching old binary/client. New rules,
   observations, and feedback recorded after upgrade are not in that backup.
 - Enhancement rollback: omit or clear `correct --enhance` (baseline empty set), send
   `mode:"off"` per request (skips lexicon loading and uses exact/core behavior),
   install the baseline/old binary without enhancement features, or remove any
-  `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` override. Schema 3, rules and generation
+  `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` override. Schema 4, rules and generation
   stay unchanged; no backup restore or clear is needed. Experimental `index` is not
   compiled into the qualified build; `--enhance index` on that build returns
   `bad_arguments` without side effects. Confirmations via `memory confirm` require the

@@ -6,12 +6,12 @@ use serde_json::{json, Value};
 
 use memory_core::model::PROTOCOL_VERSION;
 use memory_core::policy::CURRENT_POLICY_VERSION;
-use memory_core::{analyze, correct, DecisionKind};
+use memory_core::{analyze, analyze_detailed, classify_decision, correct, DecisionKind};
 use memory_storage::{
     env_clock, env_generation_override, init, open_readonly, open_store,
     open_store_without_cleanup, resolve_data_dir, write_private_file, ConfirmAction,
-    ConfirmRequest, ExportDocument, LearnRequest, ReadOnlyStore, RuleRecord, RuleRevisionRef,
-    Store, SCOPE_PERSONAL, STATE_ACTIVE, STATE_PENDING,
+    ConfirmRequest, ExportDocument, LearnOptions, LearnRequest, ReadOnlyStore, RuleRecord,
+    RuleRevisionRef, Store, SCOPE_PERSONAL, STATE_ACTIVE, STATE_PENDING,
 };
 
 use crate::nlp::alignment::{analyze_variant, Variant};
@@ -19,18 +19,26 @@ use crate::nlp::config::{Enhancements, SuggestionConfig};
 use crate::nlp::confusion::ConfusionModel;
 use crate::nlp::interception::apply_with_interception;
 use crate::nlp::model::LexiconDoc;
-use crate::nlp::personal::PersonalLexicon;
-use crate::nlp::ranking::suggest;
+use crate::nlp::personal::{FormKind, KnownForm, OriginKind, PersonalLexicon};
+use crate::nlp::ranking::suggest_with_technical;
 use crate::nlp::segment::{Lexicon, LightweightSegmenter};
+use crate::nlp::technical::TechnicalDictionary;
 use crate::protocol::{
-    parse_protocol_stdin, AnalyzeRequest, ApproveBatchRequest, CliError, ConfirmRequestJson,
-    CorrectRequest, LearnRequestJson, Mode,
+    parse_protocol_stdin, validate_correct_experience, validate_learn_experience, AnalyzeRequest,
+    ApproveBatchRequest, CliError, ConfirmRequestJson, CorrectExperience, CorrectRequest,
+    FormatRequest, LearnRequestJson, Mode, ProjectAllowExportRequestJson, ProjectImportRequestJson,
+    ProjectPairRequestJson, ProjectRollbackRequestJson, ProjectSaveRequestJson,
+    ProjectToggleRequestJson, RejectSuggestionRequest,
 };
 
 pub const BINARY_VERSION: &str = env!("CARGO_PKG_VERSION");
-pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 3)");
+pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 4)");
 
-pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 3.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).";
+pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 4.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).
+  6. New experience options are opt-in per request via `experience`; old requests
+     keep prior semantics. `format` previews spacing edits, `memory reject-suggestion`
+     transactionally rejects unsaved personal/project pairs, and `memory project`
+     manages project-scoped candidate packs and Markdown previews.";
 
 pub fn command() -> clap::Command {
     let compiled = Enhancements::compiled_names();
@@ -74,6 +82,8 @@ pub enum Command {
     },
     /// Commit one terminal utterance learning request (transactional)
     Learn,
+    /// Preview reversible CJK/Latin spacing (read-only, no database)
+    Format,
     /// Show learning statistics (read-only)
     Stats,
     /// Compare fixed and dynamic learning strategies (read-only)
@@ -188,6 +198,15 @@ pub enum MemoryCommand {
     ExportHotwords {
         #[arg(long)]
         output: PathBuf,
+        /// Explicit ordering: legacy (default) or relevance
+        #[arg(long, default_value = "legacy")]
+        sort: String,
+        /// Maximum exported target terms
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Include explicitly export-approved terms for this project
+        #[arg(long)]
+        project_id: Option<String>,
     },
     /// Validate an export and preview conflicts; --apply imports as pending
     Import {
@@ -200,6 +219,13 @@ pub enum MemoryCommand {
     Cleanup,
     /// Atomically confirm a suggestion with db_generation and related rule revisions (stdin)
     Confirm,
+    /// Transactionally reject an unsaved suggestion pair in personal or project scope (stdin)
+    RejectSuggestion,
+    /// Manage project-scoped candidate packs and on-demand Markdown previews (stdin)
+    Project {
+        #[command(subcommand)]
+        command: ProjectCommand,
+    },
     /// Read or change the database learning policy (legacy, shadow, auto)
     Policy {
         #[arg(long)]
@@ -209,9 +235,36 @@ pub enum MemoryCommand {
     },
 }
 
+#[derive(Debug, Subcommand)]
+pub enum ProjectCommand {
+    /// Read-only on-demand Markdown preview and term extraction (stdin)
+    Preview,
+    /// Validate pinned document configuration (stdin; adapter-managed)
+    Pin,
+    /// Force re-read selected Markdown documents and update preview state (stdin)
+    Refresh,
+    /// Forget transient document cache state (stdin; no database)
+    Forget,
+    /// Validate and atomically import a project dictionary pack version (stdin)
+    Import,
+    /// Enable a project pack (stdin)
+    Enable,
+    /// Disable a project pack without deleting data (stdin)
+    Disable,
+    /// Roll a project pack back to an earlier version (stdin)
+    Rollback,
+    /// Save a manual project candidate term (candidate only, never active) (stdin)
+    Save,
+    /// Remove an explicit project rejection (stdin)
+    Unreject,
+    /// Explicitly approve a project term target for hotword export (stdin)
+    AllowExport,
+}
+
 pub fn run(cli: &Cli) -> Result<Value, CliError> {
     match &cli.command {
         Command::Analyze => analyze_command(cli),
+        Command::Format => format_command(),
         Command::Correct { enhance } => correct_command(cli, enhance.as_deref()),
         Command::Learn => learn_command(cli),
         Command::Stats => stats_command(cli),
@@ -307,25 +360,47 @@ fn merged_lexicon(base: &Lexicon, personal: &PersonalLexicon) -> Lexicon {
     Lexicon::from_entries(entries)
 }
 
+fn guard_counts_core(decisions: &[memory_core::Decision]) -> Value {
+    let mut counts: BTreeMap<String, u32> = BTreeMap::new();
+    for decision in decisions {
+        let range = memory_core::DecisionRange {
+            before: Default::default(),
+            after: Default::default(),
+            protected: false,
+        };
+        let classified = classify_decision(decision, &range);
+        *counts
+            .entry(memory_core::guard_reason(classified.class).to_string())
+            .or_insert(0) += 1;
+    }
+    json!(counts)
+}
+
 fn core_analyze_response(
     before: &str,
     after: &str,
     applied: &[memory_core::AppliedRef],
     enhancement: &str,
     mode: Mode,
+    guard: bool,
 ) -> Result<Value, CliError> {
     let analysis = analyze(before, after, applied)?;
-    Ok(json!({
+    let mut response = json!({
         "v": PROTOCOL_VERSION,
         "mode": mode.label(),
         "enhancement": enhancement,
         "raw_changes": analysis.raw_changes,
         "decisions": analysis.decisions,
-    }))
+    });
+    if guard {
+        response["guard"] = guard_counts_core(&analysis.decisions);
+    }
+    Ok(response)
 }
 
 fn analyze_command(cli: &Cli) -> Result<Value, CliError> {
     let request: AnalyzeRequest = parse_protocol_stdin()?;
+    let guard = request.experience.learning_guard;
     if request.mode == Mode::Off {
         return core_analyze_response(
             &request.before,
@@ -333,6 +408,7 @@ fn analyze_command(cli: &Cli) -> Result<Value, CliError> {
             &request.applied,
             "off",
             Mode::Off,
+            guard,
         );
     }
     let Some(lexicon) = load_capability_lexicon(cli) else {
@@ -342,6 +418,7 @@ fn analyze_command(cli: &Cli) -> Result<Value, CliError> {
             &request.applied,
             "unavailable",
             request.mode,
+            guard,
         );
     };
     if !request.applied.is_empty() {
@@ -351,6 +428,7 @@ fn analyze_command(cli: &Cli) -> Result<Value, CliError> {
             &request.applied,
             "available",
             request.mode,
+            guard,
         );
     }
     let segmenter = LightweightSegmenter::new(lexicon.clone());
@@ -378,13 +456,38 @@ fn analyze_command(cli: &Cli) -> Result<Value, CliError> {
             })
         })
         .collect();
-    Ok(json!({
+    let mut response = json!({
         "v": PROTOCOL_VERSION,
         "mode": request.mode.label(),
         "enhancement": "available",
         "raw_changes": analysis.raw_changes,
         "decisions": decisions,
-    }))
+    });
+    if guard {
+        let mut counts: BTreeMap<String, u32> = BTreeMap::new();
+        for d in &analysis.decisions {
+            let decision = memory_core::Decision {
+                change_ids: d.change_ids.clone(),
+                kind: d.kind,
+                from: d.from.clone(),
+                to: d.to.clone(),
+                reason: d.reason.clone(),
+                rule_id: None,
+                revision: None,
+            };
+            let range = memory_core::DecisionRange {
+                before: d.before_range,
+                after: d.after_range,
+                protected: d.protected,
+            };
+            let classified = classify_decision(&decision, &range);
+            *counts
+                .entry(memory_core::guard_reason(classified.class).to_string())
+                .or_insert(0) += 1;
+        }
+        response["guard"] = json!(counts);
+    }
+    Ok(response)
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -413,8 +516,129 @@ fn correct_response(
     })
 }
 
+const SESSION_TTL_SECONDS: u64 = 1800;
+
+fn explicit_resources_dir(cli: &Cli) -> Option<PathBuf> {
+    cli.resources_dir.clone().or_else(|| {
+        std::env::var("S2T_MEMORY_RESOURCES_DIR")
+            .ok()
+            .filter(|value| !value.is_empty())
+            .map(PathBuf::from)
+    })
+}
+
+fn experience_form(form: &str, target: &str, kind: FormKind, origin: OriginKind) -> KnownForm {
+    KnownForm {
+        form: form.to_string(),
+        target: target.to_string(),
+        kind,
+        source_alias: if kind == FormKind::Alias {
+            Some(form.to_string())
+        } else {
+            None
+        },
+        origin,
+        rule_id: None,
+        revision: None,
+    }
+}
+
+struct ExperienceForms {
+    additions: Vec<KnownForm>,
+    project_suppressed: BTreeSet<(String, String)>,
+}
+
+fn collect_experience_forms(
+    experience: &CorrectExperience,
+    project: Option<&memory_storage::ProjectSnapshot>,
+) -> ExperienceForms {
+    let mut additions = Vec::new();
+    let mut project_suppressed = BTreeSet::new();
+    if let Some(project) = project {
+        for term in &project.terms {
+            if term.status != "candidate" {
+                continue;
+            }
+            additions.push(experience_form(
+                &term.source,
+                &term.target,
+                FormKind::Alias,
+                OriginKind::Project,
+            ));
+            additions.push(experience_form(
+                &term.target,
+                &term.target,
+                FormKind::Target,
+                OriginKind::Project,
+            ));
+        }
+        for pair in &project.rejections {
+            project_suppressed.insert(pair.clone());
+        }
+    }
+    for term in &experience.document_terms {
+        if let Some(alias) = &term.alias {
+            additions.push(experience_form(
+                alias,
+                &term.target,
+                FormKind::Alias,
+                OriginKind::Document,
+            ));
+        }
+        additions.push(experience_form(
+            &term.target,
+            &term.target,
+            FormKind::Target,
+            OriginKind::Document,
+        ));
+    }
+    for term in &experience.session_terms {
+        if term.age_seconds >= SESSION_TTL_SECONDS {
+            continue;
+        }
+        additions.push(experience_form(
+            &term.source,
+            &term.target,
+            FormKind::Alias,
+            OriginKind::Session,
+        ));
+        additions.push(experience_form(
+            &term.target,
+            &term.target,
+            FormKind::Target,
+            OriginKind::Session,
+        ));
+    }
+    ExperienceForms {
+        additions,
+        project_suppressed,
+    }
+}
+
+fn format_command() -> Result<Value, CliError> {
+    let request: FormatRequest = parse_protocol_stdin()?;
+    if request.text.len() > memory_core::model::MAX_SIDE_BYTES {
+        return Err(CliError::Protocol("input_too_large"));
+    }
+    let engine_disabled = std::env::var("S2T_MEMORY_FORMAT_ENGINE")
+        .map(|value| value == "off" || value == "unavailable")
+        .unwrap_or(false);
+    let outcome = if engine_disabled {
+        crate::format::unavailable_outcome(&request.text)
+    } else {
+        crate::format::format_text(&request.text)
+    };
+    Ok(json!({
+        "v": PROTOCOL_VERSION,
+        "status": outcome.status,
+        "text": outcome.text,
+        "edits": outcome.edits,
+    }))
+}
+
 fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> {
     let request: CorrectRequest = parse_protocol_stdin()?;
+    validate_correct_experience(&request.experience)?;
     let enhancements = match enhance {
         Some(list) => {
             Enhancements::parse_list(list).map_err(|_| CliError::Protocol("bad_arguments"))?
@@ -486,82 +710,125 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
         };
     }
     match open_readonly(&data_dir) {
-        Ok(Some(store)) => match store.memory_snapshot() {
-            Ok(snapshot) => {
-                let personal = PersonalLexicon::from_snapshot(&snapshot);
-                match request.mode {
-                    Mode::Suggest => {
-                        let confusion = ConfusionModel::from_lexicon(&personal);
-                        let suggestions_cfg =
-                            SuggestionConfig::final_config().with_enhancements(enhancements);
-                        let outcome =
-                            suggest(&request.text, &personal, &confusion, &suggestions_cfg);
-                        let suggestions = json!(outcome.suggestions);
-                        if request.observe {
-                            Ok(correct_response(
-                                request.mode,
-                                &request.text,
-                                Vec::new(),
-                                Some(&snapshot.generation),
-                                false,
-                                enhancement,
-                                suggestions,
-                                json!([]),
-                                json!([]),
-                            ))
-                        } else {
-                            let corrected = correct(&request.text, &personal.active_rules);
-                            Ok(correct_response(
-                                request.mode,
-                                &corrected.text,
-                                corrected.applied,
-                                Some(&snapshot.generation),
-                                false,
-                                enhancement,
-                                suggestions,
-                                json!([]),
-                                json!([]),
-                            ))
-                        }
+        Ok(Some(store)) => {
+            let snapshot = match store.experience_snapshot(request.experience.project_id.as_deref())
+            {
+                Ok(snapshot) => snapshot,
+                Err(err) => {
+                    return Ok(degraded_correct(
+                        request.mode,
+                        request.text,
+                        err.code(),
+                        enhancement,
+                    ))
+                }
+            };
+            if let Some(project_id) = request.experience.project_id.as_deref() {
+                let Some(project) = snapshot.project.as_ref() else {
+                    return Err(CliError::Storage(memory_storage::StorageError::NotFound));
+                };
+                let _ = project_id;
+                if let Some(expected) = request.experience.project_revision {
+                    if expected != project.revision {
+                        return Err(CliError::Storage(
+                            memory_storage::StorageError::StaleSuggestion,
+                        ));
                     }
-                    Mode::Protect => {
-                        if request.observe {
-                            Ok(correct_response(
-                                request.mode,
-                                &request.text,
-                                Vec::new(),
-                                Some(&snapshot.generation),
-                                false,
-                                enhancement,
-                                json!([]),
-                                json!([]),
-                                json!([]),
-                            ))
-                        } else {
-                            let outcome = apply_with_interception(&request.text, &personal);
-                            Ok(correct_response(
-                                request.mode,
-                                &outcome.text,
-                                outcome.applied,
-                                Some(&snapshot.generation),
-                                false,
-                                enhancement,
-                                json!([]),
-                                json!(outcome.warnings),
-                                json!(outcome.interceptions),
-                            ))
-                        }
-                    }
-                    Mode::Off => unreachable!(),
                 }
             }
-            Err(err) => Ok(degraded_correct(
-                request.mode,
-                request.text,
-                err.code(),
-                enhancement,
-            )),
-        },
+            let personal = PersonalLexicon::from_snapshot(&snapshot.memory);
+            let forms = collect_experience_forms(&request.experience, snapshot.project.as_ref());
+            let lexicon = personal.with_experience_data(forms.additions, forms.project_suppressed);
+            match request.mode {
+                Mode::Suggest => {
+                    let confusion = ConfusionModel::from_lexicon(&lexicon);
+                    let mut suggestions_cfg =
+                        SuggestionConfig::final_config().with_enhancements(enhancements);
+                    suggestions_cfg.context_v2 = request.experience.context_v2;
+                    suggestions_cfg.aliases_v2 = request.experience.aliases_v2;
+                    suggestions_cfg.technical_enabled = request.experience.technical;
+                    let technical_dictionary = if suggestions_cfg.technical_enabled {
+                        match TechnicalDictionary::load(explicit_resources_dir(cli).as_deref()) {
+                            Ok(dictionary) => Some(dictionary),
+                            Err(_) => {
+                                suggestions_cfg.technical_enabled = false;
+                                None
+                            }
+                        }
+                    } else {
+                        None
+                    };
+                    let outcome = suggest_with_technical(
+                        &request.text,
+                        &lexicon,
+                        &confusion,
+                        &suggestions_cfg,
+                        technical_dictionary.as_ref(),
+                    );
+                    let suggestions = json!(outcome.suggestions);
+                    let response = if request.observe {
+                        correct_response(
+                            request.mode,
+                            &request.text,
+                            Vec::new(),
+                            Some(&snapshot.memory.generation),
+                            false,
+                            enhancement,
+                            suggestions,
+                            json!([]),
+                            json!([]),
+                        )
+                    } else {
+                        let corrected = correct(&request.text, &personal.active_rules);
+                        correct_response(
+                            request.mode,
+                            &corrected.text,
+                            corrected.applied,
+                            Some(&snapshot.memory.generation),
+                            false,
+                            enhancement,
+                            suggestions,
+                            json!([]),
+                            json!([]),
+                        )
+                    };
+                    let mut response = response;
+                    if let Some(project) = snapshot.project.as_ref() {
+                        response["project_revision"] = json!(project.revision);
+                    }
+                    Ok(response)
+                }
+                Mode::Protect => {
+                    if request.observe {
+                        Ok(correct_response(
+                            request.mode,
+                            &request.text,
+                            Vec::new(),
+                            Some(&snapshot.memory.generation),
+                            false,
+                            enhancement,
+                            json!([]),
+                            json!([]),
+                            json!([]),
+                        ))
+                    } else {
+                        let outcome = apply_with_interception(&request.text, &personal);
+                        Ok(correct_response(
+                            request.mode,
+                            &outcome.text,
+                            outcome.applied,
+                            Some(&snapshot.memory.generation),
+                            false,
+                            enhancement,
+                            json!([]),
+                            json!(outcome.warnings),
+                            json!(outcome.interceptions),
+                        ))
+                    }
+                }
+                Mode::Off => unreachable!(),
+            }
+        }
         Ok(None) => Ok(degraded_correct(
             request.mode,
             request.text,
@@ -630,7 +897,7 @@ fn setup_command() -> Result<Value, CliError> {
             "binary": {
                 "version": VERSION_STRING,
                 "protocol_version": PROTOCOL_VERSION,
-                "schema_version": 3,
+                "schema_version": 4,
                 "policy_version": CURRENT_POLICY_VERSION,
                 "current_executable": executable,
                 "recommended_install_path": "~/.local/bin/s2t-memory",
@@ -697,9 +964,55 @@ fn setup_command() -> Result<Value, CliError> {
                     "notes": "Requires decided shadow samples and explicit version confirmation; observe mode still does not change displayed text."
                 }
             ],
+            "experience_capabilities": {
+                "protocol_version": PROTOCOL_VERSION,
+                "schema_version": 4,
+                "correct_experience": ["context_v2", "aliases_v2", "technical", "project_id", "document_terms", "session_terms"],
+                "learn_experience": ["learning_guard", "project_id"],
+                "analyze_experience": ["learning_guard"],
+                "format_preview": true,
+                "format_engine": "lightweight-spacing-v1",
+                "project_pack_format": 1,
+                "document_preview": true,
+                "document_limits": {
+                    "candidate_paths": 7,
+                    "read_files": 5,
+                    "file_bytes": 131072,
+                    "total_bytes": 393216,
+                    "initial_terms": 100,
+                    "batch_terms": 10,
+                    "table_terms": 500,
+                    "request_terms": 32,
+                    "term_graphemes": 64,
+                    "term_bytes": 256,
+                    "module_keys": 8192
+                },
+                "session_limits": {"ttl_seconds": 1800, "max_items": 64},
+                "commands": [
+                    "format",
+                    "memory reject-suggestion",
+                    "memory project preview",
+                    "memory project pin",
+                    "memory project refresh",
+                    "memory project forget",
+                    "memory project import",
+                    "memory project enable",
+                    "memory project disable",
+                    "memory project rollback",
+                    "memory project save",
+                    "memory project unreject",
+                    "memory project allow-export",
+                    "memory export-hotwords --sort relevance --limit N"
+                ],
+                "notes": [
+                    "Old requests without experience keep prior semantics; missing experience means all new switches off.",
+                    "Unknown or wrongly typed experience fields return invalid_request with no writes.",
+                    "Project/document/session/technical suggestions are read-only and never produce active rules directly."
+                ]
+            },
             "safety": [
-                "Existing schema 1 or 2 databases are not migrated by read-only correct; explicit memory init creates memory.sqlite3.bak.v<old> with mode 0600.",
-                "Deploy a schema-3-compatible client before upgrading a real database; old clients must not write schema 3.",
+                "Existing schema 1/2/3 databases are not migrated by read-only correct; explicit memory init creates memory.sqlite3.bak.v<old> with mode 0600.",
+                "Deploy a schema-4-compatible client before upgrading a real database; old clients must not write schema 4.",
                 "Keep observe mode when unsure; auto still updates stored rules even when the plugin display mode is observe.",
                 "Use isolated temporary --data-dir paths for tests and evaluation; do not copy real transcripts into fixtures.",
                 "Suggestions are read-only and separate from applied; confirming a suggestion never happens automatically."
@@ -719,16 +1032,23 @@ fn setup_command() -> Result<Value, CliError> {
 
 fn learn_command(cli: &Cli) -> Result<Value, CliError> {
     let request: LearnRequestJson = parse_protocol_stdin()?;
+    validate_learn_experience(&request.experience)?;
     let now = env_clock()?;
     let data_dir = resolve_data_dir(cli.data_dir.clone())?;
     let store = open_store(&data_dir, now)?;
-    let outcome = store.learn(&LearnRequest {
-        event_id: request.event_id.clone(),
-        created_at: request.created_at.clone(),
-        utterance_id: request.utterance_id.clone(),
-        db_generation: request.db_generation.clone(),
-        segments: request.segments.clone(),
-    })?;
+    let outcome = store.learn_with_options(
+        &LearnRequest {
+            event_id: request.event_id.clone(),
+            created_at: request.created_at.clone(),
+            utterance_id: request.utterance_id.clone(),
+            db_generation: request.db_generation.clone(),
+            segments: request.segments.clone(),
+        },
+        &LearnOptions {
+            learning_guard: request.experience.learning_guard,
+            project_id: request.experience.project_id.clone(),
+        },
+    )?;
     let mut enhancement = if request.mode == Mode::Off {
         "off"
     } else {
@@ -743,6 +1063,37 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
                 let personal = PersonalLexicon::from_snapshot(&snapshot);
                 let lexicon = merged_lexicon(&base_lexicon, &personal);
                 let segmenter = LightweightSegmenter::new(lexicon.clone());
+                // 防误学开启时只允许内存核分类为可靠术语的候选进入提示。
+                let mut guard_allowed: BTreeSet<(String, String)> = BTreeSet::new();
+                if request.experience.learning_guard {
+                    for segment in &request.segments {
+                        if segment.stage != "asr" {
+                            continue;
+                        }
+                        let Ok(detailed) =
+                            analyze_detailed(&segment.before, &segment.after, &segment.applied)
+                        else {
+                            continue;
+                        };
+                        for (i, decision) in detailed.analysis.decisions.iter().enumerate() {
+                            let range = detailed.ranges[i];
+                            let classified = classify_decision(decision, &range);
+                            if classified.class != memory_core::GuardClass::ReliableTerm {
+                                continue;
+                            }
+                            if let (Some(source), Some(target)) = (&decision.from, &decision.to) {
+                                guard_allowed.insert((source.clone(), target.clone()));
+                            }
+                        }
+                    }
+                }
+                let project_rejected: BTreeSet<(String, String)> =
+                    match request.experience.project_id.as_deref() {
+                        Some(project_id) => {
+                            store.project_rejected_pairs(project_id).unwrap_or_default()
+                        }
+                        None => BTreeSet::new(),
+                    };
                 let mut pairs: BTreeMap<(String, String, String), u32> = BTreeMap::new();
                 for segment in &request.segments {
                     if segment.stage != "asr"
@@ -768,6 +1119,14 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
                             continue;
                         };
                         if source.is_empty() || target.is_empty() || source == target {
+                            continue;
+                        }
+                        if request.experience.learning_guard
+                            && !guard_allowed.contains(&(source.clone(), target.clone()))
+                        {
+                            continue;
+                        }
+                        if project_rejected.contains(&(source.clone(), target.clone())) {
                             continue;
                         }
                         if personal.is_suppressed(&source, &target, None) {
@@ -803,7 +1162,7 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
             }
         }
     }
-    Ok(json!({
+    let mut response = json!({
         "v": PROTOCOL_VERSION,
         "mode": request.mode.label(),
         "enhancement": enhancement,
@@ -816,7 +1175,28 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
         "feedback": outcome.feedback,
         "skipped": outcome.skipped,
         "enhanced_candidates": enhanced_candidates,
-    }))
+    });
+    if request.experience.learning_guard {
+        let diagnostics: BTreeMap<String, u32> = outcome
+            .skipped
+            .iter()
+            .filter(|(key, _)| key.starts_with("guard_"))
+            .map(|(key, value)| (key.clone(), *value))
+            .collect();
+        response["guard_diagnostics"] = json!(diagnostics);
+        let mut preferences = Vec::new();
+        for hint in &outcome.guard_hints {
+            if let Some(rest) = hint.strip_prefix("format_preference:") {
+                if let Some((source, target)) = rest.split_once("->") {
+                    preferences.push(
+                        json!({"source": source, "target": target, "kind": "format_preference"}),
+                    );
+                }
+            }
+        }
+        response["format_preferences"] = json!(preferences);
+    }
+    Ok(response)
 }
 
 fn open_write_store(cli: &Cli) -> Result<Store, CliError> {
@@ -996,9 +1376,22 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 "export_version": document.v,
             }))
         }
-        MemoryCommand::ExportHotwords { output } => {
+        MemoryCommand::ExportHotwords {
+            output,
+            sort,
+            limit,
+            project_id,
+        } => {
+            if *sort != "legacy" && *sort != "relevance" {
+                return Err(CliError::Protocol("invalid_request"));
+            }
             let store = open_write_store(cli)?;
-            let export = store.export_hotwords()?;
+            let legacy_default = *sort == "legacy" && limit.is_none() && project_id.is_none();
+            let export = if legacy_default {
+                store.export_hotwords()?
+            } else {
+                store.export_hotwords_ranked(project_id.as_deref(), *limit)?
+            };
             let mut bytes = Vec::new();
             for target in &export.targets {
                 bytes.extend_from_slice(target.as_bytes());
@@ -1010,6 +1403,8 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 "ok": true,
                 "path": output.to_string_lossy(),
                 "terms": export.targets.len(),
+                "sort": sort,
+                "project_id": project_id,
             }))
         }
         MemoryCommand::Import { input, apply } => {
@@ -1048,6 +1443,62 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 "removed_commits": report.removed_commits,
             }))
         }
+        MemoryCommand::RejectSuggestion => {
+            let request: RejectSuggestionRequest = parse_protocol_stdin()?;
+            let scope = request.scope.clone().unwrap_or_else(|| {
+                if request.project_id.is_some() {
+                    "project".to_string()
+                } else {
+                    "personal".to_string()
+                }
+            });
+            let store = open_write_store(cli)?;
+            match scope.as_str() {
+                "personal" => {
+                    if request.project_id.is_some() {
+                        return Err(CliError::Protocol("invalid_request"));
+                    }
+                    let rule = store.reject_personal_pair(
+                        &request.db_generation,
+                        &request.source,
+                        &request.target,
+                        &request.related_rules,
+                    )?;
+                    Ok(json!({
+                        "v": PROTOCOL_VERSION,
+                        "ok": true,
+                        "scope": "personal",
+                        "rule": rule,
+                    }))
+                }
+                "project" => {
+                    let project_id = request
+                        .project_id
+                        .ok_or(CliError::Protocol("invalid_request"))?;
+                    let revision = request
+                        .project_revision
+                        .ok_or(CliError::Protocol("invalid_request"))?;
+                    let result = store.project_reject(
+                        &project_id,
+                        &request.source,
+                        &request.target,
+                        revision,
+                        &request.db_generation,
+                    )?;
+                    Ok(json!({
+                        "v": PROTOCOL_VERSION,
+                        "ok": true,
+                        "scope": "project",
+                        "project_id": result.project_id,
+                        "revision": result.revision,
+                        "source": result.source,
+                        "target": result.target,
+                    }))
+                }
+                _ => Err(CliError::Protocol("invalid_request")),
+            }
+        }
+        MemoryCommand::Project { command } => project_command(cli, command),
         MemoryCommand::Confirm => {
             let request: ConfirmRequestJson = parse_protocol_stdin()?;
             let action = match request.action.as_str() {
@@ -1082,12 +1533,17 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
             };
             let related_rules: Vec<RuleRevisionRef> = request.related_rules;
             let store = open_write_store(cli)?;
-            let rule = store.confirm_suggestion(&ConfirmRequest {
-                db_generation: request.db_generation,
-                action,
-                confirm_conflict: request.confirm_conflict,
-                related_rules,
-            })?;
+            let rule = store.confirm_suggestion_scoped(
+                &ConfirmRequest {
+                    db_generation: request.db_generation,
+                    action,
+                    confirm_conflict: request.confirm_conflict,
+                    related_rules,
+                },
+                request.project_id.as_deref(),
+                request.project_revision,
+                request.scope.as_deref(),
+            )?;
             Ok(rule_response(rule))
         }
         MemoryCommand::Policy {
@@ -1117,5 +1573,125 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 Ok(response)
             }
         },
+    }
+}
+
+fn project_command(cli: &Cli, command: &ProjectCommand) -> Result<Value, CliError> {
+    match command {
+        ProjectCommand::Preview => crate::documents::preview_command(false),
+        ProjectCommand::Refresh => crate::documents::preview_command(true),
+        ProjectCommand::Pin => crate::documents::pin_command(),
+        ProjectCommand::Forget => crate::documents::forget_command(),
+        ProjectCommand::Import => {
+            let request: ProjectImportRequestJson = parse_protocol_stdin()?;
+            let store = open_write_store(cli)?;
+            let result = store.project_import(
+                &request.project_id,
+                request.project_revision,
+                &request.db_generation,
+                &request.pack,
+            )?;
+            let mut value =
+                serde_json::to_value(result).map_err(|_| CliError::Protocol("internal_error"))?;
+            if let Value::Object(map) = &mut value {
+                map.insert("v".to_string(), json!(PROTOCOL_VERSION));
+                map.insert("ok".to_string(), json!(true));
+            }
+            Ok(value)
+        }
+        ProjectCommand::Enable | ProjectCommand::Disable => {
+            let request: ProjectToggleRequestJson = parse_protocol_stdin()?;
+            let enabled = matches!(command, ProjectCommand::Enable);
+            let store = open_write_store(cli)?;
+            let result = store.project_set_enabled(
+                &request.project_id,
+                request.pack_id.as_deref(),
+                enabled,
+                request.project_revision,
+                &request.db_generation,
+            )?;
+            let mut value =
+                serde_json::to_value(result).map_err(|_| CliError::Protocol("internal_error"))?;
+            if let Value::Object(map) = &mut value {
+                map.insert("v".to_string(), json!(PROTOCOL_VERSION));
+                map.insert("ok".to_string(), json!(true));
+            }
+            Ok(value)
+        }
+        ProjectCommand::Rollback => {
+            let request: ProjectRollbackRequestJson = parse_protocol_stdin()?;
+            let store = open_write_store(cli)?;
+            let result = store.project_rollback(
+                &request.project_id,
+                &request.pack_id,
+                request.to_version,
+                request.project_revision,
+                &request.db_generation,
+            )?;
+            let mut value =
+                serde_json::to_value(result).map_err(|_| CliError::Protocol("internal_error"))?;
+            if let Value::Object(map) = &mut value {
+                map.insert("v".to_string(), json!(PROTOCOL_VERSION));
+                map.insert("ok".to_string(), json!(true));
+            }
+            Ok(value)
+        }
+        ProjectCommand::Save => {
+            let request: ProjectSaveRequestJson = parse_protocol_stdin()?;
+            let store = open_write_store(cli)?;
+            let result = store.project_save_term(
+                &request.project_id,
+                &request.source,
+                &request.target,
+                request.state.as_deref(),
+                request.project_revision,
+                &request.db_generation,
+            )?;
+            let mut value =
+                serde_json::to_value(result).map_err(|_| CliError::Protocol("internal_error"))?;
+            if let Value::Object(map) = &mut value {
+                map.insert("v".to_string(), json!(PROTOCOL_VERSION));
+                map.insert("ok".to_string(), json!(true));
+            }
+            Ok(value)
+        }
+        ProjectCommand::Unreject => {
+            let request: ProjectPairRequestJson = parse_protocol_stdin()?;
+            let store = open_write_store(cli)?;
+            let result = store.project_unreject(
+                &request.project_id,
+                &request.source,
+                &request.target,
+                request.project_revision,
+                &request.db_generation,
+            )?;
+            let mut value =
+                serde_json::to_value(result).map_err(|_| CliError::Protocol("internal_error"))?;
+            if let Value::Object(map) = &mut value {
+                map.insert("v".to_string(), json!(PROTOCOL_VERSION));
+                map.insert("ok".to_string(), json!(true));
+            }
+            Ok(value)
+        }
+        ProjectCommand::AllowExport => {
+            let request: ProjectAllowExportRequestJson = parse_protocol_stdin()?;
+            let store = open_write_store(cli)?;
+            let result = store.project_allow_export(
+                &request.project_id,
+                &request.target,
+                &request.source,
+                request.pack_id.as_deref(),
+                request.pack_version,
+                request.project_revision,
+                &request.db_generation,
+            )?;
+            let mut value =
+                serde_json::to_value(result).map_err(|_| CliError::Protocol("internal_error"))?;
+            if let Value::Object(map) = &mut value {
+                map.insert("v".to_string(), json!(PROTOCOL_VERSION));
+                map.insert("ok".to_string(), json!(true));
+            }
+            Ok(value)
+        }
     }
 }

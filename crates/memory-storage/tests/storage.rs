@@ -74,7 +74,7 @@ fn init_is_idempotent_private_and_readonly_snapshot_works() {
     let dir = TempDir::new().unwrap();
     let first = init(dir.path(), Some("g-test")).unwrap();
     assert!(first.created);
-    assert_eq!(first.schema_version, 3);
+    assert_eq!(first.schema_version, 4);
     assert_eq!(first.db_generation, "g-test");
     assert_eq!(first.migrated_from, None);
     assert_eq!(mode(dir.path()), 0o700);
@@ -161,7 +161,7 @@ fn old_schema_backup_is_created_before_migration() {
             .unwrap();
     }
     let result = init(dir.path(), Some("g-migrated")).unwrap();
-    assert_eq!(result.schema_version, 3);
+    assert_eq!(result.schema_version, 4);
     assert_eq!(result.db_generation, "g-migrated");
     let backup = db_path.with_file_name("memory.sqlite3.bak.v0");
     assert!(backup.exists());
@@ -791,7 +791,7 @@ fn schema_one_upgrade_backs_up_and_preserves_rules_without_implicit_confirmation
         .unwrap();
     }
     let result = init(dir.path(), Some("ignored")).unwrap();
-    assert_eq!(result.schema_version, 3);
+    assert_eq!(result.schema_version, 4);
     assert_eq!(result.migrated_from, Some(1));
     assert_eq!(result.db_generation, "g-v1");
     assert_eq!(
@@ -1503,7 +1503,7 @@ fn schema_two_upgrade_backs_up_and_creates_schema_three_feedback_tables() {
         .unwrap();
     }
     let result = init(dir.path(), Some("ignored")).unwrap();
-    assert_eq!(result.schema_version, 3);
+    assert_eq!(result.schema_version, 4);
     assert_eq!(result.migrated_from, Some(2));
     assert_eq!(
         mode(&db_path.with_file_name("memory.sqlite3.bak.v2")),
@@ -1514,7 +1514,7 @@ fn schema_two_upgrade_backs_up_and_creates_schema_three_feedback_tables() {
     let version: i64 = conn
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 3);
+    assert_eq!(version, 4);
     assert_eq!(
         conn.query_row("SELECT COUNT(*) FROM feedback_daily", [], |row| row
             .get::<_, i64>(0))

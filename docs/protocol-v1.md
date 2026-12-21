@@ -10,7 +10,7 @@
   ```json
   {"v":1,"error":{"code":"conflict"}}
   ```
-- 版本握手：所有响应带 `v`；当前 `v = 1`。`memory init` 另返回 `binary_version`、`protocol_version`、`schema_version`（当前为 `3`）、`policy_version`（当前为 `dynamic-v2`）；协议不匹配返回 `version_mismatch`，数据库 schema 高于二进制支持返回 `schema_too_new`（不写库、不覆盖）。兼容 schema 3 的客户端接受 `schema_version <= 3`；旧客户端只接受自身支持的旧 schema，遇到更高 schema 停止写入并降级原文。
+- 版本握手：所有响应带 `v`；当前 `v = 1`。`memory init` 另返回 `binary_version`、`protocol_version`、`schema_version`（当前为 `4`）、`policy_version`（当前为 `dynamic-v2`）；协议不匹配返回 `version_mismatch`，数据库 schema 高于二进制支持返回 `schema_too_new`（不写库、不覆盖）。兼容 schema 4 的客户端接受 `schema_version <= 4`；旧客户端只接受自身支持的旧 schema，遇到更高 schema 停止写入并降级原文。
 - 输入上限（不截断，超限整批放弃）：每个 before/after 侧最多 16 KiB UTF-8、4096 个扩展字素；`learn` 最多 8 个阶段。
 - 字节范围统一为 0 起始的 UTF-8 字节半开区间 `[start, end)`，序列化为 `[start, end]` 两元素数组；不得把字素索引直接传给 Neovim。
 - 协议枚举固定 `snake_case`。
@@ -200,7 +200,7 @@
 - `learn` 响应新增 `mode`、`enhancement`、`enhanced_candidates`；`analyze` 响应新增 `mode`、`enhancement`。`setup` 响应新增 `enhancement`（`modes`、`default_mode:"suggest"`、`enhance_options` 编译能力、`qualified_options:["unicode","pinyin","spelling"]`、`experimental_options:["index"]`、`enhance_flag`、`qualified_build_command`、`experimental_build_command`、`baseline_build_command`、确认命令与说明）。
 - `correct --enhance <LIST>`：可选逗号列表，缺省/空字符串为空集合；重复项去重；仅接受当前二进制编译的 `unicode`/`pinyin`/`spelling`/`index` 子集，未知或未编译项返回 `bad_arguments`（退出码 2，不创建数据目录）。不增加 stdin 字段；`mode=off|protect` 忽略有效列表；`mode=suggest` 只运行点名的增强。正式发布构建默认编译 `unicode,pinyin,spelling`（`cargo build` 默认 features）；`--no-default-features` 为无增强基线构建，`index` 为实验项。响应字段不变，仍为只读 `suggestions`；新理由使用稳定枚举（如 `unicode_nfc_equivalent`、`unicode_width_fold_equivalent`、`pinyin_homophone`、`pinyin_tone_only`、`pinyin_near_initial`、`spelling_levenshtein_1/2`、`context_strong_target`、`context_technical_template`），不输出拼音或上下文正文。增强开关不改变正文、`applied`、学习、撤销、审批或数据库状态。
 - 新命令 `memory confirm` 从 stdin 读取 `{"v":1,"db_generation":"g-...","action":"add"|"approve","...","related_rules":[{"id":"r-...","revision":N}]}`（`add` 需 `source`/`target`/可选 `state` 默认 `active`；`approve` 需 `rule_id`/`expected_revision`/`expected_source`/`expected_target`，可选 `confirm_conflict` 默认 `false`）。在单个立即写事务中重读并校验 `db_generation`、`related_rules` 版本、规则版本/词形、`rejected|disabled|paused` 词对及暂停来源抑制、同源 active 冲突；任一失败整笔拒绝且零写入，返回稳定错误码：`stale_generation`、`stale_suggestion`、`suppressed`、`revision_mismatch`、`conflict`、`duplicate`、`invalid_rule`。成功返回 `{"v":1,"ok":true,"rule":{...}}`。既有 `memory add`/`approve`/`approve-batch` 参数与行为不变。
-- 回退/关闭：请求 `mode:"off"`、省略/清空 `--enhance`、换回 `--no-default-features` 基线二进制或移除显式 `--resources-dir` 即回退精确/基线路径；数据库 schema 3 与已有规则/代次不变，无需迁移或清空。
+- 回退/关闭：请求 `mode:"off"`、省略/清空 `--enhance`、换回 `--no-default-features` 基线二进制或移除显式 `--resources-dir` 即回退精确/基线路径；数据库 schema 4 与已有规则/代次不变，无需迁移或清空。
 
 ## 错误码
 
@@ -214,6 +214,6 @@
 ## 兼容性规则
 
 - 仅增字段时保持 `v=1`；改变字段含义或删除字段需升 `v`。调用方必须拒绝未知 `v`。
-- 插件版本握手还要求 `protocol_version == 1`；兼容 schema 3 的客户端接受 `schema_version <= 3`。旧客户端遇到更高 schema 时以 `schema_too_new` 拒绝写入并降级原文，不得绕过握手或隐式删库。升级前先备份，再换兼容客户端与新二进制并显式执行 `memory init`。
+- 插件版本握手还要求 `protocol_version == 1`；兼容 schema 4 的客户端接受 `schema_version <= 4`。旧客户端遇到更高 schema 时以 `schema_too_new` 拒绝写入并降级原文，不得绕过握手或隐式删库。升级前先备份，再换兼容客户端与新二进制并显式执行 `memory init`。
 - `correct` 只读路径对 schema 1/2 旧库返回原文与 `not_ready:true`，不迁移、不覆盖；只有显式 `memory init`（或写路径打开）才在串行立即写事务中升级并生成 `memory.sqlite3.bak.v<old>`（`0600`）。缺失、损坏、未来版本库同样按既有降级语义处理。
-- schema 2 新增表：`policy_state`、`rule_meta`、`observations`、`daily_stats`、`skip_daily`、`telemetry_daily`、`competitions`。schema 3 追加 `observations.extra_hits`、`feedback_daily`、`feedback_occurrences` 与 `strategy_coverage` 表。JSON 导出仍只包含规则与版本信息，不含观察、反馈、统计、录音 ID 或证据；热词导出只包含确认目标词正文。
+- schema 2 新增表：`policy_state`、`rule_meta`、`observations`、`daily_stats`、`skip_daily`、`telemetry_daily`、`competitions`。schema 3 追加 `observations.extra_hits`、`feedback_daily`、`feedback_occurrences` 与 `strategy_coverage` 表。schema 4 追加 `projects`、`project_packs`、`project_terms`、`project_rejections` 与 `project_export_grants` 表。JSON 导出仍只包含规则与版本信息，不含观察、反馈、统计、录音 ID 或证据；热词导出只包含确认目标词正文。

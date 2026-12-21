@@ -3,12 +3,13 @@ use rusqlite::Transaction;
 use crate::db::map_sqlite_error;
 use crate::error::StorageError;
 
-pub const CURRENT_SCHEMA_VERSION: i64 = 3;
+pub const CURRENT_SCHEMA_VERSION: i64 = 4;
 
 const MIGRATIONS: &[(i64, &str)] = &[
     (1, include_str!("../migrations/0001_init.sql")),
     (2, include_str!("../migrations/0002_learning.sql")),
     (3, include_str!("../migrations/0003_feedback.sql")),
+    (4, include_str!("../migrations/0004_projects.sql")),
 ];
 
 /// Apply each pending migration inside the caller's immediate transaction.

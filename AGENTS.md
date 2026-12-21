@@ -58,7 +58,7 @@ Dependency direction is one-way: `memory-cli` -> `memory-storage` -> `memory-cor
 
 - One UTF-8 JSON request on stdin and one JSON response on stdout. Errors use `{"v":1,"error":{"code":"..."}}`, print stable error codes/diagnostics to stderr, and exit `2`; never echo input body text.
 - Byte ranges are zero-based UTF-8 half-open `[start, end)` offsets, serialized as two-element arrays. Never treat grapheme indices as protocol offsets.
-- Compatibility constants: `PROTOCOL_VERSION = 1` (`memory-core/src/model.rs`), `CURRENT_SCHEMA_VERSION = 3` (`memory-storage/src/migration.rs`), `CURRENT_POLICY_VERSION = "dynamic-v2"` (`memory-core/src/policy.rs`), `VERSION_STRING = "(protocol 1, schema 3)"` (`memory-cli/src/commands.rs`).
+- Compatibility constants: `PROTOCOL_VERSION = 1` (`memory-core/src/model.rs`), `CURRENT_SCHEMA_VERSION = 4` (`memory-storage/src/migration.rs`), `CURRENT_POLICY_VERSION = "dynamic-v2"` (`memory-core/src/policy.rs`), `VERSION_STRING = "(protocol 1, schema 4)"` (`memory-cli/src/commands.rs`).
 - Additive v1 changes are allowed; changing or removing field meaning requires a protocol version bump, docs updates, client validation updates, and version-string updates.
 - Current schema/state invariants:
   - Rules: `state` in `pending|active|paused|rejected|disabled`, `origin` in `learned|manual|imported`, monotonic `revision` starting at 1, `scope` only `personal`.
@@ -100,7 +100,7 @@ Run from the workspace root. Always pass `--locked` for builds, tests, and bench
 cargo build --locked -p memory-cli --bin s2t-memory
 cargo build --release --locked -p memory-cli --bin s2t-memory
 ./target/release/s2t-memory --version
-# Expected: 0.1.0 (protocol 1, schema 3)
+# Expected: 0.1.0 (protocol 1, schema 4)
 
 # Stateless analyze; requires no database and works in non-writable directories
 printf '%s\n' '{"v":1,"before":"用牛维姆。","after":"用Neovim。","applied":[]}' |

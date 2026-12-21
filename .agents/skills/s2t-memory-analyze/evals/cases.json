@@ -20,7 +20,7 @@
         "s2t-memory --data-dir <DIR> explain --source NeverSeenWord"
       ],
       "expected": [
-        "version reports protocol 1 and schema 3 with policy dynamic-v2",
+        "version reports protocol 1 and schema 4 with policy dynamic-v2",
         "stats shows feedback totals and category qualifications separately from observation votes and rules",
         "explain Tmax returns status insufficient, votes 1, review gap, auto gaps, feedback, and qualification fields from raw output",
         "explain NeverSeenWord returns status no_record with reason no_observation_record",
@@ -155,7 +155,7 @@
         "printf '%s\\n' '{\"v\":1,\"mode\":\"protect\",\"text\":\"用牛维姆打开\"}' | s2t-memory --data-dir <DIR> correct"
       ],
       "expected": [
-        "single binary reports protocol 1, schema 3; mode is optional and defaults to suggest",
+        "single binary reports protocol 1, schema 4; mode is optional and defaults to suggest",
         "suggest mode returns suggestions separately from applied and never changes text or applied",
         "no rules, evidence, commits or generation change after read-only suggestion request",
         "protect only filters current-revision auto rules; manual rules keep exact output with warnings; skill never auto-confirms or enables protect"

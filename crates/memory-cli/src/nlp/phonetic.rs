@@ -264,7 +264,7 @@ pub(crate) fn generate_candidates(ctx: &RequestContext<'_>) -> Vec<Candidate> {
                 }
                 let assessment = ctx.assess(span_range, &form.known.target);
                 if ctx.cfg.context_enabled {
-                    if assessment.negative.is_some() {
+                    if !ctx.cfg.context_v2 && assessment.negative.is_some() {
                         continue;
                     }
                     if ctx.cfg.require_context_support && assessment.support == ContextSupport::None
@@ -284,26 +284,25 @@ pub(crate) fn generate_candidates(ctx: &RequestContext<'_>) -> Vec<Candidate> {
                 }
                 let cost = match_cost(kind, ctx.cfg.spelling_similarity_cost);
                 let score = base_score(ctx.cfg, cost) + support_bonus(ctx.cfg, assessment.support);
-                candidates.push(Candidate {
-                    start: span_range.start,
-                    end: span_range.end,
-                    surface: surface.to_string(),
-                    target: form.known.target.clone(),
-                    matched_form: form.known.form.clone(),
-                    matched_kind: form.known.kind,
-                    source_alias: form.known.source_alias.clone(),
-                    unit_distance: match kind {
+                let mut candidate = Candidate::from_known(
+                    span_range.start,
+                    span_range.end,
+                    surface.to_string(),
+                    form.known,
+                    match kind {
                         PhoneticMatch::Homophone => 0,
                         PhoneticMatch::ToneOnly => 1,
                         PhoneticMatch::NearInitial => 1,
                     },
-                    weighted_cost: cost,
-                    substitutions: Vec::new(),
-                    confusion_pairs: Vec::new(),
-                    support: assessment.support,
+                    cost,
+                    Vec::new(),
+                    Vec::new(),
+                    assessment.support,
                     reasons,
                     score,
-                });
+                );
+                ctx.adjust_candidate(&mut candidate, &assessment);
+                candidates.push(candidate);
             }
         }
     }

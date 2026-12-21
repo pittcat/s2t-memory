@@ -23,8 +23,8 @@
         "s2t-memory --version"
       ],
       "expected": [
-        "installed binary reports protocol 1, schema 3",
-        "setup JSON reports schema_version 3 and policy_version dynamic-v2",
+        "installed binary reports protocol 1, schema 4",
+        "setup JSON reports schema_version 4 and policy_version dynamic-v2",
         "both s2t-memory-analyze and s2t-memory-setup exist under ~/.agents/skills and ~/.claude/skills",
         "no data directory is created during binary/skill installation",
         "agent reports that a new session may be needed to discover the skills"
@@ -64,11 +64,11 @@
         "ls -l <DIR>/memory.sqlite3.bak.v1 <DIR>/memory.sqlite3.bak.v2"
       ],
       "expected": [
-        "explicit memory init reports migrated_from as the original schema (1 or 2) and schema_version 3",
+        "explicit memory init reports migrated_from as the original schema and schema_version 4",
         "only the matching pre-upgrade backup memory.sqlite3.bak.v<old> is required, with mode 0600, and original db_generation/rules are preserved",
         "read-only correct before init degrades original text without migrating",
         "default policy remains legacy and auto is not enabled without explicit confirmation",
-        "rollback instructions restore the matching pre-upgrade backup and old binary instead of writing schema 3 with an old binary"
+        "rollback instructions restore the matching pre-upgrade backup and old binary instead of writing schema 4 with an old binary"
       ]
     },
     {
@@ -151,7 +151,7 @@
         "printf '%s\\n' '{\"v\":1,\"db_generation\":\"<G>\",\"action\":\"add\",\"source\":\"VS 科德\",\"target\":\"VS Code\",\"state\":\"active\"}' | s2t-memory --data-dir <DIR> memory confirm"
       ],
       "expected": [
-        "single s2t-memory binary reports protocol 1, schema 3 and setup lists modes off|suggest|protect with default_mode suggest",
+        "single s2t-memory binary reports protocol 1, schema 4 and setup lists modes off|suggest|protect with default_mode suggest",
         "suggest returns suggestions separately from applied and changes neither text nor applied; learn returns enhanced_candidates without auto-writing",
         "off skips lexicon loading; missing explicit --resources-dir falls back to exact output with enhancement unavailable and exit 0",
         "memory confirm validates db_generation, related rule revisions, suppression and conflict inside one immediate write transaction; stale/failed requests reject with zero writes",
@@ -178,7 +178,7 @@
       ],
       "expected": [
         "setup.enhancement.enhance_options equals the compiled options and matches --help; the default build and --features unicode,pinyin,spelling report unicode,pinyin,spelling (index experimental is not compiled; --no-default-features reports [])",
-        "default or explicit qualified build installs a protocol 1, schema 3 binary and setup lists build_command/baseline_build_command/qualified_build_command/experimental_build_command",
+        "default or explicit qualified build installs a protocol 1, schema 4 binary and setup lists build_command/baseline_build_command/qualified_build_command/experimental_build_command",
         "valid --enhance list on mode=suggest returns read-only suggestions with original text/applied unchanged; duplicate items are deduplicated; omitted/empty list is baseline",
         "unknown or uncompiled options (including index on the qualified build) return bad_arguments exit code 2 without creating a data directory or default directories",
         "mode=off or mode=protect ignores valid enhancement lists; agent never auto-confirms suggestions or enables protect without explicit user approval"

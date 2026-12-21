@@ -178,7 +178,7 @@ pub(crate) fn generate_candidates(ctx: &RequestContext<'_>) -> Vec<Candidate> {
                 }
                 let assessment = ctx.assess(span_range, &known.target);
                 if ctx.cfg.context_enabled {
-                    if assessment.negative.is_some() {
+                    if !ctx.cfg.context_v2 && assessment.negative.is_some() {
                         continue;
                     }
                     if ctx.cfg.require_context_support && assessment.support == ContextSupport::None
@@ -202,22 +202,21 @@ pub(crate) fn generate_candidates(ctx: &RequestContext<'_>) -> Vec<Candidate> {
                     reasons.push(reason.to_string());
                 }
                 let score = base_score(ctx.cfg, 0.0) + support_bonus(ctx.cfg, assessment.support);
-                candidates.push(Candidate {
-                    start: span_range.start,
-                    end: span_range.end,
-                    surface: surface.to_string(),
-                    target: known.target.clone(),
-                    matched_form: known.form.clone(),
-                    matched_kind: known.kind,
-                    source_alias: known.source_alias.clone(),
-                    unit_distance: 0,
-                    weighted_cost: 0.0,
-                    substitutions: Vec::new(),
-                    confusion_pairs: Vec::new(),
-                    support: assessment.support,
+                let mut candidate = Candidate::from_known(
+                    span_range.start,
+                    span_range.end,
+                    surface.to_string(),
+                    known,
+                    0,
+                    0.0,
+                    Vec::new(),
+                    Vec::new(),
+                    assessment.support,
                     reasons,
                     score,
-                });
+                );
+                ctx.adjust_candidate(&mut candidate, &assessment);
+                candidates.push(candidate);
             }
         }
     }

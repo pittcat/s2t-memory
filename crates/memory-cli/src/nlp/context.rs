@@ -256,3 +256,112 @@ pub fn assess_context(
         negative: None,
     }
 }
+
+const WEAK_TIME_MARKERS: &[&str] = &[
+    "今天", "明天", "昨天", "周末", "会议", "上午", "下午", "晚上", "现在", "刚才", "普通", "生活",
+];
+
+fn bounded_clause_window(
+    text: &str,
+    span: ByteRange,
+    protected: &[ProtectedSpan],
+    max_graphemes: usize,
+) -> ByteRange {
+    use unicode_segmentation::UnicodeSegmentation;
+    let chunk = clause_chunk(text, span, protected);
+    let before = text
+        .get(chunk.start..span.start.min(chunk.end))
+        .unwrap_or("");
+    let after = text.get(span.end.max(chunk.start)..chunk.end).unwrap_or("");
+    let before_tail: String = before
+        .graphemes(true)
+        .rev()
+        .take(max_graphemes)
+        .collect::<Vec<_>>()
+        .into_iter()
+        .rev()
+        .collect();
+    let after_head: String = after.graphemes(true).take(max_graphemes).collect();
+    let start = span.start.min(chunk.end).saturating_sub(before_tail.len());
+    let end = span.end.max(chunk.start) + after_head.len();
+    ByteRange::new(start.min(text.len()), end.min(text.len()))
+}
+
+fn anchor_reason_v2(before: &str, after: &str) -> Option<String> {
+    let trimmed_before = before.trim_end_matches([' ', '\t']);
+    let trimmed_after = after.trim_start_matches([' ', '\t']);
+    if let Some(anchor) = LEFT_ACTION_ANCHORS
+        .iter()
+        .find(|anchor| trimmed_before.ends_with(**anchor))
+    {
+        return Some(format!("context_technical_template:{anchor}"));
+    }
+    if let Some(anchor) = RIGHT_ANCHOR_SUFFIXES
+        .iter()
+        .find(|anchor| trimmed_after.starts_with(**anchor))
+    {
+        return Some(format!("context_technical_template:{anchor}"));
+    }
+    None
+}
+
+/// 新版语境评估（`experience.context_v2`）：硬限制仍由调用方先过滤；此处只
+/// 产出局部语境证据。时间/日常话题仅作局部弱证据，不再一票否决；强证据要求
+/// 紧邻动作动词、技术后缀或同分句同目标可靠形式，且窗口限左右各 8 个扩展字素、
+/// 不跨保护区和分句标点。
+pub fn assess_context_v2(
+    text: &str,
+    span: ByteRange,
+    target: &str,
+    lexicon: &PersonalLexicon,
+    protected: &[ProtectedSpan],
+) -> ContextAssessment {
+    let chunk = bounded_clause_window(text, span, protected, 8);
+    let before = text
+        .get(chunk.start..span.start.min(chunk.end))
+        .unwrap_or("");
+    let after = text.get(span.end.max(chunk.start)..chunk.end).unwrap_or("");
+    let mut reasons = Vec::new();
+    let (same_target, other_reliable) = find_reliable_forms(text, chunk, span, lexicon, target);
+    if same_target {
+        reasons.push("context_strong_target".to_string());
+        return ContextAssessment {
+            support: ContextSupport::StrongTarget,
+            reasons,
+            negative: None,
+        };
+    }
+    if let Some(anchor) = anchor_reason_v2(before, after) {
+        reasons.push(anchor);
+        return ContextAssessment {
+            support: ContextSupport::Technical,
+            reasons,
+            negative: None,
+        };
+    }
+    if other_reliable {
+        reasons.push("context_other_reliable_word".to_string());
+        return ContextAssessment {
+            support: ContextSupport::Technical,
+            reasons,
+            negative: None,
+        };
+    }
+    if let Some(marker) = WEAK_TIME_MARKERS.iter().find(|marker| {
+        text.get(chunk.as_range())
+            .map(|s| s.contains(**marker))
+            .unwrap_or(false)
+    }) {
+        reasons.push(format!("context_v2_weak_negative:{marker}"));
+        return ContextAssessment {
+            support: ContextSupport::None,
+            reasons,
+            negative: None,
+        };
+    }
+    ContextAssessment {
+        support: ContextSupport::None,
+        reasons,
+        negative: None,
+    }
+}

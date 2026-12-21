@@ -31,6 +31,9 @@ pub struct SuggestionConfig {
     pub spelling_min_similarity: f64,
     pub spelling_similarity_cost: bool,
     pub index_enabled: bool,
+    pub context_v2: bool,
+    pub aliases_v2: bool,
+    pub technical_enabled: bool,
 }
 
 /// Optional enhancement switches accepted by `correct --enhance`.
@@ -149,11 +152,18 @@ impl Default for SuggestionConfig {
             spelling_min_similarity: 0.65,
             spelling_similarity_cost: true,
             index_enabled: true,
+            context_v2: false,
+            aliases_v2: false,
+            technical_enabled: false,
         }
     }
 }
 
 impl SuggestionConfig {
+    pub fn new_scoring_enabled(&self) -> bool {
+        self.context_v2 || self.aliases_v2 || self.technical_enabled
+    }
+
     pub fn personal_only() -> Self {
         Self {
             personal_enabled: true,

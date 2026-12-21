@@ -6,7 +6,7 @@ use serde_json::Value;
 
 use memory_core::model::PROTOCOL_VERSION;
 use memory_core::{AppliedRef, CoreError};
-use memory_storage::{LearnSegment, RuleRevisionRef, StorageError};
+use memory_storage::{LearnSegment, ProjectPackInput, RuleRevisionRef, StorageError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize, Default)]
 #[serde(rename_all = "snake_case")]
@@ -68,6 +68,57 @@ impl From<std::io::Error> for CliError {
     }
 }
 
+#[derive(Debug, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct AnalyzeExperience {
+    #[serde(default)]
+    pub learning_guard: bool,
+}
+
+#[derive(Debug, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct LearnExperience {
+    #[serde(default)]
+    pub learning_guard: bool,
+    #[serde(default)]
+    pub project_id: Option<String>,
+}
+
+#[derive(Debug, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct DocumentTermJson {
+    pub target: String,
+    #[serde(default)]
+    pub alias: Option<String>,
+}
+
+#[derive(Debug, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct SessionTermJson {
+    pub source: String,
+    pub target: String,
+    pub age_seconds: u64,
+}
+
+#[derive(Debug, Deserialize, Default)]
+#[serde(deny_unknown_fields)]
+pub struct CorrectExperience {
+    #[serde(default)]
+    pub context_v2: bool,
+    #[serde(default)]
+    pub aliases_v2: bool,
+    #[serde(default)]
+    pub technical: bool,
+    #[serde(default)]
+    pub project_id: Option<String>,
+    #[serde(default)]
+    pub project_revision: Option<u64>,
+    #[serde(default)]
+    pub document_terms: Vec<DocumentTermJson>,
+    #[serde(default)]
+    pub session_terms: Vec<SessionTermJson>,
+}
+
 #[derive(Debug, Deserialize)]
 pub struct AnalyzeRequest {
     #[allow(dead_code)]
@@ -78,6 +129,8 @@ pub struct AnalyzeRequest {
     pub after: String,
     #[serde(default)]
     pub applied: Vec<AppliedRef>,
+    #[serde(default)]
+    pub experience: AnalyzeExperience,
 }
 
 #[derive(Debug, Deserialize)]
@@ -89,6 +142,15 @@ pub struct CorrectRequest {
     pub text: String,
     #[serde(default)]
     pub observe: bool,
+    #[serde(default)]
+    pub experience: CorrectExperience,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct FormatRequest {
+    #[allow(dead_code)]
+    pub v: u32,
+    pub text: String,
 }
 
 #[derive(Debug, Deserialize)]
@@ -117,6 +179,98 @@ pub struct LearnRequestJson {
     pub utterance_id: String,
     pub db_generation: String,
     pub segments: Vec<LearnSegment>,
+    #[serde(default)]
+    pub experience: LearnExperience,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct RejectSuggestionRequest {
+    #[allow(dead_code)]
+    pub v: u32,
+    pub db_generation: String,
+    pub source: String,
+    pub target: String,
+    #[serde(default)]
+    pub scope: Option<String>,
+    #[serde(default)]
+    pub project_id: Option<String>,
+    #[serde(default)]
+    pub project_revision: Option<u64>,
+    #[serde(default)]
+    pub related_rules: Vec<RuleRevisionRef>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ProjectImportRequestJson {
+    #[allow(dead_code)]
+    pub v: u32,
+    pub db_generation: String,
+    pub project_id: String,
+    #[serde(default)]
+    pub project_revision: u64,
+    pub pack: ProjectPackInput,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ProjectToggleRequestJson {
+    #[allow(dead_code)]
+    pub v: u32,
+    pub db_generation: String,
+    pub project_id: String,
+    pub project_revision: u64,
+    #[serde(default)]
+    pub pack_id: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ProjectRollbackRequestJson {
+    #[allow(dead_code)]
+    pub v: u32,
+    pub db_generation: String,
+    pub project_id: String,
+    pub project_revision: u64,
+    pub pack_id: String,
+    #[serde(default)]
+    pub to_version: Option<u64>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ProjectSaveRequestJson {
+    #[allow(dead_code)]
+    pub v: u32,
+    pub db_generation: String,
+    pub project_id: String,
+    pub project_revision: u64,
+    pub source: String,
+    pub target: String,
+    #[serde(default)]
+    pub state: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ProjectPairRequestJson {
+    #[allow(dead_code)]
+    pub v: u32,
+    pub db_generation: String,
+    pub project_id: String,
+    pub project_revision: u64,
+    pub source: String,
+    pub target: String,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct ProjectAllowExportRequestJson {
+    #[allow(dead_code)]
+    pub v: u32,
+    pub db_generation: String,
+    pub project_id: String,
+    pub project_revision: u64,
+    pub target: String,
+    pub source: String,
+    #[serde(default)]
+    pub pack_id: Option<String>,
+    #[serde(default)]
+    pub pack_version: Option<u64>,
 }
 
 pub fn read_stdin_value() -> Result<Value, CliError> {
@@ -150,6 +304,12 @@ pub struct ConfirmRequestJson {
     #[allow(dead_code)]
     pub v: u32,
     pub db_generation: String,
+    #[serde(default)]
+    pub scope: Option<String>,
+    #[serde(default)]
+    pub project_id: Option<String>,
+    #[serde(default)]
+    pub project_revision: Option<u64>,
     pub action: String,
     #[serde(default)]
     pub source: Option<String>,
@@ -169,4 +329,50 @@ pub struct ConfirmRequestJson {
     pub confirm_conflict: bool,
     #[serde(default)]
     pub related_rules: Vec<RuleRevisionRef>,
+}
+
+pub fn validate_correct_experience(exp: &CorrectExperience) -> Result<(), CliError> {
+    if exp.document_terms.len() > 32 || exp.session_terms.len() > 64 {
+        return Err(CliError::Protocol("invalid_request"));
+    }
+    for term in &exp.document_terms {
+        validate_term_field(&term.target)?;
+        if let Some(alias) = &term.alias {
+            validate_term_field(alias)?;
+            if alias == &term.target {
+                return Err(CliError::Protocol("invalid_request"));
+            }
+        }
+    }
+    for term in &exp.session_terms {
+        validate_term_field(&term.source)?;
+        validate_term_field(&term.target)?;
+        if term.source == term.target {
+            return Err(CliError::Protocol("invalid_request"));
+        }
+    }
+    if let Some(project_id) = &exp.project_id {
+        memory_storage::validate_project_id(project_id)
+            .map_err(|_| CliError::Protocol("invalid_request"))?;
+    }
+    Ok(())
+}
+
+pub fn validate_learn_experience(exp: &LearnExperience) -> Result<(), CliError> {
+    if let Some(project_id) = &exp.project_id {
+        memory_storage::validate_project_id(project_id)
+            .map_err(|_| CliError::Protocol("invalid_request"))?;
+    }
+    Ok(())
+}
+
+fn validate_term_field(value: &str) -> Result<(), CliError> {
+    if value.is_empty()
+        || value.len() > 256
+        || value.trim() != value
+        || value.chars().any(|c| c.is_control())
+    {
+        return Err(CliError::Protocol("invalid_request"));
+    }
+    Ok(())
 }

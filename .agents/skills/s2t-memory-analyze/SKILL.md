@@ -18,7 +18,7 @@ policy, or the database.
    ```bash
    s2t-memory --version
    ```
-   A protocol `1`, schema `3` binary is required for current statistics, feedback,
+   A protocol `1`, schema `4` binary is required for current statistics, feedback,
    qualifications, observations, `evaluate`, and `explain`. If the binary is missing,
    older, uninitialized, corrupt, or reports `schema_too_new`/`not_ready`, report the
    missing capability instead of inventing data; use the `s2t-memory-setup` skill (or

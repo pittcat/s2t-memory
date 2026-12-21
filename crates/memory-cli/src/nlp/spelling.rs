@@ -142,7 +142,7 @@ pub(crate) fn generate_candidates(ctx: &RequestContext<'_>) -> Vec<Candidate> {
                     }
                     let assessment = ctx.assess(span_range, &known.target);
                     if ctx.cfg.context_enabled {
-                        if assessment.negative.is_some() {
+                        if !ctx.cfg.context_v2 && assessment.negative.is_some() {
                             continue;
                         }
                         if ctx.cfg.require_context_support
@@ -159,22 +159,21 @@ pub(crate) fn generate_candidates(ctx: &RequestContext<'_>) -> Vec<Candidate> {
                         spelling_cost(distance, known.form.chars().count(), window_len, ctx.cfg);
                     let score =
                         base_score(ctx.cfg, cost) + support_bonus(ctx.cfg, assessment.support);
-                    candidates.push(Candidate {
-                        start: span_range.start,
-                        end: span_range.end,
-                        surface: surface.to_string(),
-                        target: known.target.clone(),
-                        matched_form: known.form.clone(),
-                        matched_kind: known.kind,
-                        source_alias: known.source_alias.clone(),
-                        unit_distance: distance,
-                        weighted_cost: cost,
-                        substitutions: Vec::new(),
-                        confusion_pairs: Vec::new(),
-                        support: assessment.support,
+                    let mut candidate = Candidate::from_known(
+                        span_range.start,
+                        span_range.end,
+                        surface.to_string(),
+                        known,
+                        distance,
+                        cost,
+                        Vec::new(),
+                        Vec::new(),
+                        assessment.support,
                         reasons,
                         score,
-                    });
+                    );
+                    ctx.adjust_candidate(&mut candidate, &assessment);
+                    candidates.push(candidate);
                 }
             }
         }

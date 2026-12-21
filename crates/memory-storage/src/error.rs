@@ -52,6 +52,8 @@ pub enum StorageError {
     Io(#[from] std::io::Error),
     #[error("sqlite error: {0}")]
     Sqlite(#[from] rusqlite::Error),
+    #[error("fault injected: {0}")]
+    FaultInjected(&'static str),
     #[error("core error: {0}")]
     Core(#[from] CoreError),
 }
@@ -80,6 +82,7 @@ impl StorageError {
             StorageError::InvalidExport(_) => "invalid_export",
             StorageError::Io(_) => "io_error",
             StorageError::Sqlite(_) => "db_error",
+            StorageError::FaultInjected(_) => "fault_injected",
             StorageError::Core(e) => e.code(),
         }
     }

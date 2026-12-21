@@ -237,7 +237,7 @@ fn protocol_errors_and_help_are_stable_and_do_not_leak_body() {
     assert!(version.status.success());
     let version_text = String::from_utf8_lossy(&version.stdout);
     assert!(version_text.contains("protocol 1"), "{version_text}");
-    assert!(version_text.contains("schema 3"), "{version_text}");
+    assert!(version_text.contains("schema 4"), "{version_text}");
 
     let bad_args = run_cli(None, &["unknown-command"], None, None);
     assert_eq!(bad_args.status.code(), Some(2));
@@ -753,7 +753,7 @@ fn diagnostics_require_init_and_ae3_explains_one_vote_vs_no_record() {
 
     let dir = TempDir::new().unwrap();
     let init = init_dir(dir.path());
-    assert_eq!(init["schema_version"], 3);
+    assert_eq!(init["schema_version"], 4);
     assert_eq!(init["policy_version"], "dynamic-v2");
     let shadow = ok_json(
         Some(dir.path()),
@@ -900,7 +900,7 @@ fn auto_policy_cli_flow_promotes_corrects_reverts_and_exits_auto() {
         Some(GEN),
         &day(20),
     );
-    assert_eq!(init["schema_version"], 3);
+    assert_eq!(init["schema_version"], 4);
     ok_json_at(
         Some(dir.path()),
         &["memory", "policy", "--mode", "shadow"],
@@ -1095,7 +1095,7 @@ fn policy_version_change_exits_auto_and_v1_database_degrades_without_implicit_mi
     // Version upgrade: auto-active rules return to pending and mode returns to shadow.
     let dir = TempDir::new().unwrap();
     let init = init_dir(dir.path());
-    assert_eq!(init["schema_version"], 3);
+    assert_eq!(init["schema_version"], 4);
     ok_json(
         Some(dir.path()),
         &["memory", "policy", "--mode", "shadow"],
@@ -1215,7 +1215,7 @@ fn policy_version_change_exits_auto_and_v1_database_degrades_without_implicit_mi
     assert!(!v1_dir.path().join("memory.sqlite3.bak.v1").exists());
 
     let migrated = ok_json(Some(v1_dir.path()), &["memory", "init"], None, None);
-    assert_eq!(migrated["schema_version"], 3);
+    assert_eq!(migrated["schema_version"], 4);
     assert_eq!(migrated["migrated_from"], 1);
     assert_eq!(migrated["db_generation"], GEN);
     assert!(v1_dir.path().join("memory.sqlite3.bak.v1").exists());
@@ -1262,8 +1262,8 @@ fn setup_command_exposes_agent_install_instructions_without_touching_database() 
     assert!(value["setup"]["binary"]["version"]
         .as_str()
         .unwrap()
-        .contains("schema 3"));
-    assert_eq!(value["setup"]["binary"]["schema_version"], 3);
+        .contains("schema 4"));
+    assert_eq!(value["setup"]["binary"]["schema_version"], 4);
     assert_eq!(value["setup"]["binary"]["policy_version"], "dynamic-v2");
     assert!(value["setup"]["binary"]["install_command"]
         .as_str()
@@ -1793,7 +1793,7 @@ fn concurrent_init_converges_and_preserves_integrity() {
     let version: i64 = conn
         .query_row("PRAGMA user_version", [], |row| row.get(0))
         .unwrap();
-    assert_eq!(version, 3);
+    assert_eq!(version, 4);
     let integrity: String = conn
         .query_row("PRAGMA integrity_check", [], |row| row.get(0))
         .unwrap();

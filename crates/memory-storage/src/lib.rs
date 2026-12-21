@@ -2,6 +2,7 @@ pub mod db;
 pub mod error;
 pub mod experiment;
 pub mod migration;
+pub mod project;
 pub mod repository;
 
 pub use db::{
@@ -16,11 +17,16 @@ pub use experiment::{
     ObservationsReport, PolicyChange, PolicyState, RuleCounts, StatsReport, StrategyEvaluation,
     WindowInfo, MODE_AUTO, MODE_LEGACY, MODE_SHADOW,
 };
+pub use project::{
+    validate_project_id, validate_project_pack, ExperienceSnapshot, ProjectInfo,
+    ProjectMutationResult, ProjectPackInput, ProjectPackRecord, ProjectRejectResult,
+    ProjectSnapshot, ProjectTermInput, ProjectTermRecord, PROJECT_PACK_FORMAT_VERSION,
+};
 pub use repository::{
     CleanupReport, ConfirmAction, ConfirmRequest, ExportDocument, ExportRule, FeedbackEventCounts,
-    HotwordExport, ImportIssue, ImportReport, LearnOutcome, LearnRequest, LearnSegment,
-    MemorySnapshot, ReadOnlyStore, ReviewAlias, ReviewTermGroup, RuleRecord, RuleRevisionRef,
-    SnapshotRule, Store, SuggestionAlias, SuggestionSnapshot, EXPORT_KIND, ORIGIN_IMPORTED,
-    ORIGIN_LEARNED, ORIGIN_MANUAL, SCOPE_PERSONAL, STATE_ACTIVE, STATE_DISABLED, STATE_PAUSED,
-    STATE_PENDING, STATE_REJECTED,
+    HotwordExport, ImportIssue, ImportReport, LearnOptions, LearnOutcome, LearnRequest,
+    LearnSegment, MemorySnapshot, ReadOnlyStore, ReviewAlias, ReviewTermGroup, RuleRecord,
+    RuleRevisionRef, SnapshotRule, Store, SuggestionAlias, SuggestionSnapshot, EXPORT_KIND,
+    ORIGIN_IMPORTED, ORIGIN_LEARNED, ORIGIN_MANUAL, SCOPE_PERSONAL, STATE_ACTIVE, STATE_DISABLED,
+    STATE_PAUSED, STATE_PENDING, STATE_REJECTED,
 };

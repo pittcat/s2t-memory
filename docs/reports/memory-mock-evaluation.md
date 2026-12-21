@@ -4,7 +4,7 @@
 
 ## 1. 配置、入口与数据校验
 
-- 生产二进制：`target/release/s2t-memory`，`--version` 为 `s2t-memory 0.1.0 (protocol 1, schema 3)`；当前策略版本 `dynamic-v2`。
+- 生产二进制：`target/release/s2t-memory`，`--version` 为 `s2t-memory 0.1.0 (protocol 1, schema 4)`；当前策略版本 `dynamic-v2`。
 - 实验工具：`experiments/memory-suggest/target/release/memory-suggest`，独立 Cargo 工作区与锁文件；生产 `Cargo.toml`、`crates/memory-cli/Cargo.toml` 不依赖它。移除该目录后生产 CLI 仍可构建运行。
 - 评测脚本：
   ```bash
