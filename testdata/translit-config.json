@@ -1,0 +1,66 @@
+{
+  "calibration_metrics": {
+    "by_group": {
+      "common": {
+        "positive": 200,
+        "positive_top1": 200,
+        "total": 200
+      },
+      "missing": {
+        "positive": 0,
+        "positive_top1": 0,
+        "total": 150
+      },
+      "supplemental": {
+        "positive": 150,
+        "positive_top1": 150,
+        "total": 150
+      }
+    },
+    "fn": 0,
+    "fp": 0,
+    "positive": 350,
+    "positive_top1": 350,
+    "precision": 1.0,
+    "top1_accuracy": 1.0,
+    "total": 500,
+    "tp": 350
+  },
+  "config_sha256": "55728072b4dad95dca5bbaf68dad2fc3e6bc7ef3aab068a71134f1099d5daa97",
+  "final_confusion_cost": 0.3,
+  "initial_confusion_cost": 0.3,
+  "insert_delete_cost": 0.8,
+  "max_distance": 0.65,
+  "min_margin": 0.2,
+  "seed": 20261221,
+  "split": "validation",
+  "syllable_weight_distance_cap": 1.0,
+  "validation_freeze_metrics": {
+    "by_group": {
+      "common": {
+        "positive": 80,
+        "positive_top1": 80,
+        "total": 80
+      },
+      "missing": {
+        "positive": 0,
+        "positive_top1": 0,
+        "total": 60
+      },
+      "supplemental": {
+        "positive": 60,
+        "positive_top1": 60,
+        "total": 60
+      }
+    },
+    "fn": 0,
+    "fp": 0,
+    "positive": 140,
+    "positive_top1": 140,
+    "precision": 1.0,
+    "top1_accuracy": 1.0,
+    "total": 200,
+    "tp": 140
+  },
+  "version": 1
+}

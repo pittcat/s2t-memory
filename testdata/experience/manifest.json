@@ -1,0 +1,141 @@
+{
+  "collision_report": {
+    "dedup_collisions_resampled": 836,
+    "total_cases": 10000
+  },
+  "counts": {
+    "calibration": {
+      "continuous_learning": 500,
+      "cross_lang": 500,
+      "daily_mix": 500,
+      "homophone": 500,
+      "mistake_rewrite": 400,
+      "multi_term": 500,
+      "negative_competition": 500,
+      "numeric_model": 350,
+      "project_isolation": 350,
+      "protection": 250,
+      "punctuation": 250,
+      "technical_abbrev": 400
+    },
+    "test": {
+      "continuous_learning": 300,
+      "cross_lang": 300,
+      "daily_mix": 300,
+      "homophone": 300,
+      "mistake_rewrite": 240,
+      "multi_term": 300,
+      "negative_competition": 300,
+      "numeric_model": 210,
+      "project_isolation": 210,
+      "protection": 150,
+      "punctuation": 150,
+      "technical_abbrev": 240
+    },
+    "validation": {
+      "continuous_learning": 200,
+      "cross_lang": 200,
+      "daily_mix": 200,
+      "homophone": 200,
+      "mistake_rewrite": 160,
+      "multi_term": 200,
+      "negative_competition": 200,
+      "numeric_model": 140,
+      "project_isolation": 140,
+      "protection": 100,
+      "punctuation": 100,
+      "technical_abbrev": 160
+    }
+  },
+  "data_source": "self-authored synthetic text only; no real transcripts or personal data",
+  "files": {
+    "cases_calibration.jsonl": "20535bd909581e4a21d8e4fc09241386156acc8989f460f2c6cb7e9ae008a67a",
+    "cases_test.jsonl": "59abe0e5ee9cf93349caff5c2c859038426eae155efa1c4db073b795b70a535d",
+    "cases_validation.jsonl": "d1e4b7c54711e147cf998851b44bfb818a3342095d2ca6b31030b5ab4ed22deb",
+    "gold_calibration.jsonl": "76080470e128e429ae92a878c19d50e50688e12e9d8013de81770a15ea8dd5bc",
+    "gold_test.jsonl": "edd12a57e960c97451bbf5b1c966bbced72e1cecce5fd9973ca933096490bc58",
+    "gold_validation.jsonl": "0cfc22fc56594f6519e869800bab0c73597c359f9e5258b218c0088411f1b8df",
+    "resources/lexicon.json": "25fe475bbaf5897131ddba2aa959e33212d07d3887450ba1265bb79a2d32bc8b",
+    "resources/technical.json": "4356991527bcb2eeb80f4fe3288f14ad424b7a4ff3336457db00038f6d125d6f",
+    "smoke.json": "c6b6bab676b70cb634f511bc1e166ad54e5b7ee39270c99bac0182cd6597d4ca"
+  },
+  "fixture_version": 1,
+  "generator": "scripts/generate_experience.py",
+  "generator_version": 1,
+  "notes": [
+    "cases_*.jsonl contains no expected answers; gold_*.jsonl is scoring-side only",
+    "manifest contains no answer terms or case text",
+    "calibration/validation/test families and targets are disjoint"
+  ],
+  "quota_targets": {
+    "continuous_learning": {
+      "calibration": 500,
+      "test": 300,
+      "validation": 200
+    },
+    "cross_lang": {
+      "calibration": 500,
+      "test": 300,
+      "validation": 200
+    },
+    "daily_mix": {
+      "calibration": 500,
+      "test": 300,
+      "validation": 200
+    },
+    "homophone": {
+      "calibration": 500,
+      "test": 300,
+      "validation": 200
+    },
+    "mistake_rewrite": {
+      "calibration": 400,
+      "test": 240,
+      "validation": 160
+    },
+    "multi_term": {
+      "calibration": 500,
+      "test": 300,
+      "validation": 200
+    },
+    "negative_competition": {
+      "calibration": 500,
+      "test": 300,
+      "validation": 200
+    },
+    "numeric_model": {
+      "calibration": 350,
+      "test": 210,
+      "validation": 140
+    },
+    "project_isolation": {
+      "calibration": 350,
+      "test": 210,
+      "validation": 140
+    },
+    "protection": {
+      "calibration": 250,
+      "test": 150,
+      "validation": 100
+    },
+    "punctuation": {
+      "calibration": 250,
+      "test": 150,
+      "validation": 100
+    },
+    "technical_abbrev": {
+      "calibration": 400,
+      "test": 240,
+      "validation": 160
+    }
+  },
+  "seed": 20261221,
+  "totals": {
+    "by_split": {
+      "calibration": 5000,
+      "test": 3000,
+      "validation": 2000
+    },
+    "cases": 10000
+  }
+}

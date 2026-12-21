@@ -458,13 +458,35 @@ impl<'a> RequestContext<'a> {
         let zones = build_exclusion_zones(text, lexicon, protected, scanner_mode);
         let spans = grapheme_spans(text);
         let mut recognized_spans = Vec::new();
+        let mut recognized_forms: Vec<String> = Vec::new();
         for known in lexicon.all_known_forms() {
-            if known.form.is_empty() {
-                continue;
+            if !known.form.is_empty() {
+                recognized_forms.push(known.form.clone());
             }
-            for (offset, _) in text.match_indices(&known.form) {
-                let end = offset + known.form.len();
-                if complete_ascii_edges(text, offset, end, &known.form) {
+        }
+        // 用户拒绝/暂停/禁用的完整词形同样视为已识别完整词，短窗不得截断绕过抑制。
+        for rule in &lexicon.rules {
+            if !rule.source.is_empty() {
+                recognized_forms.push(rule.source.clone());
+            }
+            if !rule.target.is_empty() {
+                recognized_forms.push(rule.target.clone());
+            }
+        }
+        for (source, target) in lexicon.project_suppressed_pairs() {
+            if !source.is_empty() {
+                recognized_forms.push(source.clone());
+            }
+            if !target.is_empty() {
+                recognized_forms.push(target.clone());
+            }
+        }
+        recognized_forms.sort();
+        recognized_forms.dedup();
+        for form in &recognized_forms {
+            for (offset, _) in text.match_indices(form.as_str()) {
+                let end = offset + form.len();
+                if complete_ascii_edges(text, offset, end, form) {
                     recognized_spans.push(ByteRange::new(offset, end));
                 }
             }
@@ -839,9 +861,24 @@ pub(crate) fn cmp_score_desc(a: &Candidate, b: &Candidate) -> Ordering {
 /// one span across different targets abstain; scores below the frozen
 /// threshold also abstain.
 pub fn select_suggestions(candidates: &[Candidate], cfg: &SuggestionConfig) -> Vec<Suggestion> {
+    // 同一目标若存在严格更长的完整候选区间，丢弃被截断的短窗（包括长度
+    // ±1 滑窗造成的截断），避免短窗绕过抑制或吞入相邻文字。
+    let mut filtered: Vec<&Candidate> = Vec::with_capacity(candidates.len());
+    for candidate in candidates {
+        let contained = candidates.iter().any(|other| {
+            other.target == candidate.target
+                && (other.start, other.end) != (candidate.start, candidate.end)
+                && other.start <= candidate.start
+                && other.end >= candidate.end
+                && (other.start < candidate.start || other.end > candidate.end)
+        });
+        if !contained {
+            filtered.push(candidate);
+        }
+    }
     // Dedupe same span+target, keeping the best-scored form deterministically.
     let mut by_span_target: BTreeMap<(usize, usize, String), Candidate> = BTreeMap::new();
-    for candidate in candidates {
+    for candidate in filtered {
         let key = (candidate.start, candidate.end, candidate.target.clone());
         match by_span_target.get(&key) {
             Some(existing) if cmp_score_desc(existing, candidate) != Ordering::Greater => {}

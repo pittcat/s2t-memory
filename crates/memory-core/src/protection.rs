@@ -181,7 +181,7 @@ fn scan_tokens(line: &str, scan_end: usize, line_start: usize, spans: &mut Vec<P
             }
         };
     for (idx, ch) in line[..scan_end].char_indices() {
-        if ch.is_whitespace() {
+        if ch.is_whitespace() || is_cjk_protection_delimiter(ch) {
             if let Some(start) = token_start.take() {
                 handle_token(start, idx, spans, &mut pending_option_value);
             }
@@ -406,6 +406,32 @@ fn path_start_in_token(token: &str) -> Option<usize> {
         }
     }
     None
+}
+
+fn is_cjk_protection_delimiter(c: char) -> bool {
+    matches!(
+        c,
+        '，' | '。'
+            | '；'
+            | '：'
+            | '！'
+            | '？'
+            | '、'
+            | '（'
+            | '）'
+            | '【'
+            | '】'
+            | '「'
+            | '」'
+            | '『'
+            | '』'
+            | '《'
+            | '》'
+            | '“'
+            | '”'
+            | '‘'
+            | '’'
+    )
 }
 
 fn trim_token_punctuation(token: &str) -> &str {

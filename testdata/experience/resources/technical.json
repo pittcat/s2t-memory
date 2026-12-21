@@ -1,0 +1,101 @@
+{
+  "entries": [
+    {
+      "category": "model",
+      "target": "3601D"
+    },
+    {
+      "category": "model",
+      "target": "3601H2"
+    },
+    {
+      "category": "model",
+      "target": "4702D"
+    },
+    {
+      "category": "model",
+      "target": "4702H2"
+    },
+    {
+      "category": "model",
+      "target": "5803D"
+    },
+    {
+      "category": "model",
+      "target": "5803H2"
+    },
+    {
+      "category": "abbreviation",
+      "target": "ACGJ"
+    },
+    {
+      "category": "abbreviation",
+      "target": "ATGJ"
+    },
+    {
+      "category": "abbreviation",
+      "target": "AVGJ"
+    },
+    {
+      "category": "abbreviation",
+      "target": "BCKP"
+    },
+    {
+      "category": "abbreviation",
+      "target": "BTKP"
+    },
+    {
+      "category": "abbreviation",
+      "target": "BVKP"
+    },
+    {
+      "category": "abbreviation",
+      "target": "DCNU"
+    },
+    {
+      "category": "abbreviation",
+      "target": "DTNU"
+    },
+    {
+      "category": "abbreviation",
+      "target": "DVNU"
+    },
+    {
+      "category": "abbreviation",
+      "target": "ECRA"
+    },
+    {
+      "category": "abbreviation",
+      "target": "ETRA"
+    },
+    {
+      "category": "abbreviation",
+      "target": "EVRA"
+    },
+    {
+      "category": "version",
+      "target": "VelaC 2.3"
+    },
+    {
+      "category": "version",
+      "target": "VelaT 4.5"
+    },
+    {
+      "category": "version",
+      "target": "VelaV 3.4"
+    },
+    {
+      "category": "symbol",
+      "target": "X++"
+    },
+    {
+      "category": "symbol",
+      "target": "Y++"
+    },
+    {
+      "category": "symbol",
+      "target": "Z++"
+    }
+  ],
+  "version": 1
+}

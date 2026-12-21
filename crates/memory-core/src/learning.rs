@@ -756,7 +756,13 @@ fn classify_change(ctx: ChangeContext<'_>) -> (DecisionKind, &'static str) {
     if looks_like_parameter(&combined_changed) {
         return (DecisionKind::Skip, reasons::PROTECTED_PARAMETER);
     }
-    if contains_numeric(from) || contains_numeric(to) {
+    // 纯数量/日期/否定变化保护；但中文到含字母与数字的技术标识符（如
+    // 型号/版本/项目名）属于术语替换，不能因目标含数字而整体跳过。
+    let technical_identifier_target = contains_cjk(from)
+        && is_latin_term(to)
+        && to.chars().any(|c| c.is_ascii_alphabetic())
+        && to.chars().any(|c| c.is_ascii_digit());
+    if (contains_numeric(from) || contains_numeric(to)) && !technical_identifier_target {
         return (DecisionKind::Skip, reasons::PROTECTED_NUMBER);
     }
     if contains_negation(from) || contains_negation(to) {

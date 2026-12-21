@@ -1,0 +1,86 @@
+{
+  "continuous_learning": [
+    "continuous_learning-C-a0000",
+    "continuous_learning-C-a0001",
+    "continuous_learning-C-a0002",
+    "continuous_learning-C-a0003",
+    "continuous_learning-C-a0004"
+  ],
+  "cross_lang": [
+    "cross_lang-C-00000",
+    "cross_lang-C-00001",
+    "cross_lang-C-00002",
+    "cross_lang-C-00003",
+    "cross_lang-C-00004"
+  ],
+  "daily_mix": [
+    "daily_mix-C-00000",
+    "daily_mix-C-00001",
+    "daily_mix-C-00002",
+    "daily_mix-C-00003",
+    "daily_mix-C-00004"
+  ],
+  "homophone": [
+    "homophone-C-00000",
+    "homophone-C-00001",
+    "homophone-C-00002",
+    "homophone-C-00003",
+    "homophone-C-00004"
+  ],
+  "mistake_rewrite": [
+    "mistake_rewrite-C-00000",
+    "mistake_rewrite-C-00001",
+    "mistake_rewrite-C-00002",
+    "mistake_rewrite-C-00003",
+    "mistake_rewrite-C-00004"
+  ],
+  "multi_term": [
+    "multi_term-C-00000",
+    "multi_term-C-00001",
+    "multi_term-C-00002",
+    "multi_term-C-00003",
+    "multi_term-C-00004"
+  ],
+  "negative_competition": [
+    "negative_competition-C-00000",
+    "negative_competition-C-00001",
+    "negative_competition-C-00002",
+    "negative_competition-C-00003",
+    "negative_competition-C-00004"
+  ],
+  "numeric_model": [
+    "numeric_model-C-00000",
+    "numeric_model-C-00001",
+    "numeric_model-C-00002",
+    "numeric_model-C-00003",
+    "numeric_model-C-00004"
+  ],
+  "project_isolation": [
+    "project_isolation-C-d0000",
+    "project_isolation-C-d0001",
+    "project_isolation-C-d0002",
+    "project_isolation-C-d0003",
+    "project_isolation-C-d0004"
+  ],
+  "protection": [
+    "protection-C-00000",
+    "protection-C-00001",
+    "protection-C-00002",
+    "protection-C-00003",
+    "protection-C-00004"
+  ],
+  "punctuation": [
+    "punctuation-C-00000",
+    "punctuation-C-00001",
+    "punctuation-C-00002",
+    "punctuation-C-00003",
+    "punctuation-C-00004"
+  ],
+  "technical_abbrev": [
+    "technical_abbrev-C-00000",
+    "technical_abbrev-C-00001",
+    "technical_abbrev-C-00002",
+    "technical_abbrev-C-00003",
+    "technical_abbrev-C-00004"
+  ]
+}
