@@ -1,7 +1,9 @@
 {
   "baseline_bin": "target/baseline-bins/s2t-memory-v0.1.0-qualified",
   "baseline_sha256": "25f27802bea9f7f9f201fc06bc6e45d3e29d5a958e84fc88aa883f77964d372b",
+  "baseline_supported_only": false,
   "baseline_unsupported_cases": 340,
+  "baseline_variant": "legacy",
   "by_category": {
     "continuous_learning": {
       "applied_mismatch_steps": 0,
@@ -260,8 +262,8 @@
   },
   "cases_run": 2000,
   "dataset_seed": 20261221,
-  "elapsed_new_seconds": 29.005,
-  "elapsed_seconds": 54.057,
+  "elapsed_new_seconds": 21.205,
+  "elapsed_seconds": 39.121,
   "enhance": "unicode,pinyin,spelling",
   "experiment": {
     "by_group": {
@@ -297,36 +299,36 @@
     "fn_1_3": 1,
     "hand_edit_simulation": {
       "half": {
-        "manual_reduction": 0.3045540796963947,
-        "new_clicks": 712,
-        "new_manual": 733,
-        "new_total_ops": 1445,
+        "manual_reduction": 0.24154025670945156,
+        "new_clicks": 598,
+        "new_manual": 650,
+        "new_total_ops": 1248,
         "new_undo": 0,
         "old_clicks": 391,
-        "old_manual": 1054,
-        "old_total_ops": 1445,
+        "old_manual": 857,
+        "old_total_ops": 1248,
         "old_undo": 0
       },
       "main": {
-        "manual_reduction": 0.9086826347305389,
-        "new_clicks": 1384,
+        "manual_reduction": 0.8704883227176221,
+        "new_clicks": 1187,
         "new_manual": 61,
-        "new_total_ops": 1445,
+        "new_total_ops": 1248,
         "new_undo": 0,
         "old_clicks": 777,
-        "old_manual": 668,
-        "old_total_ops": 1445,
+        "old_manual": 471,
+        "old_total_ops": 1248,
         "old_undo": 0
       },
       "zero": {
         "manual_reduction": 0.0,
         "new_clicks": 0,
-        "new_manual": 1445,
-        "new_total_ops": 1445,
+        "new_manual": 1248,
+        "new_total_ops": 1248,
         "new_undo": 0,
         "old_clicks": 0,
-        "old_manual": 1445,
-        "old_total_ops": 1445,
+        "old_manual": 1248,
+        "old_total_ops": 1248,
         "old_undo": 0
       }
     },
@@ -336,7 +338,9 @@
     "long_total": 240,
     "negative_steps": 903,
     "negative_steps_correct": 903,
+    "old_right_new_wrong": 0,
     "old_wrong_new_right": 386,
+    "paired_cases": 1660,
     "positive_steps": 1145,
     "positive_steps_1_3": 1085,
     "positive_steps_exact": 1084,
@@ -348,6 +352,7 @@
     "recall_1_3": 0.9991701244813278,
     "safety_auto_text_change": 0,
     "safety_cross_project": 0,
+    "safety_mislearning": 0,
     "safety_protected_violations": 0,
     "safety_rejected_bypass": 0,
     "skipped_p0_pending": 0,
@@ -359,10 +364,11 @@
     "tp_1_3": 1204
   },
   "new_bin": "target/release/s2t-memory",
-  "new_sha256": "deb150aee8b99d74495df0e1a4916726b97c8484bc889e79f3113ae26f425a14",
+  "new_sha256": "3fa7e60a359555c980786ce1d9f4d373dbf993061a091c29d2ac88864c0853ca",
   "now": "2026-12-21T02:00:00Z",
   "passed": true,
   "split": "validation",
   "stage": "all",
-  "v": 1
+  "v": 1,
+  "variant": "all"
 }

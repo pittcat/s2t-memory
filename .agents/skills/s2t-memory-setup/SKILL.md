@@ -54,24 +54,7 @@ global agent skill directories, and prepare an explicit data directory safely.
     override falls back to exact behavior with `enhancement:"unavailable"`. Keep schema
     4 and the same data directory; no migration is needed. Never copy real transcripts
     into tests/benchmarks.
-11. Experience features are opt-in per request through `experience`; never make old
-    requests send new fields, and read the optional `setup.experience_capabilities`
-    before using new commands/fields. Unknown or wrongly typed options return
-    `invalid_request` (exit 2) with no writes. `format` is a read-only preview without
-    a database; cancel/close writes no learning evidence. `memory project preview` /
-    `refresh` are read-only, respect the fixed path/budget/ignore/symlink rules, and
-    must not log document bodies or absolute paths. Project/document/session/technical
-    suggestions are read-only candidates and never become active rules; project terms
-    require explicit `memory project save` (candidate only) and only an explicit user
-    global confirmation may create a personal active rule. `memory reject-suggestion`
-    and project `import/enable/disable/rollback/unreject/allow-export` require explicit
-    user decisions, `db_generation`/project revision checks and confirmation window;
-    never auto-confirm or auto-approve for the user. Hotword export with
-    `--sort relevance`/`--limit`/`--project-id` includes project targets only with an
-    explicit `memory project allow-export` grant whose source version is still current;
-    default old export behavior remains unchanged. Verify new workflows with synthetic
-    data only in an isolated temporary directory, keep analysis read-only, and record
-    why no skill change is needed if a CLI change does not affect this skill.
+11. Experience switches default on: `correct.experience.{context_v2,aliases_v2,technical,project_enabled,document_enabled,session_enabled}`, `learn.experience.{learning_guard,project_enabled}`, and `analyze.experience.learning_guard` are `true` when omitted, so requests without `experience` use the implemented P0/P1 behavior. To roll back or restore pre-P0 semantics, send explicit `false` for the individual switch (or all switches). Read `setup.experience_capabilities` (`default_enabled`, `requires_caller_context`, `experimental`, limits, commands) before using new commands/fields. Project/document/session suggestions need caller-supplied context: `project_id` of a stored pack, adapter-extracted `document_terms` (<=32), and adapter-managed `session_terms` (<=64, `age_seconds < 1800`); `correct` never scans project files. `format` and `memory project preview|refresh` are explicit read-only commands; cross-language transliteration remains an independent experiment in `scripts/translit_experiment.py` and is not wired into the production CLI; `--enhance index` is experimental. Unknown or wrongly typed options return `invalid_request` (exit 2) with no writes. `format` is a read-only preview without a database; cancel/close writes no learning evidence. `memory project preview` / `refresh` are read-only, respect the fixed path/budget/ignore/symlink rules, and must not log document bodies or absolute paths. Project/document/session/technical suggestions are read-only candidates and never become active rules; project terms require explicit `memory project save` (candidate only) and only an explicit user global confirmation may create a personal active rule. `memory reject-suggestion` and project `import/enable/disable/rollback/unreject/allow-export` require explicit user decisions, `db_generation`/project revision checks and confirmation window; never auto-confirm or auto-approve for the user. Hotword export with `--sort relevance`/`--limit`/`--project-id` includes project targets only with an explicit `memory project allow-export` grant whose source version is still current; default old export behavior remains unchanged. Verify new workflows with synthetic data only in an isolated temporary directory, keep analysis read-only, and record why no skill change is needed if a CLI change does not affect this skill.
 
 ## Install workflow
 
@@ -183,19 +166,32 @@ global agent skill directories, and prepare an explicit data directory safely.
    printf '%s\n' '{"v":1,"mode":"suggest","text":"使用示例ＣｏｄｅＸ"}' | s2t-memory --data-dir <TEMP_DIR> correct --enhance unicode,pinyin,spelling
    ```
    The enhancement verification uses synthetic text only and must keep the temporary
-   data directory; read-only suggestions never write rules. Remove temporary
-   directories after verification.
+   data directory; read-only suggestions never write rules. Confirm `setup` reports
+   `experience_capabilities.default_enabled` with all P0/P1 switches `true`,
+   `opt_out`/`rollback`, `requires_caller_context`, and `experimental` entries;
+   verify an omitted `experience` object enables defaults and explicit `false`
+   disables an individual switch. Remove temporary directories after verification.
 
 ## Upgrade and rollback notes
 
 - Check `s2t-memory --help` includes the `setup` command and `s2t-memory setup` lists
   the two skill names, install commands, schema-4 safety notes, and the `dynamic-v2`
   auto-confirmation example.
+- After feature development and verification in the repository, update the local
+  installation and safely migrate the local database: install the verified binary,
+  sync both skills when changed, and run explicit `memory init` on the chosen data
+  directory to migrate while preserving `memory.sqlite3.bak.v<old>` (`0600`). Verify
+  `--version`, `setup`, and read-only `stats`; never delete or overwrite the backup.
+  If no local database exists, report that instead of touching the default directory
+  during tests.
 - If a real database is upgraded from an older schema, keep the pre-upgrade backup
   (`memory.sqlite3.bak.v<old>`). To roll back to an old binary, stop writes,
   preserve a copy of the current database, restore the matching pre-upgrade backup as
   `memory.sqlite3` (`0600`), and use the matching old binary/client. New rules,
-  observations, and feedback recorded after upgrade are not in that backup.
+  observations, and feedback recorded after upgrade are not in that backup. For
+  experience behavior, first send explicit `false` for the relevant `experience`
+  switches (or all of them) to restore pre-P0 request behavior without touching the
+  schema or backups.
 - Enhancement rollback: omit or clear `correct --enhance` (baseline empty set), send
   `mode:"off"` per request (skips lexicon loading and uses exact/core behavior),
   install the baseline/old binary without enhancement features, or remove any

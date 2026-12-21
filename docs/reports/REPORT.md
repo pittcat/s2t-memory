@@ -5,20 +5,20 @@
 ## 1. 范围与版本
 
 - 基线：Git `b180de9769a9d38010dcbcfda093eef59b3acb59`；基线二进制 `target/baseline-bins/s2t-memory-v0.1.0-{default,qualified}`（两份 SHA-256 均为 `25f27802bea9f7f9f201fc06bc6e45d3e29d5a958e84fc88aa883f77964d372b`）。
-- 新版：`target/release/s2t-memory` SHA-256 `deb150aee8b99d74495df0e1a4916726b97c8484bc889e79f3113ae26f425a14`；版本 `0.1.0 (protocol 1, schema 4)`。
+- 新版：`target/release/s2t-memory` SHA-256 `3fa7e60a359555c980786ce1d9f4d373dbf993061a091c29d2ac88864c0853ca`（7,205,680 bytes）；版本 `0.1.0 (protocol 1, schema 4)`。
 - 环境：rustc/cargo 1.100.1、Python 3.12.3、Linux 7.0.0-43-generic x86_64、i5-12450H（nproc=12）。
-- 详细分报告：[experience-p0.md](experience-p0.md)、[experience-p1.md](experience-p1.md)。原始回放报告：`docs/reports/experience-p0-validation.json`、`experience-all-validation.json`、`experience-final-test.json`、`experience-acceptance.json`、`experience-bench.json`。
+- 详细分报告：[experience-p0.md](experience-p0.md)、[experience-p1.md](experience-p1.md)。原始回放报告：`docs/reports/experience-p0-validation.json`、`experience-all-validation.json`、`experience-final-test.json`、`experience-off-validation.json`、`experience-onoff-validation.json`、`experience-ablation-validation.json`、`experience-acceptance.json`、`experience-bench.json`。
 
 ## 2. 实现概览
 
 - P0：语境/边界 v2（A01–A04）、防误学共享归因（A05–A08）、多别名关联与拒绝词对（A09–A11）、有限技术词典/数字型号（A12–A14）、独立可撤销排版预览（A15–A17）、新评分与完整候选/保护区修复。
 - P1：schema 4 项目作用域表与事务/迁移/回滚（0004 + backup 0600）、`memory project` 持久包与按需 Markdown 预览/缓存/预算/安全读取、会话短期记忆协议与适配器夹具、显式热词排序/限制/项目授权导出、独立跨语言音译实验。
-- 兼容：协议 1 增字段；旧请求缺省关闭新开关，输出/退出码/存储副作用与旧构建一致（C01/D06）；`mode=off`/`observe`/`protect` 语义保持；schema 3→4 显式 `init` 迁移并保留备份。
-- 协议/技能同步：`docs/protocol-v1.md`、`docs/operations.md`、`README.md`、`docs/dependencies.md`、`.agents/skills/s2t-memory-{setup,analyze}`（SKILL.md、references、evals/cases.json）已更新；隔离临时目录验证技能工作流通过（setup 能力、analyze 只读、format 不建库、confirm 校验、preview 不写库且无绝对路径）。
+- 默认与回滚：已完成 P0/P1 开关默认开启（`context_v2`、`aliases_v2`、`technical`、`learning_guard`、`project_enabled`、`document_enabled`、`session_enabled`），逐项发送 `false` 可关闭；全部显式 `false` 可复现 P0 之前行为（C01/D06/D07 验证旧字段/退出码/副作用一致）。项目/文档/会话候选需调用方提供上下文；`format` 与 Markdown 预览为显式只读命令；跨语言音译、`--enhance index` 与自动策略仍属实验/显式通道。协议 1 增字段，`mode=off`/`observe`/`protect` 语义保持；schema 3→4 显式 `init` 迁移并保留 `memory.sqlite3.bak.v<old>`（0600）。
+- 协议/技能同步：`docs/protocol-v1.md`、`docs/operations.md`、`README.md`、`AGENTS.md`、`.agents/skills/s2t-memory-{setup,analyze}`（SKILL.md、references、evals/cases.json）已更新默认开启、逐项关闭、调用方上下文、实验边界、回滚与部署迁移规则；隔离临时目录验证技能工作流通过（setup 能力/默认开关、analyze 只读、format 不建库、confirm 校验、preview 不写库且无绝对路径）。
 
 ## 3. 功能与安全验收汇总
 
-- 手写验收 A01–A17、B01–B16、C01–C07、D01–D12 + 生成器校验器负向注入：**53/53 通过，0 失败**。未验证项：B16 ASR 引擎识别收益、C05 真 S2T.nvim 插件 UI 交互（仅协议夹具/导出功能验证）。macOS 实机未执行（仅 Linux）。
+- 手写验收 A01–A17、B01–B16、C01–C08、D01–D12 + 生成器校验器负向注入：**54/54 通过，0 失败**（新增 C08 验证默认开启/逐项关闭/调用方上下文/实验通道；`scripts/test_experience_metrics.py` 8 项指标与安全单测通过）。未验证项：B16 ASR 引擎识别收益、C05 真 S2T.nvim 插件 UI 交互（仅协议夹具/导出功能验证）。macOS 实机未执行（仅 Linux）。
 - 量化门槛（validation / test 最终留出）：
 
 | 门槛 | 要求 | Validation（stage all） | Test（冻结后一次） | 结论 |
@@ -26,22 +26,24 @@
 | 建议精确率 | ≥98% | 100.00%（1384/1384） | 100.00%（2077/2077） | 通过 |
 | 1–3 处正例首轮召回 | ≥90% | 99.92%（1204/1205） | 100.00%（1807/1807） | 通过 |
 | 标点稳定 | ≥98% | 100.00%（100/100 对） | 100.00%（150/150 对） | 通过 |
-| 安全（保护区/拒绝绕过/跨项目污染/建议自动改文） | 0 次 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 通过 |
+| 安全（保护区/误学否定数值重写/拒绝绕过/跨项目污染/建议自动改文） | 0 次 | 0 / 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 / 0 | 通过 |
 | 旧版回退（旧错→新对 / 旧对→新错） | 无误回退 | 386 / 0 | 580 / 0 | 有改善证据 |
 | 长句累计召回 / 整句成功 | 记录 | 240/240、60/60 | 360/360、90/90 | 通过 |
-| 手改模拟主分支减少率 | ≥70% | 90.87%（61 vs 668 手输） | 91.00%（90 vs 1000 手输） | 模拟通过；总操作 1445=1445、2167=2167（接受点击增加，须分别报告） |
-| 手改模拟 50% / 0% 分支 | 报告 | 30.46% / 0% | 31.08% / 0% | 已报告 |
+| 手改模拟主分支减少率（公平配对） | ≥70% | 87.05%（61 vs 471，配对 1,248 目标） | 87.23%（90 vs 705，配对 1,872 目标） | 模拟通过；总操作 1248=1248、1872=1872；另新版全开 vs 全关 90.44%（61 vs 638，配对 1445） |
+| 手改模拟 50% / 0% 分支 | 报告 | 24.15% / 0% | 26.73% / 0% | 已报告 |
 | P1 音译（实验） | 首选≥80%、精确率≥95% | 100% / 100%（140/140） | 100% / 100%（210/210），missing 90/90 弃答 | 实验达标，生产通道保持关闭 |
-| P0 初轮（stage p0 validation） | — | precision 100%（1151/1151）、1–3 召回 99.90%（971/972）、标点 100% | — | 通过 |
+| P0 初轮（stage p0 validation） | — | precision 100%（1151/1151）、1–3 召回 99.90%（971/972）、标点 100%、配对手改 85.98%（61 vs 435，1212 目标） | — | 通过 |
 
 - 数据集：固定种子 20261221，10,000 条（calibration 5,000 / validation 2,000 / test 3,000；12 主类配额与计划一致）；dev smoke 60 条取自 calibration 且计入原配额；验证器故意注入错位字节、词族泄漏、重复事件、错误答案、manifest 答案泄漏均检出。跨集词族/目标隔离校验通过；同输入生成两次逐字节一致（`--check`）。test 仅作冻结配置后的留出测试（0 失败）；执行者开发过程中曾查看一次 translit 测试聚合输出但未据其调参，故严格标为“留出测试”而非完全未见。冻结校验值见 `experience-p0.md`。
 
 ## 4. 新旧版本效果对比（附录 D）
 
-- 四格（validation stage all，可比正例步 948）：旧错→新对 386、旧对→新错 0、都对 501、都错 61（都错均为 >3 处长句首轮最多 3 条上限，累计回放 100% 解决）。
-- 四格（test stage all，可比正例步 2202）：旧错→新对 580、旧对→新错 0、都对 752、都错 90（同上）。
-- 典型收益来源：`technical_abbrev` 旧 0 对/新 128 对（validation）、旧 0/新 192（test）；`numeric_model` 旧 0/新 56、0/84；`homophone` 旧对 86/新对 200（validation），旧对 128/新对 300（test）；`daily_mix` 旧错新对 20（validation）/30（test）；`punctuation` 旧错新对 26/38；`multi_term` 旧错新对 6/10；`continuous_learning` 旧错新对 36/54（会话/拒绝等）；`project_isolation` 与跨语言音译为 P1/实验专属，旧版不支持单列，不计入旧版漏报。
-- 手改模拟（主分支 = 接受全部正确建议、错误不建议、余项手输）：validation 新版手输 61 vs 旧 435，减少 85.98%（50% 分支旧手输 821→新 634，减少 22.78%；0% 分支 0%）；test 新版 90 vs 旧 1000，减少 91.00%（50% 分支旧手输 1567→新 1080，减少 31.08%；0% 分支 0%）。三列操作数：main 点击 1384 vs 777、撤销 0、总操作 1445=1445（validation）/ 总操作 2167=2167（test）；即“手输目标次数”显著下降，但接受点击抵消了总操作收益，报告不作总操作减少主张；真实用户收益待试用验证。
+- 四格（validation stage all，公平配对 1,660 条旧版支持用例、948 个可比正例步）：旧错→新对 386、旧对→新错 0、都对 501、都错 61（都错均为 >3 处长句首轮最多 3 条上限，累计回放 100% 解决）；340 条旧版不支持的 P1 用例单列，不计入旧版漏报。
+- 四格（test stage all，公平配对 2,490 条旧版支持用例、1,422 个可比正例步）：旧错→新对 580、旧对→新错 0、都对 752、都错 90（同上）；510 条旧版不支持的 P1 用例单列。
+- 公平兼容性：旧基线 vs 新版全关（`--variant off --baseline-supported-only`，validation 1,660 条）：旧错→新对 6、旧对→新错 0、都对 501、都错 441，6 项改善来自共享保护路径修复；该配置关闭学习守卫，`safety_mislearning`=18，仅作对照，不是发布配置。新版全开 vs 新版全关（validation 2,000 条）：旧错→新对 577、旧对→新错 0、都对 507、都错 61。
+- 典型收益来源：`technical_abbrev` 旧 0 对/新 128 对（validation）、旧 0/新 192（test）；`numeric_model` 旧 0/新 56、0/84；`homophone` 旧对 86/新对 200（validation），旧对 128/新对 300（test）；`daily_mix` 旧错新对 20（validation）/30（test）；`punctuation` 旧错新对 26/38；`multi_term` 旧错新对 6/10；`continuous_learning` 旧错新对 36/54；`project_isolation` 与跨语言音译为 P1/实验专属，旧版不支持单列。
+- 手改模拟（主分支 = 接受全部正确建议、错误不建议、余项手输；仅统计双方都实际执行的配对目标；此前未成对分母的旧数字已废弃，不再引用）：validation stage all 新版手输 61 vs 旧版 471（配对 1,248 目标），减少 87.05%（50% 分支 650 vs 857，减少 24.15%；0% 分支 0%）；test stage all 新版 90 vs 旧版 705（配对 1,872 目标），减少 87.23%（50% 分支 932 vs 1272，减少 26.73%；0% 分支 0%）；P0 初轮 validation 61 vs 435（1,212 目标，85.98%）。另以新版全关为基线（全量 2,000 条，1,445 目标）新版全开 61 vs 638，减少 90.44%。三列操作数：validation 点击 1187 vs 777、撤销 0、总操作 1248=1248；test 点击 1782 vs 1167、撤销 0、总操作 1872=1872；只主张模拟手输目标减少，不作总操作减少主张；真实用户收益待试用验证。
+- 逐项单开关消融（validation，基线为显式全关）见 `experience-ablation-validation.json`：`technical`、`context_v2`、`aliases_v2`、`learning_guard`、`project_enabled`、`document_enabled`、`session_enabled` 分别验证各自通道贡献；默认全开与单开配置五项安全计数均为 0（全关仅用于兼容对照，不作为发布配置）。
 
 ## 5. 性能、体积与资源
 
@@ -63,9 +65,9 @@
 
 ## 6. 对抗性审查与修复记录
 
-- 审查覆盖：旧请求兼容、保护区边界/中文标点、拒绝词对截断绕过、Myers 对齐边界、数值 vs 技术标识符、缓存/符号链接/预算/增长、项目 revision 并发、确认/拒绝竞争、迁移中断/回滚、排版受保护字节与撤销、隐私日志/导出/绝对路径、技能与 help/setup 同步。
+- 审查覆盖：默认开启与逐项关闭、旧请求兼容（显式全关）、公平配对分母重算、五项安全事件计数、保护区边界/中文标点、拒绝词对截断绕过、Myers 对齐边界、数值 vs 技术标识符、缓存/符号链接/预算/增长、项目 revision 并发、确认/拒绝竞争、迁移中断/回滚、排版受保护字节与撤销、隐私日志/导出/绝对路径、技能与 help/setup 同步。
 - 发现并修复的关键问题（更多见 P0 报告）：①路径保护吞并中文逗号后正文（`multi_term-C-00001/00003/00004`）；②2 字截断窗口绕过拒绝词对（`continuous_learning-C-a0004`）；③含数字技术目标被误当普通数值/跨数量对齐错误（`mistake_rewrite-V-00006` 等）；④技术解析器字节偏移当字符下标、版本读法只认 `点`；⑤`python 三点一二` 被误判命令行；⑥旧评分 clamp 破坏 D06 兼容（pinyin 1.3→1.0）；⑦文档预览排除区误排项目精确候选；⑧`.gitignore` 父目录符号链接原因码；⑨夹具字面 `\n` 与负例模板含动作锚点造成的误标。
-- 未通过项/未解决：无必选验收失败；未验证项见下节。限额均未放宽，失败样本均保留并修复后回归，未删除难例或以 Mock 替代真实 CLI/SQLite/文件读写/解析库。
+- 未通过项/未解决：无必选验收失败；未验证项见下节。限额均未放宽，失败样本均保留并修复后回归，未删除难例或以 Mock 替代真实 CLI/SQLite/文件读写/解析库。此前手改模拟未限制在双方配对用例且把旧版不支持项计入旧手输分母，已重算并替换全部相关数字与报告产物。
 
 ## 7. 未验证项、回滚与发布结论
 
@@ -73,12 +75,12 @@
 
 | 组件/通道 | 判定 | 依据与限制 |
 |---|---|---|
-| CLI P0/P1（Linux） | **可发布** | 53/53 手写验收、生成 validation/test 全部门槛、性能/安全/迁移/回滚/旧构建对照通过；所有新增能力可按请求关闭，旧请求默认不变 |
+| CLI P0/P1（Linux） | **可发布** | 54/54 手写验收、生成 validation/test 全部门槛、5 项安全计数 0、公平配对与全关/全开消融、性能/迁移/回滚/旧构建对照通过；已实现能力默认开启且可逐项 `false` 关闭 |
 | CLI macOS 实机 | **未验证** | 仅 Linux 兼容回归；代码使用 Unix 标准接口，需在 macOS 复跑同一 gates |
 | S2T.nvim 插件交互 | **未验证** | 本仓库无插件仓；已交付协议夹具与接入说明，真机体验不能用 CLI 代替 |
 | 跨语言音译（B11–B13） | **仅实验** | 独立实验在合成 validation/test 达标；未接入生产 CLI、不默认启用 |
 | ASR 热词识别收益（B16） | **未验证** | 无支持热词的 ASR 引擎；导出功能/权限已验证，识别收益需引擎实测 |
-| 真实用户长期手改收益 | **未验证** | 仅合成模拟主分支减少率 85.98%~91.00%；需用户试用提供独立证据 |
+| 真实用户长期手改收益 | **未验证** | 仅合成配对模拟：P0 初轮 85.98%，validation 87.05%，test 87.23%，全开 vs 全关 90.44%；需用户试用提供独立证据 |
 | B07 十万文件专项 | **已验证（Linux）** | 真实临时目录 100,000 无关 MD 测试通过；macOS 未复测 |
 
-回滚：按请求关闭 `experience`、使用旧默认/正式增强二进制（需匹配 schema 备份）；明文回滚步骤见 `docs/operations.md` 与报告末节；schema 4 升级保留 `memory.sqlite3.bak.v3`（0600），DB 备份恢复与旧程序读取在 D12/C06 实测通过。
+回滚：请求中按开关发送 `false`（全关可复现 P0 之前行为），或使用兼容旧 schema 的旧默认/正式增强二进制并恢复迁移前备份；明文回滚步骤见 `docs/operations.md` 与报告末节；schema 4 升级保留 `memory.sqlite3.bak.v3`（0600），DB 备份恢复与旧程序读取在 D12/C06 实测通过。

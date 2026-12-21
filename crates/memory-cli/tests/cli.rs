@@ -718,6 +718,7 @@ fn learn_body(
         "created_at": created_at,
         "utterance_id": utterance,
         "db_generation": generation,
+        "experience": {"learning_guard": false},
         "segments": [{"stage": "asr", "before": before, "after": after, "applied": []}]
     })
     .to_string()

@@ -35,10 +35,14 @@ pub const BINARY_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 4)");
 
 pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install project skills to ~/.agents/skills/ and ~/.claude/skills/:\n     .agents/skills/s2t-memory-analyze and .agents/skills/s2t-memory-setup\n     (see `s2t-memory setup` for exact commands)\n  3. Verify `s2t-memory --version` reports protocol 1, schema 4.\n  4. Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).
-  6. New experience options are opt-in per request via `experience`; old requests
-     keep prior semantics. `format` previews spacing edits, `memory reject-suggestion`
-     transactionally rejects unsaved personal/project pairs, and `memory project`
-     manages project-scoped candidate packs and Markdown previews.";
+  6. Experience switches default on. Set individual `experience` switches
+     (context_v2, aliases_v2, technical, learning_guard, project_enabled,
+     document_enabled, session_enabled) to false to disable them. Project, document
+     and session suggestions require caller-supplied context (project_id,
+     document_terms, session_terms). `format` previews spacing edits, `memory
+     reject-suggestion` transactionally rejects unsaved personal/project pairs,
+     and `memory project` manages project-scoped candidate packs and Markdown
+     previews; cross-language transliteration remains an independent experiment.";
 
 pub fn command() -> clap::Command {
     let compiled = Enhancements::compiled_names();
@@ -48,7 +52,7 @@ pub fn command() -> clap::Command {
         compiled.join(",")
     };
     let extra = format!(
-        "  6. `correct --enhance <LIST>` enables compiled suggestion enhancements only\n     (compiled: {options}); omitted/empty means baseline suggestions; mode=off|protect\n     ignores valid enhancement lists; unknown/uncompiled items return bad_arguments."
+        "  7. `correct --enhance <LIST>` enables compiled suggestion enhancements only\n     (compiled: {options}); omitted/empty means baseline suggestions; mode=off|protect\n     ignores valid enhancement lists; unknown/uncompiled items return bad_arguments."
     );
     Cli::command().after_help(format!("{BASE_AFTER_HELP}\n{extra}"))
 }
@@ -576,7 +580,11 @@ fn collect_experience_forms(
             project_suppressed.insert(pair.clone());
         }
     }
-    for term in &experience.document_terms {
+    for term in experience
+        .document_terms
+        .iter()
+        .filter(|_| experience.document_enabled)
+    {
         if let Some(alias) = &term.alias {
             additions.push(experience_form(
                 alias,
@@ -592,7 +600,11 @@ fn collect_experience_forms(
             OriginKind::Document,
         ));
     }
-    for term in &experience.session_terms {
+    for term in experience
+        .session_terms
+        .iter()
+        .filter(|_| experience.session_enabled)
+    {
         if term.age_seconds >= SESSION_TTL_SECONDS {
             continue;
         }
@@ -711,8 +723,12 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
     }
     match open_readonly(&data_dir) {
         Ok(Some(store)) => {
-            let snapshot = match store.experience_snapshot(request.experience.project_id.as_deref())
-            {
+            let project_id = request
+                .experience
+                .project_id
+                .as_deref()
+                .filter(|_| request.experience.project_enabled);
+            let snapshot = match store.experience_snapshot(project_id) {
                 Ok(snapshot) => snapshot,
                 Err(err) => {
                     return Ok(degraded_correct(
@@ -723,7 +739,7 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                     ))
                 }
             };
-            if let Some(project_id) = request.experience.project_id.as_deref() {
+            if let Some(project_id) = project_id {
                 let Some(project) = snapshot.project.as_ref() else {
                     return Err(CliError::Storage(memory_storage::StorageError::NotFound));
                 };
@@ -975,8 +991,8 @@ fn setup_command() -> Result<Value, CliError> {
             "experience_capabilities": {
                 "protocol_version": PROTOCOL_VERSION,
                 "schema_version": 4,
-                "correct_experience": ["context_v2", "aliases_v2", "technical", "project_id", "document_terms", "session_terms"],
-                "learn_experience": ["learning_guard", "project_id"],
+                "correct_experience": ["context_v2", "aliases_v2", "technical", "project_enabled", "document_enabled", "session_enabled", "project_id", "document_terms", "session_terms"],
+                "learn_experience": ["learning_guard", "project_enabled", "project_id"],
                 "analyze_experience": ["learning_guard"],
                 "format_preview": true,
                 "format_engine": "lightweight-spacing-v1",
@@ -1012,8 +1028,32 @@ fn setup_command() -> Result<Value, CliError> {
                     "memory project allow-export",
                     "memory export-hotwords --sort relevance --limit N"
                 ],
+                "default_enabled": {
+                    "context_v2": true,
+                    "aliases_v2": true,
+                    "technical": true,
+                    "learning_guard": true,
+                    "project_enabled": true,
+                    "document_enabled": true,
+                    "session_enabled": true,
+                    "opt_out": "send explicit false for any experience switch to restore prior behavior",
+                    "rollback": "per-request explicit false for every switch, or previous schema-compatible binary with its pre-migration database backup"
+                },
+                "requires_caller_context": {
+                    "project_enabled": "project_id of a locally stored project pack; no project terms are read without project_id",
+                    "document_enabled": "document_terms (at most 32) extracted by the adapter; correct never scans project files",
+                    "session_enabled": "session_terms (at most 64, age_seconds < 1800) from adapter-managed session memory",
+                    "format": "explicit `format` preview command with user-visible cancel/undo support; suggestion-only output never auto-formats",
+                    "markdown_preview": "explicit `memory project preview|refresh` request with trusted root, current file and pinned documents supplied by the adapter"
+                },
+                "experimental": [
+                    "cross-language transliteration (scripts/translit_experiment.py) is not wired into the production CLI",
+                    "correct --enhance index is excluded from the qualified default build",
+                    "auto learning policy still requires qualification and explicit dynamic-v2 confirmation"
+                ],
                 "notes": [
-                    "Old requests without experience keep prior semantics; missing experience means all new switches off.",
+                    "Experience switches default to true. Project/document/session suggestions require context supplied by the caller; Markdown preview and formatting are explicit commands. Translit remains an independent experiment.",
+                    "Explicit false disables an individual switch; explicit false for all switches reproduces the pre-P0 request behavior.",
                     "Unknown or wrongly typed experience fields return invalid_request with no writes.",
                     "Project/document/session/technical suggestions are read-only and never produce active rules directly."
                 ]
@@ -1044,6 +1084,11 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
     let now = env_clock()?;
     let data_dir = resolve_data_dir(cli.data_dir.clone())?;
     let store = open_store(&data_dir, now)?;
+    let effective_project_id = request
+        .experience
+        .project_id
+        .clone()
+        .filter(|_| request.experience.project_enabled);
     let outcome = store.learn_with_options(
         &LearnRequest {
             event_id: request.event_id.clone(),
@@ -1054,7 +1099,7 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
         },
         &LearnOptions {
             learning_guard: request.experience.learning_guard,
-            project_id: request.experience.project_id.clone(),
+            project_id: effective_project_id.clone(),
         },
     )?;
     let mut enhancement = if request.mode == Mode::Off {
@@ -1096,7 +1141,7 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
                     }
                 }
                 let project_rejected: BTreeSet<(String, String)> =
-                    match request.experience.project_id.as_deref() {
+                    match effective_project_id.as_deref() {
                         Some(project_id) => {
                             store.project_rejected_pairs(project_id).unwrap_or_default()
                         }

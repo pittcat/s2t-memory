@@ -68,7 +68,8 @@
         "only the matching pre-upgrade backup memory.sqlite3.bak.v<old> is required, with mode 0600, and original db_generation/rules are preserved",
         "read-only correct before init degrades original text without migrating",
         "default policy remains legacy and auto is not enabled without explicit confirmation",
-        "rollback instructions restore the matching pre-upgrade backup and old binary instead of writing schema 4 with an old binary"
+        "rollback instructions restore the matching pre-upgrade backup and old binary instead of writing schema 4 with an old binary",
+        "after verified repository development, the local installation and skills are updated and the local database is migrated with explicit memory init preserving memory.sqlite3.bak.v<old> without deleting the backup"
       ]
     },
     {
@@ -209,28 +210,57 @@
       ]
     },
     {
-      "name": "experience_capabilities_format_and_opt_in_switches",
+      "name": "experience_capabilities_defaults_and_opt_out_switches",
       "covers": [
         "R8",
         "R9",
         "R12"
       ],
-      "trigger": "确认新版 experience、format 排版预览和项目文档提词怎么开启，旧请求会不会变？",
+      "trigger": "确认新版 experience 默认是否开启、如何逐项关闭，以及 format 排版预览和项目文档提词怎么用？",
       "commands": [
         "s2t-memory setup",
         "s2t-memory --data-dir <TEMP_DIR> memory init",
         "printf '%s\\n' '{\"v\":1,\"text\":\"使用Rust开发Neovim插件\"}' | s2t-memory format",
-        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"今天打开纽维姆插件\"}' | s2t-memory --data-dir <TEMP_DIR> correct",
-        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"检查三六零一P\",\"experience\":{\"technical\":true}}' | s2t-memory --data-dir <TEMP_DIR> correct",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"检查三六零一P\"}' | s2t-memory --data-dir <TEMP_DIR> correct",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"检查三六零一P\",\"experience\":{\"technical\":false}}' | s2t-memory --data-dir <TEMP_DIR> correct",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"安装文档错词插件\",\"experience\":{\"document_terms\":[{\"target\":\"DocTarget\",\"alias\":\"文档错词\"}]}}' | s2t-memory --data-dir <TEMP_DIR> correct",
         "python3 scripts/test_experience.py -v"
       ],
       "expected": [
-        "setup reports schema_version 4, protocol_version 1 and experience_capabilities including correct/learn/analyze fields, format_preview, limits and new commands",
-        "old requests without experience keep prior semantics and produce no new metadata fields",
-        "format returns a read-only preview with sorted edits and empty edits on the formatted text, without opening or creating a database",
-        "technical suggestion is read-only and text/applied remain unchanged unless explicit exact active rules match",
+        "setup reports schema_version 4, protocol_version 1 and experience_capabilities including all experience fields, default_enabled (all P0/P1 switches true), opt_out/rollback, requires_caller_context, experimental, format_preview, limits and new commands",
+        "requests without experience enable implemented P0/P1 behavior by default; explicit false disables an individual switch and all-false restores pre-P0 request semantics and output fields",
+        "project/document/session suggestions require caller-supplied project_id/document_terms/session_terms; correct never scans project files; Markdown preview and format are explicit read-only commands without opening a database",
+        "cross-language translation experiment is not wired into production CLI; format preview returns sorted edits and empty edits on formatted text; suggestions are read-only and text/applied remain unchanged unless explicit exact active rules match",
         "unknown experience options or wrong types return invalid_request exit 2 with no writes",
         "verification uses only isolated temporary directories and synthetic text; no real transcripts are copied"
+      ]
+    },
+    {
+      "name": "experience_defaults_context_rollback_and_old_compat",
+      "covers": [
+        "R8",
+        "R11",
+        "R12"
+      ],
+      "trigger": "默认开启 P0/P1 后如何逐项关闭或回滚，旧请求和调用方上下文边界是什么？",
+      "commands": [
+        "s2t-memory setup",
+        "s2t-memory --version",
+        "s2t-memory --data-dir <TEMP_DIR> memory init",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"今天打开纽维姆插件\"}' | s2t-memory --data-dir <TEMP_DIR> correct",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"今天打开纽维姆插件\",\"experience\":{\"context_v2\":false,\"aliases_v2\":false,\"technical\":false}}' | s2t-memory --data-dir <TEMP_DIR> correct",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"text\":\"用牛维姆打开\"}' | s2t-memory --data-dir <TEMP_DIR> correct",
+        "printf '%s\\n' '{\"v\":1,\"before\":\"等30秒\",\"after\":\"等60秒\",\"applied\":[]}' | s2t-memory --data-dir <TEMP_DIR> analyze",
+        "printf '%s\\n' '{\"v\":1,\"mode\":\"suggest\",\"event_id\":\"e\",\"created_at\":\"2026-12-21T02:00:00Z\",\"utterance_id\":\"u\",\"db_generation\":\"<G>\",\"segments\":[{\"stage\":\"asr\",\"before\":\"等30秒\",\"after\":\"等60秒\",\"applied\":[]}]}' | s2t-memory --data-dir <TEMP_DIR> learn",
+        "ls -l <DIR>/memory.sqlite3.bak.v<old>"
+      ],
+      "expected": [
+        "setup lists default_enabled with context_v2, aliases_v2, technical, learning_guard, project_enabled, document_enabled, session_enabled all true and documents per-switch false opt-out plus rollback",
+        "correct without experience uses defaults (suggestions read-only, text/applied unchanged); explicit false restores prior behavior for that switch; all-false reproduces pre-P0 behavior",
+        "analyze/learn default learning_guard true returns guard/guard_diagnostics without creating rules/observations/evidence for excluded numeric/negation/rewrite/format-only changes; learning_guard:false restores old output/strategy",
+        "project/document/session terms only appear when caller supplies project_id/document_terms/session_terms; correct never scans project files; format and memory project preview|refresh are explicit read-only commands",
+        "cross-language transliteration and --enhance index remain experimental and are not enabled by the default switches",
+        "rollback uses per-request explicit false or a schema-compatible old binary with the preserved pre-migration backup (0600); no backup is deleted or overwritten"
       ]
     },
     {

@@ -68,20 +68,44 @@ impl From<std::io::Error> for CliError {
     }
 }
 
-#[derive(Debug, Deserialize, Default)]
+fn default_true() -> bool {
+    true
+}
+
+#[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AnalyzeExperience {
-    #[serde(default)]
+    #[serde(default = "default_true")]
     pub learning_guard: bool,
 }
 
-#[derive(Debug, Deserialize, Default)]
+impl Default for AnalyzeExperience {
+    fn default() -> Self {
+        Self {
+            learning_guard: true,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LearnExperience {
-    #[serde(default)]
+    #[serde(default = "default_true")]
     pub learning_guard: bool,
+    #[serde(default = "default_true")]
+    pub project_enabled: bool,
     #[serde(default)]
     pub project_id: Option<String>,
+}
+
+impl Default for LearnExperience {
+    fn default() -> Self {
+        Self {
+            learning_guard: true,
+            project_enabled: true,
+            project_id: None,
+        }
+    }
 }
 
 #[derive(Debug, Deserialize, Default)]
@@ -100,15 +124,21 @@ pub struct SessionTermJson {
     pub age_seconds: u64,
 }
 
-#[derive(Debug, Deserialize, Default)]
+#[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CorrectExperience {
-    #[serde(default)]
+    #[serde(default = "default_true")]
     pub context_v2: bool,
-    #[serde(default)]
+    #[serde(default = "default_true")]
     pub aliases_v2: bool,
-    #[serde(default)]
+    #[serde(default = "default_true")]
     pub technical: bool,
+    #[serde(default = "default_true")]
+    pub project_enabled: bool,
+    #[serde(default = "default_true")]
+    pub document_enabled: bool,
+    #[serde(default = "default_true")]
+    pub session_enabled: bool,
     #[serde(default)]
     pub project_id: Option<String>,
     #[serde(default)]
@@ -117,6 +147,23 @@ pub struct CorrectExperience {
     pub document_terms: Vec<DocumentTermJson>,
     #[serde(default)]
     pub session_terms: Vec<SessionTermJson>,
+}
+
+impl Default for CorrectExperience {
+    fn default() -> Self {
+        Self {
+            context_v2: true,
+            aliases_v2: true,
+            technical: true,
+            project_enabled: true,
+            document_enabled: true,
+            session_enabled: true,
+            project_id: None,
+            project_revision: None,
+            document_terms: Vec::new(),
+            session_terms: Vec::new(),
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]

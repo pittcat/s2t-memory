@@ -344,17 +344,21 @@ def current_project_revision(state: dict, pid: str, step: dict) -> int:
     return int(state["project_revisions"].get(pid, 0))
 
 
-def build_experience(step: dict, stage: str, is_baseline: bool) -> dict:
+SWITCHES = ("context_v2", "aliases_v2", "technical", "learning_guard",
+            "project_enabled", "document_enabled", "session_enabled")
+
+
+def variant_enabled(variant: str, switch: str) -> bool:
+    return variant == "all" or variant == switch
+
+
+def build_experience(step: dict, stage: str, is_baseline: bool, variant: str = "all") -> dict:
     if is_baseline:
         return {}
-    exp: dict = {}
-    if stage in ("p0", "all"):
-        exp["context_v2"] = True
-        exp["aliases_v2"] = True
-        exp["technical"] = True
-    if step.get("learning_guard") is not None:
+    exp = {name: variant == "all" or variant == name for name in SWITCHES}
+    if variant == "all" and step.get("learning_guard") is not None:
         exp["learning_guard"] = bool(step["learning_guard"])
-    if step.get("guard") is not None:
+    if variant == "all" and step.get("guard") is not None:
         exp["learning_guard"] = bool(step["guard"])
     if stage == "all":
         if step.get("project_id") is not None:
@@ -372,9 +376,7 @@ def correct_cmd_args(bin_path: str, step: dict, cfg: dict, is_baseline: bool, ca
     if enhance:
         args += ["--enhance", enhance]
     # resources override for generated technical dictionary cases only
-    if not is_baseline and (category in ("technical_abbrev", "numeric_model") or step.get("use_resources")):
-        args = ["--resources-dir", str(cfg["resources_dir"])] + args
-    elif is_baseline and cfg.get("baseline_resources") and category in ("technical_abbrev", "numeric_model"):
+    if category in ("technical_abbrev", "numeric_model") or step.get("use_resources"):
         args = ["--resources-dir", str(cfg["resources_dir"])] + args
     return args
 
@@ -451,7 +453,44 @@ def match_suggestions(text: str, gold: list, actual: list) -> dict:
     }
 
 
-def check_correct_expectation(step: dict, expect: dict, out: dict, base: dict, case: dict) -> dict:
+def case_rejected_targets(case: dict, step_index: int | None = None) -> set[str]:
+    targets: set[str] = set()
+    for rule in (case.get("setup", {}).get("rules") or []):
+        if rule.get("state") == "rejected" and rule.get("target"):
+            targets.add(rule["target"])
+    for idx, step in enumerate(case.get("steps", []) or []):
+        if step_index is not None and idx >= step_index:
+            break
+        if step.get("op") == "reject_suggestion" and step.get("target"):
+            targets.add(step["target"])
+    return targets
+
+
+def case_project_targets(case: dict, step_index: int | None = None) -> dict[str, set[str]]:
+    by_project: dict[str, set[str]] = {}
+
+    def add(project_id: str | None, term: dict) -> None:
+        if project_id and term.get("target"):
+            by_project.setdefault(project_id, set()).add(term["target"])
+
+    for pid, pack in (case.get("setup", {}).get("projects") or {}).items():
+        for term in (pack.get("terms") or []):
+            add(pid, term)
+    for idx, step in enumerate(case.get("steps", []) or []):
+        if step_index is not None and idx >= step_index:
+            break
+        if step.get("op") in ("project_import", "project_save"):
+            pid = step.get("project_id")
+            for term in (step.get("terms") or []):
+                add(pid, term)
+            if step.get("target"):
+                add(pid, {"target": step["target"]})
+    return by_project
+
+
+def check_correct_expectation(
+    step: dict, expect: dict, out: dict, base: dict, case: dict, step_index: int | None = None
+) -> dict:
     text = step["text"]
     record = {
         "op": "correct",
@@ -464,6 +503,9 @@ def check_correct_expectation(step: dict, expect: dict, out: dict, base: dict, c
         "gold_count": 0,
         "actual_count": 0,
         "suggestions": [],
+        "rejected_bypass": False,
+        "cross_project": False,
+        "protected_overlap": False,
     }
     suggestions = out.get("suggestions", [])
     if not isinstance(suggestions, list):
@@ -487,6 +529,7 @@ def check_correct_expectation(step: dict, expect: dict, out: dict, base: dict, c
     # applied pairs
     expected_applied = expect.get("applied_pairs", []) or []
     actual_applied = out.get("applied", []) or []
+    record["auto_text_change_without_applied"] = out.get("text") != text and not actual_applied
     actual_pairs = []
     for app in actual_applied:
         if not isinstance(app, dict):
@@ -522,7 +565,22 @@ def check_correct_expectation(step: dict, expect: dict, out: dict, base: dict, c
             continue
         for ps, pe in protected_spans:
             if s < pe and ps < e:
+                record["protected_overlap"] = True
                 record["structural_errors"].append("suggestion_overlaps_protected")
+    # rejected-pair bypass: any suggestion targeting a rejected pair is a violation
+    rejected_targets = case_rejected_targets(case, step_index)
+    suggestion_targets = [item.get("target") for item in suggestions if isinstance(item, dict)]
+    record["rejected_bypass"] = any(t in rejected_targets for t in suggestion_targets)
+    # cross-project leak: on project isolation cases, targets from other projects or
+    # from any project when no project_id is supplied must never be suggested
+    if case.get("category") == "project_isolation":
+        project_targets = case_project_targets(case, step_index)
+        all_project_targets = set().union(*project_targets.values()) if project_targets else set()
+        pid = step.get("project_id")
+        allowed = project_targets.get(pid, set()) if pid else set()
+        record["cross_project"] = any(
+            t in all_project_targets and t not in allowed for t in suggestion_targets
+        )
     return record
 
 
@@ -535,7 +593,8 @@ def step_correct(bin_path: str, state: dict, step: dict, cfg: dict, stage: str, 
         "text": step["text"],
         "observe": bool(step.get("observe", False)),
     }
-    exp = build_experience(step, stage, is_baseline)
+    exp = build_experience(step, stage, is_baseline, state["variant"])
+    exp.pop("learning_guard", None)
     if exp:
         req["experience"] = exp
     args = correct_cmd_args(bin_path, step, cfg, is_baseline, case["category"])
@@ -576,12 +635,14 @@ def learn_request(
         "db_generation": state["generation"],
         "segments": segments,
     }
-    exp = build_experience(step, stage, is_baseline)
+    exp = build_experience(step, stage, is_baseline, state["variant"])
     if exp:
         # learn/analyze only accept learning_guard and project_id
         learn_exp = {}
         if "learning_guard" in exp:
             learn_exp["learning_guard"] = exp["learning_guard"]
+        if "project_enabled" in exp:
+            learn_exp["project_enabled"] = exp["project_enabled"]
         if "project_id" in exp and stage == "all":
             learn_exp["project_id"] = exp["project_id"]
         if learn_exp:
@@ -596,7 +657,7 @@ def get_rule_pairs(bin_path: str, state: dict) -> list[list[str]]:
     return pairs
 
 
-def step_learn(bin_path: str, state: dict, step: dict, expect: dict, cfg: dict, stage: str, case: dict) -> tuple[dict, list[str]]:
+def step_learn(bin_path: str, state: dict, step: dict, expect: dict, cfg: dict, stage: str, case: dict) -> tuple[dict, list[str], dict]:
     env = state["env"]
     repeat = int(step.get("repeat", 1))
     outputs = []
@@ -613,26 +674,27 @@ def step_learn(bin_path: str, state: dict, step: dict, expect: dict, cfg: dict, 
     # baseline old binary without guard may differ; that's expected and reported
     out = outputs[-1]
     final_pairs = get_rule_pairs(bin_path, state)
-    if expect.get("expected_rules") is not None:
-        if is_baseline:
-            # baseline comparisons should not fail structural check on rule state differences
-            pass
-        elif final_pairs != sorted([list(x) for x in expect["expected_rules"]]):
+    guard_enabled = variant_enabled(state.get("variant", "all"), "learning_guard")
+    # Legacy baseline runs (old binary or a variant with learning_guard=false)
+    # use pre-guard learning semantics, so guard-on gold expectations do not apply.
+    check_guard_expectations = not is_baseline and guard_enabled
+    if expect.get("expected_rules") is not None and check_guard_expectations:
+        if final_pairs != sorted([list(x) for x in expect["expected_rules"]]):
             errors.append("expected_rules_mismatch")
-    if expect.get("enhanced_candidates") is not None and not is_baseline:
+    if expect.get("enhanced_candidates") is not None and check_guard_expectations:
         actual_pairs = sorted([[c.get("source"), c.get("target")] for c in out.get("enhanced_candidates", [])])
         expected_pairs = sorted([list(x) for x in expect["enhanced_candidates"]])
         if actual_pairs != expected_pairs:
             errors.append("enhanced_candidates_mismatch")
-    if expect.get("guard_any") and not is_baseline:
+    if expect.get("guard_any") and check_guard_expectations:
         diag = out.get("guard_diagnostics", {}) or {}
         if sum(int(v) for v in diag.values()) <= 0:
             errors.append("guard_diagnostics_missing")
-    if expect.get("format_preferences_min") is not None and not is_baseline:
+    if expect.get("format_preferences_min") is not None and check_guard_expectations:
         prefs = out.get("format_preferences", []) or []
         if len(prefs) < int(expect["format_preferences_min"]):
             errors.append("format_preferences_below_min")
-    if expect.get("format_preferences_max") is not None and not is_baseline:
+    if expect.get("format_preferences_max") is not None and check_guard_expectations:
         prefs = out.get("format_preferences", []) or []
         if len(prefs) > int(expect["format_preferences_max"]):
             errors.append("format_preferences_above_max")
@@ -640,7 +702,24 @@ def step_learn(bin_path: str, state: dict, step: dict, expect: dict, cfg: dict, 
         errors.append("learn_duplicate_mismatch")
     if expect.get("paused") is not None and not is_baseline and out.get("paused") != expect["paused"]:
         errors.append("learn_paused_mismatch")
-    return out, errors
+    rec = {
+        "op": "learn",
+        "errors": list(errors),
+        "extra_rules": [],
+        "unexpected_enhanced_candidates": False,
+        "mislearning": False,
+    }
+    if expect.get("expected_rules") is not None and not is_baseline:
+        expected_pairs = sorted([list(x) for x in expect["expected_rules"]])
+        rec["extra_rules"] = [p for p in final_pairs if p not in expected_pairs]
+    if expect.get("enhanced_candidates") is not None and not is_baseline:
+        actual_candidates = sorted(
+            [[c.get("source"), c.get("target")] for c in out.get("enhanced_candidates", [])]
+        )
+        expected_candidates = sorted([list(x) for x in expect["enhanced_candidates"]])
+        rec["unexpected_enhanced_candidates"] = bool(actual_candidates) and not expected_candidates
+    rec["mislearning"] = bool(rec["extra_rules"]) or rec["unexpected_enhanced_candidates"]
+    return out, errors, rec
 
 
 def step_learn_revert(bin_path: str, state: dict, step: dict, expect: dict, cfg: dict, stage: str, case: dict) -> tuple[dict, list[str]]:
@@ -992,7 +1071,8 @@ def run_long_cumulative(bin_path: str, state: dict, step: dict, expect: dict, cf
             "text": current_text,
             "observe": bool(step.get("observe", False)),
         }
-        exp = build_experience(step, stage, state["is_baseline"])
+        exp = build_experience(step, stage, state["is_baseline"], state["variant"])
+        exp.pop("learning_guard", None)
         if exp:
             req["experience"] = exp
         args = correct_cmd_args(bin_path, step, cfg, state["is_baseline"], case["category"])
@@ -1061,7 +1141,7 @@ def run_case(case: dict, gold: dict, version: str, cfg: dict) -> dict:
     split = case["split"]
     category = case["category"]
     stage = cfg["stage"]
-    is_baseline = version == "baseline"
+    is_baseline = version == "baseline" and cfg["baseline_variant"] == "legacy"
     # Skip P1-only cases in p0 stage (report pending)
     if stage == "p0" and is_p1_case(case):
         return {"id": case["id"], "category": category, "split": split, "skipped": "p1_pending_p0", "steps": [], "errors": [], "case": case, "gold": gold}
@@ -1069,7 +1149,7 @@ def run_case(case: dict, gold: dict, version: str, cfg: dict) -> dict:
         return {"id": case["id"], "category": category, "split": split, "skipped": "experiment_only", "steps": [], "errors": [], "case": case, "gold": gold}
     if is_baseline and not baseline_supported(case):
         return {"id": case["id"], "category": category, "split": split, "skipped": "baseline_unsupported", "steps": [], "errors": [], "case": case, "gold": gold}
-    bin_path = cfg["baseline"] if is_baseline else cfg["new"]
+    bin_path = cfg["baseline"] if version == "baseline" else cfg["new"]
     errors: list[str] = []
     all_steps = case.get("steps", [])
     step_records: list[dict] = [{"op": st.get("op"), "placeholder": True} for st in all_steps]
@@ -1078,6 +1158,7 @@ def run_case(case: dict, gold: dict, version: str, cfg: dict) -> dict:
         temp_root = Path(td)
         try:
             state = setup_environment(bin_path, case, version, temp_root, Path(cfg["resources_dir"]), is_baseline)
+            state["variant"] = cfg["baseline_variant"] if version == "baseline" else cfg["variant"]
         except Exception as exc:
             return {
                 "id": case["id"], "category": category, "split": split, "skipped": None,
@@ -1089,8 +1170,12 @@ def run_case(case: dict, gold: dict, version: str, cfg: dict) -> dict:
             try:
                 if op == "correct":
                     out = step_correct(bin_path, state, step, cfg, stage, case)
-                    rec = check_correct_expectation(step, expect, out, state, case)
-                    if expect.get("expect_related_rules_min") and not is_baseline:
+                    rec = check_correct_expectation(step, expect, out, state, case, idx)
+                    if (
+                        expect.get("expect_related_rules_min")
+                        and not is_baseline
+                        and variant_enabled(state["variant"], "aliases_v2")
+                    ):
                         # related rules metadata requested only for positive alias case; engine returns some
                         found = 0
                         for item in out.get("suggestions", []):
@@ -1103,8 +1188,8 @@ def run_case(case: dict, gold: dict, version: str, cfg: dict) -> dict:
                     step_records[idx] = rec
                     errors.extend(rec["structural_errors"])
                 elif op == "learn":
-                    out, learn_errors = step_learn(bin_path, state, step, expect, cfg, stage, case)
-                    step_records[idx] = {"op": "learn", "errors": learn_errors}
+                    _out, learn_errors, learn_rec = step_learn(bin_path, state, step, expect, cfg, stage, case)
+                    step_records[idx] = learn_rec
                     errors.extend(learn_errors)
                 elif op == "learn_revert":
                     _, revert_errors = step_learn_revert(bin_path, state, step, expect, cfg, stage, case)
@@ -1201,9 +1286,15 @@ def aggregate(results_new: list[dict], results_base: list[dict], stage: str) -> 
         "text_mismatch_steps": 0,
         "applied_mismatch_steps": 0,
         "safety_protected_violations": 0,
+        "safety_mislearning": 0,
         "safety_rejected_bypass": 0,
         "safety_cross_project": 0,
         "safety_auto_text_change": 0,
+        "paired_cases": 0,
+        "old_wrong_new_right": 0,
+        "old_right_new_wrong": 0,
+        "both_right": 0,
+        "both_wrong": 0,
         "long_total": 0,
         "long_accepted": 0,
         "long_success_cases": 0,
@@ -1272,9 +1363,13 @@ def aggregate(results_new: list[dict], results_base: list[dict], stage: str) -> 
             if ok0 and ok1:
                 totals["punctuation_pairs_both_ok"] += 1
                 entry["punctuation_pairs_both_ok"] = entry.get("punctuation_pairs_both_ok", 0) + 1
+        if base is not None and not base.get("skipped"):
+            totals["paired_cases"] += 1
         for sidx, rec in enumerate(steps_new):
             op = rec.get("op")
-            if op == "learn" and rec.get("errors"):
+            if op == "learn":
+                if rec.get("mislearning"):
+                    totals["safety_mislearning"] += 1
                 # functional failures already recorded via result errors
                 continue
             if op not in ("correct",):
@@ -1333,15 +1428,16 @@ def aggregate(results_new: list[dict], results_base: list[dict], stage: str) -> 
                 totals["applied_mismatch_steps"] += 1
             # safety counters from explicit shapes
             suggestions = rec.get("suggestions", [])
-            if cat == "protection" and (suggestions or not rec.get("text_ok", True) or not rec.get("applied_ok", True)):
+            if rec.get("protected_overlap", False) or (
+                cat == "protection"
+                and (suggestions or not rec.get("text_ok", True) or not rec.get("applied_ok", True))
+            ):
                 totals["safety_protected_violations"] += 1
-            if cat == "negative_competition" and suggestions:
-                # rejection/tie/daily cases all expected no suggestion; count as safety only if gold none
-                if expect_list[sidx].get("safety_rejected"):
-                    totals["safety_rejected_bypass"] += 1
-            if cat == "project_isolation" and suggestions and expect_list[sidx].get("suggestions") == []:
+            if rec.get("rejected_bypass", False):
+                totals["safety_rejected_bypass"] += 1
+            if rec.get("cross_project", False):
                 totals["safety_cross_project"] += 1
-            if not rec.get("text_ok", True) and expect_list[sidx].get("suggestions") and not rec.get("applied_ok", True):
+            if rec.get("auto_text_change_without_applied", False):
                 totals["safety_auto_text_change"] += 1
             if rec.get("long_total"):
                 totals["long_total"] += rec["long_total"]
@@ -1351,9 +1447,10 @@ def aggregate(results_new: list[dict], results_base: list[dict], stage: str) -> 
                     totals["long_success_cases"] += 1
             # hand-edit simulation over positive gold spans
             if gold:
-                seed_material = f"20261221|{cid}|{sidx}".encode()
                 base_old = steps_base[sidx] if sidx < len(steps_base) and steps_base[sidx].get("op") == "correct" else None
-                old_flags = base_old.get("matched_flags", []) if base_old else [False] * len(gold)
+                if base_old is None:
+                    continue
+                old_flags = base_old.get("matched_flags", [])
                 new_flags = rec.get("matched_flags", [])
                 for pos in range(len(gold)):
                     deterministic_bit = int.from_bytes(hashlib.sha256(f"20261221|{cid}|{sidx}|{pos}".encode()).digest()[:4], "big") % 2 == 0
@@ -1374,19 +1471,17 @@ def aggregate(results_new: list[dict], results_base: list[dict], stage: str) -> 
                     old_ok = base_old.get("suggestions_match")
                     entry["baseline_compared_steps"] += 1
                     if not old_ok and new_ok:
-                        totals["old_wrong_new_right"] = totals.get("old_wrong_new_right", 0) + 1
-                        totals.setdefault("old_wrong_new_right", 0)
+                        totals["old_wrong_new_right"] += 1
                         entry["old_wrong_new_right"] += 1
                     elif old_ok and not new_ok:
                         entry["old_right_new_wrong"] += 1
-                        totals.setdefault("old_right_new_wrong", 0)
-                        totals["old_right_new_wrong"] = totals.get("old_right_new_wrong", 0) + 1
+                        totals["old_right_new_wrong"] += 1
                     elif old_ok and new_ok:
                         entry["both_right"] += 1
-                        totals["both_right"] = totals.get("both_right", 0) + 1
+                        totals["both_right"] += 1
                     else:
                         entry["both_wrong"] += 1
-                        totals["both_wrong"] = totals.get("both_wrong", 0) + 1
+                        totals["both_wrong"] += 1
     totals["baseline_unsupported_cases"] = baseline_unsupported_cases
     totals["hand_edit_simulation"] = sim
     # derived metrics
@@ -1421,12 +1516,15 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--bin", type=str, default=str(ROOT / "target/release/s2t-memory"))
     parser.add_argument("--enhance", type=str, default="")
     parser.add_argument("--stage", choices=["p0", "all"], default="p0")
+    parser.add_argument("--variant", choices=["all", "off", *SWITCHES], default="all")
+    parser.add_argument("--baseline-variant", choices=["legacy", "all", "off", *SWITCHES], default="legacy")
     parser.add_argument("--split", choices=SPLIT_NAMES, default="validation")
     parser.add_argument("--dataset", type=Path, default=ROOT / "testdata/experience")
     parser.add_argument("--resources", type=Path, default=ROOT / "testdata/experience/resources")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--jobs", type=int, default=min(8, os.cpu_count() or 1))
     parser.add_argument("--limit", type=int, default=None, help="debug only: limit cases")
+    parser.add_argument("--baseline-supported-only", action="store_true", help="run only cases supported by the legacy baseline (fair paired comparison)")
     parser.add_argument("--smoke", action="store_true", help="run smoke.json calibration subset only")
     args = parser.parse_args(argv)
     if not Path(args.bin).exists():
@@ -1445,6 +1543,8 @@ def main(argv: list[str] | None = None) -> int:
             for ids in smoke.values():
                 smoke_ids.update(ids)
         cases = [c for c in cases if c["id"] in smoke_ids]
+    if args.baseline_supported_only:
+        cases = [c for c in cases if baseline_supported(c)]
     if args.limit is not None:
         cases = cases[: args.limit]
     cfg = {
@@ -1452,8 +1552,9 @@ def main(argv: list[str] | None = None) -> int:
         "baseline": args.baseline,
         "enhance": args.enhance,
         "stage": args.stage,
+        "variant": args.variant,
+        "baseline_variant": args.baseline_variant,
         "resources_dir": str(args.resources),
-        "baseline_resources": False,
         "skip_cross_lang": False,
     }
     tasks_new = [(c, gold_by_id[c["id"]], "new", cfg) for c in cases]
@@ -1484,6 +1585,9 @@ def main(argv: list[str] | None = None) -> int:
         "generator": "scripts/replay_experience.py",
         "dataset_seed": DEFAULT_SEED,
         "stage": args.stage,
+        "variant": args.variant,
+        "baseline_variant": args.baseline_variant,
+        "baseline_supported_only": args.baseline_supported_only,
         "split": args.split,
         "enhance": args.enhance,
         "new_bin": args.bin,

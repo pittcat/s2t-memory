@@ -1479,7 +1479,8 @@ def test_C01(ctx: Ctx) -> None:
     key_fields = ["text", "applied", "suggestions", "warnings", "interceptions", "not_ready", "enhancement", "mode", "db_generation"]
     for mode, text, observe in texts:
         old = ctx.correct(old_data, text, mode=mode, observe=observe, bin_path=ctx.baseline)
-        new = ctx.correct(new_data, text, mode=mode, observe=observe, bin_path=ctx.bin)
+        new = ctx.correct(new_data, text, mode=mode, observe=observe, bin_path=ctx.bin,
+                          experience={"context_v2": False, "aliases_v2": False, "technical": False})
         for field in key_fields:
             assert _strip_rule_ids(old.get(field)) == _strip_rule_ids(new.get(field)), (field, old, new)
         if observe:
@@ -1487,12 +1488,12 @@ def test_C01(ctx: Ctx) -> None:
     # analyze old request replay
     analyze_req = {"v": 1, "before": "用牛维姆打开", "after": "用Neovim打开", "applied": []}
     old_a = ctx.ok(["analyze"], analyze_req, data_dir=old_data, bin_path=ctx.baseline)
-    new_a = ctx.ok(["analyze"], analyze_req, data_dir=new_data, bin_path=ctx.bin)
+    new_a = ctx.ok(["analyze"], analyze_req | {"experience": {"learning_guard": False}}, data_dir=new_data, bin_path=ctx.bin)
     assert old_a["raw_changes"] == new_a["raw_changes"]
     assert [d["kind"] for d in old_a["decisions"]] == [d["kind"] for d in new_a["decisions"]]
     # mode=off analyze core path
     old_aoff = ctx.ok(["analyze"], analyze_req | {"mode": "off"}, data_dir=old_data, bin_path=ctx.baseline)
-    new_aoff = ctx.ok(["analyze"], analyze_req | {"mode": "off"}, data_dir=new_data, bin_path=ctx.bin)
+    new_aoff = ctx.ok(["analyze"], analyze_req | {"mode": "off", "experience": {"learning_guard": False}}, data_dir=new_data, bin_path=ctx.bin)
     assert old_aoff["decisions"] == new_aoff["decisions"]
     # learn old request replay: same side effects (rules/evidence/commits)
     learn_req = {
@@ -1500,7 +1501,7 @@ def test_C01(ctx: Ctx) -> None:
         "db_generation": GEN, "segments": [{"stage": "asr", "before": "打开蓝码插件", "after": "打开Alpha插件", "applied": []}],
     }
     old_l = ctx.learn(old_data, learn_req, bin_path=ctx.baseline)
-    new_l = ctx.learn(new_data, learn_req, bin_path=ctx.bin)
+    new_l = ctx.learn(new_data, learn_req | {"experience": {"learning_guard": False}}, bin_path=ctx.bin)
     assert _strip_rule_ids(old_l) == _strip_rule_ids(new_l), (old_l, new_l)
     for table in ["rules", "evidence", "commits", "observations"]:
         old_rows = ctx.db_query(old_data, f"SELECT COUNT(*) FROM {table}")[0][0]
@@ -1850,6 +1851,89 @@ def _seed_qualified_auto(data_dir: Path) -> None:
         conn.close()
 
 
+
+def test_C08(ctx: Ctx) -> None:
+    # Default-on P0/P1 switches, per-switch opt-out, caller-context requirements
+    # and experimental boundaries exposed by setup.
+    setup = ctx.ok(["setup"])
+    cap = setup["setup"]["experience_capabilities"]
+    assert all(cap["default_enabled"][k] is True for k in (
+        "context_v2", "aliases_v2", "technical", "learning_guard",
+        "project_enabled", "document_enabled", "session_enabled",
+    )), cap["default_enabled"]
+    assert cap["requires_caller_context"]["project_enabled"]
+    assert cap["requires_caller_context"]["document_enabled"]
+    assert cap["requires_caller_context"]["session_enabled"]
+    assert any("translit" in item for item in cap["experimental"])
+    data, _ = ctx.init_db()
+    ctx.add_rule(data, "牛维姆", "Neovim", "active")
+    # Default request (no experience object) enables context_v2/technical.
+    text = "今天打开纽维姆插件"
+    out = ctx.correct(data, text)
+    span = byte_span(text, "纽维姆")
+    assert suggestions_brief(out) == [(span[0], span[1], "纽维姆", "Neovim")], out
+    assert out["text"] == text and out["applied"] == []
+    # Explicit false restores prior behavior (no weak-context suggestion).
+    off = ctx.correct(data, text, experience={"context_v2": False, "aliases_v2": False, "technical": False})
+    assert off["suggestions"] == [] and off["text"] == text and off["applied"] == []
+    # technical defaults on, explicit false disables it.
+    tech_text = "检查三六零一P"
+    assert [s["target"] for s in ctx.correct(data, tech_text)["suggestions"]] == ["3601P"]
+    assert ctx.correct(data, tech_text, experience={"technical": False})["suggestions"] == []
+    # Caller-supplied document/session context defaults on, switches disable it.
+    doc_req = {"document_terms": [{"target": "DocTarget", "alias": "文档错词"}]}
+    doc_text = "安装文档错词插件"
+    assert [s["target"] for s in ctx.correct(data, doc_text, experience=doc_req)["suggestions"]] == ["DocTarget"]
+    assert ctx.correct(data, doc_text, experience={**doc_req, "document_enabled": False})["suggestions"] == []
+    sess_req = {"session_terms": [{"source": "会话错词", "target": "SessionTarget", "age_seconds": 60}]}
+    sess_text = "安装会话错词插件"
+    assert [s["target"] for s in ctx.correct(data, sess_text, experience=sess_req)["suggestions"]] == ["SessionTarget"]
+    assert ctx.correct(data, sess_text, experience={**sess_req, "session_enabled": False})["suggestions"] == []
+    # project_enabled=false makes project_id inert (no lookup/not_found).
+    ctx.err(["correct"], {"v": 1, "mode": "suggest", "text": "安装错词插件",
+                          "experience": {"project_id": "prj-missing"}}, code="not_found", data_dir=data)
+    disabled = ctx.ok(
+        ["correct"], {"v": 1, "mode": "suggest", "text": "安装错词插件",
+                      "experience": {"project_enabled": False, "project_id": "prj-missing"}}, data_dir=data)
+    assert disabled["suggestions"] == [] and disabled["text"] == "安装错词插件"
+    # analyze/learn guard default on; explicit false removes guard fields.
+    pre_counts = ctx.db_counts(data)
+    an = ctx.ok(["analyze"], {"v": 1, "before": "等30秒", "after": "等60秒", "applied": []}, data_dir=data)
+    assert an["guard"].get("guard_numeric", 0) >= 1, an
+    an_off = ctx.ok(["analyze"], {"v": 1, "before": "等30秒", "after": "等60秒", "applied": [],
+                                 "experience": {"learning_guard": False}}, data_dir=data)
+    assert "guard" not in an_off
+    learn_body = {
+        "v": 1, "mode": "suggest", "event_id": "c08-default", "created_at": NOW,
+        "utterance_id": "c08-u-default", "db_generation": GEN,
+        "segments": [{"stage": "asr", "before": "等30秒", "after": "等60秒", "applied": []}],
+    }
+    learned = ctx.learn(data, learn_body)
+    assert learned["guard_diagnostics"].get("guard_numeric", 0) >= 1 and learned["candidates"] == 0, learned
+    post_counts = ctx.db_counts(data)
+    # A successful guarded learn writes only the event dedupe commit marker.
+    assert post_counts["commits"] == pre_counts["commits"] + 1
+    for table in pre_counts:
+        if table != "commits":
+            assert post_counts[table] == pre_counts[table], (table, pre_counts[table], post_counts[table])
+    # project_enabled=false on learn ignores project_id too.
+    learn_ok = ctx.learn(data, {**learn_body, "event_id": "c08-proj-off", "utterance_id": "c08-u-proj-off",
+                                "experience": {"project_enabled": False, "project_id": "prj-missing"}})
+    assert learn_ok["v"] == 1
+    ctx.err(["learn"], {**learn_body, "event_id": "c08-proj-on", "utterance_id": "c08-u-proj-on",
+                        "experience": {"project_id": "prj-missing"}}, code="not_found", data_dir=data)
+    # default guard_off reproduces legacy learning path for excluded case: use a
+    # fresh database where the unguarded case_separator behavior is observable.
+    off_data, _ = ctx.init_db()
+    off_learn = ctx.learn(off_data, {
+        "v": 1, "mode": "suggest", "event_id": "c08-guard-off", "created_at": NOW,
+        "utterance_id": "c08-u-guard-off", "db_generation": GEN,
+        "segments": [{"stage": "asr", "before": "使用 python 插件", "after": "使用 Python 插件", "applied": []}],
+        "experience": {"learning_guard": False},
+    })
+    assert "guard_diagnostics" not in off_learn
+
+
 def test_D01(ctx: Ctx) -> None:
     data, _ = ctx.init_db()
     global_rule = ctx.add_rule(data, "威拉", "GlobalTarget", "active")
@@ -2064,7 +2148,9 @@ def test_D06(ctx: Ctx) -> None:
         ]
         for args, req, label_req in requests:
             old_p = ctx.run(args, req, data_dir=old_data, bin_path=base_bin, expect=0)
-            new_p = ctx.run(args, req, data_dir=new_data, bin_path=ctx.bin, expect=0)
+            switch_off = ({"learning_guard": False} if args[0] == "analyze" else
+                          {"context_v2": False, "aliases_v2": False, "technical": False})
+            new_p = ctx.run(args, req | {"experience": switch_off}, data_dir=new_data, bin_path=ctx.bin, expect=0)
             old_j, new_j = json.loads(old_p.stdout), json.loads(new_p.stdout)
             old_norm, new_norm = _strip_rule_ids(old_j), _strip_rule_ids(new_j)
             # compare common fields; new responses may add optional fields only when enabled (none here)
@@ -2078,7 +2164,7 @@ def test_D06(ctx: Ctx) -> None:
             "segments": [{"stage": "asr", "before": "打开蓝码插件", "after": "打开Alpha插件", "applied": []}],
         }
         old_l = ctx.learn(old_data, learn_req, bin_path=base_bin)
-        new_l = ctx.learn(new_data, learn_req, bin_path=ctx.bin)
+        new_l = ctx.learn(new_data, learn_req | {"experience": {"learning_guard": False}}, bin_path=ctx.bin)
         assert _strip_rule_ids(old_l) == _strip_rule_ids(new_l), (label, old_l, new_l)
         for table in ["rules", "evidence", "commits", "observations"]:
             assert ctx.db_query(old_data, f"SELECT COUNT(*) FROM {table}")[0][0] == ctx.db_query(new_data, f"SELECT COUNT(*) FROM {table}")[0][0], (label, table)
@@ -2539,7 +2625,7 @@ TESTS = [
     ("B09", test_B09), ("B10", test_B10), ("B11", test_B11), ("B12", test_B12),
     ("B13", test_B13), ("B14", test_B14), ("B15", test_B15), ("B16", test_B16),
     ("C01", test_C01), ("C02", test_C02), ("C03", test_C03), ("C04", test_C04),
-    ("C05", test_C05), ("C06", test_C06), ("C07", test_C07),
+    ("C05", test_C05), ("C06", test_C06), ("C07", test_C07), ("C08", test_C08),
     ("D01", test_D01), ("D02", test_D02), ("D03", test_D03), ("D04", test_D04),
     ("D05", test_D05), ("D06", test_D06), ("D07", test_D07), ("D08", test_D08),
     ("D09", test_D09), ("D10", test_D10), ("D11", test_D11), ("D12", test_D12),

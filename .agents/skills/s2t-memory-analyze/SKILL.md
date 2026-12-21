@@ -80,16 +80,24 @@ policy, or the database.
     expected observations/rules/predictions covering cross-day and competing targets.
     Do not write the draft into the repository unless the user asks for a file.
 
-11. P0/P1 experience fields and project/document/session/technical terms are
-    suggestions-only inputs; `analyze` is still read-only and `learn` guard diagnostics
-    (`guard_*`, `format_preferences`) are transient classification counts/hints, never
-    persisted evidence. Never run `format`, `memory reject-suggestion`, `memory project`
-    (preview/pin/refresh/forget or persistent mutations), `memory confirm`, or hotword
-    export while doing analysis except read-only capability inspection; project/
-    document/session terms never appear in `stats`/`explain` as learned rules and must
-    not be treated as approved memory. Schema 4 project tables are separate from
-    personal rules and export JSON; explain/diagnostic reasons contain only stable
-    codes and counts, report them without copying surrounding sentences or paths.
+11. P0/P1 experience switches default on (`context_v2`, `aliases_v2`, `technical`,
+    `learning_guard`, `project_enabled`, `document_enabled`, `session_enabled`), so
+    requests without `experience` use the default behavior; explicit `false`
+    disables an individual switch and explicit `false` for all switches restores
+    pre-P0 behavior. `analyze`/`learn` guard diagnostics (`guard`, `guard_*`,
+    `format_preferences`) are transient classification counts/hints, never persisted
+    evidence; they are present by default unless `learning_guard:false`.
+    Project/document/session/technical terms require caller-supplied context
+    (`project_id`, `document_terms`, `session_terms`) and are suggestions-only inputs;
+    cross-language transliteration remains an independent experiment outside the
+    production CLI. `analyze` is still read-only. Never run `format`,
+    `memory reject-suggestion`, `memory project` (preview/pin/refresh/forget or
+    persistent mutations), `memory confirm`, or hotword export while doing analysis
+    except read-only capability inspection; project/document/session terms never
+    appear in `stats`/`explain` as learned rules and must not be treated as approved
+    memory. Schema 4 project tables are separate from personal rules and export JSON;
+    explain/diagnostic reasons contain only stable codes and counts, report them
+    without copying surrounding sentences or paths.
 
 ## Workflow
 

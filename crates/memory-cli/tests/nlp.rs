@@ -322,17 +322,16 @@ fn ae2_boundary_learning_keeps_anchors() {
 fn learn_returns_enhanced_candidate_when_exact_boundary_is_partial() {
     let dir = TempDir::new().unwrap();
     init_dir(dir.path());
-    let learn = ok(
-        dir.path(),
-        &["learn"],
-        Some(&learn_input(
-            "suggest",
-            "enhanced-boundary",
-            "在终端测试VS 科德的命令说明（测试教学006）。",
-            "在终端测试VS Code的命令说明（测试教学006）。",
-            json!([]),
-        )),
-    );
+    let mut request: Value = serde_json::from_str(&learn_input(
+        "suggest",
+        "enhanced-boundary",
+        "在终端测试VS 科德的命令说明（测试教学006）。",
+        "在终端测试VS Code的命令说明（测试教学006）。",
+        json!([]),
+    ))
+    .unwrap();
+    request["experience"] = json!({"learning_guard": false});
+    let learn = ok(dir.path(), &["learn"], Some(&request.to_string()));
     assert_eq!(learn["enhancement"], "available");
     assert!(learn["enhanced_candidates"]
         .as_array()

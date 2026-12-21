@@ -4,13 +4,13 @@
 
 ## 版本与环境
 
-与 `docs/reports/experience-p0.md` 相同：基线 `b180de9` 的 default/qualified 二进制 SHA-256 `25f27802…`；新版 release SHA-256 `deb150ae…`；协议 1、schema 4、策略 `dynamic-v2`；新增 pulldown-cmark/libc 依赖与合成数据集 `testdata/experience`。
+与 `docs/reports/experience-p0.md` 相同：基线 `b180de9` 的 default/qualified 二进制 SHA-256 `25f27802…`；新版 release SHA-256 `3fa7e60a…`（7,205,680 bytes）；协议 1、schema 4、策略 `dynamic-v2`；新增 pulldown-cmark/libc 依赖与合成数据集 `testdata/experience`。
 
 ## 冻结接口（02.5）
 
 - 持久项目表（schema 4）：`projects`、`project_packs`、`project_terms`（仅 `status='candidate'`、`origin='pack|manual'`）、`project_rejections`、`project_export_grants`；所有持久变更校验 `db_generation` 与项目 `revision` 并原子递增 revision；迁移在锁内备份 `memory.sqlite3.bak.v3`（0600）、目录 0700；旧库/损坏/未来 schema 不覆盖。
 - 项目 ID：适配层生成的不透明本地 ID；请求不传绝对路径；缺少项目参数不读取项目表；项目词典按作用域隔离，局部拒绝仅作用于本项目，全局拒绝优先且项目拒绝不停止全局 active 精确规则。个人规则、导出、generation 语义不变，个人导出不含项目表，`clear --yes` 清空项目表并轮换 generation（已额外验证）。
-- `correct.experience` P1：`project_id`、`project_revision`、`document_terms`（≤32）、`session_terms`（≤64，`age_seconds>=1800` 忽略）；项目/文档/会话建议只读，不写 active/证据/热词导出。
+- `correct.experience` P1：`project_enabled`、`document_enabled`、`session_enabled`（均默认 `true`，逐项 `false` 关闭）、`project_id`、`project_revision`、`document_terms`（≤32）、`session_terms`（≤64，`age_seconds>=1800` 忽略）；项目/文档/会话建议只读，不写 active/证据/热词导出。上下文必须由调用方提供（项目 ID/适配层提取的文档词/会话词），`correct` 不扫描项目文件；`format` 与 Markdown 预览为显式只读命令。
 - `memory reject-suggestion` 个人/项目事务性拒绝；`memory confirm` 项目作用域仅接受 `scope=personal` 全局批准并校验项目 revision，`scope=project` 返回 `invalid_request`；项目保存走 `memory project save`（仅候选，`active` 返回 `invalid_rule`）。
 - `memory project preview/refresh/pin/forget` 只读按需 Markdown；`import/enable/disable/rollback/save/unreject/allow-export` 持久管理。预览限制：候选路径 ≤7、读取 ≤5 份、单份 128 KiB、总计 384 KiB；术语 ≤64 扩展字素/256 字节；模块唯一规范化键 ≤8192；初始 100、每批新增/替换 ≤10、临时表 ≤500；≤32 个文档词进入 `correct`。
 - 安全读取：可信根目录句柄逐层 `openat`+`O_NOFOLLOW`+`fstat`，拒绝隐藏/第三方/生成目录、`.gitignore` 忽略文件及任意符号链接；忽略状态不确定时不自动读取；只读 Unix 常规 UTF-8 文件；失败只返回原因码，不记录正文与绝对路径。
@@ -35,7 +35,7 @@
 | D03 确认与拒绝并发互斥 | 通过 | 两种提交顺序均仅首个成功，失败方稳定报 `suppressed`/`stale_suggestion`，零半写、integrity ok |
 | D04 自动纠正/接受建议/独立手改/排版 | 通过 | 成功分支只产生独立手改 `日志→LogFile` 正证据；工具编辑与自动纠正无正票；取消与投递失败零新增写入 |
 | D05 Emoji 前接三处仅撤销中间 | 通过 | 仅一次 `reverted` 证据，规则暂停 revision=2，无误归因/反向规则 |
-| D06 旧请求基线一致 | 通过 | 旧默认与旧正式增强构建分别回放旧请求：原字段、退出码、规则/证据/提交/观察副作用一致 |
+| D06 旧请求基线一致 | 通过 | 旧默认与旧正式增强构建分别回放显式关闭新开关的旧语义请求：原字段、退出码、规则/证据/提交/观察副作用一致 |
 | D07 三策略防误学与关停重现 | 通过 | legacy/shadow/auto 开启 guard 被排除项零规则/观察/证据/票；保留可靠术语；关停 guard 旧 `case_separator` 票/规则可重现 |
 | D08 符号链接/读取中增长 | 通过 | 文件/父目录符号链接均 `symlink_rejected`、根外哨兵不读、缓存来源撤掉；读取中增长不突破预算、不崩溃 |
 | D09 100 新词批次、原样刷新、单升频 | 通过 | 首批仅 10 项；三次原样刷新零补入；仅升频落选词入选 |
@@ -45,8 +45,9 @@
 
 ## 数据集覆盖与失败记录
 
-- validation `--stage all` 2,000 条：0 结构/功能失败；precision 100%，1–3 召回 99.92%，标点 100%，长句累计 240/240；`project_isolation` 140/140（scope/hotwords/markdown/dict 子类均覆盖）。
-- test `--stage all` 3,000 条（冻结后一次性留出）：0 失败；precision 100%，1–3 召回 100%，标点 100%，长句累计 360/360、整句 90/90；`project_isolation` 210/210。独立音译实验见上表；cross_lang 300 条实验指标来自冻结配置（未用最终集调参）。
+- validation `--stage all` 2,000 条：0 结构/功能失败；precision 100%，1–3 召回 99.92%，标点 100%，长句累计 240/240；`project_isolation` 140/140（scope/hotwords/markdown/dict 子类均覆盖）；五项安全计数（保护区破坏、误学否定/数值/重写/格式、拒绝绕过、跨项目污染、建议自动改文）均为 0。公平配对（旧版支持的 1,660 条）手改减少率 87.05%；新版全开 vs 新版全关 90.44%。
+- test `--stage all` 3,000 条（冻结后一次性留出）：0 失败；precision 100%，1–3 召回 100%，标点 100%，长句累计 360/360、整句 90/90；`project_isolation` 210/210；五项安全计数均为 0；公平配对（旧版支持的 2,490 条）手改减少率 87.23%，旧对→新错 0。独立音译实验见上表；cross_lang 300 条实验指标来自冻结配置（未用最终集调参）。
+- 手写验收共 **54/54 通过**（新增 C08 验证默认开关/逐项关闭/调用方上下文/实验通道）；旧版vs新版全关对照 1,660 条支持用例旧对→新错 0（6 条共享保护修复改善）。
 - 首次失败与修复（完整记录见 `experience-p0.md`）：`project_isolation-V-m0000/m0001` 夹具换行导致路径保护过宽；`C04` 手写用例通过一字差别名验证多建议接受；`B07/C07` 验证对刷新读取计数与排版撤销偏移断言修正；无放宽阈值或删除失败样本；所有修复后复跑验证与留出集且保留原始失败 ID。
 
 ## 未解决/未验证事项与发布决定
@@ -55,4 +56,4 @@
 - **S2T.nvim 适配层：未验证**（跨仓未改动；已交付协议字段、`setup.experience_capabilities`、缓存/会话/范围映射/确认边界接入说明；真实插件交互、C05/C07 真机体验待插件仓验收）。
 - **ASR 热词引擎收益（B16）：未验证**（无引擎，仅导出功能通过）。
 - **跨语言音译（B11–B13）：仅实验**（合成集达标，但生产 CLI 未接入，按计划保持实验通道关闭）。
-- **未验证环境**：macOS 主验收平台（本次仅 Linux 兼容回归）；真实用户长期重复手改减少率（仅合成模拟主分支 85.98%~91.00%）。
+- **未验证环境**：macOS 主验收平台（本次仅 Linux 兼容回归）；真实用户长期重复手改减少率（仅合成配对模拟：P0 初轮 85.98%，validation stage all 87.05%，test stage all 87.23%，新版全开 vs 全关 90.44%）。
