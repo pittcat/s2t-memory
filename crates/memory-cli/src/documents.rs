@@ -302,7 +302,12 @@ fn open_relative(root_fd: &OwnedFd, rel: &str) -> Result<(File, libc::stat), Ope
 
 fn stat_size_mtime(st: &libc::stat) -> (u64, i64, u64, u64) {
     let mtime_ns = st.st_mtime * 1_000_000_000 + st.st_mtime_nsec;
-    (st.st_size.max(0) as u64, mtime_ns, st.st_dev, st.st_ino)
+    (
+        st.st_size.max(0) as u64,
+        mtime_ns,
+        st.st_dev as u64,
+        st.st_ino as u64,
+    )
 }
 
 fn glob_match(pattern: &str, text: &str) -> bool {
