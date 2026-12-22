@@ -178,6 +178,8 @@ pub struct LearnOutcome {
     pub guard_hints: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub rule_suggestions: Vec<LearnRuleSuggestion>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub split_suggestions: Vec<LearnSplitSuggestion>,
 }
 
 /// Rule suggestion recovered from a manual ASR edit, with its segment index.
@@ -211,6 +213,28 @@ impl From<(usize, RuleSuggestion)> for LearnRuleSuggestion {
     }
 }
 
+/// Read-only association of a manual split-first-letter ASR correction with an
+/// already confirmed active personal rule (R2, KTD2). Never applies itself.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LearnSplitSuggestion {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rule_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub expected_revision: Option<u64>,
+    pub candidate_rule_ids: Vec<String>,
+    pub source: String,
+    pub proposed_source: String,
+    pub rule_source: String,
+    pub target: String,
+    pub old_match_mode: MatchMode,
+    pub proposed_match_mode: MatchMode,
+    pub reason: String,
+    pub applicable: bool,
+    pub before_bytes: ByteRange,
+    pub after_bytes: ByteRange,
+    pub segment: usize,
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct LearnOptions {
     pub learning_guard: bool,
@@ -238,6 +262,7 @@ impl LearnOutcome {
             skipped: BTreeMap::new(),
             guard_hints: Vec::new(),
             rule_suggestions: Vec::new(),
+            split_suggestions: Vec::new(),
         }
     }
 }
@@ -1913,6 +1938,8 @@ impl Store {
         let project_rejections = load_learn_project_rejections(&tx, options)?;
         let policy = load_policy_state(&tx)?;
         let feedback_records = collect_feedback_records(&tx, request, &self.now_str)?;
+        let split_linkage =
+            crate::match_preview::link_split_edits_for_learn(&tx, request, options.learning_guard)?;
         if policy.mode != MODE_LEGACY {
             let outcome = self.learn_experiment(
                 &tx,
@@ -1921,6 +1948,7 @@ impl Store {
                 feedback_records,
                 options,
                 &project_rejections,
+                &split_linkage,
             )?;
             tx.commit().map_err(map_sqlite_error)?;
             return Ok(outcome);
@@ -1982,6 +2010,14 @@ impl Store {
                 match decision.kind {
                     DecisionKind::Candidate => {
                         if is_asr {
+                            if split_linkage
+                                .excluded_decisions
+                                .get(&idx)
+                                .is_some_and(|set| set.contains(&decision_index))
+                            {
+                                bump(&mut skipped, "split_linked_existing_rule");
+                                continue;
+                            }
                             let from = decision.from.clone().unwrap_or_default();
                             let to = decision.to.clone().unwrap_or_default();
                             if from.is_empty() || to.is_empty() || from == to {
@@ -2174,9 +2210,11 @@ impl Store {
             skipped,
             guard_hints,
             rule_suggestions,
+            split_suggestions: split_linkage.suggestions.clone(),
         })
     }
 
+    #[allow(clippy::too_many_arguments)]
     fn learn_experiment(
         &self,
         tx: &Transaction<'_>,
@@ -2185,6 +2223,7 @@ impl Store {
         feedback_records: Vec<FeedbackRecord>,
         options: &LearnOptions,
         project_rejections: &BTreeSet<(String, String)>,
+        split_linkage: &crate::match_preview::SplitLearnLinkage,
     ) -> Result<LearnOutcome, StorageError> {
         let day = format_date(self.now);
         let mut skipped: BTreeMap<String, u32> = BTreeMap::new();
@@ -2267,6 +2306,14 @@ impl Store {
                 extracted
                     .review_candidates
                     .retain(|candidate| allowed.contains(&candidate.decision_index));
+                if let Some(excluded) = split_linkage.excluded_decisions.get(&idx) {
+                    extracted
+                        .candidates
+                        .retain(|candidate| !excluded.contains(&candidate.decision_index));
+                    extracted
+                        .review_candidates
+                        .retain(|candidate| !excluded.contains(&candidate.decision_index));
+                }
             }
             for reason in &extracted.unknown_reasons {
                 bump(&mut skipped, reason);
@@ -2782,8 +2829,18 @@ impl Store {
                 .or_default()
                 .extend(targets.iter().cloned());
         }
-        for eval in eval_segments.iter().flatten() {
+        for (seg_idx, eval) in eval_segments.iter().enumerate() {
+            let Some(eval) = eval else { continue };
             for span in &eval.spans {
+                if split_linkage
+                    .excluded_ranges
+                    .get(&seg_idx)
+                    .is_some_and(|set| {
+                        set.contains(&(span.before_range.start, span.before_range.end))
+                    })
+                {
+                    continue;
+                }
                 if span.protected
                     || span.feedback
                     || span.from.is_empty()
@@ -3002,6 +3059,7 @@ impl Store {
             skipped,
             guard_hints,
             rule_suggestions,
+            split_suggestions: split_linkage.suggestions.clone(),
         })
     }
 
@@ -3653,7 +3711,7 @@ fn map_start_through_changes(position: usize, changes: &[memory_core::RawChange]
     (mapped >= 0).then_some(mapped as usize)
 }
 
-fn occurrence_survives(
+pub(crate) fn occurrence_survives(
     start_text: &str,
     start_range: ByteRange,
     later_segments: &[LearnSegment],

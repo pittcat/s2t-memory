@@ -40,7 +40,8 @@ pub use project::{
 pub use repository::{
     ApproveBatchItem, CleanupReport, ConfirmAction, ConfirmRequest, CsvImportPreview,
     ExportDocument, ExportRule, FeedbackEventCounts, HotwordExport, ImportIssue, ImportReport,
-    LearnOptions, LearnOutcome, LearnRequest, LearnRuleSuggestion, LearnSegment, MemorySnapshot,
+    LearnOptions, LearnOutcome, LearnRequest, LearnRuleSuggestion, LearnSegment, LearnSplitSuggestion,
+    MemorySnapshot,
     ReadOnlyStore, ReviewAlias, ReviewConflict, ReviewTermGroup, RuleRecord, RuleRevisionRef,
     SnapshotRule, Store, SuggestionAlias, SuggestionSnapshot, EXPORT_KIND, ORIGIN_IMPORTED,
     ORIGIN_LEARNED, ORIGIN_MANUAL, SCOPE_PERSONAL, STATE_ACTIVE, STATE_DISABLED, STATE_PAUSED,

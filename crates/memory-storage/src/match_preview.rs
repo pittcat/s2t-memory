@@ -713,3 +713,696 @@ impl Store {
         })
     }
 }
+
+
+// ---------------------------------------------------------------------------
+// Per-rule ASR split expansion: match-language intersection (KTD4), conflict
+// checking shared with learn linkage (KTD2), and dedicated preview/apply (KTD3).
+// ---------------------------------------------------------------------------
+
+use std::collections::{BTreeMap, VecDeque};
+
+use memory_core::{
+    correct, detect_split_term_edits, proposed_split_source, rule_matches_completely,
+    DetailedAnalysis,
+};
+
+use crate::repository::{
+    SCOPE_PERSONAL, STATE_ACTIVE, STATE_DISABLED, STATE_PAUSED, STATE_REJECTED,
+};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SplitBlocker {
+    pub code: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub rule_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub existing_target: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct RuleMetaRow {
+    pub record: RuleRecord,
+    pub confirmed_revision: Option<u64>,
+    pub auto_policy_version: Option<String>,
+    pub auto_revision: Option<u64>,
+}
+
+impl RuleMetaRow {
+    pub fn confirmed_active_non_auto(&self) -> bool {
+        self.record.scope == SCOPE_PERSONAL
+            && self.record.state == STATE_ACTIVE
+            && self.confirmed_revision == Some(self.record.revision)
+            && !(self.auto_policy_version.is_some()
+                && self.auto_revision == Some(self.record.revision))
+    }
+}
+
+pub(crate) fn load_rule_meta_rows(conn: &Connection) -> Result<Vec<RuleMetaRow>, StorageError> {
+    let sql = format!("SELECT {RULE_COLUMNS} FROM rules ORDER BY id ASC");
+    let mut stmt = conn.prepare(&sql).map_err(map_sqlite_error)?;
+    let rows = stmt.query_map([], map_rule_row).map_err(map_sqlite_error)?;
+    let mut records = Vec::new();
+    for row in rows {
+        records.push(row.map_err(map_sqlite_error)?);
+    }
+    let mut meta_stmt = conn
+        .prepare(
+            "SELECT rule_id, confirmed_revision, auto_policy_version, auto_revision FROM rule_meta",
+        )
+        .map_err(map_sqlite_error)?;
+    let meta_rows = meta_stmt
+        .query_map([], |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                (
+                    row.get::<_, Option<i64>>(1)?.map(|v| v as u64),
+                    row.get::<_, Option<String>>(2)?,
+                    row.get::<_, Option<i64>>(3)?.map(|v| v as u64),
+                ),
+            ))
+        })
+        .map_err(map_sqlite_error)?;
+    type MetaTuple = (Option<u64>, Option<String>, Option<u64>);
+    let mut meta: BTreeMap<String, MetaTuple> = BTreeMap::new();
+    for row in meta_rows {
+        let (id, value) = row.map_err(map_sqlite_error)?;
+        meta.insert(id, value);
+    }
+    Ok(records
+        .into_iter()
+        .map(|record| {
+            let (confirmed_revision, auto_policy_version, auto_revision) =
+                meta.get(&record.id).cloned().unwrap_or((None, None, None));
+            RuleMetaRow {
+                record,
+                confirmed_revision,
+                auto_policy_version,
+                auto_revision,
+            }
+        })
+        .collect())
+}
+
+// --- Epsilon-NFA over original characters for complete-match language intersection ---
+
+struct TinyNfa {
+    eps: Vec<Vec<usize>>,
+    trans: Vec<Vec<(Vec<char>, usize)>>,
+    start: usize,
+    accept: usize,
+}
+
+impl TinyNfa {
+    fn new() -> Self {
+        Self {
+            eps: vec![Vec::new(), Vec::new()],
+            trans: vec![Vec::new(), Vec::new()],
+            start: 0,
+            accept: 1,
+        }
+    }
+
+    fn state(&mut self) -> usize {
+        self.eps.push(Vec::new());
+        self.trans.push(Vec::new());
+        self.eps.len() - 1
+    }
+
+    fn char_step(&mut self, from: usize, chars: Vec<char>) -> usize {
+        let to = self.state();
+        self.trans[from].push((chars, to));
+        to
+    }
+
+    fn connector_fragment(&mut self, from: usize, to: usize) {
+        let ws: Vec<char> = vec![' ', '\t', '\u{3000}'];
+        let hyph: Vec<char> = vec!['-', '\u{FF0D}'];
+        // Whitespace form: 0..=4 horizontal whitespace chars in original text.
+        let mut cur = self.state();
+        self.eps[from].push(cur);
+        for _ in 0..memory_core::match_mode::MAX_HORIZONTAL_WHITESPACE {
+            self.eps[cur].push(to);
+            cur = self.char_step(cur, ws.clone());
+        }
+        self.eps[cur].push(to);
+
+        // Hyphen form: optional 1 ws, hyphen, optional 1 ws.
+        let h_start = self.state();
+        self.eps[from].push(h_start);
+        let h_after_lead = self.char_step(h_start, ws.clone());
+        let h_dash = self.state();
+        self.eps[h_start].push(h_dash);
+        self.eps[h_after_lead].push(h_dash);
+        let h_after_dash = self.char_step(h_dash, hyph);
+        let h_after_trail = self.char_step(h_after_dash, ws);
+        self.eps[h_after_dash].push(to);
+        self.eps[h_after_trail].push(to);
+    }
+
+    fn build(source: &str, mode: MatchMode) -> Option<Self> {
+        let mut nfa = Self::new();
+        let mut cur = nfa.start;
+        match mode {
+            MatchMode::Exact => {
+                for c in source.chars() {
+                    cur = nfa.char_step(cur, vec![c]);
+                }
+            }
+            MatchMode::CaseInsensitive => {
+                for c in source.chars() {
+                    let mut set = vec![c];
+                    if c.is_ascii_alphabetic() {
+                        set.push(c.to_ascii_lowercase());
+                        set.push(c.to_ascii_uppercase());
+                    }
+                    cur = nfa.char_step(cur, set);
+                }
+            }
+            MatchMode::Normalized => {
+                let parsed = memory_core::parse_normalized_source(source).ok()?;
+                for (idx, segment) in parsed.segments.iter().enumerate() {
+                    if idx > 0 {
+                        let next = nfa.state();
+                        nfa.connector_fragment(cur, next);
+                        cur = next;
+                    }
+                    for sc in segment.chars() {
+                        let lower = sc.to_ascii_lowercase();
+                        let upper = sc.to_ascii_uppercase();
+                        let mut set = vec![lower, upper];
+                        if sc.is_ascii_alphanumeric() {
+                            let fl = char::from_u32(lower as u32 + 0xFEE0)?;
+                            let fu = char::from_u32(upper as u32 + 0xFEE0)?;
+                            set.push(fl);
+                            set.push(fu);
+                        }
+                        set.sort();
+                        set.dedup();
+                        cur = nfa.char_step(cur, set);
+                    }
+                }
+            }
+        }
+        nfa.eps[cur].push(nfa.accept);
+        Some(nfa)
+    }
+
+    fn closure(&self, seeds: &[usize]) -> Vec<usize> {
+        let mut seen = vec![false; self.eps.len()];
+        let mut stack = seeds.to_vec();
+        let mut out = Vec::new();
+        while let Some(s) = stack.pop() {
+            if seen[s] {
+                continue;
+            }
+            seen[s] = true;
+            out.push(s);
+            stack.extend(self.eps[s].iter().copied());
+        }
+        out.sort_unstable();
+        out
+    }
+
+    fn step(&self, set: &[usize], ch: char) -> Vec<usize> {
+        let mut next = Vec::new();
+        for &s in set {
+            for (chars, target) in &self.trans[s] {
+                if chars.contains(&ch) {
+                    next.push(*target);
+                }
+            }
+        }
+        self.closure(&next)
+    }
+
+    fn alphabet(&self) -> BTreeSet<char> {
+        let mut out = BTreeSet::new();
+        for edges in &self.trans {
+            for (chars, _) in edges {
+                out.extend(chars.iter().copied());
+            }
+        }
+        out
+    }
+}
+
+/// Find a concrete string completely matched by both rule patterns that is not
+/// the canonical target of either rule (so both would actually replace it).
+pub(crate) fn find_common_match(
+    source_a: &str,
+    mode_a: MatchMode,
+    target_a: &str,
+    source_b: &str,
+    mode_b: MatchMode,
+    target_b: &str,
+) -> Option<String> {
+    let a = TinyNfa::build(source_a, mode_a)?;
+    let b = TinyNfa::build(source_b, mode_b)?;
+    let alphabet: Vec<char> = a.alphabet().union(&b.alphabet()).copied().collect();
+    let start = (a.closure(&[a.start]), b.closure(&[b.start]));
+
+    let valid = |text: &str| {
+        !text.is_empty()
+            && text != target_a
+            && text != target_b
+            && rule_matches_completely(source_a, mode_a, text)
+            && rule_matches_completely(source_b, mode_b, text)
+    };
+
+    let mut queue = VecDeque::new();
+    let mut visited: std::collections::BTreeSet<(Vec<usize>, Vec<usize>)> =
+        std::collections::BTreeSet::new();
+    queue.push_back((start.0.clone(), start.1.clone(), String::new()));
+    visited.insert(start.clone());
+    while let Some((sa, sb, text)) = queue.pop_front() {
+        if sa.contains(&a.accept) && sb.contains(&b.accept) && valid(&text) {
+            return Some(text);
+        }
+        if visited.len() > 20_000 {
+            break;
+        }
+        for &ch in &alphabet {
+            let na = a.step(&sa, ch);
+            if na.is_empty() {
+                continue;
+            }
+            let nb = b.step(&sb, ch);
+            if nb.is_empty() {
+                continue;
+            }
+            let key = (na.clone(), nb.clone());
+            if visited.insert(key) {
+                let mut next_text = text.clone();
+                next_text.push(ch);
+                queue.push_back((na, nb, next_text));
+            }
+        }
+    }
+
+    fn dfs_sets(
+        a: &TinyNfa,
+        b: &TinyNfa,
+        sa: &[usize],
+        sb: &[usize],
+        text: &mut String,
+        valid: &dyn Fn(&str) -> bool,
+        budget: &mut usize,
+    ) -> Option<String> {
+        if *budget == 0 {
+            return None;
+        }
+        *budget -= 1;
+        if sa.contains(&a.accept) && sb.contains(&b.accept) && valid(text) {
+            return Some(text.clone());
+        }
+        let mut chars: Vec<char> = Vec::new();
+        for &s in sa {
+            for (cs, _) in &a.trans[s] {
+                chars.extend(cs.iter().copied());
+            }
+        }
+        for &s in sb {
+            for (cs, _) in &b.trans[s] {
+                chars.extend(cs.iter().copied());
+            }
+        }
+        chars.sort_unstable();
+        chars.dedup();
+        for ch in chars {
+            let na = a.step(sa, ch);
+            if na.is_empty() {
+                continue;
+            }
+            let nb = b.step(sb, ch);
+            if nb.is_empty() {
+                continue;
+            }
+            text.push(ch);
+            if let Some(found) = dfs_sets(a, b, &na, &nb, text, valid, budget) {
+                return Some(found);
+            }
+            text.pop();
+        }
+        None
+    }
+
+    let mut budget = 50_000usize;
+    let mut text = String::new();
+    dfs_sets(&a, &b, &start.0, &start.1, &mut text, &valid, &mut budget)
+}
+
+pub(crate) fn languages_intersect(
+    source_a: &str,
+    mode_a: MatchMode,
+    source_b: &str,
+    mode_b: MatchMode,
+) -> bool {
+    find_common_match(source_a, mode_a, "", source_b, mode_b, "").is_some()
+}
+
+fn is_connected_ascii_alnum(source: &str) -> bool {
+    !source.is_empty() && source.chars().all(|c| c.is_ascii_alphanumeric())
+}
+
+pub(crate) fn forward_split_source_for(rule: &RuleRecord) -> Result<String, StorageError> {
+    proposed_split_source(&rule.source).ok_or(StorageError::InvalidRule("unsupported_split_source"))
+}
+
+fn proposed_rules_with_split(
+    active: &[memory_core::ActiveRule],
+    rule: &RuleRecord,
+    new_source: &str,
+    new_mode: MatchMode,
+) -> Vec<memory_core::ActiveRule> {
+    let mut out: Vec<memory_core::ActiveRule> = active
+        .iter()
+        .filter(|r| r.rule_id != rule.id)
+        .cloned()
+        .collect();
+    if rule.state == STATE_ACTIVE {
+        out.push(memory_core::ActiveRule {
+            rule_id: rule.id.clone(),
+            revision: rule.revision + 1,
+            source: new_source.to_string(),
+            target: rule.target.clone(),
+            match_mode: new_mode,
+        });
+    }
+    out.sort_by(|a, b| a.rule_id.cmp(&b.rule_id));
+    out
+}
+
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn split_blockers(
+    all_rules: &[RuleMetaRow],
+    active: &[memory_core::ActiveRule],
+    rule: &RuleRecord,
+    preserve_source: &str,
+    new_source: &str,
+    new_mode: MatchMode,
+) -> (Vec<SplitBlocker>, bool) {
+    let mut blockers = Vec::new();
+    if rule.scope != SCOPE_PERSONAL {
+        blockers.push(SplitBlocker {
+            code: "invalid_scope".to_string(),
+            rule_id: None,
+            existing_target: None,
+        });
+    }
+    if rule.state != STATE_ACTIVE {
+        blockers.push(SplitBlocker {
+            code: "not_active".to_string(),
+            rule_id: None,
+            existing_target: None,
+        });
+    }
+    if new_source == rule.source && new_mode == rule.match_mode {
+        blockers.push(SplitBlocker {
+            code: "no_change".to_string(),
+            rule_id: None,
+            existing_target: None,
+        });
+    }
+    if validate_rule_mode(new_source, &rule.target, new_mode).is_err() {
+        blockers.push(SplitBlocker {
+            code: "invalid_source".to_string(),
+            rule_id: None,
+            existing_target: None,
+        });
+        return (blockers, false);
+    }
+
+    let proposed_active = proposed_rules_with_split(active, rule, new_source, new_mode);
+    let old_form_baseline = correct(preserve_source, active);
+    let old_form_proposed = correct(preserve_source, &proposed_active);
+    let old_form_preserved =
+        old_form_baseline.text != rule.target || old_form_proposed.text == rule.target;
+    if !old_form_preserved {
+        blockers.push(SplitBlocker {
+            code: "loses_original_source".to_string(),
+            rule_id: None,
+            existing_target: None,
+        });
+    }
+
+    for other in all_rules.iter().filter(|o| o.record.id != rule.id) {
+        let o = &other.record;
+        if o.scope != SCOPE_PERSONAL {
+            continue;
+        }
+        if o.source == new_source && o.target == rule.target {
+            let code = if matches!(
+                o.state.as_str(),
+                STATE_REJECTED | STATE_DISABLED | STATE_PAUSED
+            ) {
+                "suppressed"
+            } else {
+                "duplicate_rule"
+            };
+            blockers.push(SplitBlocker {
+                code: code.to_string(),
+                rule_id: Some(o.id.clone()),
+                existing_target: Some(o.target.clone()),
+            });
+            continue;
+        }
+        if o.state == STATE_ACTIVE && o.target != rule.target {
+            if find_common_match(
+                new_source,
+                new_mode,
+                &rule.target,
+                &o.source,
+                o.match_mode,
+                &o.target,
+            )
+            .is_some()
+            {
+                blockers.push(SplitBlocker {
+                    code: "conflict".to_string(),
+                    rule_id: Some(o.id.clone()),
+                    existing_target: Some(o.target.clone()),
+                });
+            }
+            continue;
+        }
+        if matches!(
+            o.state.as_str(),
+            STATE_REJECTED | STATE_DISABLED | STATE_PAUSED
+        ) {
+            let same_key = o.source == rule.source || o.source == new_source;
+            let rejected_overlap = matches!(o.state.as_str(), STATE_REJECTED | STATE_DISABLED)
+                && o.target == rule.target
+                && languages_intersect(&o.source, o.match_mode, new_source, new_mode);
+            if same_key || rejected_overlap {
+                blockers.push(SplitBlocker {
+                    code: "suppressed".to_string(),
+                    rule_id: Some(o.id.clone()),
+                    existing_target: Some(o.target.clone()),
+                });
+            }
+        }
+    }
+    blockers.sort_by(|a, b| {
+        a.code
+            .cmp(&b.code)
+            .then_with(|| a.rule_id.cmp(&b.rule_id))
+            .then_with(|| a.existing_target.cmp(&b.existing_target))
+    });
+    blockers.dedup();
+    let ok = blockers.is_empty();
+    (blockers, ok)
+}
+
+// --- U2 learn linkage (shared across legacy and experiment learning paths) ---
+
+pub(crate) struct SplitLearnLinkage {
+    pub suggestions: Vec<crate::repository::LearnSplitSuggestion>,
+    pub excluded_decisions: BTreeMap<usize, BTreeSet<usize>>,
+    pub excluded_ranges: BTreeMap<usize, BTreeSet<(usize, usize)>>,
+}
+
+pub(crate) fn link_split_edits_for_learn(
+    tx: &Connection,
+    request: &crate::repository::LearnRequest,
+    learning_guard: bool,
+) -> Result<SplitLearnLinkage, StorageError> {
+    let mut result = SplitLearnLinkage {
+        suggestions: Vec::new(),
+        excluded_decisions: BTreeMap::new(),
+        excluded_ranges: BTreeMap::new(),
+    };
+    if !learning_guard {
+        return Ok(result);
+    }
+    let all_rules = load_rule_meta_rows(tx)?;
+    let active = load_active_rules(tx)?;
+    let mut index: BTreeMap<String, Vec<&RuleMetaRow>> = BTreeMap::new();
+    for row in &all_rules {
+        if row.confirmed_active_non_auto() && is_connected_ascii_alnum(&row.record.source) {
+            index
+                .entry(row.record.source.to_ascii_lowercase())
+                .or_default()
+                .push(row);
+        }
+    }
+
+    for (seg_idx, segment) in request.segments.iter().enumerate() {
+        if segment.stage != "asr" {
+            continue;
+        }
+        let detailed: DetailedAnalysis =
+            memory_core::analyze_detailed(&segment.before, &segment.after, &segment.applied)?;
+        for edit in detect_split_term_edits(&segment.before, &segment.after, &detailed) {
+            let survived = crate::repository::occurrence_survives(
+                &segment.after,
+                edit.after_bytes,
+                &request.segments[seg_idx + 1..],
+                &edit.target,
+            )?;
+            if !survived {
+                continue;
+            }
+            let Some(candidates) = index.get(&edit.joined_source.to_ascii_lowercase()) else {
+                continue;
+            };
+            let matched: Vec<&RuleMetaRow> = candidates
+                .iter()
+                .copied()
+                .filter(|row| row.record.target == edit.target)
+                .collect();
+            if matched.is_empty() {
+                continue;
+            }
+            let already_covered = correct(&edit.source, &active).text == edit.target;
+            if already_covered {
+                continue;
+            }
+
+            // Linked to an existing confirmed active rule: never also feed
+            // ordinary candidates, positive votes, or auto-promotion.
+            result
+                .excluded_decisions
+                .entry(seg_idx)
+                .or_default()
+                .insert(edit.decision_index);
+            result
+                .excluded_ranges
+                .entry(seg_idx)
+                .or_default()
+                .insert((edit.before_bytes.start, edit.before_bytes.end));
+
+            if matched.len() > 1 {
+                result
+                    .suggestions
+                    .push(crate::repository::LearnSplitSuggestion {
+                        rule_id: None,
+                        expected_revision: None,
+                        candidate_rule_ids: matched.iter().map(|r| r.record.id.clone()).collect(),
+                        source: edit.source,
+                        proposed_source: String::new(),
+                        rule_source: String::new(),
+                        target: edit.target,
+                        old_match_mode: MatchMode::Exact,
+                        proposed_match_mode: MatchMode::Normalized,
+                        reason: "ambiguous_rule".to_string(),
+                        applicable: false,
+                        before_bytes: edit.before_bytes,
+                        after_bytes: edit.after_bytes,
+                        segment: seg_idx,
+                    });
+                continue;
+            }
+            let row = matched[0];
+            let rule = &row.record;
+            let proposed_source = forward_split_source_for(rule)?;
+            let (blockers, applicable) = split_blockers(
+                &all_rules,
+                &active,
+                rule,
+                &rule.source,
+                &proposed_source,
+                MatchMode::Normalized,
+            );
+            let reason = if applicable {
+                "confirmed_rule_split_match".to_string()
+            } else {
+                blockers[0].code.clone()
+            };
+            result
+                .suggestions
+                .push(crate::repository::LearnSplitSuggestion {
+                    rule_id: Some(rule.id.clone()),
+                    expected_revision: Some(rule.revision),
+                    candidate_rule_ids: vec![rule.id.clone()],
+                    source: edit.source,
+                    proposed_source,
+                    rule_source: rule.source.clone(),
+                    target: edit.target,
+                    old_match_mode: rule.match_mode,
+                    proposed_match_mode: MatchMode::Normalized,
+                    reason,
+                    applicable,
+                    before_bytes: edit.before_bytes,
+                    after_bytes: edit.after_bytes,
+                    segment: seg_idx,
+                });
+        }
+    }
+    Ok(result)
+}
+
+#[cfg(test)]
+mod split_tests {
+    use super::*;
+
+    #[test]
+    fn common_match_covers_case_width_hyphen_and_rejects_other_splits() {
+        let proposed = "C max";
+        let pm = MatchMode::Normalized;
+        for (src, mode, should_overlap) in [
+            ("C Max", MatchMode::Exact, true),
+            ("Cmax", MatchMode::CaseInsensitive, true),
+            ("C-max", MatchMode::Exact, true),
+            ("Ｃｍａｘ", MatchMode::Exact, true),
+            ("Ｃ－ｍａｘ", MatchMode::Exact, true),
+            ("c     max", MatchMode::Exact, false), // 5 spaces
+            ("Cm ax", MatchMode::Exact, false),     // literal different spacing
+            ("Cm ax", MatchMode::Normalized, true), // other segmentation intersects at zero-width connector
+            ("C maximum", MatchMode::Exact, false),
+            ("Cmax", MatchMode::Exact, true), // 0-width connector also intersects joined
+        ] {
+            let found = find_common_match(proposed, pm, "DemoTerm", src, mode, "OtherTarget");
+            assert_eq!(
+                found.is_some(),
+                should_overlap,
+                "proposed {proposed} vs {src} ({mode:?}) found={found:?}"
+            );
+            if let Some(s) = found {
+                assert!(rule_matches_completely(proposed, pm, &s));
+                assert!(rule_matches_completely(src, mode, &s));
+                assert_ne!(s, "DemoTerm");
+                assert_ne!(s, "OtherTarget");
+            }
+        }
+    }
+
+    #[test]
+    fn canonical_only_overlap_is_not_a_replacement_conflict() {
+        // Both rules have target equal to the shared literal variant; the other
+        // case variant is non-canonical so a real conflict still exists.
+        let found = find_common_match(
+            "a b",
+            MatchMode::Normalized,
+            "A b",
+            "AB",
+            MatchMode::CaseInsensitive,
+            "A b",
+        );
+        assert!(found.is_some());
+        if let Some(s) = found {
+            assert_ne!(s, "A b");
+            assert!(rule_matches_completely("a b", MatchMode::Normalized, &s));
+        }
+    }
+}
