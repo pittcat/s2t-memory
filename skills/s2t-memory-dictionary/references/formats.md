@@ -177,3 +177,21 @@ contains project data. Disabled dictionaries export zero terms.
 - `confirmation_required`: dictionary delete without `--yes`.
 - `not_ready`: preview/list/show on a missing or older-schema database; read-only
   commands never migrate or clean up.
+
+## Rule match-mode suggestions from dictionary preview (schema 6)
+
+`memory dictionary import` preview responses include additive read-only
+`rule_suggestions` derived from standard terms (their lowercase ASCII variant when
+different) and explicit user-supplied aliases:
+
+- Each item has `source`, `target`, `recommended_match_mode`
+  (`exact|case_insensitive|normalized`), `reason`, `source_origin`
+  (`lowercase_standard_term` or `explicit_dictionary_alias`), optional `risk`,
+  `coverage_examples`, `not_covered_examples`, and `confirmation_required: true`.
+- When the derived source equals the target, only the dictionary term is kept and no
+  identity/no-op rule suggestion is emitted.
+- Suggestions are read-only and never created or activated by dictionary apply.
+  Preview with `memory preview --source S --target T --match-mode M` and require
+  explicit user confirmation (`memory add`/`confirm` with `match_mode` and short-word
+  `preview_token`). Two-character-or-shorter pure English terms default to `exact`
+  with risk; do not broaden them automatically.

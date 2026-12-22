@@ -548,6 +548,7 @@ impl ReadOnlyStore {
                 experiment_policy_version: entry.experiment_policy_version,
                 auto_policy_version: entry.auto_policy_version,
                 auto_revision: entry.auto_revision,
+                match_mode: entry.match_mode,
             })
             .collect();
         let project = match project_id {

@@ -6,9 +6,9 @@ enters the two-phase rule-formation workflow and then selects candidates.
 
 1. **Scope**
    - Data directory alias (never print secrets or full home paths unless the user asks).
-   - CLI version/protocol/schema from `s2t-memory --version` (current `protocol 1, schema 5`).
+   - CLI version/protocol/schema from `s2t-memory --version` (current `protocol 1, schema 6`).
    - Rolling window (`days`, `start_date`, `end_date`) from `stats`/`evaluate`.
-   - Active policy mode and policy version (`dynamic-v2` for schema 5); auto confirmation
+   - Active policy mode and policy version (`dynamic-v2` for schema 6); auto confirmation
      version if present.
 2. **Raw counts**
    - Effective recordings, observation votes, occurrences, distinct pairs, rule counts
@@ -85,10 +85,17 @@ enters the two-phase rule-formation workflow and then selects candidates.
      evidence, commits or generation. `mode=protect` only filters current-revision auto
      rules; confirm through the user and `memory confirm`/`add`/`approve`, never
      automatically.
-   - P0/P1 experience diagnostics (`guard_*` counts, `format_preferences`) are
-     transient classification outputs, not persisted rules/evidence; project,
-     document and session terms are read-only candidates and are absent from
-     `stats`/`explain`/export unless an explicit personal global rule was approved.
+   - P0/P1 experience diagnostics (`guard_*` counts, `format_preferences`,
+     `rule_suggestions`) are transient classification outputs, not persisted
+     rules/evidence; project, document and session terms are read-only candidates and
+     are absent from `stats`/`explain`/export unless an explicit personal global rule
+     was approved.
+   - Match-mode reports: show each rule's `match_mode` (`exact`,
+     `case_insensitive`, `normalized`), recommendation and coverage examples from
+     `memory review --group-by-term` or read-only `memory preview`, plus
+     `shadowed_by_exact` winners/conflicts and any short-word `preview_token`
+     requirement. Existing rules remain `exact` unless the user explicitly confirms a
+     mode change; never describe match-mode suggestions or previews as active rules.
    - Any missing runtime/binary/DB blocks analysis rather than being guessed.
 8. **Next safe actions**
    - Read-only suggestions (inspect another named source, run `evaluate` again after

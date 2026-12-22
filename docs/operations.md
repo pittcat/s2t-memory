@@ -16,13 +16,13 @@ cargo build --release --locked -p memory-cli --bin s2t-memory
 # cargo build --release --locked -p memory-cli --bin s2t-memory --features unicode,pinyin,spelling,index
 install -d "$HOME/.local/bin"
 install -m 0755 target/release/s2t-memory "$HOME/.local/bin/s2t-memory"
-s2t-memory --version   # 0.1.0 (protocol 1, schema 5)
+s2t-memory --version   # 0.1.0 (protocol 1, schema 6)
 s2t-memory setup       # 查看 enhance_options 与 qualified/experimental 构建命令
 ```
 
 增强选项通过 `correct --enhance <LIST>` 显式开启（正式组合 `unicode,pinyin,spelling`）；未知或未编译项返回 `bad_arguments`。索引实验失败原因、性能与资源数据见 `docs/reports/term-suggestions.md`。
 
-`scripts/package_release.sh` 生成 `dist/s2t-memory-<version>-<host-triple>.tar.gz` 与 `.sha256`（内含二进制、README、LICENSE、协议与运维文档）；脚本校验版本串 `protocol 1, schema 5` 并确认生产锁文件不含 Jieba。`scripts/bench_cli.py`、`scripts/bench_nlp.py` 与测试脚本默认在工作区里找 release 二进制；插件配置 `memory.bin` 可填绝对路径或 PATH 中的名字。
+`scripts/package_release.sh` 生成 `dist/s2t-memory-<version>-<host-triple>.tar.gz` 与 `.sha256`（内含二进制、README、LICENSE、协议与运维文档）；脚本校验版本串 `protocol 1, schema 6` 并确认生产锁文件不含 Jieba。`scripts/bench_cli.py`、`scripts/bench_nlp.py` 与测试脚本默认在工作区里找 release 二进制；插件配置 `memory.bin` 可填绝对路径或 PATH 中的名字。
 
 主 CLI `s2t-memory` 已内置轻量 NLP 增强（词表嵌入二进制，`crates/memory-cli/resources/lexicon.json`），无需额外资源安装。`analyze`/`correct`/`learn` 请求的 `mode` 可选为 `"off"|"suggest"|"protect"`（缺省 `suggest`）：`off` 不加载词表；`suggest` 返回与 `applied` 分离的只读 `suggestions`（`correct`）或 `enhanced_candidates`（`learn`），不改正文或不自动写库；`protect` 只拦截当前 revision 自动 active 规则的高风险短词命中。确需外部词表时可用 `--resources-dir <DIR>` 或 `S2T_MEMORY_RESOURCES_DIR` 覆盖，缺失时回退精确路径并报告 `enhancement:"unavailable"`。建议确认流程：先 `suggest` 查看只读建议 → 用户明确批准后用 `memory confirm` 携带 `db_generation` 与关联规则 revision（同一立即写事务内校验代次、抑制与冲突，过期/失败整笔拒绝零写入）或既有 `memory add`/`approve` → 需要时再显式请求 `protect`。
 
@@ -94,7 +94,7 @@ done
 
 | 文件 | 说明 |
 |---|---|
-| `memory.sqlite3` | 唯一本地记忆库：`rules`、`commits`、`evidence`、`meta`、schema 2 的 `policy_state`、`rule_meta`、`observations`（含 schema 3 `extra_hits`）、`daily_stats`、`skip_daily`、`telemetry_daily`、`competitions`、schema 3 的 `feedback_daily`、`feedback_occurrences`、schema 4 的 `projects`、`project_packs`、`project_terms`、`project_rejections`、`project_export_grants`、schema 5 的 `dictionaries`、`dictionary_versions`、`dictionary_terms`、`dictionary_aliases`、`dictionary_index`、`dictionary_export_grants` 与 `PRAGMA user_version` |
+| `memory.sqlite3` | 唯一本地记忆库：`rules`、`commits`、`evidence`、`meta`、schema 2 的 `policy_state`、`rule_meta`、`observations`（含 schema 3 `extra_hits`）、`daily_stats`、`skip_daily`、`telemetry_daily`、`competitions`、schema 3 的 `feedback_daily`、`feedback_occurrences`、schema 4 的 `projects`、`project_packs`、`project_terms`、`project_rejections`、`project_export_grants`、schema 5 的 `dictionaries`、`dictionary_versions`、`dictionary_terms`、`dictionary_aliases`、`dictionary_index`、`dictionary_export_grants` 与 `PRAGMA user_version`（schema 6 另含 `rules.match_mode`） |
 | `memory.sqlite3.bak.v<旧版本>` | schema 升级前自动备份（如 `.bak.v1`、`.bak.v2`）；失败回滚时用于恢复 |
 | 用户指定导出文件 | `memory export --output PATH` 写出仅含规则与版本的 JSON（`0600`），不含证据、历史正文或 ID；`memory export-hotwords --output PATH` 写出已确认 active 去重目标词文本（`0600`），不含错误写法、计数或历史 |
 | `<S2T data>/s2t/config.json` | S2T 配置，`memory.mode/bin/data_dir/timeout_ms/...` 在这里修改；与记忆目录分离 |
@@ -111,7 +111,7 @@ done
 
 推荐顺序：
 
-1. 确认 `s2t-memory --version` 输出 `s2t-memory 0.1.0 (protocol 1, schema 5)` 且 `command -v s2t-memory` 能找到二进制。
+1. 确认 `s2t-memory --version` 输出 `s2t-memory 0.1.0 (protocol 1, schema 6)` 且 `command -v s2t-memory` 能找到二进制。
 2. 配置先写 `"mode": "observe"`，重启 Neovim，或执行 `:S2TMemory init`；`observe` 只读库代次、不改展示文本，但终态成功会收集待审项。
 3. 用真实流程说一句包含目标术语的话并在确认窗人工修改后确认；打开 `:S2TMemory review` 查看是否出现待审候选，并用 §5 的命令核对 SQLite。
 4. 在 `review` 中批准一条规则后改 `"mode": "active"`，再运行一次相同输入，确认显示被替换；`highlight = true` 时确认窗高亮替换范围并在行尾显示 `← 原别名`。
@@ -133,12 +133,12 @@ done
 | `strategy_coverage` | 按 UTC 日与策略累计有预测的录音数 | 策略覆盖率的分母只计有效录音，不按类别重复计数 |
 | `competitions` | `scope, source, target, utterance_id, created_at, created_date` | 已观察来源的明确竞争替换标记（无正文） |
 | `feedback_daily` / `feedback_occurrences` | 按规则 revision/UTC 日/结果汇总，以及带 utterance_id、occurrence_id、显示区间的保底反馈记录 | 区分 `kept`/`reverted`/`competing`/`unknown`；按录音、出现标识与范围去重，保护、润色推翻与过期引用不写正反馈；30 天清理并随规则/清空级联删除 |
-| `PRAGMA user_version` | schema 版本 | 当前为 `3`；高于二进制支持值时返回 `schema_too_new` |
+| `PRAGMA user_version` | schema 版本 | 当前为 `6`；高于二进制支持值时返回 `schema_too_new` |
 
 ## 2. 迁移与版本握手
 
 - 迁移与备份在同一个 SQLite 立即写事务中串行执行：先锁住数据库并重新读取 `user_version`，数据库非空且版本较低时原子写出 `memory.sqlite3.bak.v<old>`（`0600`，schema 2 升级为 `.bak.v2`），再应用待执行迁移；失败整体回滚，数据库保持旧版本。损坏文件按 `db_corrupt` 报错且不被覆盖，数据库/备份路径为符号链接时拒绝写入。
-- `memory init` 成功响应与插件客户端校验 `protocol_version == 1`、`schema_version <= 5`（兼容客户端应接受自己支持的旧 schema）；更高 schema 返回 `schema_too_new`，旧二进制停止写入，`correct` 降级原文。schema 3 追加 `feedback_daily`、`feedback_occurrences`、`strategy_coverage` 与 `observations.extra_hits`。schema 4 追加项目作用域的 `projects`、`project_packs`、`project_terms`、`project_rejections` 与 `project_export_grants`；schema 5 追加版本化候选词库 `dictionaries`、`dictionary_versions`、`dictionary_terms`、`dictionary_aliases`、`dictionary_index`、`dictionary_export_grants`。
+- `memory init` 成功响应与插件客户端校验 `protocol_version == 1`、`schema_version <= 6`（兼容客户端应接受自己支持的旧 schema）；更高 schema 返回 `schema_too_new`，旧二进制停止写入，`correct` 降级原文。schema 3 追加 `feedback_daily`、`feedback_occurrences`、`strategy_coverage` 与 `observations.extra_hits`。schema 4 追加项目作用域的 `projects`、`project_packs`、`project_terms`、`project_rejections` 与 `project_export_grants`；schema 5 追加版本化候选词库 `dictionaries`、`dictionary_versions`、`dictionary_terms`、`dictionary_aliases`、`dictionary_index`、`dictionary_export_grants`；schema 6 给 `rules` 追加 `match_mode`（默认 `exact`，CHECK 枚举）。
 - 升级顺序：切 `off` → 备份数据目录（至少 `memory.sqlite3`）→ 替换二进制 → 运行 `s2t-memory --data-dir <DIR> memory init` 完成迁移 → 校验 `--version`/`memory review` → 切 `observe` 观察 → 切 `active`。
 - 迁移失败恢复：保留失败现场日志/错误码，停止新写入，将二进制与数据库回退到备份版本（先移走当前失败库，再复制 `memory.sqlite3.bak.v<old>` 为 `memory.sqlite3`，保持 `0600`），确认无误后再重试升级。
 
@@ -157,9 +157,9 @@ done
 1. 将 S2T.nvim 配置的 `memory.mode` 设为 `off`，重载/重启 Neovim，确认不再启动 `s2t-memory` 子进程。
 2. 停止待处理的转写/学习；关闭未解决的确认窗口（插件会丢弃内存快照）。
 3. 如需回退二进制，先保存当前数据目录副本；只有在确认需要恢复旧数据时，才从匹配版本的备份恢复 `memory.sqlite3`。不要把高 schema 库交给旧二进制写入（旧二进制会以 `schema_too_new` 拒绝）。
-4. schema 5/4 回滚：停止写入后保留当前 `memory.sqlite3` 副本；若要回到旧二进制，先将数据库恢复为匹配升级前备份 `memory.sqlite3.bak.v<old>`（例如从 schema 2 升级时用 `memory.sqlite3.bak.v2`，复制为 `memory.sqlite3`，保持 `0600`），再换回旧二进制与旧客户端；升级后新增的规则/观察/反馈/统计不在该备份中。不要用旧二进制写入 schema 5 库；schema 4→5 升级自动备份为 `memory.sqlite3.bak.v4`（0600）。回滚演练应在独立临时目录完成，确认 `PRAGMA user_version` 与备份一致后再恢复现场。
+4. schema 6/5/4 回滚：停止写入后保留当前 `memory.sqlite3` 副本；若要回到旧二进制，先将数据库恢复为匹配升级前备份 `memory.sqlite3.bak.v<old>`（例如从 schema 2 升级时用 `memory.sqlite3.bak.v2`，复制为 `memory.sqlite3`，保持 `0600`），再换回旧二进制与旧客户端；升级后新增的规则/观察/反馈/统计不在该备份中。不要用旧二进制写入 schema 6 库；schema 4→5 自动备份为 `memory.sqlite3.bak.v4`（0600）；schema 5→6 自动备份为 `memory.sqlite3.bak.v5`（0600）。回滚演练应在独立临时目录完成，确认 `PRAGMA user_version` 与备份一致后再恢复现场。
 5. 保持 S2T.nvim 原历史与接收端数据不动。验证 `nvim --headless -u tests/minimal_init.lua -l tests/run.lua` 或手动确认流程正常。
-6. 关闭/回退增强：省略或清空 `correct --enhance`（回到基线建议）、把请求 `mode` 设为 `off`（不加载词表、回退精确/核心路径）、换回 `--no-default-features` 基线/旧二进制，或移除 `--resources-dir`/外部资源覆盖；数据库 schema 5、`db_generation`、已批准规则、反馈与统计均保持不变，不降级、不清空。不要对 schema 5 库使用只会写旧 schema 的旧客户端。
+6. 关闭/回退增强：省略或清空 `correct --enhance`（回到基线建议）、把请求 `mode` 设为 `off`（不加载词表、回退精确/核心路径）、换回 `--no-default-features` 基线/旧二进制，或移除 `--resources-dir`/外部资源覆盖；数据库 schema 6、`db_generation`、已批准规则、反馈与统计均保持不变，不降级、不清空。不要对 schema 6 库使用只会写旧 schema 的旧客户端。
 
 ## 5. 查看数据、效果与故障排查
 
@@ -272,6 +272,17 @@ s2t-memory --data-dir "$MEM" memory policy --mode auto --confirm-version dynamic
 
 - Linux 使用相同 CLI 回归命令（`cargo fmt/clippy/test`、roundtrip、engine bench、release build）；平台目录按 XDG 规则。当前本机为 macOS arm64，原生 Linux runner 构建/测试需在 Linux 环境补跑，细节见 `REPORT.md`。
 
+## 规则匹配模式操作（schema 6）
+
+- 默认模式：所有新规则与迁移后的旧规则均为 `exact`；查看现有模式：`memory list` / `memory review --group-by-term`。
+- 只读预览：`memory preview --source "Open Code" --target Opencode --match-mode normalized --text "用OPEN-CODE写"`；未传 `--text` 会标记模拟示例。批量审阅：`memory mode-preview --ids id1,id2 [--samples samples.jsonl] [--to-mode normalized] [--details] [--output manifest.json]`。
+- 显式写入：`memory add ... --match-mode normalized`、`memory edit ID --match-mode case_insensitive`、`memory approve ID --expected-revision N --match-mode normalized`、`memory approve-batch`（JSON 项含可选 `match_mode`/`preview_token`）、`memory confirm`（add/approve 可选 `match_mode`/`preview_token`）、`memory mode-apply --manifest manifest.json`。
+- 两字符及以下纯英文来源放宽模式（如 `go`）先运行 `memory preview`，把返回的 `preview_token` 传给写入；缺失 `preview_required`，过期 `stale_suggestion`，均零写入。`normalized` 拒绝语法不合法的来源（`invalid_rule`/`unsupported_source`）。
+- 冲突与保护：同区间按 exact > case_insensitive > normalized；同层异目标保留原文并报告 `ambiguous`；保护区/标识符及全角邻接边界始终优先；精确短规则压制长宽松规则时在预览中显示 `shadowed_by_exact` 和获胜 ID。
+- 撤销/反馈：合法变体（如 `OPEN-CODE`）整段匹配原规则后暂停一次并增加 reverted 证据，反馈归因原规则/revision，不生成大小写别名；非法来源、额外前后缀、错误目标、断开 UTF-8 范围不暂停。
+- 回滚：单个误改可用 `mode-apply` 输出的 `reverse_manifest` 恢复变更前模式（版本再次递增，不会覆盖后续编辑）；若需回退旧二进制，先停写并保留当前库副本，再在独立目录恢复迁移前备份 `memory.sqlite3.bak.v5`（0600）并用旧二进制验证；旧版不得直接打开 schema 6 库，恢复备份会丢失升级后变更，保留新版副本以便对账。
+- 合成分层评测与性能验证：`python3 scripts/generate_match_mode.py --check --out testdata/match-mode`、`python3 scripts/test_replay_match_mode.py -v`、`python3 scripts/test_match_mode_e2e.py --bin target/release/s2t-memory --baseline "$BASELINE_BIN"`、`python3 scripts/replay_match_mode.py --baseline "$BASELINE_BIN" --bin target/release/s2t-memory --data testdata/match-mode --split holdout`、`python3 scripts/bench_match_mode.py --baseline "$BASELINE_BIN" --bin target/release/s2t-memory`。
+
 ## P0/P1 经验增强操作与回滚
 
 - 已实现的 P0/P1 开关默认开启：`correct.experience.{context_v2,aliases_v2,technical,project_enabled,document_enabled,session_enabled}`、`learn.experience.{learning_guard,project_enabled}`、`analyze.experience.learning_guard` 缺省均为 `true`；请求不携带 `experience` 也会启用。`setup` 的 `experience_capabilities` 提供 `default_enabled`、`requires_caller_context`、`experimental` 与回滚说明，供客户端协商。
@@ -286,7 +297,7 @@ s2t-memory --data-dir "$MEM" memory policy --mode auto --confirm-version dynamic
 - 验证入口：`python3 scripts/generate_experience.py --check --out testdata/experience`、`python3 scripts/test_experience_metrics.py`、`python3 scripts/test_experience.py -v`；公平对照使用 `python3 scripts/replay_experience.py --baseline <BASE> --bin <NEW> --enhance unicode,pinyin,spelling --stage all --split validation --out validation.json`，兼容性对照加 `--baseline-supported-only` 与 `--variant off`，单开消融用 `--variant <switch>`，新版本自身对照可用 `--baseline <NEW> --baseline-variant off|all`（独立音译实验：`python3 scripts/translit_experiment.py evaluate --split validation|test`）。
 
 
-## 字典导入、版本管理与授权热词（schema 5）
+## 字典导入、版本管理与授权热词（schema 6）
 
 ```bash
 BIN=./target/release/s2t-memory
@@ -317,7 +328,7 @@ $BIN --data-dir "$DIR" memory dictionary revoke-export --name editor --scope per
 ```
 
 - `memory import` 默认仍是旧导出 JSON；CSV 纠错词对使用 `--format csv`，预览只读，`--apply` 需 `--preview-token`，批准前不改正文；批准后成为个人 active 规则并走精确匹配。
-- 字典预览/列表/查看在数据目录不可写时仍只读工作；旧 schema（如 4）只读预览返回 `not_ready`，不会隐式迁移；显式 `memory init` 才升级并保留 `memory.sqlite3.bak.v4`（0600）。
+- 字典预览/列表/查看在数据目录不可写时仍只读工作；旧 schema（如 4/5）只读预览返回 `not_ready`，不会隐式迁移；显式 `memory init` 才升级并保留 `memory.sqlite3.bak.v4`（0600）。
 - 停用后不参与 `correct` 检索与导出；回滚保留启停状态并清除授权；更新/回滚/删除清除旧授权，上一版授权不会复活；删除只删该库版本/索引/授权，不删除独立个人规则与拒绝记录；同名重建获得新库 ID。
 - 字典检索仅产生只读建议，`correct` 的 `applied`/正文不会因词库改变；修改输入、库或冲突状态后旧 `preview_token` 返回 `stale_suggestion`，需重新预览；并发提交只有一个成功；失败注入后指针/索引/内容保持原状。
 - Skill 生成草稿与私有基线位于项目目录之外（建议 `~/.local/share/s2t-memory-dictionary/<project-digest>/`，目录 `0700`、文件 `0600`），只存元数据不存正文；清空记忆或删除词库不会自动删除这些外部草稿/基线文件，请按 Skill 文档位置手动清理。验收与性能/回滚结论见 `docs/reports/dictionary.md`。

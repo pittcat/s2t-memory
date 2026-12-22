@@ -1,6 +1,6 @@
 ---
 name: s2t-memory-analyze
-description: Analyze local s2t-memory learning statistics, explain why a term was or was not learned, compare synthetic adaptive-learning strategies, draft synthetic evaluation sequences, and—only after explicit user selection—turn existing pending rules or ready observations into confirmed rules. Use for Chinese or English requests such as "最近学得怎么样", "为什么 Tmax 没学会", "查看学习统计/观察列表", "比较学习策略/阈值", "为什么还不能开 auto", "补一组模拟案例", "整理候选规则", "把明显的候选形成规则", "批准选中的规则", "s2t-memory analysis", or troubleshooting skipped/conflicting terminology rules.
+description: Analyze local s2t-memory learning statistics, explain why a term was or was not learned, compare synthetic adaptive-learning strategies, draft synthetic evaluation sequences, preview rule match modes (exact/case_insensitive/normalized) and edit-recovered rule suggestions, and—only after explicit user selection—turn existing pending rules or ready observations into confirmed rules. Use for Chinese or English requests such as "最近学得怎么样", "为什么 Tmax 没学会", "查看学习统计/观察列表", "比较学习策略/阈值", "为什么还不能开 auto", "补一组模拟案例", "整理候选规则", "把明显的候选形成规则", "批准选中的规则", "预览匹配模式", "为什么大小写没纠正", "s2t-memory analysis", or troubleshooting skipped/conflicting terminology rules.
 ---
 
 # s2t-memory-analyze
@@ -14,18 +14,19 @@ candidates are shown.
 ## Hard rules
 
 1. Default to read-only analysis through `stats`, `evaluate`, `observations list`,
-   `explain`, `setup`, and `--help`. Never open SQLite directly and never edit the
+   `explain`, `setup`, `--help`, `memory preview`, and `memory mode-preview` are
+   read-only and allowed for analysis. Never open SQLite directly and never edit the
    database. Only after entering the explicit rule-formation workflow and receiving the
    user's separate selection may the skill run `memory review --group-by-term` for
    candidate discovery and `memory approve`, `memory approve-batch`, or `memory add` for
    the selected candidates. Never run `learn`, `memory reject/disable/delete/clear/
-   edit/import/confirm`, `memory policy` writes, `format`, `memory reject-suggestion`,
-   `memory project`, or hotword export.
+   edit/import/confirm`, `memory policy` writes, `memory mode-apply`, `format`,
+   `memory reject-suggestion`, `memory project`, or hotword export.
 2. Check the binary version first:
    ```bash
    s2t-memory --version
    ```
-   A protocol `1`, schema `5` binary is required for current statistics, feedback,
+   A protocol `1`, schema `6` binary is required for current statistics, feedback,
    qualifications, observations, `evaluate`, and `explain`. If the binary is missing,
    older, uninitialized, corrupt, or reports `schema_too_new`/`not_ready`, report the
    missing capability instead of inventing data; use the `s2t-memory-setup` skill (or
@@ -98,8 +99,11 @@ candidates are shown.
     requests without `experience` use the default behavior; explicit `false`
     disables an individual switch and explicit `false` for all switches restores
     pre-P0 behavior. `analyze`/`learn` guard diagnostics (`guard`, `guard_*`,
-    `format_preferences`) are transient classification counts/hints, never persisted
-    evidence; they are present by default unless `learning_guard:false`.
+    `format_preferences`, `rule_suggestions`) are transient classification counts/hints,
+    never persisted evidence; they are present by default unless `learning_guard:false`
+    or (for `rule_suggestions`) the analysis mode is `off`. `rule_suggestions` only
+    propose a source/target/recommended_match_mode after a recoverable manual ASR edit
+    and never write pending, positive-vote, or active rules by themselves.
     Project/document/session/technical terms require caller-supplied context
     (`project_id`, `document_terms`, `session_terms`) and are suggestions-only inputs;
     cross-language transliteration remains an independent experiment outside the
@@ -130,6 +134,18 @@ candidates are shown.
     - Never use `--confirm-conflict` automatically, never retry a failed write with a
       different flag, never approve on the user's behalf, and never enable `auto`,
       change policy, or run an unlisted mutation.
+    - Match-mode safety (schema 6): existing rules stay `exact` unless the user
+      explicitly selects another mode. New rules default to `exact`. Use read-only
+      `memory preview --source S --target T --match-mode M [--text TEXT]` to show real
+      or simulated matches, byte ranges, conflicts, shadowing (`shadowed_by_exact`),
+      and risk before proposing `match_mode`. Two-character or shorter pure English
+      sources stay `exact` by default and require the preview's bound `preview_token`
+      (passed as `--preview-token` or JSON `preview_token`) for `add`/`approve`/
+      `approve-batch`/`confirm`; never bypass that token check or reuse a stale token.
+      `memory mode-preview` is a read-only manifest; `memory mode-apply` is a write
+      and is outside this skill's rule-formation writes unless a user explicitly asks
+      and selects exact manifest entries, in which case show the manifest first,
+      use a later explicit selection, and report validation errors/rollback verbatim.
 
 ## Workflow
 
@@ -164,8 +180,16 @@ candidates are shown.
    or conflicting data; a human must explicitly confirm the policy version with the CLI.
 7. When asked to review aliases by term, explain risks and state that approval is a
    separate user-confirmed management action. If explicitly authorized to view grouped
-   review output, run `memory review --group-by-term` and summarize groups/risk reasons.
-   If the user explicitly wants candidates applied, follow the rule-formation workflow.
+   review output, run `memory review --group-by-term` and summarize groups/risk reasons,
+   including `match_mode`, `recommended_match_mode`, recommendation reason/risk, and
+   coverage/not-covered examples. If the user explicitly wants candidates applied,
+   follow the rule-formation workflow.
+8. For match-mode questions, use read-only `memory preview` (with `--text` when the
+   user supplied a sentence; otherwise disclose the simulated example) or
+   `memory mode-preview --ids <IDs> [--samples <JSONL>]` to explain exact vs
+   `case_insensitive` vs `normalized`, short-word risk, conflicts, protected/boundary
+   skips, and preview/apply requirements. `correct` and `analyze` remain read-only;
+   never mutate rules to test a mode.
 
 ## Rule-formation workflow
 

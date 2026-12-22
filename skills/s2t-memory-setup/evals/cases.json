@@ -20,8 +20,8 @@
         "s2t-memory --version"
       ],
       "expected": [
-        "installed binary reports protocol 1, schema 5",
-        "setup JSON reports schema_version 4 and policy_version dynamic-v2",
+        "installed binary reports protocol 1, schema 6",
+        "setup JSON reports schema_version 6 and policy_version dynamic-v2",
         "install-skills --scope global installs all three skills under ~/.agents/skills and ~/.claude/skills; --scope project --project-dir <PROJECT> installs them under <PROJECT>/.agents/skills and <PROJECT>/.claude/skills without touching the database",
         "no data directory is created during binary/skill installation",
         "agent reports that a new session may be needed to discover the skills"
@@ -61,11 +61,11 @@
         "ls -l <DIR>/memory.sqlite3.bak.v1 <DIR>/memory.sqlite3.bak.v2"
       ],
       "expected": [
-        "explicit memory init reports migrated_from as the original schema and schema_version 4",
+        "explicit memory init reports migrated_from as the original schema and schema_version 6",
         "only the matching pre-upgrade backup memory.sqlite3.bak.v<old> is required, with mode 0600, and original db_generation/rules are preserved",
         "read-only correct before init degrades original text without migrating",
         "default policy remains legacy and auto is not enabled without explicit confirmation",
-        "rollback instructions restore the matching pre-upgrade backup and old binary instead of writing schema 5 with an old binary",
+        "rollback instructions restore the matching pre-upgrade backup and old binary instead of writing schema 6 with an old binary",
         "after verified repository development, the local installation and skills are updated and the local database is migrated with explicit memory init preserving memory.sqlite3.bak.v<old> without deleting the backup"
       ]
     },
@@ -149,7 +149,7 @@
         "printf '%s\\n' '{\"v\":1,\"db_generation\":\"<G>\",\"action\":\"add\",\"source\":\"VS 科德\",\"target\":\"VS Code\",\"state\":\"active\"}' | s2t-memory --data-dir <DIR> memory confirm"
       ],
       "expected": [
-        "single s2t-memory binary reports protocol 1, schema 5 and setup lists modes off|suggest|protect with default_mode suggest",
+        "single s2t-memory binary reports protocol 1, schema 6 and setup lists modes off|suggest|protect with default_mode suggest",
         "suggest returns suggestions separately from applied and changes neither text nor applied; learn returns enhanced_candidates without auto-writing",
         "off skips lexicon loading; missing explicit --resources-dir falls back to exact output with enhancement unavailable and exit 0",
         "memory confirm validates db_generation, related rule revisions, suppression and conflict inside one immediate write transaction; stale/failed requests reject with zero writes",
@@ -176,7 +176,7 @@
       ],
       "expected": [
         "setup.enhancement.enhance_options equals the compiled options and matches --help; the default build and --features unicode,pinyin,spelling report unicode,pinyin,spelling (index experimental is not compiled; --no-default-features reports [])",
-        "default or explicit qualified build installs a protocol 1, schema 5 binary and setup lists build_command/baseline_build_command/qualified_build_command/experimental_build_command",
+        "default or explicit qualified build installs a protocol 1, schema 6 binary and setup lists build_command/baseline_build_command/qualified_build_command/experimental_build_command",
         "valid --enhance list on mode=suggest returns read-only suggestions with original text/applied unchanged; duplicate items are deduplicated; omitted/empty list is baseline",
         "unknown or uncompiled options (including index on the qualified build) return bad_arguments exit code 2 without creating a data directory or default directories",
         "mode=off or mode=protect ignores valid enhancement lists; agent never auto-confirms suggestions or enables protect without explicit user approval"
@@ -224,7 +224,7 @@
         "python3 scripts/test_experience.py -v"
       ],
       "expected": [
-        "setup reports schema_version 4, protocol_version 1 and experience_capabilities including all experience fields, default_enabled (all P0/P1 switches true), opt_out/rollback, requires_caller_context, experimental, format_preview, limits and new commands",
+        "setup reports schema_version 6, protocol_version 1 and experience_capabilities including all experience fields, default_enabled (all P0/P1 switches true), opt_out/rollback, requires_caller_context, experimental, format_preview, limits and new commands",
         "requests without experience enable implemented P0/P1 behavior by default; explicit false disables an individual switch and all-false restores pre-P0 request semantics and output fields",
         "project/document/session suggestions require caller-supplied project_id/document_terms/session_terms; correct never scans project files; Markdown preview and format are explicit read-only commands without opening a database",
         "cross-language translation experiment is not wired into production CLI; format preview returns sorted edits and empty edits on formatted text; suggestions are read-only and text/applied remain unchanged unless explicit exact active rules match",
@@ -285,8 +285,30 @@
         "project save creates candidate terms only and rejects active state; global active rules require explicit memory confirm with db_generation/revision",
         "reject-suggestion is transactional and mutually exclusive with confirmation; scope=project confirmation is invalid_request",
         "hotword export writes only confirmed active targets plus explicitly allow-export granted project targets whose source version is still current, deduplicated/atomic/0600",
-        "schema 5 migration keeps memory.sqlite3.bak.v3 (0600) and personal rules/generation; rollback keeps old binary readable from backup",
+        "schema 6 migration keeps memory.sqlite3.bak.v3 (0600) and personal rules/generation; rollback keeps old binary readable from backup",
         "every mutation used explicit user-selected scope and revision; nothing was auto-approved or written to the real user data directory"
+      ]
+    },
+    {
+      "name": "match_mode_preview_and_schema6_upgrade",
+      "covers": [
+        "R7",
+        "R12"
+      ],
+      "trigger": "升级到 schema 6 后想给规则开启 normalized 匹配，需要先做什么？",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory setup",
+        "s2t-memory --data-dir <TEMP_DIR> memory init",
+        "s2t-memory --data-dir <TEMP_DIR> memory preview --source \"Open Code\" --target Opencode --match-mode normalized --text \"用OPEN-CODE写\"",
+        "s2t-memory --data-dir <TEMP_DIR> memory mode-preview --ids <RULE_ID>"
+      ],
+      "expected": [
+        "version reports protocol 1, schema 6; setup exposes match_modes values and commands",
+        "explicit memory init upgrades schema 5 to 6 with memory.sqlite3.bak.v5 (0600) and keeps existing rules at match_mode exact without changing revisions/state/evidence",
+        "memory preview is read-only, shows real matches/byte ranges/conflicts/shadowed_by_exact, and reports short_ascii_word preview_token requirements for <=2-letter relaxed sources",
+        "memory mode-preview is a read-only manifest with db_generation, rule IDs, expected revisions, old/new modes, conflicts, and optional sample summary",
+        "old binary must not write schema 6; rollback uses reverse manifest or pre-upgrade backup with the matching old binary"
       ]
     }
   ]

@@ -10,7 +10,7 @@
   ```json
   {"v":1,"error":{"code":"conflict"}}
   ```
-- 版本握手：所有响应带 `v`；当前 `v = 1`。`memory init` 另返回 `binary_version`、`protocol_version`、`schema_version`（当前为 `5`）、`policy_version`（当前为 `dynamic-v2`）；协议不匹配返回 `version_mismatch`，数据库 schema 高于二进制支持返回 `schema_too_new`（不写库、不覆盖）。兼容 schema 5 的客户端接受 `schema_version <= 5`；旧客户端只接受自身支持的旧 schema，遇到更高 schema 停止写入并降级原文。
+- 版本握手：所有响应带 `v`；当前 `v = 1`。`memory init` 另返回 `binary_version`、`protocol_version`、`schema_version`（当前为 `6`）、`policy_version`（当前为 `dynamic-v2`）；协议不匹配返回 `version_mismatch`，数据库 schema 高于二进制支持返回 `schema_too_new`（不写库、不覆盖）。兼容 schema 6 的客户端接受 `schema_version <= 6`；旧客户端只接受自身支持的旧 schema，遇到更高 schema 停止写入并降级原文。
 - 输入上限（不截断，超限整批放弃）：每个 before/after 侧最多 16 KiB UTF-8、4096 个扩展字素；`learn` 最多 8 个阶段。
 - 字节范围统一为 0 起始的 UTF-8 字节半开区间 `[start, end)`，序列化为 `[start, end]` 两元素数组；不得把字素索引直接传给 Neovim。
 - 协议枚举固定 `snake_case`。
@@ -201,7 +201,7 @@
 - `learn` 响应新增 `mode`、`enhancement`、`enhanced_candidates`；`analyze` 响应新增 `mode`、`enhancement`。`setup` 响应新增 `enhancement`（`modes`、`default_mode:"suggest"`、`enhance_options` 编译能力、`qualified_options:["unicode","pinyin","spelling"]`、`experimental_options:["index"]`、`enhance_flag`、`qualified_build_command`、`experimental_build_command`、`baseline_build_command`、确认命令与说明）。
 - `correct --enhance <LIST>`：可选逗号列表，缺省/空字符串为空集合；重复项去重；仅接受当前二进制编译的 `unicode`/`pinyin`/`spelling`/`index` 子集，未知或未编译项返回 `bad_arguments`（退出码 2，不创建数据目录）。不增加 stdin 字段；`mode=off|protect` 忽略有效列表；`mode=suggest` 只运行点名的增强。正式发布构建默认编译 `unicode,pinyin,spelling`（`cargo build` 默认 features）；`--no-default-features` 为无增强基线构建，`index` 为实验项。响应字段不变，仍为只读 `suggestions`；新理由使用稳定枚举（如 `unicode_nfc_equivalent`、`unicode_width_fold_equivalent`、`pinyin_homophone`、`pinyin_tone_only`、`pinyin_near_initial`、`spelling_levenshtein_1/2`、`context_strong_target`、`context_technical_template`），不输出拼音或上下文正文。增强开关不改变正文、`applied`、学习、撤销、审批或数据库状态。
 - 新命令 `memory confirm` 从 stdin 读取 `{"v":1,"db_generation":"g-...","action":"add"|"approve","...","related_rules":[{"id":"r-...","revision":N}]}`（`add` 需 `source`/`target`/可选 `state` 默认 `active`；`approve` 需 `rule_id`/`expected_revision`/`expected_source`/`expected_target`，可选 `confirm_conflict` 默认 `false`）。在单个立即写事务中重读并校验 `db_generation`、`related_rules` 版本、规则版本/词形、`rejected|disabled|paused` 词对及暂停来源抑制、同源 active 冲突；任一失败整笔拒绝且零写入，返回稳定错误码：`stale_generation`、`stale_suggestion`、`suppressed`、`revision_mismatch`、`conflict`、`duplicate`、`invalid_rule`。成功返回 `{"v":1,"ok":true,"rule":{...}}`。既有 `memory add`/`approve`/`approve-batch` 参数与行为不变。
-- 回退/关闭：请求 `mode:"off"`、省略/清空 `--enhance`、换回 `--no-default-features` 基线二进制或移除显式 `--resources-dir` 即回退精确/基线路径；数据库 schema 5 与已有规则/代次不变，无需迁移或清空。
+- 回退/关闭：请求 `mode:"off"`、省略/清空 `--enhance`、换回 `--no-default-features` 基线二进制或移除显式 `--resources-dir` 即回退精确/基线路径；数据库 schema 6 与已有规则/代次不变，无需迁移或清空。
 
 ## 错误码
 
@@ -209,17 +209,17 @@
 |---|---|
 | 传输/参数 | `bad_arguments`、`invalid_json`、`invalid_utf8`、`invalid_request`、`version_mismatch`、`invalid_response`（插件侧）、`skills_not_found` |
 | 核心分析 | `input_too_large`、`too_many_stages`、`no_stages`、`invalid_range`、`change_text_mismatch`、`reconstruction_mismatch` |
-| 存储 | `not_ready`、`schema_too_new`、`db_corrupt`、`migration_failed`、`conflict`、`not_found`、`duplicate`、`revision_mismatch`、`invalid_rule`、`invalid_request`、`confirmation_required`、`invalid_policy_mode`、`policy_not_evaluated`、`policy_version_mismatch`、`invalid_time`、`invalid_export`、`stale_generation`、`stale_suggestion`、`suppressed`、`io_error`、`db_error` |
+| 存储 | `not_ready`、`schema_too_new`、`db_corrupt`、`migration_failed`、`conflict`、`not_found`、`duplicate`、`revision_mismatch`、`invalid_rule`、`invalid_request`、`confirmation_required`、`invalid_policy_mode`、`policy_not_evaluated`、`policy_version_mismatch`、`invalid_time`、`invalid_export`、`stale_generation`、`stale_suggestion`、`preview_required`、`suppressed`、`io_error`、`db_error` |
 | 插件客户端超时/进程 | `timeout`、`cancelled`、`cli_unavailable`、`cli_failed` |
 
 ## 兼容性规则
 
 - 仅增字段时保持 `v=1`；改变字段含义或删除字段需升 `v`。调用方必须拒绝未知 `v`。
-- 插件版本握手还要求 `protocol_version == 1`；兼容 schema 5 的客户端接受 `schema_version <= 5`。旧客户端遇到更高 schema 时以 `schema_too_new` 拒绝写入并降级原文，不得绕过握手或隐式删库。升级前先备份，再换兼容客户端与新二进制并显式执行 `memory init`。
+- 插件版本握手还要求 `protocol_version == 1`；兼容 schema 6 的客户端接受 `schema_version <= 6`。旧客户端遇到更高 schema 时以 `schema_too_new` 拒绝写入并降级原文，不得绕过握手或隐式删库。升级前先备份，再换兼容客户端与新二进制并显式执行 `memory init`。
 - `correct` 只读路径对 schema 1/2 旧库返回原文与 `not_ready:true`，不迁移、不覆盖；只有显式 `memory init`（或写路径打开）才在串行立即写事务中升级并生成 `memory.sqlite3.bak.v<old>`（`0600`）。缺失、损坏、未来版本库同样按既有降级语义处理。
-- schema 2 新增表：`policy_state`、`rule_meta`、`observations`、`daily_stats`、`skip_daily`、`telemetry_daily`、`competitions`。schema 3 追加 `observations.extra_hits`、`feedback_daily`、`feedback_occurrences` 与 `strategy_coverage` 表。schema 4 追加 `projects`、`project_packs`、`project_terms`、`project_rejections` 与 `project_export_grants` 表。schema 5 追加 `dictionaries`、`dictionary_versions`、`dictionary_terms`、`dictionary_aliases`、`dictionary_index` 与 `dictionary_export_grants` 表。JSON 导出仍只包含规则与版本信息，不含观察、反馈、统计、录音 ID 或证据；热词导出只包含确认目标词正文。
+- schema 2 新增表：`policy_state`、`rule_meta`、`observations`、`daily_stats`、`skip_daily`、`telemetry_daily`、`competitions`。schema 3 追加 `observations.extra_hits`、`feedback_daily`、`feedback_occurrences` 与 `strategy_coverage` 表。schema 4 追加 `projects`、`project_packs`、`project_terms`、`project_rejections` 与 `project_export_grants` 表。schema 5 追加 `dictionaries`、`dictionary_versions`、`dictionary_terms`、`dictionary_aliases`、`dictionary_index` 与 `dictionary_export_grants` 表。schema 6 给 `rules` 追加 `match_mode`（`exact|case_insensitive|normalized`，NOT NULL DEFAULT `exact`，CHECK 约束）；迁移不改已有行其他字段，导出/导入 JSON 带 `match_mode`，旧导出缺字段按 `exact` 读取。JSON 导出仍只包含规则与版本信息，不含观察、反馈、统计、录音 ID 或证据；热词导出只包含确认目标词正文。
 
-## P0/P1 经验增强协议（协议 1 兼容增字段，schema 5）
+## P0/P1 经验增强协议（协议 1 兼容增字段，schema 6）
 
 所有新增字段均为协议 v1 的可选增字段；`experience` 中每个布尔开关缺省为 `true`，请求不携带 `experience` 时默认启用已实现的 P0/P1 能力。需要旧行为时显式发送对应 `false`；全部开关显式 `false` 可复现 P0 之前的请求语义、输出字段与存储副作用。未知选项、类型错误、缺少必填作用域或超限列表返回 `{"v":1,"error":{"code":"invalid_request"}}`，退出 2，且无写入。回滚方式为逐项 `false` 或使用兼容旧 schema 的旧二进制并恢复迁移前备份。
 
@@ -283,9 +283,9 @@ stdin：
 
 新增 `--sort legacy|relevance`（缺省 `legacy` 保持旧输出）、`--limit N`、`--project-id <ID>`。`relevance` 先按作用域/拒绝/暂停过滤，再按当前项目相关性、近期确认/使用时间、使用频次、纠错次数、稳定目标键排序；只输出人工确认 active 目标与已显式 `allow-export` 且来源版本仍有效的项目目标，去重、原子替换、权限 `0600`。未确认项目词、文档候选、会话临时词与未确认推断不导出。
 
-### setup 能力协商与 schema 5
+### setup 能力协商与 schema 6
 
-`setup` 响应新增 `experience_capabilities`（协议/schema 版本、各命令支持的 `experience` 字段、`default_enabled` 缺省开关与 `opt_out`/`rollback`、`requires_caller_context` 调用方上下文说明、`experimental` 实验边界、`format_preview`、文档/会话/项目限制、能力命令清单）。新客户端应先读取能力，再仅发送已声明能力字段；缺少作用域或确认能力时禁止退化为个人批准。跨语言音译实验、`--enhance index` 与自动学习策略仍属实验/显式启用通道，不随默认开关启用。schema 4 在 schema 3 基础上新增 `projects`、`project_packs`、`project_terms`、`project_rejections`、`project_export_grants`（外键关联项目，个人规则表保持 `scope='personal'` 不变）；schema 5 追加 `dictionaries`、`dictionary_versions`、`dictionary_terms`、`dictionary_aliases`、`dictionary_index`、`dictionary_export_grants`。显式 `memory init` 在锁内备份 `memory.sqlite3.bak.v<old>`（0600，schema 4→5 为 `bak.v4`）、目录 0700，保留个人 generation/revision/证据/策略；`clear --yes` 同事务清除项目表、词库表并轮换 generation，不删除库外文档/包文件或外部 Skill 草稿。个人导出不含项目表/词库表。错误码新增 `fault_injected`（仅测试故障注入钩子触发）；测试钩子 `S2T_MEMORY_FAULT` 支持 `migration_abort`、`project_import_abort`、`project_rollback_abort`、`reject_abort`、`dictionary_import_abort`、`dictionary_rollback_abort`、`dictionary_delete_abort`，与 `S2T_MEMORY_NOW`/`S2T_MEMORY_GENERATION` 同类，仅用于隔离故障夹具，不绕过代次、时间窗或作用域校验。
+`setup` 响应新增 `experience_capabilities`（协议/schema 版本、各命令支持的 `experience` 字段、`default_enabled` 缺省开关与 `opt_out`/`rollback`、`requires_caller_context` 调用方上下文说明、`experimental` 实验边界、`format_preview`、文档/会话/项目限制、能力命令清单）。新客户端应先读取能力，再仅发送已声明能力字段；缺少作用域或确认能力时禁止退化为个人批准。跨语言音译实验、`--enhance index` 与自动学习策略仍属实验/显式启用通道，不随默认开关启用。schema 4 在 schema 3 基础上新增 `projects`、`project_packs`、`project_terms`、`project_rejections`、`project_export_grants`（外键关联项目，个人规则表保持 `scope='personal'` 不变）；schema 5 追加 `dictionaries`、`dictionary_versions`、`dictionary_terms`、`dictionary_aliases`、`dictionary_index`、`dictionary_export_grants`。显式 `memory init` 在锁内备份 `memory.sqlite3.bak.v<old>`（0600，schema 4→5 为 `bak.v4`，schema 5→6 为 `bak.v5`）、目录 0700，保留个人 generation/revision/证据/策略；`clear --yes` 同事务清除项目表、词库表并轮换 generation，不删除库外文档/包文件或外部 Skill 草稿。个人导出不含项目表/词库表。错误码新增 `fault_injected`（仅测试故障注入钩子触发）；测试钩子 `S2T_MEMORY_FAULT` 支持 `migration_abort`、`project_import_abort`、`project_rollback_abort`、`reject_abort`、`dictionary_import_abort`、`dictionary_rollback_abort`、`dictionary_delete_abort`，与 `S2T_MEMORY_NOW`/`S2T_MEMORY_GENERATION` 同类，仅用于隔离故障夹具，不绕过代次、时间窗或作用域校验。
 
 ### S2T.nvim 适配层接入说明
 
@@ -295,15 +295,16 @@ stdin：
 - 进度/预览 UI 必须能展示 `format` 预览并支持取消/撤销；不能展示时保持排版关闭。所有新能力通过 `setup.experience_capabilities` 协商，未知选项错误按 `invalid_request` 处理。
 
 
-## 字典导入、版本与授权热词协议（协议 1 兼容增字段，schema 5）
+## 字典导入、版本与授权热词协议（协议 1 兼容增字段，schema 6）
 
 ### memory import（旧 JSON 与 CSV）
 
-- 默认（省略 `--format` 或 `--format json`）保持旧导出 JSON 解析、字段与响应不变。显式 `--format csv` 解析固定表头 `source,target` 的 CSV（UTF-8，允许 BOM/CRLF、标准引号与 `""` 转义、逗号字段；拒绝控制字符/空词/恒等词对/超 256 字节）。
-- CSV 预览只读、不迁移、不清库/清理，返回 `v/ok/applied:false/total/valid/to_import/imported/duplicates/conflicts/invalid/preview_token`；`duplicates`/`invalid` 项带稳定行号 `line` 与原因码。任何无效行或同源冲突使 `--apply` 整批返回 `invalid_export`/`conflict`，零部分写入；`--apply` 必须同时提供 `--preview-token`，缺失返回 `invalid_request`，输入或库状态变化返回 `stale_suggestion`。成功写入 `state=pending,origin=imported` 的个人规则，批准前不改变正文；未指定 token 的旧 JSON `--apply` 行为保持不变。
+- 默认（省略 `--format` 或 `--format json`）保持旧导出 JSON 解析、字段与响应不变。显式 `--format csv` 解析固定表头 `source,target`（可选第三列 `match_mode`，缺省 `exact`）的 CSV（UTF-8，允许 BOM/CRLF、标准引号与 `""` 转义、逗号字段；拒绝控制字符/空词/恒等词对/超 256 字节）。
+- CSV 预览只读、不迁移、不清库/清理，返回 `v/ok/applied:false/total/valid/to_import/imported/duplicates/conflicts/invalid/preview_token`；`duplicates`/`invalid` 项带稳定行号 `line` 与原因码（未知模式 `invalid_match_mode`、不支持来源 `unsupported_source`）。任何无效行或同源冲突使 `--apply` 整批返回 `invalid_export`/`conflict`，零部分写入；`--apply` 必须同时提供 `--preview-token`，缺失返回 `invalid_request`，输入或库状态变化返回 `stale_suggestion`。成功写入 `state=pending,origin=imported` 的个人规则，批准前不改变正文；未指定 token 的旧 JSON `--apply` 行为保持不变。
 
 ### memory dictionary
 
+- `memory dictionary import` 预览响应新增可选只读 `rule_suggestions`（来自标准词小写变体或显式别名；字段 `source`/`target`/`recommended_match_mode`/`reason`/`source_origin`/`risk`/`coverage_examples`/`not_covered_examples`/`confirmation_required`；来源等于目标时只保留词典项不生成空操作建议；词典 apply 不会写入或激活个人规则）。
 - 子命令：`import --input FILE --format txt|json --name NAME --scope personal|project [--project-id ID] [--source TEXT --license LICENSE --source-type project|document|user|inferred] [--apply --preview-token TOKEN]`、`list --scope ...`、`show --name ... --scope ... [--version N]`、`enable|disable --name ... --scope ... --expected-revision R`、`rollback ... [--to-version N]`、`delete ... --expected-revision R --yes`、`allow-export|revoke-export ... --target TARGET [--version N]`。
 - JSON 字典格式：`{"kind":"s2t-memory-dictionary","format_version":1,"source":"...","license":"...","terms":[{"target":"...","aliases":["..."]|null,"source_type":"project|document|user|inferred"}]}`；TXT 每行一个标准词，来源/许可由参数补齐。外部空白先去除后校验；大小写与内部空格保留；单词 ≤256 UTF-8 字节；标准词+别名合计 ≤10,000（超出报告 `term_limit_exceeded`，不截断）；别名指向多目标列入 `conflicts`；未知许可/缺来源/无效 schema 为 `invalid_export`。
 - 预览响应（`mode:"preview",applied:false`）：`scope/project_id/name/dictionary_id/expected_revision/current_version/target_version/total/terms/aliases/valid/invalid/duplicates/conflicts/pending_add/pending_remove/unchanged/preview_token/index_version/index_capabilities`；差异项含 `target/aliases/source_type/action/line`。`preview_token` 绑定规范化内容、作用域/项目/名称、库 ID、DB 代次、预期 revision、目标版本、冲突/无效/重复状态与索引能力；同名首次创建要求目标不存在，旧项目包同项目同名返回 `conflict`；同内容不升版/不增 revision。
@@ -313,3 +314,13 @@ stdin：
 ### memory export-hotwords 字典授权
 
 - `--dictionary NAME --scope personal|project [--project-id ID]` 仅导出该库**当前启用版本**中由 `allow-export` 显式授权且仍存在于当前版本标准词表的目标；别名、来源、库 ID、其他项目与其他词不输出；默认无 `--dictionary` 的个人导出保持原行为且不含项目/词库数据。停用、无授权、撤销、更新/回滚清除旧授权后均导出 0 条；文件去重、每行一个目标、原子替换且权限 `0600`。
+
+## 规则匹配模式协议（协议 1 兼容增字段，schema 6）
+
+- `rules` 新增 `match_mode`，枚举固定 `snake_case`：`exact`（默认）、`case_insensitive`、`normalized`。JSON 字段缺省为 `exact`，未知值报 `invalid_request`/`invalid_export`。`normalized` 来源仅接受 ASCII 英数词段及约定分隔符（1–4 个横向空白或一个短横线两侧各 0–1 空白），无分隔符来源只允许大小写/宽度变化；拒绝首尾分隔符、空词段与不支持字符（`invalid_rule`/`unsupported_source`）。
+- 管理命令新增/扩展：`memory add --match-mode M`、`memory edit --match-mode M [--expected-revision N]`（可仅改模式，递增 revision、使实验/自动归属失效；同值重复提交不增加版本；携带预期版本不匹配返回 `revision_mismatch` 且零写入）、`memory approve [--match-mode M] [--preview-token T]`、`approve-batch` 项支持可选 `match_mode`/`preview_token`、`memory confirm` 的 `action=add|approve` 支持可选 `match_mode`/`preview_token`（add 缺省 `exact`；approve/edit 缺省继承当前模式）。`list`/`review --group-by-term` 规则项含 `match_mode`，分组别名另含 `recommended_match_mode`、`recommendation_reason`、`recommendation_risk`、`coverage_examples`、`not_covered_examples`。
+- `memory preview --source S --target T --match-mode M [--text TEXT] [--rule-id ID]` 只读：返回 `baseline`/`proposed`（`text`/`applied`/`diagnostics`）、`recommended_match_mode`、`coverage_examples`、`not_covered_examples`、`simulated`、`sample_text`、`conflicts`、`short_word_risk`、`preview_required` 与可选 `preview_token`。`diagnostics` 每项含 `rule_id`/`revision`/`match_mode`/`rule_source`/`rule_target`/`source_bytes`/`from`/`to`/`reason`/`applied`/`winner_rule_id`；理由含 `matched`、`protected`、`boundary`、`already_canonical`、`ambiguous`、`overlap`、`shadowed_by_exact`、`merged_same_target`、`invalid_source`。预览不写库、不清理、不更新统计；未传 `--text` 时生成示例并标 `simulated:true`。
+- 两字符及以下纯英文来源放宽模式必须先预览：写事务内复核绑定 `db_generation`、规则内容、目标模式与相关规则版本/状态的 `preview_token`；缺失返回 `preview_required`，过期返回 `stale_suggestion`。`add`/`edit`/`approve`/`approve-batch`/`confirm`/`mode-apply` 均不得绕过。
+- `memory mode-preview --ids ID,... [--to-mode M] [--samples FILE.jsonl] [--details] [--output FILE]` 只读：输出 `manifest`（`kind:"s2t-memory-mode-manifest"`，含 `db_generation`、`entries`：规则 ID、预期版本、来源/目标、原/新模式、推荐模式/理由/风险、冲突、`preview_token`、`selected`；`skipped` 记录短词/冲突/已是目标模式等排除原因；可选 `samples` 回放汇总：句数、变化句数、命中数、冲突/保护/边界候选数、有标注时整句正确率与由对变错行号，`--details` 才含明细文本）。`memory mode-apply --manifest FILE` 仅处理 `selected:true` 条目，在单个立即写事务中校验代次、版本、旧模式、规则来源/目标、最新冲突与令牌；任一失败整笔回滚零写入。输出 `applied` 与 `reverse_manifest`（反向模式、变更后 revision，可再次 mode-apply 回滚）。
+- `correct` 请求可选 `"diagnostics":true` 时在响应附加只读 `diagnostics`（同 preview 字段）；缺省不返回，普通纠错响应结构不变。`analyze`/`learn` 在启用增强且 `learning_guard` 开启时返回可选 `rule_suggestions`（`source`/`target`/`recommended_match_mode`/`matched_match_mode`/`reason`/`risk`/`before_bytes`/`after_bytes`；`learn` 另含 `segment`），仅作提示，不写 pending/正票/active。
+- 撤销与反馈：应用引用 `from` 为原文实际命中变体，`to` 为规则原始 target；撤销/反馈校验调用整段模式匹配（必须消费完整 `from`），非法来源/额外前后缀/错误目标/断开的 UTF-8 范围不暂停规则；反馈聚合仍按原规则与 revision，不自动创建大小写别名。

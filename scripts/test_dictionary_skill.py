@@ -154,7 +154,7 @@ def main(argv: list[str] | None = None) -> int:
         cli = [str(binary), "--data-dir", str(data)]
 
         init = json.loads(run([*cli, "memory", "init"], env=env).stdout)
-        assert init["schema_version"] == 5
+        assert init["schema_version"] == 6
         setup = json.loads(run([str(binary), "setup"], env=env).stdout)
         assert setup["setup"]["experience_capabilities"]["dictionary_format"] == 1
         commands = setup["setup"]["experience_capabilities"]["commands"]

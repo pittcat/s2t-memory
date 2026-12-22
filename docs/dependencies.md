@@ -10,6 +10,8 @@
 | `serde_json` | 1.0.157 | MIT OR Apache-2.0 | cli / experiment / dev tests | CLI 单 JSON 协议、实验工具本地包/建议/回放 JSON；存储/CLI 测试与被导入夹具校验 |
 | `similar` | 3.3.0 | Apache-2.0 | core | `capture_diff_slices`、`Algorithm::Myers`（对照示例用 `Patience`） |
 | `unicode-segmentation` | 1.14.0 | MIT OR Apache-2.0 | core | `grapheme_indices(true)` 扩展字素及字节偏移 |
+| `aho-corasick` | 1.1.5 | Unlicense OR MIT | core（schema 6 匹配模式）；cli `index` feature | core 直接依赖；用 `ascii_case_insensitive(true)` + `MatchKind::Standard` + `find_overlapping_iter` 批量查找 case_insensitive 字面来源和 normalized 首片段候选起点；feature 仅 `default`/`std`/`perf-literal`，无额外重复版本 |
+| `unicode-normalization` | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | core（schema 6 匹配模式）；cli `unicode` feature | core 直接依赖（与 cli feature 同版本合并）；仅对允许的全角英数、全角空格、全角连字符逐字符 NFKC，禁止全文 NFKC；`default`/`std` |
 | `thiserror` | 2.0.21 | MIT OR Apache-2.0 | core / storage | 可匹配错误类型与稳定错误码 |
 | `rusqlite` | 0.44.0 | MIT | storage | `bundled`；SQLite 事务、参数绑定、短锁等待 |
 | `libsqlite3-sys` | 0.41.0 | MIT | storage（传递） | `bundled` 编译 C SQLite，不依赖系统库 |
@@ -31,7 +33,7 @@
 
 ## 未引入的候选（按计划留待需要时）
 
-- `aho-corasick`、`rust-pinyin`：当前正式 v1 工作区默认不启用；可选术语建议 features（见下节）按需编译，默认构建不链接。实验特征模块 `memory-core/src/features.rs` 与独立 `memory-suggest` 的音素通道使用自撰的保守无声调音节表/技术词发音表（无外部数据许可问题、零新依赖、MSRV 不变）；缺失或多音字返回未知，不猜音，也不进入自动替换。独立工具的真实依赖仅复用上表已锁定 crate。
+- `rust-pinyin`：当前正式 v1 工作区默认不启用；可选术语建议 features（见下节）按需编译，默认构建不链接。`aho-corasick` 自 schema 6 起作为 `memory-core` 常驻直接依赖接入规则匹配模式（CLI 的 `index` 实验 feature 继续按需使用同一锁定版本）。实验特征模块 `memory-core/src/features.rs` 与独立 `memory-suggest` 的音素通道使用自撰的保守无声调音节表/技术词发音表（无外部数据许可问题、零新依赖、MSRV 不变）；缺失或多音字返回未知，不猜音，也不进入自动替换。独立工具的真实依赖仅复用上表已锁定 crate。
 - `jieba-rs` 0.12.1（MIT）只进入 `experiments/memory-nlp` 的对照实验包（`memory-nlp-jieba-compact` 使用 `default-features = false` 并在运行时加载同一合成词表；`memory-nlp-jieba-full` 启用 `default-dict` 单独构建）。U5 结果显示轻量最长匹配 C 在完整提取上不劣于 Jieba D/E，生产 CLI 选择 C，**不链接、不打包 `jieba-rs`**；详见 `docs/reports/lightweight-nlp.md`。
 - `imara-diff`：只用 `similar` 的 Myers 与 Patience 做同输入对照；不把第二套引擎带入发布包。
 - `anyhow`：CLI 使用稳定错误码结构，内部错误已由 `CoreError`/`StorageError` 携带，不额外引入。
@@ -49,10 +51,10 @@
 
 | 依赖 | 解析版本 | 许可证 | 使用位置/特性 | 说明与数据来源 |
 |---|---|---|---|---|
-| `unicode-normalization` | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | `unicode` feature | NFC 规范化；不含 NFKC/兼容分解 |
+| `unicode-normalization` | 0.1.26 | (MIT OR Apache-2.0) AND Unicode-3.0 | core 常驻（schema 6）；`unicode` feature | core 仅逐字符白名单 NFKC；`unicode` feature 用于建议 NFC 规范化 |
 | `pinyin` | 0.11.0 | MIT | `pinyin` feature，`default-features=false`，启用 `plain`/`with_tone`/`with_tone_num_end`/`heteronym` | 多音枚举 `ToPinyinMulti`；内置 `pinyin-data/pinyin.txt` 词音数据（rust-pinyin MIT，随 crate 分发），不下载网络数据 |
 | `rapidfuzz` | 0.5.0 | MIT | `spelling` feature | `distance::levenshtein` 整词距离（无额外依赖） |
-| `aho-corasick` | 1.1.5 | Unlicense OR MIT | `index` feature（实验） | Standard 重叠匹配；仅加速已知词排除区 |
+| `aho-corasick` | 1.1.5 | Unlicense OR MIT | core 常驻（schema 6）；`index` feature（实验） | Standard 重叠匹配；core 用于候选起点扫描；`index` 仅加速已知词排除区 |
 | `tinyvec`（传递） | 1.13.3 | MIT OR Apache-2.0 | `unicode-normalization` 传递 | 小数组优化 |
 
 - 版本均锁定在根 `Cargo.lock`（features 合并入单一 CLI 后不再有独立 v2 lockfile）；`cargo build --locked` 不复解析。
@@ -97,3 +99,10 @@
 - JSON/TXT 解析使用既有 `serde`/`serde_json`；词典版本、不可变内容、索引与导出授权继续使用已锁定 `rusqlite` bundled SQLite（迁移 `0005_dictionaries.sql`）。事实校验与哈希为自撰确定性 FNV 辅助函数，不引入加密/序列化新依赖。
 - 检索索引 `dictionary_index` 在导入时按能力版本生成：`literal_v1` 始终生成；`unicode_fold_v1` 复用现有可选 `unicode-normalization`；`pinyin_v1` 复用 `pinyin` 与保守唯一读音读取；`spelling_v1` 复用 `rapidfuzz` 拼写距离。未编译对应 feature 时不生成也不伪报该通道，请求缺能力时在 `dictionary_report.skipped_channels` 报告；不新增分词、向量或网络依赖。
 - `s2t-memory-dictionary` Skill 的 `scripts/refresh.py` 仅使用 Python 3 标准库（`hashlib`/`json`/`subprocess`/`os`），只读 Git 元数据与文件摘要，不执行项目内容、不写 SQLite。
+
+## 规则匹配模式依赖核验（schema 6）
+
+- `cargo tree -d --locked` 仅显示既有 dev/试验重复：`similar` 2.7（`insta` dev）与 3.3（core）；`aho-corasick` 1.1.5、`unicode-normalization` 0.1.26 各仅一个解析版本，无重复生产版本。
+- `cargo tree -e features -p memory-core --locked`：`aho-corasick feature "default"/"std"/"perf-literal"`、`unicode-normalization feature "default"/"std"`、`unicode-segmentation feature "default"`；CLI 默认构建共享同一版本，`--no-default-features` 不为 CLI 启用可选 feature，但 core 仍常驻 `aho-corasick`/`unicode-normalization` 以保证三种匹配模式在所有构建中语义一致（不会静默退回 exact）。
+- 未引入 `regex`、`convert_case`、`fst`、`strsim`：候选验证采用逐段有限连接符检查（见 `docs/reports/match-mode-evaluation.md` 与 bench 说明），未新增正则依赖或分词库；建议通道继续使用既有 `rapidfuzz`、`pinyin`。
+- 体积记录：release 二进制在默认 features 下相对 schema 5 基线增大约 0.65 MiB（以 `scripts/bench_match_mode.py` 实际输出为准），仍远低于既有增强预算；详见评测报告。

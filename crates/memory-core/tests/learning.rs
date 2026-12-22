@@ -468,6 +468,7 @@ fn whole_mixed_terms_include_aligned_ascii_affixes_and_keep_unrelated_terms() {
         revision: 1,
         source: "麦克OS".into(),
         target: "macOS".into(),
+        match_mode: Default::default(),
     }];
     assert_eq!(
         memory_core::correct("用麦克OS打开麦克风", &rules).text,

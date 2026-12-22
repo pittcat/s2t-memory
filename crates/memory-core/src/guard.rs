@@ -120,3 +120,323 @@ pub fn format_preference_hint(decision: &Decision, guard: &GuardDecision) -> Opt
     }
     Some(format!("format_preference:{from}->{to}"))
 }
+
+// ---------------------------------------------------------------------------
+// Rule suggestions recovered from manual ASR edits (match modes).
+// ---------------------------------------------------------------------------
+
+use crate::match_mode::{
+    recommend_match_mode, rule_matches_completely, validate_match_mode_source, width_convert_char,
+    MatchMode,
+};
+use crate::model::{ByteRange, DetailedAnalysis};
+use crate::protection::{find_protected_spans, ProtectedSpan};
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct RuleSuggestion {
+    pub source: String,
+    pub target: String,
+    pub recommended_match_mode: MatchMode,
+    pub matched_match_mode: MatchMode,
+    pub reason: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub risk: Option<String>,
+    pub before_bytes: ByteRange,
+    pub after_bytes: ByteRange,
+}
+
+const MAX_TERM_WORD_EXTRA: usize = 4;
+
+fn is_term_char(c: char) -> bool {
+    c.is_ascii_alphanumeric()
+        || width_convert_char(c).is_some()
+        || matches!(c, ' ' | '\t' | '-' | '\u{3000}' | '\u{FF0D}')
+}
+
+fn is_word_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || crate::match_mode::is_fullwidth_alnum(c)
+}
+
+struct WordSpan {
+    start: usize,
+    end: usize,
+}
+
+fn term_words(text: &str, range: ByteRange) -> Option<Vec<WordSpan>> {
+    if range.start > range.end || range.end > text.len() {
+        return None;
+    }
+    if !text.is_char_boundary(range.start) || !text.is_char_boundary(range.end) {
+        return None;
+    }
+    // Expand to the surrounding maximal run of allowed term characters.
+    let mut chunk_start = range.start;
+    while let Some((idx, c)) = text[..chunk_start].char_indices().next_back() {
+        if is_term_char(c) {
+            chunk_start = idx;
+        } else {
+            break;
+        }
+    }
+    let mut chunk_end = range.end;
+    while let Some(c) = text[chunk_end..].chars().next() {
+        if is_term_char(c) {
+            chunk_end += c.len_utf8();
+        } else {
+            break;
+        }
+    }
+    if chunk_start >= chunk_end {
+        return None;
+    }
+    // Collect alphanumeric word runs inside the chunk.
+    let mut words = Vec::new();
+    let mut cursor = chunk_start;
+    while cursor < chunk_end {
+        let c = text[cursor..].chars().next()?;
+        if is_word_char(c) {
+            let start = cursor;
+            cursor += c.len_utf8();
+            while cursor < chunk_end {
+                let Some(next) = text[cursor..].chars().next() else {
+                    break;
+                };
+                if is_word_char(next) {
+                    cursor += next.len_utf8();
+                } else {
+                    break;
+                }
+            }
+            words.push(WordSpan { start, end: cursor });
+        } else {
+            cursor += c.len_utf8();
+        }
+    }
+    if words.is_empty() {
+        None
+    } else {
+        Some(words)
+    }
+}
+
+fn window_contains(span: ByteRange, change: ByteRange) -> bool {
+    if change.is_empty() {
+        span.start <= change.start && change.start <= span.end
+    } else {
+        span.start <= change.start && change.end <= span.end
+    }
+}
+
+fn base_word_window(words: &[WordSpan], change: ByteRange) -> Option<(usize, usize)> {
+    let mut first: Option<usize> = None;
+    let mut last: Option<usize> = None;
+    for (idx, word) in words.iter().enumerate() {
+        let span = ByteRange::new(word.start, word.end);
+        let intersects = if change.is_empty() {
+            span.start <= change.start && change.start <= span.end
+        } else {
+            !(change.end <= span.start || span.end <= change.start)
+        };
+        if intersects {
+            if first.is_none() {
+                first = Some(idx);
+            }
+            last = Some(idx);
+        }
+    }
+    match (first, last) {
+        (Some(f), Some(l)) => Some((f, l)),
+        _ => {
+            // Change sits entirely in a connector or at a chunk edge; attach the
+            // adjacent complete word(s).
+            if change.is_empty() {
+                for (idx, word) in words.iter().enumerate() {
+                    if word.start <= change.start && change.start <= word.end {
+                        return Some((idx, idx));
+                    }
+                }
+            }
+            for (idx, word) in words.iter().enumerate() {
+                if word.end == change.start && idx + 1 < words.len() {
+                    return Some((idx, idx + 1));
+                }
+                if word.start == change.end {
+                    if idx > 0 {
+                        return Some((idx - 1, idx));
+                    }
+                    return Some((idx, idx));
+                }
+            }
+            None
+        }
+    }
+}
+
+fn spans_overlap_protected(spans: &[ProtectedSpan], range: ByteRange) -> bool {
+    spans.iter().any(|span| span.range.overlaps(range))
+}
+
+fn classify_term_conversion(source: &str, target: &str) -> Option<MatchMode> {
+    if source.is_empty() || target.is_empty() || source == target {
+        return None;
+    }
+    if source.eq_ignore_ascii_case(target) {
+        return Some(MatchMode::CaseInsensitive);
+    }
+    if validate_match_mode_source(source, target, MatchMode::Normalized).is_ok()
+        && rule_matches_completely(source, MatchMode::Normalized, target)
+    {
+        return Some(MatchMode::Normalized);
+    }
+    None
+}
+
+/// Recover minimal complete English term suggestions around raw changes in a
+/// detailed analysis. Pure function: no I/O, no persistence, never creates or
+/// activates rules. Only edits whose two sides are equivalent under allowed
+/// ASCII case, width, and connector conversions are returned. Reverts, polish
+/// decisions, protected spans, and newline-crossing edits are skipped.
+pub fn suggest_rules_from_analysis(
+    before: &str,
+    after: &str,
+    detailed: &DetailedAnalysis,
+) -> Vec<RuleSuggestion> {
+    let before_spans = find_protected_spans(before);
+    let after_spans = find_protected_spans(after);
+    let mut suggestions: Vec<RuleSuggestion> = Vec::new();
+    let mut seen_ranges: Vec<(ByteRange, ByteRange)> = Vec::new();
+
+    for (idx, decision) in detailed.analysis.decisions.iter().enumerate() {
+        if decision.kind == DecisionKind::Reverted || decision.reason == reasons::REVERTED {
+            continue;
+        }
+        if is_protected_reason(&decision.reason) {
+            continue;
+        }
+        let Some(range) = detailed.ranges.get(idx).copied() else {
+            continue;
+        };
+        if range.protected {
+            continue;
+        }
+        let before_change = range.before;
+        let after_change = range.after;
+        if before_change.is_empty() && after_change.is_empty() {
+            continue;
+        }
+        let Some(before_words) = term_words(before, before_change) else {
+            continue;
+        };
+        let Some(after_words) = term_words(after, after_change) else {
+            continue;
+        };
+        let Some((bl, br)) = base_word_window(&before_words, before_change) else {
+            continue;
+        };
+        let Some((al, ar)) = base_word_window(&after_words, after_change) else {
+            continue;
+        };
+
+        let mut best: Option<(usize, ByteRange, ByteRange, String, String, MatchMode)> = None;
+        let mut ambiguous = false;
+        let l_min = bl.saturating_sub(MAX_TERM_WORD_EXTRA);
+        let r_max = (br + MAX_TERM_WORD_EXTRA).min(before_words.len() - 1);
+        let al_min = al.saturating_sub(MAX_TERM_WORD_EXTRA);
+        let ar_max = (ar + MAX_TERM_WORD_EXTRA).min(after_words.len() - 1);
+        'outer: for bl2 in (l_min..=bl).rev() {
+            for br2 in br..=r_max {
+                let bspan = ByteRange::new(before_words[bl2].start, before_words[br2].end);
+                if !window_contains(bspan, before_change)
+                    || spans_overlap_protected(&before_spans, bspan)
+                {
+                    continue;
+                }
+                if before[bspan.as_range()].contains('\n') {
+                    continue;
+                }
+                for al2 in (al_min..=al).rev() {
+                    for ar2 in ar..=ar_max {
+                        let aspan = ByteRange::new(after_words[al2].start, after_words[ar2].end);
+                        if !window_contains(aspan, after_change)
+                            || spans_overlap_protected(&after_spans, aspan)
+                        {
+                            continue;
+                        }
+                        let source = &before[bspan.as_range()];
+                        let target = &after[aspan.as_range()];
+                        if target.contains('\n') {
+                            continue;
+                        }
+                        let Some(matched_mode) = classify_term_conversion(source, target) else {
+                            continue;
+                        };
+                        // Word-internal splits are not recovered as whole terms.
+                        let size = bspan.len() + aspan.len();
+                        let replace = match &best {
+                            None => true,
+                            Some((best_size, best_b, best_a, best_s, best_t, _)) => {
+                                if size < *best_size {
+                                    true
+                                } else if size == *best_size {
+                                    if (bspan, aspan) != (*best_b, *best_a)
+                                        || source != best_s
+                                        || target != best_t
+                                    {
+                                        ambiguous = true;
+                                    }
+                                    false
+                                } else {
+                                    false
+                                }
+                            }
+                        };
+                        if replace {
+                            best = Some((
+                                size,
+                                bspan,
+                                aspan,
+                                source.to_string(),
+                                target.to_string(),
+                                matched_mode,
+                            ));
+                            ambiguous = false;
+                            if size <= 2 {
+                                // Cannot shrink below this size for the change.
+                                break 'outer;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if ambiguous {
+            continue;
+        }
+        let Some((_, bspan, aspan, source, target, matched_mode)) = best else {
+            continue;
+        };
+        let key = (bspan, aspan);
+        if seen_ranges.contains(&key) {
+            continue;
+        }
+        seen_ranges.push(key);
+        let rec = recommend_match_mode(&source, &target);
+        suggestions.push(RuleSuggestion {
+            source,
+            target,
+            recommended_match_mode: rec.mode,
+            matched_match_mode: matched_mode,
+            reason: rec.reason,
+            risk: rec.risk,
+            before_bytes: bspan,
+            after_bytes: aspan,
+        });
+    }
+    suggestions.sort_by(|a, b| {
+        (a.before_bytes, a.after_bytes)
+            .cmp(&(b.before_bytes, b.after_bytes))
+            .then_with(|| a.source.cmp(&b.source))
+            .then_with(|| a.target.cmp(&b.target))
+    });
+    suggestions
+}

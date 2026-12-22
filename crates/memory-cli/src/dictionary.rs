@@ -310,9 +310,12 @@ fn parse_dictionary_csv(text: &str) -> Result<ParsedCsv, CliError> {
     let Some(header) = records.first() else {
         return Err(CliError::Protocol("invalid_export"));
     };
-    if header.fields.len() != 2 || header.fields[0] != "source" || header.fields[1] != "target" {
-        return Err(CliError::Protocol("invalid_export"));
-    }
+    let has_match_mode = match header.fields.as_slice() {
+        [a, b] if a == "source" && b == "target" => false,
+        [a, b, c] if a == "source" && b == "target" && c == "match_mode" => true,
+        _ => return Err(CliError::Protocol("invalid_export")),
+    };
+    let column_count = if has_match_mode { 3 } else { 2 };
     let now = env_clock()?;
     let now_str = format_time(now);
     let mut raw_total = 0usize;
@@ -322,13 +325,27 @@ fn parse_dictionary_csv(text: &str) -> Result<ParsedCsv, CliError> {
     let mut rules = Vec::new();
     for record in records.iter().skip(1) {
         raw_total += 1;
-        if record.fields.len() != 2 {
+        if record.fields.len() != column_count {
             let joined = record.fields.join(",");
             invalid.push(csv_issue("invalid_columns", Some(record.line), &joined, ""));
             continue;
         }
         let source = record.fields[0].trim().to_string();
         let target = record.fields[1].trim().to_string();
+        let match_mode_value = if has_match_mode {
+            record.fields[2].trim()
+        } else {
+            "exact"
+        };
+        let Some(match_mode) = memory_core::MatchMode::parse(match_mode_value) else {
+            invalid.push(csv_issue(
+                "invalid_match_mode",
+                Some(record.line),
+                &source,
+                &target,
+            ));
+            continue;
+        };
         if !field_basic_valid(&source) {
             invalid.push(csv_issue(
                 "invalid_source",
@@ -356,6 +373,15 @@ fn parse_dictionary_csv(text: &str) -> Result<ParsedCsv, CliError> {
             ));
             continue;
         }
+        if memory_core::validate_match_mode_source(&source, &target, match_mode).is_err() {
+            invalid.push(csv_issue(
+                "unsupported_source",
+                Some(record.line),
+                &source,
+                &target,
+            ));
+            continue;
+        }
         if !seen.insert((source.clone(), target.clone())) {
             duplicates.push(csv_issue(
                 "duplicate_in_file",
@@ -374,6 +400,7 @@ fn parse_dictionary_csv(text: &str) -> Result<ParsedCsv, CliError> {
             revision: 1,
             created_at: now_str.clone(),
             updated_at: now_str.clone(),
+            match_mode,
         });
     }
     let document = ExportDocument {
@@ -618,9 +645,54 @@ pub fn dictionary_import_command(
             map.insert("ok".to_string(), json!(true));
             map.insert("applied".to_string(), json!(false));
             map.insert("mode".to_string(), json!("preview"));
+            map.insert(
+                "rule_suggestions".to_string(),
+                json!(dictionary_rule_suggestions(&input)),
+            );
         }
         Ok(value)
     }
+}
+
+fn dictionary_rule_suggestions(input: &memory_storage::DictionaryImportInput) -> Vec<Value> {
+    let mut seen: BTreeSet<(String, String)> = BTreeSet::new();
+    let mut suggestions = Vec::new();
+    for term in &input.terms {
+        let target = term.target.trim();
+        if target.is_empty() {
+            continue;
+        }
+        let lower = target.to_ascii_lowercase();
+        let mut candidates: Vec<(String, &str)> = Vec::new();
+        if lower != target {
+            candidates.push((lower, "lowercase_standard_term"));
+        }
+        for alias in &term.aliases {
+            let alias = alias.trim();
+            if !alias.is_empty() && alias != target {
+                candidates.push((alias.to_string(), "explicit_dictionary_alias"));
+            }
+        }
+        for (source, origin) in candidates {
+            if source == target || !seen.insert((source.clone(), target.to_string())) {
+                continue;
+            }
+            let recommendation = memory_core::recommend_match_mode(&source, target);
+            suggestions.push(json!({
+                "source": source,
+                "target": target,
+                "recommended_match_mode": recommendation.mode,
+                "reason": recommendation.reason,
+                "source_origin": origin,
+                "risk": recommendation.risk,
+                "coverage_examples": recommendation.coverage_examples,
+                "not_covered_examples": recommendation.not_covered_examples,
+                "confirmation_required": true,
+                "note": "Read-only suggestion. Preview with `memory preview` and require explicit user confirmation; dictionary apply never creates or activates personal rules."
+            }));
+        }
+    }
+    suggestions
 }
 
 pub fn dictionary_list_command(

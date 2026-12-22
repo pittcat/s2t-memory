@@ -7,12 +7,16 @@ use serde_json::{json, Value};
 
 use memory_core::model::PROTOCOL_VERSION;
 use memory_core::policy::CURRENT_POLICY_VERSION;
-use memory_core::{analyze, analyze_detailed, classify_decision, correct, DecisionKind};
+use memory_core::{
+    analyze, analyze_detailed, classify_decision, correct, correct_detailed, recommend_match_mode,
+    suggest_rules_from_analysis, DecisionKind, MatchMode,
+};
 use memory_storage::{
-    env_clock, env_generation_override, init, open_readonly, open_store,
-    open_store_without_cleanup, resolve_data_dir, write_private_file, ConfirmAction,
-    ConfirmRequest, ExportDocument, LearnOptions, LearnRequest, ReadOnlyStore, RuleRecord,
-    RuleRevisionRef, Store, SCOPE_PERSONAL, STATE_ACTIVE, STATE_PENDING,
+    env_clock, env_generation_override, format_time, init, open_readonly, open_store,
+    open_store_without_cleanup, resolve_data_dir, write_private_file, ApproveBatchItem,
+    ConfirmAction, ConfirmRequest, ExportDocument, LearnOptions, LearnRequest, ModeManifest,
+    ReadOnlyStore, RuleRecord, RuleRevisionRef, SampleInput, Store, SCOPE_PERSONAL, STATE_ACTIVE,
+    STATE_PENDING,
 };
 
 use crate::nlp::alignment::{analyze_variant, Variant};
@@ -33,9 +37,20 @@ use crate::protocol::{
 };
 
 pub const BINARY_VERSION: &str = env!("CARGO_PKG_VERSION");
-pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 5)");
+pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 6)");
 
-pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install all three project skills (s2t-memory-analyze, s2t-memory-setup,\n     s2t-memory-dictionary) at global or project level:\n     s2t-memory install-skills --scope global\n     s2t-memory install-skills --scope project --project-dir <PROJECT>\n     Global targets: ~/.agents/skills/ and ~/.claude/skills/; project targets:\n     <PROJECT>/.agents/skills/ and <PROJECT>/.claude/skills/.\n     Source resolution: --skills-dir > S2T_MEMORY_SKILLS_DIR > ./skills >\n     <binary dir>/skills (see `s2t-memory setup` for manual commands and verify).\n  3. Verify `s2t-memory --version` reports protocol 1, schema 5.\n  4. Configure the data directory (precedence: --data-dir <PATH> >\n     S2T_MEMORY_DATA_DIR > platform default; optional --resources-dir or\n     S2T_MEMORY_RESOURCES_DIR overrides the embedded lexicon).\n     Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. Configure S2T.nvim in <stdpath(data)>/s2t/config.json under \"memory\" (see\n     `s2t-memory setup` for setup.config with an example): bin is the installed\n     binary, data_dir matches --data-dir, mode starts \"off\" then \"observe\" then\n     \"active\" only after review, cli_mode is off|suggest|protect (default suggest),\n     enhance passes compiled options to correct --enhance, plus resources_dir,\n     timeout_ms/learn_timeout_ms/manage_timeout_ms and highlight.\n  6. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).\n  7. Experience switches default on. Set individual `experience` switches\n     (context_v2, aliases_v2, technical, learning_guard, project_enabled,\n     document_enabled, session_enabled) to false to disable them. Project, document\n     and session suggestions require caller-supplied context (project_id,\n     document_terms, session_terms). `format` previews spacing edits, `memory\n     reject-suggestion` transactionally rejects unsaved personal/project pairs,\n     and `memory project` manages project-scoped candidate packs and Markdown\n     previews; cross-language transliteration remains an independent experiment.";
+pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install all three project skills (s2t-memory-analyze, s2t-memory-setup,\n     s2t-memory-dictionary) at global or project level:\n     s2t-memory install-skills --scope global\n     s2t-memory install-skills --scope project --project-dir <PROJECT>\n     Global targets: ~/.agents/skills/ and ~/.claude/skills/; project targets:\n     <PROJECT>/.agents/skills/ and <PROJECT>/.claude/skills/.\n     Source resolution: --skills-dir > S2T_MEMORY_SKILLS_DIR > ./skills >\n     <binary dir>/skills (see `s2t-memory setup` for manual commands and verify).\n  3. Verify `s2t-memory --version` reports protocol 1, schema 6.\n  4. Configure the data directory (precedence: --data-dir <PATH> >\n     S2T_MEMORY_DATA_DIR > platform default; optional --resources-dir or\n     S2T_MEMORY_RESOURCES_DIR overrides the embedded lexicon).\n     Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. Configure S2T.nvim in <stdpath(data)>/s2t/config.json under \"memory\" (see\n     `s2t-memory setup` for setup.config with an example): bin is the installed\n     binary, data_dir matches --data-dir, mode starts \"off\" then \"observe\" then\n     \"active\" only after review, cli_mode is off|suggest|protect (default suggest),\n     enhance passes compiled options to correct --enhance, plus resources_dir,\n     timeout_ms/learn_timeout_ms/manage_timeout_ms and highlight.\n  6. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).\n  7. Experience switches default on. Set individual `experience` switches\n     (context_v2, aliases_v2, technical, learning_guard, project_enabled,\n     document_enabled, session_enabled) to false to disable them. Project, document\n     and session suggestions require caller-supplied context (project_id,\n     document_terms, session_terms). `format` previews spacing edits, `memory\n     reject-suggestion` transactionally rejects unsaved personal/project pairs,\n     and `memory project` manages project-scoped candidate packs and Markdown\n     previews; cross-language transliteration remains an independent experiment.";
+
+fn parse_match_mode_arg(value: &str) -> Result<String, String> {
+    match MatchMode::parse(value) {
+        Some(mode) => Ok(mode.as_str().to_string()),
+        None => Err("expected exact, case_insensitive, or normalized".to_string()),
+    }
+}
+
+fn mode_from_arg(value: &str) -> Result<MatchMode, CliError> {
+    MatchMode::parse(value).ok_or(CliError::Protocol("bad_arguments"))
+}
 
 pub fn command() -> clap::Command {
     let compiled = Enhancements::compiled_names();
@@ -156,6 +171,10 @@ pub enum MemoryCommand {
         confirm_conflict: bool,
         #[arg(long)]
         expected_revision: Option<u64>,
+        #[arg(long, value_parser = parse_match_mode_arg)]
+        match_mode: Option<String>,
+        #[arg(long)]
+        preview_token: Option<String>,
     },
     /// Approve explicitly selected rules with expected revisions in one transaction
     ApproveBatch {
@@ -187,6 +206,10 @@ pub enum MemoryCommand {
         scope: String,
         #[arg(long, default_value = "active")]
         state: String,
+        #[arg(long, default_value = "exact", value_parser = parse_match_mode_arg)]
+        match_mode: String,
+        #[arg(long)]
+        preview_token: Option<String>,
         #[arg(long)]
         confirm_conflict: bool,
     },
@@ -197,8 +220,50 @@ pub enum MemoryCommand {
         source: Option<String>,
         #[arg(long)]
         target: Option<String>,
+        #[arg(long, value_parser = parse_match_mode_arg)]
+        match_mode: Option<String>,
+        #[arg(long)]
+        expected_revision: Option<u64>,
+        #[arg(long)]
+        preview_token: Option<String>,
         #[arg(long)]
         confirm_conflict: bool,
+    },
+    /// Preview real or simulated rule matches against current and proposed rule sets (read-only)
+    Preview {
+        #[arg(long)]
+        source: String,
+        #[arg(long)]
+        target: String,
+        #[arg(long, default_value = "exact", value_parser = parse_match_mode_arg)]
+        match_mode: String,
+        #[arg(long)]
+        text: Option<String>,
+        #[arg(long)]
+        rule_id: Option<String>,
+    },
+    /// Build a reviewable batch match-mode change manifest (read-only)
+    ModePreview {
+        /// Explicit comma-separated rule IDs
+        #[arg(long)]
+        ids: String,
+        /// Explicit target mode for selected rules (default: recommendation)
+        #[arg(long, value_parser = parse_match_mode_arg)]
+        to_mode: Option<String>,
+        /// Optional local JSONL samples ({text, expected?}) for replay summary
+        #[arg(long)]
+        samples: Option<PathBuf>,
+        /// Include per-line detail diffs in the sample replay summary
+        #[arg(long)]
+        details: bool,
+        /// Optional 0600 file path to write the manifest JSON
+        #[arg(long)]
+        output: Option<PathBuf>,
+    },
+    /// Apply selected entries of a mode manifest transactionally
+    ModeApply {
+        #[arg(long)]
+        manifest: PathBuf,
     },
     /// Export only rules and revisions as versioned JSON
     Export {
@@ -556,6 +621,11 @@ fn core_analyze_response(
     });
     if guard {
         response["guard"] = guard_counts_core(&analysis.decisions);
+        if enhancement == "available" && mode != Mode::Off {
+            let detailed = analyze_detailed(before, after, applied)?;
+            let suggestions = suggest_rules_from_analysis(before, after, &detailed);
+            response["rule_suggestions"] = json!(suggestions);
+        }
     }
     Ok(response)
 }
@@ -648,6 +718,9 @@ fn analyze_command(cli: &Cli) -> Result<Value, CliError> {
                 .or_insert(0) += 1;
         }
         response["guard"] = json!(counts);
+        let detailed = analyze_detailed(&request.before, &request.after, &request.applied)?;
+        let suggestions = suggest_rules_from_analysis(&request.before, &request.after, &detailed);
+        response["rule_suggestions"] = json!(suggestions);
     }
     Ok(response)
 }
@@ -663,8 +736,9 @@ fn correct_response(
     suggestions: Value,
     warnings: Value,
     interceptions: Value,
+    diagnostics: Option<Value>,
 ) -> Value {
-    json!({
+    let mut response = json!({
         "v": PROTOCOL_VERSION,
         "mode": mode.label(),
         "text": text,
@@ -675,7 +749,19 @@ fn correct_response(
         "suggestions": suggestions,
         "warnings": warnings,
         "interceptions": interceptions,
-    })
+    });
+    if let Some(diagnostics) = diagnostics {
+        response["diagnostics"] = diagnostics;
+    }
+    response
+}
+
+fn diagnostics_for(text: &str, rules: &[memory_core::ActiveRule], enabled: bool) -> Option<Value> {
+    if !enabled {
+        return None;
+    }
+    let detailed = correct_detailed(text, rules);
+    Some(json!(detailed.diagnostics))
 }
 
 const SESSION_TTL_SECONDS: u64 = 1800;
@@ -842,6 +928,7 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                             json!([]),
                             json!([]),
                             json!([]),
+                            diagnostics_for(&request.text, &rules, request.diagnostics),
                         ))
                     } else {
                         let corrected = correct(&request.text, &rules);
@@ -855,6 +942,7 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                             json!([]),
                             json!([]),
                             json!([]),
+                            diagnostics_for(&request.text, &rules, request.diagnostics),
                         ))
                     }
                 }
@@ -1024,6 +1112,7 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                             suggestions,
                             json!([]),
                             json!([]),
+                            None,
                         )
                     } else {
                         let corrected = correct(&request.text, &personal.active_rules);
@@ -1037,6 +1126,7 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                             suggestions,
                             json!([]),
                             json!([]),
+                            None,
                         )
                     };
                     let mut response = response;
@@ -1063,6 +1153,7 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                             json!([]),
                             json!([]),
                             json!([]),
+                            None,
                         ))
                     } else {
                         let outcome = apply_with_interception(&request.text, &personal);
@@ -1076,6 +1167,7 @@ fn correct_command(cli: &Cli, enhance: Option<&str>) -> Result<Value, CliError> 
                             json!([]),
                             json!(outcome.warnings),
                             json!(outcome.interceptions),
+                            None,
                         ))
                     }
                 }
@@ -1182,6 +1274,7 @@ fn run_suggest_with_snapshot(
             suggestions,
             json!([]),
             json!([]),
+            None,
         )
     } else {
         correct_response(
@@ -1194,6 +1287,7 @@ fn run_suggest_with_snapshot(
             suggestions,
             json!([]),
             json!([]),
+            None,
         )
     };
     if !snapshot.dictionaries.is_empty() {
@@ -1217,6 +1311,7 @@ fn degraded_correct(mode: Mode, text: String, code: &str, enhancement: &str) -> 
         json!([]),
         json!([]),
         json!([]),
+        None,
     )
 }
 
@@ -1439,7 +1534,7 @@ fn setup_command() -> Result<Value, CliError> {
             "binary": {
                 "version": VERSION_STRING,
                 "protocol_version": PROTOCOL_VERSION,
-                "schema_version": 5,
+                "schema_version": 6,
                 "policy_version": CURRENT_POLICY_VERSION,
                 "current_executable": executable,
                 "recommended_install_path": "~/.local/bin/s2t-memory",
@@ -1572,9 +1667,28 @@ fn setup_command() -> Result<Value, CliError> {
                     "notes": "Requires decided shadow samples and explicit version confirmation; observe mode still does not change displayed text."
                 }
             ],
+            "match_modes": {
+                "values": ["exact", "case_insensitive", "normalized"],
+                "default": "exact",
+                "field": "match_mode",
+                "commands": [
+                    "memory preview --source S --target T --match-mode M [--text TEXT]",
+                    "memory add|edit|approve --match-mode M",
+                    "memory approve-batch (items include match_mode/preview_token)",
+                    "memory confirm (action add|approve accepts match_mode/preview_token)",
+                    "memory mode-preview --ids IDS [--samples FILE.jsonl]",
+                    "memory mode-apply --manifest FILE"
+                ],
+                "notes": [
+                    "Old rules default to exact after schema 6 migration; no rule is auto-upgraded.",
+                    "normalized accepts ASCII alphanumeric segments with allowed connectors (0-4 horizontal whitespace or one hyphen with optional single whitespace each side); invalid sources are rejected.",
+                    "Two-character or shorter pure English sources stay exact by default and require a bound preview_token for relaxed modes.",
+                    "Preview and mode-preview are read-only; apply validates generation, revisions, old modes and tokens transactionally."
+                ]
+            },
             "experience_capabilities": {
                 "protocol_version": PROTOCOL_VERSION,
-                "schema_version": 5,
+                "schema_version": 6,
                 "correct_experience": ["context_v2", "aliases_v2", "technical", "project_enabled", "document_enabled", "session_enabled", "project_id", "document_terms", "session_terms"],
                 "learn_experience": ["learning_guard", "project_enabled", "project_id"],
                 "analyze_experience": ["learning_guard"],
@@ -1663,8 +1777,8 @@ fn setup_command() -> Result<Value, CliError> {
                 ]
             },
             "safety": [
-                "Existing schema 1/2/3 databases are not migrated by read-only correct; explicit memory init creates memory.sqlite3.bak.v<old> with mode 0600.",
-                "Deploy a schema-5-compatible client before upgrading a real database; old clients must not write schema 5.",
+                "Existing schema 1-5 databases are not migrated by read-only correct; explicit memory init creates memory.sqlite3.bak.v<old> with mode 0600 (schema 5 upgrades to bak.v5).",
+                "Deploy a schema-6-compatible client before upgrading a real database; old clients must not write schema 6.",
                 "Keep observe mode when unsure; auto still updates stored rules even when the plugin display mode is observe.",
                 "Use isolated temporary --data-dir paths for tests and evaluation; do not copy real transcripts into fixtures.",
                 "Suggestions are read-only and separate from applied; confirming a suggestion never happens automatically."
@@ -1852,14 +1966,91 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
             }
         }
         response["format_preferences"] = json!(preferences);
+        if request.mode.enhancement_requested() {
+            response["rule_suggestions"] = json!(outcome.rule_suggestions);
+        }
     }
     Ok(response)
+}
+
+fn read_samples_jsonl(path: &Path) -> Result<Vec<SampleInput>, CliError> {
+    let bytes = std::fs::read(path)?;
+    let text = String::from_utf8(bytes).map_err(|_| CliError::Protocol("invalid_request"))?;
+    let mut samples = Vec::new();
+    for line in text.lines() {
+        let trimmed = line.trim();
+        if trimmed.is_empty() {
+            continue;
+        }
+        let sample: SampleInput =
+            serde_json::from_str(trimmed).map_err(|_| CliError::Protocol("invalid_request"))?;
+        samples.push(sample);
+    }
+    Ok(samples)
 }
 
 fn open_write_store(cli: &Cli) -> Result<Store, CliError> {
     let now = env_clock()?;
     let data_dir = resolve_data_dir(cli.data_dir.clone())?;
     Ok(open_store(&data_dir, now)?)
+}
+
+fn rule_records_with_recommendations(rules: &[RuleRecord]) -> Result<Vec<Value>, CliError> {
+    let mut out = Vec::with_capacity(rules.len());
+    for rule in rules {
+        let recommendation = recommend_match_mode(&rule.source, &rule.target);
+        let conflicts: Vec<Value> = rules
+            .iter()
+            .filter(|other| {
+                other.id != rule.id
+                    && other.scope == rule.scope
+                    && other.source == rule.source
+                    && other.target != rule.target
+                    && matches!(
+                        other.state.as_str(),
+                        memory_storage::STATE_PENDING
+                            | memory_storage::STATE_ACTIVE
+                            | memory_storage::STATE_PAUSED
+                    )
+            })
+            .map(|other| {
+                json!({
+                    "rule_id": other.id,
+                    "source": other.source,
+                    "target": other.target,
+                    "state": other.state,
+                    "revision": other.revision,
+                    "match_mode": other.match_mode,
+                })
+            })
+            .collect();
+        let mut value =
+            serde_json::to_value(rule).map_err(|_| CliError::Protocol("internal_error"))?;
+        if let Value::Object(map) = &mut value {
+            map.insert(
+                "recommended_match_mode".to_string(),
+                json!(recommendation.mode),
+            );
+            map.insert(
+                "recommendation_reason".to_string(),
+                json!(recommendation.reason),
+            );
+            if let Some(risk) = recommendation.risk {
+                map.insert("recommendation_risk".to_string(), json!(risk));
+            }
+            map.insert(
+                "coverage_examples".to_string(),
+                json!(recommendation.coverage_examples),
+            );
+            map.insert(
+                "not_covered_examples".to_string(),
+                json!(recommendation.not_covered_examples),
+            );
+            map.insert("conflicts".to_string(), json!(conflicts));
+        }
+        out.push(value);
+    }
+    Ok(out)
 }
 
 fn rule_response(rule: RuleRecord) -> Value {
@@ -1893,6 +2084,7 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
         MemoryCommand::List { state } => {
             let store = open_write_store(cli)?;
             let rules = store.list_rules(state.as_deref())?;
+            let rules = rule_records_with_recommendations(&rules)?;
             Ok(json!({
                 "v": PROTOCOL_VERSION,
                 "ok": true,
@@ -1911,6 +2103,7 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 }))
             } else {
                 let rules = store.review_rules()?;
+                let rules = rule_records_with_recommendations(&rules)?;
                 Ok(json!({
                     "v": PROTOCOL_VERSION,
                     "ok": true,
@@ -1922,28 +2115,54 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
             id,
             confirm_conflict,
             expected_revision,
+            match_mode,
+            preview_token,
         } => {
+            let mode = match match_mode.as_deref() {
+                Some(value) => Some(mode_from_arg(value)?),
+                None => None,
+            };
             let store = open_write_store(cli)?;
             let rule = match expected_revision {
                 Some(expected) => store
-                    .approve_rules_batch(&[(id.clone(), *expected)], *confirm_conflict)?
+                    .approve_rules_batch_with_modes(
+                        &[ApproveBatchItem {
+                            id: id.clone(),
+                            expected_revision: *expected,
+                            match_mode: mode,
+                            preview_token: preview_token.clone(),
+                        }],
+                        *confirm_conflict,
+                    )?
                     .into_iter()
                     .next()
                     .ok_or_else(|| CliError::Storage(memory_storage::StorageError::NotFound))?,
-                None => store.approve_rule(id, *confirm_conflict)?,
+                None => store.approve_rule_with_mode(
+                    id,
+                    mode,
+                    *confirm_conflict,
+                    preview_token.as_deref(),
+                )?,
             };
             Ok(rule_response(rule))
         }
         MemoryCommand::ApproveBatch { confirm_conflict } => {
             let request: ApproveBatchRequest = parse_protocol_stdin()?;
             let store = open_write_store(cli)?;
-            let items: Vec<(String, u64)> = request
+            let items: Vec<ApproveBatchItem> = request
                 .items
                 .into_iter()
-                .map(|item| (item.id, item.expected_revision))
+                .map(|item| ApproveBatchItem {
+                    id: item.id,
+                    expected_revision: item.expected_revision,
+                    match_mode: item.match_mode,
+                    preview_token: item.preview_token,
+                })
                 .collect();
-            let approved =
-                store.approve_rules_batch(&items, *confirm_conflict || request.confirm_conflict)?;
+            let approved = store.approve_rules_batch_with_modes(
+                &items,
+                *confirm_conflict || request.confirm_conflict,
+            )?;
             Ok(json!({
                 "v": PROTOCOL_VERSION,
                 "ok": true,
@@ -1991,6 +2210,8 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
             target,
             scope,
             state,
+            match_mode,
+            preview_token,
             confirm_conflict,
         } => {
             if scope != SCOPE_PERSONAL {
@@ -2003,20 +2224,136 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                     memory_storage::StorageError::InvalidRule("invalid_state"),
                 ));
             }
+            let mode = mode_from_arg(match_mode)?;
             let store = open_write_store(cli)?;
-            let rule = store.add_rule(source, target, state, *confirm_conflict)?;
+            let rule = store.add_rule_with_mode(
+                source,
+                target,
+                state,
+                *confirm_conflict,
+                mode,
+                preview_token.as_deref(),
+            )?;
             Ok(rule_response(rule))
         }
         MemoryCommand::Edit {
             id,
             source,
             target,
+            match_mode,
+            expected_revision,
+            preview_token,
             confirm_conflict,
         } => {
+            let mode = match match_mode.as_deref() {
+                Some(value) => Some(mode_from_arg(value)?),
+                None => None,
+            };
             let store = open_write_store(cli)?;
-            let rule =
-                store.edit_rule(id, source.as_deref(), target.as_deref(), *confirm_conflict)?;
+            let rule = store.edit_rule_with_mode_checked(
+                id,
+                source.as_deref(),
+                target.as_deref(),
+                mode,
+                *confirm_conflict,
+                preview_token.as_deref(),
+                *expected_revision,
+            )?;
             Ok(rule_response(rule))
+        }
+        MemoryCommand::Preview {
+            source,
+            target,
+            match_mode,
+            text,
+            rule_id,
+        } => {
+            let mode = mode_from_arg(match_mode)?;
+            let data_dir = resolve_data_dir(cli.data_dir.clone())?;
+            let Some(store) = open_readonly(&data_dir)? else {
+                return Err(CliError::Storage(
+                    memory_storage::StorageError::NotInitialized,
+                ));
+            };
+            let preview = store.preview_rule_change(
+                source,
+                target,
+                mode,
+                text.as_deref(),
+                rule_id.as_deref(),
+            )?;
+            Ok(json!({
+                "v": PROTOCOL_VERSION,
+                "ok": true,
+                "preview": preview,
+            }))
+        }
+        MemoryCommand::ModePreview {
+            ids,
+            to_mode,
+            samples,
+            details,
+            output,
+        } => {
+            let parsed_ids: Vec<String> = ids
+                .split(',')
+                .map(str::trim)
+                .filter(|value| !value.is_empty())
+                .map(str::to_string)
+                .collect();
+            if parsed_ids.is_empty() {
+                return Err(CliError::Protocol("invalid_request"));
+            }
+            let to_mode = match to_mode.as_deref() {
+                Some(value) => Some(mode_from_arg(value)?),
+                None => None,
+            };
+            let sample_items = match samples {
+                Some(path) => read_samples_jsonl(path)?,
+                None => Vec::new(),
+            };
+            let data_dir = resolve_data_dir(cli.data_dir.clone())?;
+            let Some(store) = open_readonly(&data_dir)? else {
+                return Err(CliError::Storage(
+                    memory_storage::StorageError::NotInitialized,
+                ));
+            };
+            let now = env_clock()?;
+            let manifest = store.build_mode_manifest(
+                &format_time(now),
+                &parsed_ids,
+                to_mode,
+                &sample_items,
+                *details,
+            )?;
+            if let Some(path) = output {
+                let mut bytes = serde_json::to_vec(&manifest)
+                    .map_err(|_| CliError::Protocol("internal_error"))?;
+                bytes.push(b'\n');
+                write_private_file(path, &bytes)?;
+            }
+            Ok(json!({
+                "v": PROTOCOL_VERSION,
+                "ok": true,
+                "manifest": manifest,
+            }))
+        }
+        MemoryCommand::ModeApply { manifest } => {
+            let bytes = std::fs::read(manifest)?;
+            let text =
+                String::from_utf8(bytes).map_err(|_| CliError::Protocol("invalid_export"))?;
+            let manifest: ModeManifest =
+                serde_json::from_str(&text).map_err(|_| CliError::Protocol("invalid_export"))?;
+            let now = env_clock()?;
+            let data_dir = resolve_data_dir(cli.data_dir.clone())?;
+            let store = open_store_without_cleanup(&data_dir, now)?;
+            let report = store.apply_mode_manifest(&manifest)?;
+            Ok(json!({
+                "v": PROTOCOL_VERSION,
+                "ok": true,
+                "applied": report.applied,
+                "reverse_manifest": report.reverse_manifest,
+            }))
         }
         MemoryCommand::Export { output } => {
             let store = open_write_store(cli)?;
@@ -2205,6 +2542,8 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                         source,
                         target,
                         state: request.state.unwrap_or_else(|| STATE_ACTIVE.to_string()),
+                        match_mode: request.match_mode,
+                        preview_token: request.preview_token.clone(),
                     }
                 }
                 "approve" => ConfirmAction::Approve {
@@ -2220,6 +2559,8 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                     expected_target: request
                         .expected_target
                         .ok_or(CliError::Protocol("invalid_request"))?,
+                    match_mode: request.match_mode,
+                    preview_token: request.preview_token,
                 },
                 _ => return Err(CliError::Protocol("invalid_request")),
             };

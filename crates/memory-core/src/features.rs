@@ -302,6 +302,7 @@ fn has_extra_hits(
             revision: 1,
             source: source.to_string(),
             target: target.to_string(),
+            match_mode: Default::default(),
         }],
     );
     corrected.applied.iter().any(|applied| {

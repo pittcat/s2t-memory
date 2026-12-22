@@ -6,6 +6,7 @@ fn rule(id: &str, source: &str, target: &str) -> ActiveRule {
         revision: 1,
         source: source.to_string(),
         target: target.to_string(),
+        match_mode: Default::default(),
     }
 }
 

@@ -300,6 +300,7 @@ fn open_relative(root_fd: &OwnedFd, rel: &str) -> Result<(File, libc::stat), Ope
     Ok((file, st))
 }
 
+#[allow(clippy::unnecessary_cast)]
 fn stat_size_mtime(st: &libc::stat) -> (u64, i64, u64, u64) {
     let mtime_ns = st.st_mtime * 1_000_000_000 + st.st_mtime_nsec;
     (

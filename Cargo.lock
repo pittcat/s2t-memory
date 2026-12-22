@@ -639,6 +639,7 @@ dependencies = [
 name = "memory-core"
 version = "0.1.0"
 dependencies = [
+ "aho-corasick",
  "criterion",
  "insta",
  "proptest",
@@ -646,6 +647,7 @@ dependencies = [
  "serde_json",
  "similar 3.3.0",
  "thiserror",
+ "unicode-normalization",
  "unicode-segmentation",
 ]
 

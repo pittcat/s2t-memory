@@ -325,3 +325,12 @@ learn 8 concurrent: elapsed 1056.352 ms, failures 0, lock_errors 0
 | 外部平台 release 打包与发布 | 未生成新发布包；按 Goal Capsule 由维护者决定发布。release 二进制已在本地构建并用于基准与 Skill trace |
 
 已知实验限制（按设计）：中文同音特征使用小型内置保守无声调表，仅覆盖部分常用字，缺失/多音返回未知；它永不自动生效。英文近形/中文到拉丁的自动通道受目标技术特征或人工确认限制；观察仅保存词对、类别、计数、接收时间与录音标识，不保存完整句子、上下文或音频。
+
+## 规则匹配模式（schema 6，2026-12-22）
+
+- 新增 `rules.match_mode`（`exact` 默认 / `case_insensitive` / `normalized`），迁移 `0006_match_mode.sql`；旧库升级保留 revision/状态/证据/时间/激活关系并生成 `memory.sqlite3.bak.v5`（0600）。旧 `schema 5` 二进制不得写 schema 6 库。
+- `memory-core` 共用匹配内核覆盖 exact/ci/normalized、同区间层优先级、同层歧义保留、exact 压制与保护区/边界/全角邻接；`analyze`/`learn` 返回可选 `rule_suggestions`；`correct` 支持可选 `diagnostics`；撤销与反馈校验整段模式匹配并按原规则归因。
+- 管理面：`memory preview`（只读，真实/模拟、shadowed_by_exact 获胜 ID、短词预览令牌）、`memory mode-preview` / `memory mode-apply`（代次/版本/旧模式/冲突/令牌事务校验与 `reverse_manifest`），`list`/`review --group-by-term` 展示模式、推荐、覆盖示例与冲突；`add/edit/approve/approve-batch/confirm/import` 支持模式与令牌；CSV 新增可选 `match_mode` 列并给出行号/原因。
+- 合成评测：`testdata/match-mode/`（seed 20261222，10,000 句、200 族、固定矩阵、200 反馈序列、30 存储场景，可 `--check` 复现）；`scripts/replay_match_mode.py` 在 holdout 5 组 2,000×5 契约全通过，E 组显式意图集 Precision/Recall 1.0、负样本误改率 0、净收益 1096；自然语言歧义子集单独披露普通词误改族（f131–f134，误改率 0.34，不默认批量升级）。报告见 `docs/reports/match-mode-evaluation.md`。
+- 性能：`scripts/bench_match_mode.py` 在同机 release、1,000 规则短句 holdout 硬门槛通过（各轮 P95 ≤ 6 ms，exact 相对基线 P50 无 >10% 回退）；二进制 +0.65 MiB，峰值子进程 RSS 约 23.9 MiB；详细数据 `docs/reports/match-mode-bench.md`。
+- 未验证项：外部 S2T.nvim 仓库 headless 回归（本仓无该套件，协议/CLI 侧已验证）；真实个人语音准确率不作声明。

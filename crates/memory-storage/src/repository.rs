@@ -8,8 +8,10 @@ use time::OffsetDateTime;
 use memory_core::features::{extract_candidates, Category};
 use memory_core::policy::{all_strategies, target_eligible, Outcome, CURRENT_POLICY_VERSION};
 use memory_core::{
-    analyze, analyze_detailed, correct, find_protected_spans, protected_reason_for_ranges,
-    ActiveRule, AppliedRef, ByteRange, DecisionKind, PROTOCOL_VERSION,
+    analyze, analyze_detailed, correct, find_protected_spans, is_short_ascii_word,
+    protected_reason_for_ranges, recommend_match_mode, rule_matches_completely,
+    suggest_rules_from_analysis, validate_match_mode_source, ActiveRule, AppliedRef, ByteRange,
+    DecisionKind, MatchMode, RuleSuggestion, PROTOCOL_VERSION,
 };
 
 use crate::db::{
@@ -47,6 +49,8 @@ pub struct RuleRecord {
     pub revision: u64,
     pub created_at: String,
     pub updated_at: String,
+    #[serde(default)]
+    pub match_mode: MatchMode,
 }
 
 /// One rule in a consistent memory snapshot, including the metadata needed to
@@ -65,6 +69,8 @@ pub struct SnapshotRule {
     pub experiment_policy_version: Option<String>,
     pub auto_policy_version: Option<String>,
     pub auto_revision: Option<u64>,
+    #[serde(default)]
+    pub match_mode: MatchMode,
 }
 
 impl SnapshotRule {
@@ -111,12 +117,16 @@ pub enum ConfirmAction {
         source: String,
         target: String,
         state: String,
+        match_mode: Option<MatchMode>,
+        preview_token: Option<String>,
     },
     Approve {
         rule_id: String,
         expected_revision: u64,
         expected_source: String,
         expected_target: String,
+        match_mode: Option<MatchMode>,
+        preview_token: Option<String>,
     },
 }
 
@@ -126,6 +136,14 @@ pub struct ConfirmRequest {
     pub action: ConfirmAction,
     pub confirm_conflict: bool,
     pub related_rules: Vec<RuleRevisionRef>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ApproveBatchItem {
+    pub id: String,
+    pub expected_revision: u64,
+    pub match_mode: Option<MatchMode>,
+    pub preview_token: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -158,6 +176,39 @@ pub struct LearnOutcome {
     pub skipped: BTreeMap<String, u32>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub guard_hints: Vec<String>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub rule_suggestions: Vec<LearnRuleSuggestion>,
+}
+
+/// Rule suggestion recovered from a manual ASR edit, with its segment index.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct LearnRuleSuggestion {
+    pub source: String,
+    pub target: String,
+    pub recommended_match_mode: MatchMode,
+    pub matched_match_mode: MatchMode,
+    pub reason: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub risk: Option<String>,
+    pub before_bytes: ByteRange,
+    pub after_bytes: ByteRange,
+    pub segment: usize,
+}
+
+impl From<(usize, RuleSuggestion)> for LearnRuleSuggestion {
+    fn from((segment, value): (usize, RuleSuggestion)) -> Self {
+        Self {
+            source: value.source,
+            target: value.target,
+            recommended_match_mode: value.recommended_match_mode,
+            matched_match_mode: value.matched_match_mode,
+            reason: value.reason,
+            risk: value.risk,
+            before_bytes: value.before_bytes,
+            after_bytes: value.after_bytes,
+            segment,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -186,6 +237,7 @@ impl LearnOutcome {
             feedback: FeedbackEventCounts::default(),
             skipped: BTreeMap::new(),
             guard_hints: Vec::new(),
+            rule_suggestions: Vec::new(),
         }
     }
 }
@@ -231,6 +283,8 @@ pub struct ExportRule {
     pub revision: u64,
     pub created_at: String,
     pub updated_at: String,
+    #[serde(default)]
+    pub match_mode: MatchMode,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -280,14 +334,28 @@ pub struct CsvImportPreview {
     pub preview_token: String,
 }
 
-const RULE_COLUMNS: &str =
-    "id, scope, source, target, state, origin, revision, created_at, updated_at";
+pub(crate) const RULE_COLUMNS: &str =
+    "id, scope, source, target, state, origin, revision, created_at, updated_at, match_mode";
 
-fn begin_immediate(conn: &Connection) -> Result<Transaction<'_>, StorageError> {
+pub(crate) fn begin_immediate(conn: &Connection) -> Result<Transaction<'_>, StorageError> {
     Transaction::new_unchecked(conn, TransactionBehavior::Immediate).map_err(map_sqlite_error)
 }
 
-fn map_rule_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<RuleRecord> {
+fn parse_row_match_mode(value: &str) -> rusqlite::Result<MatchMode> {
+    MatchMode::parse(value).ok_or_else(|| {
+        rusqlite::Error::FromSqlConversionFailure(
+            0,
+            rusqlite::types::Type::Text,
+            Box::new(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "unknown match_mode",
+            )),
+        )
+    })
+}
+
+pub(crate) fn map_rule_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<RuleRecord> {
+    let mode: String = row.get(9)?;
     Ok(RuleRecord {
         id: row.get(0)?,
         scope: row.get(1)?,
@@ -298,6 +366,7 @@ fn map_rule_row(row: &rusqlite::Row<'_>) -> rusqlite::Result<RuleRecord> {
         revision: row.get::<_, i64>(6)? as u64,
         created_at: row.get(7)?,
         updated_at: row.get(8)?,
+        match_mode: parse_row_match_mode(&mode)?,
     })
 }
 
@@ -325,7 +394,96 @@ fn validate_origin(origin: &str) -> Result<(), StorageError> {
     }
 }
 
-fn set_confirmed_revision(
+pub(crate) fn validate_rule_mode(
+    source: &str,
+    target: &str,
+    mode: MatchMode,
+) -> Result<(), StorageError> {
+    validate_match_mode_source(source, target, mode).map_err(StorageError::InvalidRule)
+}
+
+pub(crate) fn preview_required_for(source: &str, mode: MatchMode) -> bool {
+    mode != MatchMode::Exact && is_short_ascii_word(source)
+}
+
+pub(crate) fn read_generation(conn: &Connection) -> Result<String, StorageError> {
+    conn.query_row(
+        "SELECT value FROM meta WHERE key = 'db_generation'",
+        [],
+        |row| row.get(0),
+    )
+    .map_err(map_sqlite_error)
+}
+
+pub(crate) fn compute_mode_preview_token(
+    conn: &Connection,
+    generation: &str,
+    source: &str,
+    target: &str,
+    mode: MatchMode,
+    rule_id: Option<&str>,
+) -> Result<String, StorageError> {
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, source, target, state, revision, match_mode FROM rules
+             WHERE source = ?1 OR id = ?2
+             ORDER BY id ASC",
+        )
+        .map_err(map_sqlite_error)?;
+    let rows = stmt
+        .query_map(params![source, rule_id.unwrap_or("")], |row| {
+            Ok(format!(
+                "{}|{}|{}|{}|{}|{}",
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, String>(3)?,
+                row.get::<_, i64>(4)?,
+                row.get::<_, String>(5)?
+            ))
+        })
+        .map_err(map_sqlite_error)?;
+    let mut related = Vec::new();
+    for row in rows {
+        related.push(row.map_err(map_sqlite_error)?);
+    }
+    let related = related.join("\n");
+    let parts = [
+        "mode-preview-v1",
+        generation,
+        source,
+        target,
+        mode.as_str(),
+        rule_id.unwrap_or(""),
+        related.as_str(),
+    ];
+    let refs: Vec<&str> = parts.to_vec();
+    Ok(format!("ptok-{}", crate::dictionary::hash_hex(&refs)))
+}
+
+pub(crate) fn validate_mode_preview_token(
+    conn: &Connection,
+    generation: &str,
+    source: &str,
+    target: &str,
+    mode: MatchMode,
+    rule_id: Option<&str>,
+    preview_token: Option<&str>,
+) -> Result<(), StorageError> {
+    if !preview_required_for(source, mode) {
+        return Ok(());
+    }
+    let Some(token) = preview_token.filter(|value| !value.is_empty()) else {
+        return Err(StorageError::PreviewRequired);
+    };
+    let expected = compute_mode_preview_token(conn, generation, source, target, mode, rule_id)?;
+    if expected != token {
+        return Err(StorageError::StaleSuggestion);
+    }
+    Ok(())
+}
+
+pub(crate) fn set_confirmed_revision(
     conn: &Connection,
     rule_id: &str,
     revision: u64,
@@ -370,7 +528,10 @@ fn set_auto_attribution(
     Ok(())
 }
 
-fn clear_experiment_and_auto(conn: &Connection, rule_id: &str) -> Result<(), StorageError> {
+pub(crate) fn clear_experiment_and_auto(
+    conn: &Connection,
+    rule_id: &str,
+) -> Result<(), StorageError> {
     conn.execute(
         "UPDATE rule_meta
          SET experiment_policy_version = NULL, auto_policy_version = NULL, auto_revision = NULL
@@ -409,7 +570,10 @@ fn find_rule_meta_flags(
     Ok(row.unwrap_or((None, None)))
 }
 
-fn find_rule_by_id(conn: &Connection, id: &str) -> Result<Option<RuleRecord>, StorageError> {
+pub(crate) fn find_rule_by_id(
+    conn: &Connection,
+    id: &str,
+) -> Result<Option<RuleRecord>, StorageError> {
     let sql = format!("SELECT {RULE_COLUMNS} FROM rules WHERE id = ?1");
     conn.query_row(&sql, [id], map_rule_row)
         .optional()
@@ -491,21 +655,36 @@ fn approve_rule_in_tx(
     id: &str,
     confirm_conflict: bool,
     now_str: &str,
+    match_mode: Option<MatchMode>,
+    preview_token: Option<&str>,
+    generation: &str,
 ) -> Result<RuleRecord, StorageError> {
     let current = find_rule_by_id(tx, id)?.ok_or(StorageError::NotFound)?;
+    let new_mode = match_mode.unwrap_or(current.match_mode);
+    validate_rule_mode(&current.source, &current.target, new_mode)?;
+    validate_mode_preview_token(
+        tx,
+        generation,
+        &current.source,
+        &current.target,
+        new_mode,
+        Some(&current.id),
+        preview_token,
+    )?;
+    let mode_changed = new_mode != current.match_mode;
     if current.state == STATE_ACTIVE {
         let (confirmed, auto) = find_rule_meta_flags(tx, &current.id)?;
         let needs_explicit_confirmation =
-            auto == Some(current.revision) || confirmed != Some(current.revision);
+            auto == Some(current.revision) || confirmed != Some(current.revision) || mode_changed;
         if !needs_explicit_confirmation {
             return Ok(current);
         }
         let new_revision = current.revision + 1;
         tx.execute(
             "UPDATE rules
-             SET state = 'active', revision = ?2, updated_at = ?3
+             SET state = 'active', revision = ?2, updated_at = ?3, match_mode = ?4
              WHERE id = ?1",
-            params![current.id, new_revision as i64, now_str],
+            params![current.id, new_revision as i64, now_str, new_mode.as_str()],
         )
         .map_err(map_sqlite_error)?;
         clear_experiment_and_auto(tx, &current.id)?;
@@ -523,9 +702,9 @@ fn approve_rule_in_tx(
     let new_revision = current.revision + 1;
     tx.execute(
         "UPDATE rules
-         SET state = 'active', revision = ?2, updated_at = ?3
+         SET state = 'active', revision = ?2, updated_at = ?3, match_mode = ?4
          WHERE id = ?1",
-        params![current.id, new_revision as i64, now_str],
+        params![current.id, new_revision as i64, now_str, new_mode.as_str()],
     )
     .map_err(map_sqlite_error)?;
     clear_experiment_and_auto(tx, &current.id)?;
@@ -587,7 +766,7 @@ impl ReadOnlyStore {
             .map_err(map_sqlite_error)?;
         let mut stmt = tx
             .prepare(
-                "SELECT r.id, r.source, r.target, r.state, r.revision, m.confirmed_revision
+                "SELECT r.id, r.source, r.target, r.state, r.revision, m.confirmed_revision, r.match_mode
                  FROM rules r LEFT JOIN rule_meta m ON m.rule_id = r.id
                  WHERE r.scope = 'personal'
                  ORDER BY r.id ASC",
@@ -602,6 +781,7 @@ impl ReadOnlyStore {
                     row.get::<_, String>(3)?,
                     row.get::<_, i64>(4)? as u64,
                     row.get::<_, Option<i64>>(5)?.map(|v| v as u64),
+                    row.get::<_, String>(6)?,
                 ))
             })
             .map_err(map_sqlite_error)?;
@@ -611,8 +791,9 @@ impl ReadOnlyStore {
         let mut banned_pairs = Vec::new();
         let mut paused_sources: BTreeSet<String> = BTreeSet::new();
         for row in rows {
-            let (rule_id, source, target, state, revision, confirmed_revision) =
+            let (rule_id, source, target, state, revision, confirmed_revision, mode) =
                 row.map_err(map_sqlite_error)?;
+            let match_mode = MatchMode::parse(&mode).unwrap_or(MatchMode::Exact);
             match state.as_str() {
                 "active" => {
                     active_rules.push(ActiveRule {
@@ -620,6 +801,7 @@ impl ReadOnlyStore {
                         revision,
                         source: source.clone(),
                         target: target.clone(),
+                        match_mode,
                     });
                     if confirmed_revision == Some(revision) {
                         confirmed_aliases.push(SuggestionAlias {
@@ -726,16 +908,17 @@ fn load_memory_snapshot(conn: &Connection) -> Result<MemorySnapshot, StorageErro
             experiment_policy_version: entry.experiment_policy_version,
             auto_policy_version: entry.auto_policy_version,
             auto_revision: entry.auto_revision,
+            match_mode: entry.match_mode,
         })
         .collect();
     tx.commit().map_err(map_sqlite_error)?;
     Ok(MemorySnapshot { generation, rules })
 }
 
-fn load_active_rules(conn: &Connection) -> Result<Vec<ActiveRule>, StorageError> {
+pub(crate) fn load_active_rules(conn: &Connection) -> Result<Vec<ActiveRule>, StorageError> {
     let mut stmt = conn
         .prepare(
-            "SELECT id, revision, source, target FROM rules
+            "SELECT id, revision, source, target, match_mode FROM rules
              WHERE state = 'active' ORDER BY id ASC",
         )
         .map_err(map_sqlite_error)?;
@@ -746,6 +929,18 @@ fn load_active_rules(conn: &Connection) -> Result<Vec<ActiveRule>, StorageError>
                 revision: row.get::<_, i64>(1)? as u64,
                 source: row.get(2)?,
                 target: row.get(3)?,
+                match_mode: match row.get_ref(4)?.as_bytes()? {
+                    b"exact" => MatchMode::Exact,
+                    b"case_insensitive" => MatchMode::CaseInsensitive,
+                    b"normalized" => MatchMode::Normalized,
+                    _ => {
+                        return Err(rusqlite::Error::InvalidColumnType(
+                            4,
+                            "match_mode".to_string(),
+                            rusqlite::types::Type::Text,
+                        ))
+                    }
+                },
             })
         })
         .map_err(map_sqlite_error)?;
@@ -877,11 +1072,24 @@ impl Store {
                 source,
                 target,
                 state,
+                match_mode,
+                preview_token,
             } => {
                 validate_rule_text(source, target)?;
+                let match_mode = match_mode.unwrap_or(MatchMode::Exact);
+                validate_rule_mode(source, target, match_mode)?;
                 if state != STATE_PENDING && state != STATE_ACTIVE {
                     return Err(StorageError::InvalidRule("invalid_state"));
                 }
+                validate_mode_preview_token(
+                    &tx,
+                    &request.db_generation,
+                    source,
+                    target,
+                    match_mode,
+                    None,
+                    preview_token.as_deref(),
+                )?;
                 if let Some(existing) = find_rule_by_key(&tx, SCOPE_PERSONAL, source, target)? {
                     if matches!(
                         existing.state.as_str(),
@@ -916,9 +1124,17 @@ impl Store {
                 }
                 let id = new_rule_id();
                 tx.execute(
-                    "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
-                     VALUES (?1, ?2, ?3, ?4, ?5, 'manual', 1, ?6, ?6)",
-                    params![id, SCOPE_PERSONAL, source, target, state, self.now_str],
+                    "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at, match_mode)
+                     VALUES (?1, ?2, ?3, ?4, ?5, 'manual', 1, ?6, ?6, ?7)",
+                    params![
+                        id,
+                        SCOPE_PERSONAL,
+                        source,
+                        target,
+                        state,
+                        self.now_str,
+                        match_mode.as_str()
+                    ],
                 )
                 .map_err(map_sqlite_error)?;
                 set_confirmed_revision(&tx, &id, 1)?;
@@ -929,6 +1145,8 @@ impl Store {
                 expected_revision,
                 expected_source,
                 expected_target,
+                match_mode,
+                preview_token,
             } => {
                 let current =
                     find_rule_by_id(&tx, rule_id)?.ok_or(StorageError::StaleSuggestion)?;
@@ -948,7 +1166,15 @@ impl Store {
                 ) {
                     return Err(StorageError::Suppressed);
                 }
-                approve_rule_in_tx(&tx, rule_id, request.confirm_conflict, &self.now_str)?
+                approve_rule_in_tx(
+                    &tx,
+                    rule_id,
+                    request.confirm_conflict,
+                    &self.now_str,
+                    *match_mode,
+                    preview_token.as_deref(),
+                    &request.db_generation,
+                )?
             }
         };
         tx.commit().map_err(map_sqlite_error)?;
@@ -1059,11 +1285,41 @@ impl Store {
         state: &str,
         confirm_conflict: bool,
     ) -> Result<RuleRecord, StorageError> {
+        self.add_rule_with_mode(
+            source,
+            target,
+            state,
+            confirm_conflict,
+            MatchMode::Exact,
+            None,
+        )
+    }
+
+    pub fn add_rule_with_mode(
+        &self,
+        source: &str,
+        target: &str,
+        state: &str,
+        confirm_conflict: bool,
+        match_mode: MatchMode,
+        preview_token: Option<&str>,
+    ) -> Result<RuleRecord, StorageError> {
         validate_rule_text(source, target)?;
+        validate_rule_mode(source, target, match_mode)?;
         if state != STATE_PENDING && state != STATE_ACTIVE {
             return Err(StorageError::InvalidRule("invalid_state"));
         }
         let tx = begin_immediate(&self.conn)?;
+        let generation = read_generation(&tx)?;
+        validate_mode_preview_token(
+            &tx,
+            &generation,
+            source,
+            target,
+            match_mode,
+            None,
+            preview_token,
+        )?;
         if find_rule_by_key(&tx, SCOPE_PERSONAL, source, target)?.is_some() {
             return Err(StorageError::Duplicate);
         }
@@ -1079,9 +1335,17 @@ impl Store {
         }
         let id = new_rule_id();
         tx.execute(
-            "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, ?5, 'manual', 1, ?6, ?6)",
-            params![id, SCOPE_PERSONAL, source, target, state, self.now_str],
+            "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at, match_mode)
+             VALUES (?1, ?2, ?3, ?4, ?5, 'manual', 1, ?6, ?6, ?7)",
+            params![
+                id,
+                SCOPE_PERSONAL,
+                source,
+                target,
+                state,
+                self.now_str,
+                match_mode.as_str()
+            ],
         )
         .map_err(map_sqlite_error)?;
         set_confirmed_revision(&tx, &id, 1)?;
@@ -1097,11 +1361,72 @@ impl Store {
         new_target: Option<&str>,
         confirm_conflict: bool,
     ) -> Result<RuleRecord, StorageError> {
+        self.edit_rule_with_mode(id, new_source, new_target, None, confirm_conflict, None)
+    }
+
+    pub fn edit_rule_with_mode(
+        &self,
+        id: &str,
+        new_source: Option<&str>,
+        new_target: Option<&str>,
+        new_match_mode: Option<MatchMode>,
+        confirm_conflict: bool,
+        preview_token: Option<&str>,
+    ) -> Result<RuleRecord, StorageError> {
+        self.edit_rule_with_mode_checked(
+            id,
+            new_source,
+            new_target,
+            new_match_mode,
+            confirm_conflict,
+            preview_token,
+            None,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn edit_rule_with_mode_checked(
+        &self,
+        id: &str,
+        new_source: Option<&str>,
+        new_target: Option<&str>,
+        new_match_mode: Option<MatchMode>,
+        confirm_conflict: bool,
+        preview_token: Option<&str>,
+        expected_revision: Option<u64>,
+    ) -> Result<RuleRecord, StorageError> {
         let tx = begin_immediate(&self.conn)?;
         let current = find_rule_by_id(&tx, id)?.ok_or(StorageError::NotFound)?;
+        if let Some(expected) = expected_revision {
+            if current.revision != expected {
+                return Err(StorageError::RevisionMismatch {
+                    id: current.id.clone(),
+                    expected,
+                    actual: current.revision,
+                });
+            }
+        }
         let source = new_source.unwrap_or(&current.source);
         let target = new_target.unwrap_or(&current.target);
+        let match_mode = new_match_mode.unwrap_or(current.match_mode);
         validate_rule_text(source, target)?;
+        validate_rule_mode(source, target, match_mode)?;
+        if new_source.is_none()
+            && new_target.is_none()
+            && new_match_mode == Some(current.match_mode)
+        {
+            return Ok(current);
+        }
+        let generation = read_generation(&tx)?;
+        validate_mode_preview_token(
+            &tx,
+            &generation,
+            source,
+            target,
+            match_mode,
+            Some(&current.id),
+            preview_token,
+        )?;
 
         if let Some(other) = find_rule_by_key(&tx, &current.scope, source, target)? {
             if other.id != current.id {
@@ -1120,9 +1445,15 @@ impl Store {
         }
         tx.execute(
             "UPDATE rules
-             SET source = ?2, target = ?3, revision = revision + 1, updated_at = ?4
+             SET source = ?2, target = ?3, revision = revision + 1, updated_at = ?4, match_mode = ?5
              WHERE id = ?1",
-            params![current.id, source, target, self.now_str],
+            params![
+                current.id,
+                source,
+                target,
+                self.now_str,
+                match_mode.as_str()
+            ],
         )
         .map_err(map_sqlite_error)?;
         clear_experiment_and_auto(&tx, &current.id)?;
@@ -1139,8 +1470,27 @@ impl Store {
         id: &str,
         confirm_conflict: bool,
     ) -> Result<RuleRecord, StorageError> {
+        self.approve_rule_with_mode(id, None, confirm_conflict, None)
+    }
+
+    pub fn approve_rule_with_mode(
+        &self,
+        id: &str,
+        match_mode: Option<MatchMode>,
+        confirm_conflict: bool,
+        preview_token: Option<&str>,
+    ) -> Result<RuleRecord, StorageError> {
         let tx = begin_immediate(&self.conn)?;
-        let updated = approve_rule_in_tx(&tx, id, confirm_conflict, &self.now_str)?;
+        let generation = read_generation(&tx)?;
+        let updated = approve_rule_in_tx(
+            &tx,
+            id,
+            confirm_conflict,
+            &self.now_str,
+            match_mode,
+            preview_token,
+            &generation,
+        )?;
         tx.commit().map_err(map_sqlite_error)?;
         Ok(updated)
     }
@@ -1153,21 +1503,39 @@ impl Store {
         items: &[(String, u64)],
         confirm_conflict: bool,
     ) -> Result<Vec<RuleRecord>, StorageError> {
+        let items: Vec<ApproveBatchItem> = items
+            .iter()
+            .map(|(id, expected_revision)| ApproveBatchItem {
+                id: id.clone(),
+                expected_revision: *expected_revision,
+                match_mode: None,
+                preview_token: None,
+            })
+            .collect();
+        self.approve_rules_batch_with_modes(&items, confirm_conflict)
+    }
+
+    pub fn approve_rules_batch_with_modes(
+        &self,
+        items: &[ApproveBatchItem],
+        confirm_conflict: bool,
+    ) -> Result<Vec<RuleRecord>, StorageError> {
         if items.is_empty() {
             return Err(StorageError::InvalidRequest("empty_batch"));
         }
         let tx = begin_immediate(&self.conn)?;
+        let generation = read_generation(&tx)?;
         let mut seen_ids: BTreeSet<String> = BTreeSet::new();
         let mut selected: Vec<RuleRecord> = Vec::with_capacity(items.len());
-        for (id, expected_revision) in items {
-            if !seen_ids.insert(id.clone()) {
+        for item in items {
+            if !seen_ids.insert(item.id.clone()) {
                 return Err(StorageError::InvalidRequest("duplicate_batch_id"));
             }
-            let current = find_rule_by_id(&tx, id)?.ok_or(StorageError::NotFound)?;
-            if current.revision != *expected_revision {
+            let current = find_rule_by_id(&tx, &item.id)?.ok_or(StorageError::NotFound)?;
+            if current.revision != item.expected_revision {
                 return Err(StorageError::RevisionMismatch {
-                    id: id.clone(),
-                    expected: *expected_revision,
+                    id: item.id.clone(),
+                    expected: item.expected_revision,
                     actual: current.revision,
                 });
             }
@@ -1188,12 +1556,15 @@ impl Store {
             }
         }
         let mut approved = Vec::with_capacity(selected.len());
-        for rule in &selected {
+        for (rule, item) in selected.iter().zip(items.iter()) {
             approved.push(approve_rule_in_tx(
                 &tx,
                 &rule.id,
                 confirm_conflict,
                 &self.now_str,
+                item.match_mode,
+                item.preview_token.as_deref(),
+                &generation,
             )?);
         }
         tx.commit().map_err(map_sqlite_error)?;
@@ -1261,6 +1632,26 @@ impl Store {
                 &window.start_date,
                 &window.end_date,
             )?;
+            let recommendation = recommend_match_mode(&rule.source, &rule.target);
+            let conflicts: Vec<ReviewConflict> = snapshot
+                .for_source(&rule.source)
+                .filter(|other| {
+                    other.id != rule.id
+                        && other.target != rule.target
+                        && matches!(
+                            other.state.as_str(),
+                            STATE_PENDING | STATE_ACTIVE | STATE_PAUSED
+                        )
+                })
+                .map(|other| ReviewConflict {
+                    rule_id: other.id.clone(),
+                    source: other.source.clone(),
+                    target: other.target.clone(),
+                    state: other.state.clone(),
+                    revision: other.revision,
+                    match_mode: other.match_mode,
+                })
+                .collect();
             let evidence_count: i64 = self
                 .conn
                 .query_row(
@@ -1283,6 +1674,13 @@ impl Store {
                     revision: rule.revision,
                     created_at: rule.created_at,
                     updated_at: rule.updated_at,
+                    match_mode: rule.match_mode,
+                    recommended_match_mode: recommendation.mode,
+                    recommendation_reason: recommendation.reason,
+                    recommendation_risk: recommendation.risk,
+                    coverage_examples: recommendation.coverage_examples,
+                    not_covered_examples: recommendation.not_covered_examples,
+                    conflicts,
                     votes,
                     occurrences,
                     days,
@@ -1534,6 +1932,7 @@ impl Store {
         let mut asr_candidates: Vec<(usize, String, String, ByteRange)> = Vec::new();
         let mut reverts: Vec<(String, u64, String, String)> = Vec::new();
         let mut guard_hints: Vec<String> = Vec::new();
+        let mut rule_suggestions: Vec<LearnRuleSuggestion> = Vec::new();
         for (idx, segment) in request.segments.iter().enumerate() {
             if segment.stage.is_empty() || segment.stage.len() > 64 {
                 return Err(StorageError::InvalidRequest("invalid_stage"));
@@ -1548,6 +1947,13 @@ impl Store {
             }
             let detailed = analyze_detailed(&segment.before, &segment.after, &segment.applied)?;
             let is_asr = segment.stage == "asr";
+            if options.learning_guard && is_asr {
+                for suggestion in
+                    suggest_rules_from_analysis(&segment.before, &segment.after, &detailed)
+                {
+                    rule_suggestions.push(LearnRuleSuggestion::from((idx, suggestion)));
+                }
+            }
             for (decision_index, decision) in detailed.analysis.decisions.iter().enumerate() {
                 let guard = if options.learning_guard {
                     let range = detailed.ranges[decision_index];
@@ -1715,7 +2121,9 @@ impl Store {
                 bump(&mut skipped, "stale_revision");
                 continue;
             }
-            if rule.source != restored || rule.target != displayed {
+            if !rule_matches_completely(&rule.source, rule.match_mode, &restored)
+                || rule.target != displayed
+            {
                 bump(&mut skipped, "invalid_revert_ref");
                 continue;
             }
@@ -1765,6 +2173,7 @@ impl Store {
             feedback,
             skipped,
             guard_hints,
+            rule_suggestions,
         })
     }
 
@@ -1780,6 +2189,7 @@ impl Store {
         let day = format_date(self.now);
         let mut skipped: BTreeMap<String, u32> = BTreeMap::new();
         let mut guard_hints: Vec<String> = Vec::new();
+        let mut rule_suggestions: Vec<LearnRuleSuggestion> = Vec::new();
         let mut reverts: Vec<(String, u64, String, String)> = Vec::new();
         let mut eval_segments: Vec<Option<EvalSegment>> =
             Vec::with_capacity(request.segments.len());
@@ -1816,6 +2226,13 @@ impl Store {
                 bump(&mut skipped, "applied_coordinate_invalid");
                 eval_segments.push(None);
                 continue;
+            }
+            if options.learning_guard {
+                for suggestion in
+                    suggest_rules_from_analysis(&segment.before, &segment.after, &detailed)
+                {
+                    rule_suggestions.push(LearnRuleSuggestion::from((idx, suggestion)));
+                }
             }
             let mut extracted = extract_candidates(&segment.before, &segment.after, &detailed)?;
             if options.learning_guard {
@@ -2000,6 +2417,7 @@ impl Store {
                         revision: 1,
                         source: pair.source.clone(),
                         target: pair.target.clone(),
+                        match_mode: MatchMode::Exact,
                     });
                     pair_by_id.insert(id, (pair.category, pair.target.clone()));
                 }
@@ -2287,7 +2705,9 @@ impl Store {
                 bump(&mut skipped, "stale_revision");
                 continue;
             }
-            if rule.source != restored || rule.target != displayed {
+            if !rule_matches_completely(&rule.source, rule.match_mode, &restored)
+                || rule.target != displayed
+            {
                 bump(&mut skipped, "invalid_revert_ref");
                 continue;
             }
@@ -2581,6 +3001,7 @@ impl Store {
             feedback,
             skipped,
             guard_hints,
+            rule_suggestions,
         })
     }
 
@@ -2597,6 +3018,7 @@ impl Store {
                 revision: rule.revision,
                 created_at: rule.created_at,
                 updated_at: rule.updated_at,
+                match_mode: rule.match_mode,
             })
             .collect();
         Ok(ExportDocument {
@@ -2804,8 +3226,8 @@ fn insert_import_rules(
     for rule in rules {
         let id = new_rule_id();
         tx.execute(
-            "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at)
-             VALUES (?1, ?2, ?3, ?4, 'pending', ?5, ?6, ?7, ?7)",
+            "INSERT INTO rules(id, scope, source, target, state, origin, revision, created_at, updated_at, match_mode)
+             VALUES (?1, ?2, ?3, ?4, 'pending', ?5, ?6, ?7, ?7, ?8)",
             params![
                 id,
                 SCOPE_PERSONAL,
@@ -2814,6 +3236,7 @@ fn insert_import_rules(
                 ORIGIN_IMPORTED,
                 rule.revision.max(1) as i64,
                 now_str,
+                rule.match_mode.as_str(),
             ],
         )
         .map_err(map_sqlite_error)?;
@@ -3023,6 +3446,9 @@ fn validate_export(document: &ExportDocument) -> Result<(), StorageError> {
         }
         if rule.source == rule.target {
             return Err(StorageError::InvalidExport("identity"));
+        }
+        if validate_match_mode_source(&rule.source, &rule.target, rule.match_mode).is_err() {
+            return Err(StorageError::InvalidExport("invalid_match_mode_source"));
         }
         if validate_state(&rule.state).is_err() {
             return Err(StorageError::InvalidExport("invalid_state"));
@@ -3437,7 +3863,7 @@ fn collect_feedback_records(
             };
             if rule.state != STATE_ACTIVE
                 || rule.revision != app.revision
-                || rule.source != app.from
+                || !rule_matches_completely(&rule.source, rule.match_mode, &app.from)
                 || rule.target != app.to
             {
                 // Old revision or non-active rule: never affects the current
@@ -3488,8 +3914,8 @@ fn collect_feedback_records(
                 occurrence_id: app.occurrence_id.clone(),
                 rule_id: app.rule_id.clone(),
                 revision: app.revision,
-                source: app.from.clone(),
-                target: app.to.clone(),
+                source: rule.source.clone(),
+                target: rule.target.clone(),
                 display: app.display_bytes,
                 outcome,
                 changed_target,
@@ -3745,6 +4171,16 @@ fn load_learn_project_rejections(
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct ReviewConflict {
+    pub rule_id: String,
+    pub source: String,
+    pub target: String,
+    pub state: String,
+    pub revision: u64,
+    pub match_mode: MatchMode,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct ReviewAlias {
     pub id: String,
     pub scope: String,
@@ -3755,6 +4191,14 @@ pub struct ReviewAlias {
     pub revision: u64,
     pub created_at: String,
     pub updated_at: String,
+    pub match_mode: MatchMode,
+    pub recommended_match_mode: MatchMode,
+    pub recommendation_reason: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub recommendation_risk: Option<String>,
+    pub coverage_examples: Vec<String>,
+    pub not_covered_examples: Vec<String>,
+    pub conflicts: Vec<ReviewConflict>,
     pub votes: u32,
     pub occurrences: u32,
     pub days: u32,

@@ -90,6 +90,7 @@ impl PersonalLexicon {
                     revision: rule.revision,
                     source: rule.source.clone(),
                     target: rule.target.clone(),
+                    match_mode: rule.match_mode,
                 });
             }
             if !rule.is_positive_evidence() {

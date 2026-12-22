@@ -1009,12 +1009,12 @@ fn schema4_upgrade_preserves_data_has_private_backup_and_handles_faults_and_newe
         0o600
     );
 
-    // Retry upgrades to schema 5 and preserves generation and project records.
+    // Retry upgrades to schema 6 and preserves generation and project records.
     let init = run_json(
         &["--data-dir", data.to_str().unwrap(), "memory", "init"],
         &home,
     );
-    assert_eq!(init["schema_version"], 5);
+    assert_eq!(init["schema_version"], 6);
     assert_eq!(init["migrated_from"], 4);
     assert_eq!(init["db_generation"], "g-old-schema4");
     {
@@ -1032,7 +1032,7 @@ fn schema4_upgrade_preserves_data_has_private_backup_and_handles_faults_and_newe
     // A newer database refuses writes and correct degrades safely.
     {
         let conn = rusqlite::Connection::open(data.join("memory.sqlite3")).unwrap();
-        conn.pragma_update(None, "user_version", 6).unwrap();
+        conn.pragma_update(None, "user_version", 7).unwrap();
     }
     let newer = run_error(
         &["--data-dir", data.to_str().unwrap(), "memory", "init"],

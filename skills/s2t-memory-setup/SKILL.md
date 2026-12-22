@@ -1,6 +1,6 @@
 ---
 name: s2t-memory-setup
-description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions, optional compiled term-suggestion enhancements (--enhance), experience switches, format preview, project packs/Markdown preview, versioned candidate dictionaries and incremental refresh, hotword export options, and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 5", "配置 s2t-memory", "导出个人热词", "建议模式", "enhance 选项", "protect 模式", "format 排版", "项目词典", "生成词库", "更新词库", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
+description: Install, upgrade, and verify local s2t-memory and its companion skills for users and agents, including read-only suggestions, optional compiled term-suggestion enhancements (--enhance), experience switches, format preview, project packs/Markdown preview, versioned candidate dictionaries and incremental refresh, hotword export options, rule match modes (exact/case_insensitive/normalized) with read-only preview and reviewed batch mode manifests, and auto-rule protection modes. Use for requests such as "install s2t-memory", "安装 s2t-memory", "setup s2t-memory", "帮助 agent install", "安装 skill", "升级 schema 6", "配置 s2t-memory", "导出个人热词", "建议模式", "enhance 选项", "protect 模式", "format 排版", "项目词典", "生成词库", "更新词库", or when another skill reports that the s2t-memory binary/skills are missing or outdated.
 ---
 
 # s2t-memory-setup
@@ -26,10 +26,13 @@ global agent skill directories, and prepare an explicit data directory safely.
 5. Do not download from the network. Build from the current repository workspace.
 6. If the repository or required files are missing, report the exact missing path and
    stop; do not fabricate a binary or skill installation.
-7. Preserve schema compatibility: deploy a schema-5-compatible client before migrating
-   a real database. Old clients must not write schema 5. Read-only `correct` does not
+7. Preserve schema compatibility: deploy a schema-6-compatible client before migrating
+   a real database. Old clients must not write schema 6. Read-only `correct` does not
    implicitly migrate older schemas; explicit `memory init` creates
-   `memory.sqlite3.bak.v<old>` (`0600`; e.g. `.bak.v1`, `.bak.v2`, or `.bak.v3`).
+   `memory.sqlite3.bak.v<old>` (`0600`; e.g. `.bak.v3`, `.bak.v4`, or `.bak.v5`).
+   Schema 6 adds `rules.match_mode` with default `exact`; migration never upgrades
+   existing rule modes or changes revisions/states/evidence, and the pre-migration
+   backup (schema 5→6: `memory.sqlite3.bak.v5`) must never be deleted or overwritten.
 8. `memory review --group-by-term` and `memory approve-batch` are management workflows,
    not installation verification. Do not approve rules on the user's behalf. Bulk
    approval requires the user to select explicit rule IDs and expected revisions;
@@ -73,7 +76,7 @@ global agent skill directories, and prepare an explicit data directory safely.
    s2t-memory --version
    s2t-memory setup   # verify enhancement.enhance_options matches the compiled build
    ```
-   Expected version format: `0.1.0 (protocol 1, schema 5)` with current policy
+   Expected version format: `0.1.0 (protocol 1, schema 6)` with current policy
    version `dynamic-v2`. Confirm `command -v s2t-memory` resolves to the intended
    installed binary and that help/setup accept only compiled `--enhance` options.
    The default build and a `--features unicode,pinyin,spelling` build report
@@ -121,10 +124,10 @@ global agent skill directories, and prepare an explicit data directory safely.
    - Use the user's real data directory only after they choose it; for verification use
      a temporary directory.
    - Existing older-schema databases are backed up as `memory.sqlite3.bak.v<old>`
-     (`0600`) before migration to schema 5. Schema 3 adds feedback attribution tables
+     (`0600`) before migration to schema 6. Schema 3 adds feedback attribution tables
      (`feedback_occurrences`, `feedback_daily`); schema 5 adds project-scoped tables
-     (`projects`, `project_packs`, `project_terms`, `project_rejections`,
-     `project_export_grants`).
+     and dictionaries; schema 6 adds `rules.match_mode` (`exact`,
+     `case_insensitive`, `normalized`, default `exact`).
    - Default learning policy after init/upgrade is `legacy`.
 
 4. **Prepare the experimental policy (optional, read-only safe)**
@@ -201,8 +204,8 @@ global agent skill directories, and prepare an explicit data directory safely.
 ## Upgrade and rollback notes
 
 - Check `s2t-memory --help` includes the `setup` command and `s2t-memory setup` lists
-  all three skill names, install commands, schema-5 safety notes, and the `dynamic-v2`
-  auto-confirmation example.
+  all three skill names, install commands, schema-6 safety notes, `match_modes`
+  capabilities, and the `dynamic-v2` auto-confirmation example.
 - After feature development and verification in the repository, update the local
   installation and safely migrate the local database: install the verified binary,
   sync both skills when changed, and run explicit `memory init` on the chosen data
@@ -221,8 +224,8 @@ global agent skill directories, and prepare an explicit data directory safely.
 - Enhancement rollback: omit or clear `correct --enhance` (baseline empty set), send
   `mode:"off"` per request (skips lexicon loading and uses exact/core behavior),
   install the baseline/old binary without enhancement features, or remove any
-  `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` override. Schema 4, rules and generation
-  stay unchanged; no backup restore or clear is needed. Experimental `index` is not
+  `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` override. Schema 6, `match_mode` values,
+  rules and generation stay unchanged; no backup restore or clear is needed. Experimental `index` is not
   compiled into the qualified build; `--enhance index` on that build returns
   `bad_arguments` without side effects. Confirmations via `memory confirm` require the
   user's explicit approval and carry `db_generation` plus related rule revisions;

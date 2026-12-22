@@ -261,6 +261,7 @@ pub(crate) struct RuleSnapshotEntry {
     pub confirmed_revision: Option<u64>,
     pub auto_policy_version: Option<String>,
     pub auto_revision: Option<u64>,
+    pub match_mode: memory_core::MatchMode,
 }
 
 impl RuleSnapshotEntry {
@@ -606,7 +607,7 @@ pub(crate) fn load_rules_snapshot(conn: &Connection) -> Result<RuleSnapshot, Sto
         .prepare(
             "SELECT r.id, r.scope, r.source, r.target, r.state, r.origin, r.revision,
                     m.experiment_policy_version, m.confirmed_revision,
-                    m.auto_policy_version, m.auto_revision
+                    m.auto_policy_version, m.auto_revision, r.match_mode
              FROM rules r LEFT JOIN rule_meta m ON m.rule_id = r.id
              ORDER BY r.id ASC",
         )
@@ -625,6 +626,18 @@ pub(crate) fn load_rules_snapshot(conn: &Connection) -> Result<RuleSnapshot, Sto
                 confirmed_revision: row.get::<_, Option<i64>>(8)?.map(|v| v as u64),
                 auto_policy_version: row.get(9)?,
                 auto_revision: row.get::<_, Option<i64>>(10)?.map(|v| v as u64),
+                match_mode: match row.get::<_, String>(11)?.as_str() {
+                    "exact" => memory_core::MatchMode::Exact,
+                    "case_insensitive" => memory_core::MatchMode::CaseInsensitive,
+                    "normalized" => memory_core::MatchMode::Normalized,
+                    _ => {
+                        return Err(rusqlite::Error::InvalidColumnType(
+                            11,
+                            "match_mode".to_string(),
+                            rusqlite::types::Type::Text,
+                        ))
+                    }
+                },
             })
         })
         .map_err(map_sqlite_error)?;

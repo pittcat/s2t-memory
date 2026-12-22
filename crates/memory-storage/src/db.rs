@@ -165,6 +165,26 @@ pub fn write_private_file(path: &Path, bytes: &[u8]) -> Result<(), StorageError>
 fn create_backup(db_path: &Path, version: i64) -> Result<(), StorageError> {
     let backup_path = db_path.with_file_name(format!("{DB_FILE_NAME}.bak.v{version}"));
     reject_symlink(&backup_path)?;
+    // Never delete or overwrite an existing pre-migration backup. A valid
+    // same-source-schema backup left by an earlier rolled-back attempt may be
+    // reused; any other existing file is preserved and migration refuses.
+    if backup_path.exists() {
+        let valid_backup = || -> bool {
+            let Ok(conn) = Connection::open_with_flags(
+                &backup_path,
+                OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX,
+            ) else {
+                return false;
+            };
+            conn.query_row("PRAGMA user_version", [], |row| row.get::<_, i64>(0))
+                .map(|found| found == version)
+                .unwrap_or(false)
+        };
+        if valid_backup() {
+            return Ok(());
+        }
+        return Err(StorageError::MigrationFailed("backup_exists".to_string()));
+    }
     let parent = db_path.parent().unwrap_or_else(|| Path::new("."));
     let name = backup_path
         .file_name()
@@ -210,6 +230,16 @@ struct Prepared {
     db_path: PathBuf,
     existed_before: bool,
     old_version: i64,
+}
+
+/// Serialize schema checks/migrations and generation initialization across
+/// processes by taking an advisory lock on the data directory itself (0700).
+/// This prevents concurrent starts from opening SQLite connections before
+/// another process's migration commits and caches a stale schema version.
+fn lock_data_dir(data_dir: &Path) -> Result<fs::File, StorageError> {
+    let dir = fs::File::open(data_dir)?;
+    dir.lock()?;
+    Ok(dir)
 }
 
 fn open_and_migrate(data_dir: &Path, create: bool) -> Result<Prepared, StorageError> {
@@ -306,6 +336,8 @@ pub fn init(
     data_dir: &Path,
     generation_override: Option<&str>,
 ) -> Result<InitResult, StorageError> {
+    set_private_dir(data_dir)?;
+    let _lock = lock_data_dir(data_dir)?;
     let prepared = open_and_migrate(data_dir, true)?;
     let existing: Option<String> = prepared
         .conn
@@ -373,7 +405,13 @@ fn open_store_inner(
     now: OffsetDateTime,
     run_cleanup: bool,
 ) -> Result<Store, StorageError> {
+    let _lock = if data_dir.is_dir() {
+        Some(lock_data_dir(data_dir)?)
+    } else {
+        None
+    };
     let prepared = open_and_migrate(data_dir, false)?;
+    drop(_lock);
     let generation: Option<String> = prepared
         .conn
         .query_row(

@@ -1,0 +1,133 @@
+{
+  "additional_scenarios": {
+    "combined": {
+      "expected_text": "我用Opencode🚀和Opencode",
+      "input": "我用OPEN-CODE🚀和open  code",
+      "match_mode": "normalized",
+      "rule_key": "oc1",
+      "source": "Open Code",
+      "target": "Opencode"
+    },
+    "non_recursive": {
+      "expected_text": "Beta",
+      "input": "Alpha",
+      "rules": [
+        {
+          "match_mode": "exact",
+          "rule_key": "a",
+          "source": "Alpha",
+          "target": "Beta"
+        },
+        {
+          "match_mode": "exact",
+          "rule_key": "b",
+          "source": "Beta",
+          "target": "Gamma"
+        }
+      ]
+    },
+    "priority": {
+      "expected_text": "open 代码",
+      "input": "open Code",
+      "rules": [
+        {
+          "match_mode": "normalized",
+          "rule_key": "n",
+          "source": "Open Code",
+          "target": "Opencode"
+        },
+        {
+          "match_mode": "exact",
+          "rule_key": "e",
+          "source": "Code",
+          "target": "代码"
+        }
+      ]
+    }
+  },
+  "kind": "s2t-memory-match-mode-fixed-matrix",
+  "matrix": {
+    "inputs": [
+      "Open Code",
+      "open Code",
+      "OPEN CODE",
+      "open code",
+      "OpenCode",
+      "opencode",
+      "open-code",
+      "OPEN-CODE",
+      "open  code",
+      "open    code",
+      "Ｏｐｅｎ　Ｃｏｄｅ",
+      "Open－Code",
+      "open - code",
+      "Opencode",
+      "o pen co de",
+      "open.code",
+      "open_code",
+      "open--code",
+      "open\ncode",
+      "open     code",
+      "MyOpenCode",
+      "OpenCodeServer",
+      "ＡOpenCode",
+      "我用OpenCode写代码",
+      "https://example.org/open-code",
+      "/bin/open-code",
+      "`open-code`"
+    ],
+    "modes": [
+      "exact",
+      "case_insensitive",
+      "normalized"
+    ],
+    "rule_key": "oc1",
+    "source": "Open Code",
+    "target": "Opencode"
+  },
+  "rules": [
+    {
+      "mode": "normalized",
+      "rule_key": "oc1",
+      "source": "Open Code",
+      "target": "Opencode"
+    },
+    {
+      "mode": "case_insensitive",
+      "rule_key": "oc_ci",
+      "source": "Open Code",
+      "target": "Opencode"
+    },
+    {
+      "mode": "exact",
+      "rule_key": "oc_exact",
+      "source": "Open Code",
+      "target": "Opencode"
+    },
+    {
+      "mode": "normalized",
+      "rule_key": "single",
+      "source": "OpenCode",
+      "target": "Opencode"
+    },
+    {
+      "mode": "exact",
+      "rule_key": "code_exact",
+      "source": "Code",
+      "target": "代码"
+    },
+    {
+      "mode": "exact",
+      "rule_key": "alpha",
+      "source": "Alpha",
+      "target": "Beta"
+    },
+    {
+      "mode": "exact",
+      "rule_key": "beta",
+      "source": "Beta",
+      "target": "Gamma"
+    }
+  ],
+  "version": 1
+}

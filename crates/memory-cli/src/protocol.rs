@@ -5,7 +5,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use memory_core::model::PROTOCOL_VERSION;
-use memory_core::{AppliedRef, CoreError};
+use memory_core::{AppliedRef, CoreError, MatchMode};
 use memory_storage::{LearnSegment, ProjectPackInput, RuleRevisionRef, StorageError};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize, Default)]
@@ -194,6 +194,8 @@ pub struct CorrectRequest {
     pub observe: bool,
     #[serde(default)]
     pub experience: CorrectExperience,
+    #[serde(default)]
+    pub diagnostics: bool,
 }
 
 #[derive(Debug, Deserialize)]
@@ -207,6 +209,10 @@ pub struct FormatRequest {
 pub struct ApproveBatchItem {
     pub id: String,
     pub expected_revision: u64,
+    #[serde(default)]
+    pub match_mode: Option<MatchMode>,
+    #[serde(default)]
+    pub preview_token: Option<String>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -379,6 +385,10 @@ pub struct ConfirmRequestJson {
     pub confirm_conflict: bool,
     #[serde(default)]
     pub related_rules: Vec<RuleRevisionRef>,
+    #[serde(default)]
+    pub match_mode: Option<MatchMode>,
+    #[serde(default)]
+    pub preview_token: Option<String>,
 }
 
 pub fn validate_correct_experience(exp: &CorrectExperience) -> Result<(), CliError> {

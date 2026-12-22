@@ -42,6 +42,8 @@ pub enum StorageError {
     StaleGeneration,
     #[error("stale suggestion")]
     StaleSuggestion,
+    #[error("preview required")]
+    PreviewRequired,
     #[error("rule pair or source is suppressed")]
     Suppressed,
     #[error("invalid timestamp")]
@@ -77,6 +79,7 @@ impl StorageError {
             StorageError::ConfirmationRequired => "confirmation_required",
             StorageError::StaleGeneration => "stale_generation",
             StorageError::StaleSuggestion => "stale_suggestion",
+            StorageError::PreviewRequired => "preview_required",
             StorageError::Suppressed => "suppressed",
             StorageError::InvalidTime => "invalid_time",
             StorageError::InvalidExport(_) => "invalid_export",

@@ -721,7 +721,7 @@ def test_legacy_compatibility(ctx: Ctx, args) -> dict:
         ).stdout
     )["rules"]
     migrated = ctx.ok(ctx.cli(upgrade_dir, "memory", "init"))
-    assert migrated["schema_version"] == 5 and migrated["migrated_from"] == 4
+    assert migrated["schema_version"] == 6 and migrated["migrated_from"] == 4
     backup = upgrade_dir / "memory.sqlite3.bak.v4"
     assert backup.exists() and stat.S_IMODE(backup.stat().st_mode) == 0o600
     degraded_upgraded = json.loads(
@@ -798,7 +798,7 @@ def main(argv: list[str] | None = None) -> int:
         legacy = test_legacy_compatibility(ctx, args)
         report = {
             "ok": True,
-            "schema_version": 5,
+            "schema_version": 6,
             "metrics": metrics,
             "ae1": {
                 "standard_only_spelling": True,

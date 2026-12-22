@@ -121,6 +121,23 @@
         "rerunning preview/apply with unchanged content on the next refresh returns changed false and does not create a duplicate version",
         "private baseline writes use temp+fsync+rename with file mode 0600 and directory 0700"
       ]
+    },
+    {
+      "name": "dictionary_workflow_does_not_change_rule_match_modes",
+      "covers": [
+        "R1",
+        "R3"
+      ],
+      "trigger": "导入词库后需要给个人规则开启 normalized 匹配吗？",
+      "commands": [
+        "s2t-memory setup",
+        "s2t-memory --data-dir <TEMP_DIR> memory dictionary list --scope personal",
+        "s2t-memory --data-dir <TEMP_DIR> memory list"
+      ],
+      "expected": [
+        "dictionary import/preview/apply never activates personal pending rules or changes personal rule match_mode",
+        "dictionary commands remain unchanged under schema 6; match-mode changes require separate preview/confirmation via memory preview/approve edit"
+      ]
     }
   ]
 }

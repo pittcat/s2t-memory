@@ -1737,7 +1737,7 @@ def test_C06(ctx: Ctx) -> None:
     assert doc["kind"] == "s2t-memory-export" and doc["rules"]
     assert sentinel_sentence not in export_text and str(data) not in export_text
     for rule in doc["rules"]:
-        assert set(rule.keys()) <= {"scope", "source", "target", "state", "origin", "revision", "created_at", "updated_at"}
+        assert set(rule.keys()) <= {"scope", "source", "target", "state", "origin", "revision", "created_at", "updated_at", "match_mode"}
     hot_path = out_dir / "hotwords.txt"
     proc = ctx.run(["memory", "export-hotwords", "--output", str(hot_path)], data_dir=data, expect=0)
     assert proc.returncode == 0 and sentinel_sentence not in proc.stderr and str(data) not in proc.stderr
@@ -1748,7 +1748,7 @@ def test_C06(ctx: Ctx) -> None:
     ctx.write_files(root, {"README.md": "# Root\n\nPreviewTermC06\n"})
     prev_proc = ctx.run(["memory", "project", "preview"], {"v": 1, "root": str(root), "pinned": [], "current_file": None}, data_dir=data, expect=0)
     assert sentinel_sentence not in prev_proc.stderr and str(root) not in prev_proc.stdout and str(root) not in prev_proc.stderr
-    # schema 3 -> schema 5 upgrade preserves data and backup; restore backup readable by old program
+    # schema 3 -> schema 6 upgrade preserves data and backup; restore backup readable by old program
     if ctx.baseline:
         old_dir, old_init = ctx.init_db(bin_path=ctx.baseline)
         ctx.add_rule(old_dir, "升级词", "UpgradeTarget", "active", bin_path=ctx.baseline)
@@ -1768,7 +1768,7 @@ def test_C06(ctx: Ctx) -> None:
         shutil.copy2(old_dir / "memory.sqlite3", upgrade_dir / "memory.sqlite3")
         os.chmod(upgrade_dir / "memory.sqlite3", 0o600)
         up = ctx.ok(["memory", "init"], data_dir=upgrade_dir)
-        assert up["schema_version"] == 5 and up["migrated_from"] == 3, up
+        assert up["schema_version"] == 6 and up["migrated_from"] == 3, up
         backup = upgrade_dir / "memory.sqlite3.bak.v3"
         assert backup.exists() and stat.S_IMODE(backup.stat().st_mode) == 0o600
         assert ctx._generation(upgrade_dir) == old_gen
@@ -2517,7 +2517,7 @@ def test_D12(ctx: Ctx) -> None:
     up_dir = ctx.new_dir("d12-upgrade")
     copy_db(old_dir, up_dir)
     up = ctx.ok(["memory", "init"], data_dir=up_dir)
-    assert up["schema_version"] == 5 and up["migrated_from"] == 3
+    assert up["schema_version"] == 6 and up["migrated_from"] == 3
     backup = up_dir / "memory.sqlite3.bak.v3"
     assert backup.exists() and stat.S_IMODE(backup.stat().st_mode) == 0o600
     assert ctx._generation(up_dir) == old_snapshot["generation"]

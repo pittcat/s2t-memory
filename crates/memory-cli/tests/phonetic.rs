@@ -25,6 +25,7 @@ fn rule(id: &str, source: &str, target: &str) -> SnapshotRule {
         experiment_policy_version: None,
         auto_policy_version: None,
         auto_revision: None,
+        match_mode: Default::default(),
     }
 }
 

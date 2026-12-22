@@ -143,7 +143,7 @@ def main(argv: list[str] | None = None) -> int:
 
         # 1) Setup/help discoverability and compiled capabilities.
         version = ctx.run([str(args.bin), "--version"]).stdout.strip()
-        assert "(protocol 1, schema 5)" in version
+        assert "(protocol 1, schema 6)" in version
         setup_output = ctx.run([str(args.bin), "setup"])
         setup = json.loads(setup_output.stdout)
         options = setup["setup"]["enhancement"]["enhance_options"]
@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         # 3) Init, permissions, and synthetic rules.
         init = ctx.ok_json(ctx.cli("memory", "init"))
         generation = init["db_generation"]
-        assert init["schema_version"] == 5 and init["protocol_version"] == 1
+        assert init["schema_version"] == 6 and init["protocol_version"] == 1
         assert mode_of(data) == 0o700 and mode_of(ctx.db_path()) == 0o600
         for source, target in [
             ("牛维姆", "Neovim"),
@@ -306,7 +306,7 @@ def main(argv: list[str] | None = None) -> int:
         future_init = ctx.ok_json(
             [str(args.bin), "--data-dir", str(future_dir), "memory", "init"]
         )
-        assert future_init["schema_version"] == 5
+        assert future_init["schema_version"] == 6
         conn = sqlite3.connect(future_dir / "memory.sqlite3")
         conn.execute("PRAGMA user_version = 99")
         conn.commit()
@@ -466,7 +466,7 @@ def main(argv: list[str] | None = None) -> int:
         # 11) Rollback to the baseline binary keeps rules, generation and exact output.
         rollback_state = ctx.db_state()
         baseline_version = ctx.run([str(args.baseline_bin), "--version"]).stdout.strip()
-        assert "(protocol 1, schema 5)" in baseline_version
+        assert "(protocol 1, schema 6)" in baseline_version
         assert (
             ctx.err_code(
                 [str(args.baseline_bin), "--data-dir", str(data), "correct", "--enhance", "unicode"],
