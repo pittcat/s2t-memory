@@ -737,6 +737,75 @@ fn approve_rule_in_tx(
     find_rule_by_id(tx, &current.id)?.ok_or(StorageError::NotFound)
 }
 
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn edit_rule_in_tx(
+    tx: &Transaction<'_>,
+    now_str: &str,
+    id: &str,
+    new_source: Option<&str>,
+    new_target: Option<&str>,
+    new_match_mode: Option<MatchMode>,
+    confirm_conflict: bool,
+    preview_token: Option<&str>,
+    expected_revision: Option<u64>,
+) -> Result<RuleRecord, StorageError> {
+    let current = find_rule_by_id(tx, id)?.ok_or(StorageError::NotFound)?;
+    if let Some(expected) = expected_revision {
+        if current.revision != expected {
+            return Err(StorageError::RevisionMismatch {
+                id: current.id.clone(),
+                expected,
+                actual: current.revision,
+            });
+        }
+    }
+    let source = new_source.unwrap_or(&current.source);
+    let target = new_target.unwrap_or(&current.target);
+    let match_mode = new_match_mode.unwrap_or(current.match_mode);
+    validate_rule_text(source, target)?;
+    validate_rule_mode(source, target, match_mode)?;
+    if new_source.is_none() && new_target.is_none() && new_match_mode == Some(current.match_mode) {
+        return Ok(current);
+    }
+    let generation = read_generation(tx)?;
+    validate_mode_preview_token(
+        tx,
+        &generation,
+        source,
+        target,
+        match_mode,
+        Some(&current.id),
+        preview_token,
+    )?;
+    if let Some(other) = find_rule_by_key(tx, &current.scope, source, target)? {
+        if other.id != current.id {
+            return Err(StorageError::Duplicate);
+        }
+    }
+    if current.state == STATE_ACTIVE {
+        resolve_active_conflict(
+            tx,
+            &current.scope,
+            source,
+            Some(&current.id),
+            confirm_conflict,
+            now_str,
+        )?;
+    }
+    tx.execute(
+        "UPDATE rules
+         SET source = ?2, target = ?3, revision = revision + 1, updated_at = ?4, match_mode = ?5
+         WHERE id = ?1",
+        params![current.id, source, target, now_str, match_mode.as_str()],
+    )
+    .map_err(map_sqlite_error)?;
+    clear_experiment_and_auto(tx, &current.id)?;
+    if current.state == STATE_ACTIVE {
+        set_confirmed_revision(tx, &current.id, current.revision + 1)?;
+    }
+    find_rule_by_id(tx, &current.id)?.ok_or(StorageError::NotFound)
+}
+
 pub struct ReadOnlyStore {
     pub(crate) conn: Connection,
     pub(crate) generation: String,
@@ -1421,71 +1490,17 @@ impl Store {
         expected_revision: Option<u64>,
     ) -> Result<RuleRecord, StorageError> {
         let tx = begin_immediate(&self.conn)?;
-        let current = find_rule_by_id(&tx, id)?.ok_or(StorageError::NotFound)?;
-        if let Some(expected) = expected_revision {
-            if current.revision != expected {
-                return Err(StorageError::RevisionMismatch {
-                    id: current.id.clone(),
-                    expected,
-                    actual: current.revision,
-                });
-            }
-        }
-        let source = new_source.unwrap_or(&current.source);
-        let target = new_target.unwrap_or(&current.target);
-        let match_mode = new_match_mode.unwrap_or(current.match_mode);
-        validate_rule_text(source, target)?;
-        validate_rule_mode(source, target, match_mode)?;
-        if new_source.is_none()
-            && new_target.is_none()
-            && new_match_mode == Some(current.match_mode)
-        {
-            return Ok(current);
-        }
-        let generation = read_generation(&tx)?;
-        validate_mode_preview_token(
+        let updated = edit_rule_in_tx(
             &tx,
-            &generation,
-            source,
-            target,
-            match_mode,
-            Some(&current.id),
+            &self.now_str,
+            id,
+            new_source,
+            new_target,
+            new_match_mode,
+            confirm_conflict,
             preview_token,
+            expected_revision,
         )?;
-
-        if let Some(other) = find_rule_by_key(&tx, &current.scope, source, target)? {
-            if other.id != current.id {
-                return Err(StorageError::Duplicate);
-            }
-        }
-        if current.state == STATE_ACTIVE {
-            resolve_active_conflict(
-                &tx,
-                &current.scope,
-                source,
-                Some(&current.id),
-                confirm_conflict,
-                &self.now_str,
-            )?;
-        }
-        tx.execute(
-            "UPDATE rules
-             SET source = ?2, target = ?3, revision = revision + 1, updated_at = ?4, match_mode = ?5
-             WHERE id = ?1",
-            params![
-                current.id,
-                source,
-                target,
-                self.now_str,
-                match_mode.as_str()
-            ],
-        )
-        .map_err(map_sqlite_error)?;
-        clear_experiment_and_auto(&tx, &current.id)?;
-        if current.state == STATE_ACTIVE {
-            set_confirmed_revision(&tx, &current.id, current.revision + 1)?;
-        }
-        let updated = find_rule_by_id(&tx, &current.id)?.ok_or(StorageError::NotFound)?;
         tx.commit().map_err(map_sqlite_error)?;
         Ok(updated)
     }

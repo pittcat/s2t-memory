@@ -29,7 +29,8 @@ pub use experiment::{
 pub use match_preview::{
     ModeAppliedEntry, ModeApplyReport, ModeConflictEntry, ModeManifest, ModeManifestEntry,
     ModeSkippedEntry, PreviewSide, RuleConflict, RulePreviewReport, SampleDiffDetail, SampleInput,
-    SampleReplaySummary,
+    SampleReplaySummary, SplitApplyReport, SplitBlocker, SplitDescriptor, SplitPreviewReport,
+    SplitRuleSide, SPLIT_OP_EXPAND, SPLIT_OP_RESTORE,
 };
 pub use memory_core::MatchMode;
 pub use project::{
@@ -40,10 +41,9 @@ pub use project::{
 pub use repository::{
     ApproveBatchItem, CleanupReport, ConfirmAction, ConfirmRequest, CsvImportPreview,
     ExportDocument, ExportRule, FeedbackEventCounts, HotwordExport, ImportIssue, ImportReport,
-    LearnOptions, LearnOutcome, LearnRequest, LearnRuleSuggestion, LearnSegment, LearnSplitSuggestion,
-    MemorySnapshot,
-    ReadOnlyStore, ReviewAlias, ReviewConflict, ReviewTermGroup, RuleRecord, RuleRevisionRef,
-    SnapshotRule, Store, SuggestionAlias, SuggestionSnapshot, EXPORT_KIND, ORIGIN_IMPORTED,
-    ORIGIN_LEARNED, ORIGIN_MANUAL, SCOPE_PERSONAL, STATE_ACTIVE, STATE_DISABLED, STATE_PAUSED,
-    STATE_PENDING, STATE_REJECTED,
+    LearnOptions, LearnOutcome, LearnRequest, LearnRuleSuggestion, LearnSegment,
+    LearnSplitSuggestion, MemorySnapshot, ReadOnlyStore, ReviewAlias, ReviewConflict,
+    ReviewTermGroup, RuleRecord, RuleRevisionRef, SnapshotRule, Store, SuggestionAlias,
+    SuggestionSnapshot, EXPORT_KIND, ORIGIN_IMPORTED, ORIGIN_LEARNED, ORIGIN_MANUAL,
+    SCOPE_PERSONAL, STATE_ACTIVE, STATE_DISABLED, STATE_PAUSED, STATE_PENDING, STATE_REJECTED,
 };

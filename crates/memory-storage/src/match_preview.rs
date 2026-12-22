@@ -714,7 +714,6 @@ impl Store {
     }
 }
 
-
 // ---------------------------------------------------------------------------
 // Per-rule ASR split expansion: match-language intersection (KTD4), conflict
 // checking shared with learn linkage (KTD2), and dedicated preview/apply (KTD3).
@@ -731,6 +730,18 @@ use crate::repository::{
     SCOPE_PERSONAL, STATE_ACTIVE, STATE_DISABLED, STATE_PAUSED, STATE_REJECTED,
 };
 
+pub const SPLIT_OP_EXPAND: &str = "expand";
+pub const SPLIT_OP_RESTORE: &str = "restore";
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SplitDescriptor {
+    pub rule_id: String,
+    pub expected_revision: u64,
+    pub source: String,
+    pub match_mode: MatchMode,
+    pub target: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct SplitBlocker {
     pub code: String,
@@ -738,6 +749,46 @@ pub struct SplitBlocker {
     pub rule_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub existing_target: Option<String>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SplitRuleSide {
+    pub source: String,
+    pub target: String,
+    pub match_mode: MatchMode,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SplitPreviewReport {
+    pub rule_id: String,
+    pub operation: String,
+    pub db_generation: String,
+    pub expected_revision: u64,
+    pub baseline_rule: SplitRuleSide,
+    pub proposed_rule: SplitRuleSide,
+    pub coverage_examples: Vec<String>,
+    pub not_covered_examples: Vec<String>,
+    pub simulated: bool,
+    pub sample_text: String,
+    pub baseline: PreviewSide,
+    pub proposed: PreviewSide,
+    pub old_form_preserved: bool,
+    pub conflicts: Vec<RuleConflict>,
+    pub blockers: Vec<SplitBlocker>,
+    pub applicable: bool,
+    pub preview_required: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub preview_token: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct SplitApplyReport {
+    pub rule: RuleRecord,
+    pub previous_source: String,
+    pub previous_match_mode: MatchMode,
+    pub previous_revision: u64,
+    pub db_generation: String,
+    pub reverse: SplitDescriptor,
 }
 
 #[derive(Debug, Clone)]
@@ -1065,6 +1116,63 @@ fn is_connected_ascii_alnum(source: &str) -> bool {
     !source.is_empty() && source.chars().all(|c| c.is_ascii_alphanumeric())
 }
 
+fn fullwidth_form(source: &str) -> Option<String> {
+    let mut out = String::new();
+    let mut changed = false;
+    for c in source.chars() {
+        if c.is_ascii_alphanumeric() {
+            out.push(char::from_u32(c as u32 + 0xFEE0)?);
+            changed = true;
+        } else if c == ' ' {
+            out.push('\u{3000}');
+            changed = true;
+        } else if c == '-' {
+            out.push('\u{FF0D}');
+            changed = true;
+        } else {
+            out.push(c);
+        }
+    }
+    changed.then_some(out)
+}
+
+fn split_coverage_examples(source: &str) -> (Vec<String>, Vec<String>) {
+    let mut coverage = Vec::new();
+    if let Ok(parsed) = memory_core::parse_normalized_source(source) {
+        if parsed.segments.len() >= 2 {
+            let joined = parsed.segments.concat();
+            coverage.push(source.to_string());
+            coverage.push(joined.clone());
+            coverage.push(source.to_ascii_uppercase());
+            coverage.push(source.to_ascii_lowercase());
+            for spaces in 0..=memory_core::match_mode::MAX_HORIZONTAL_WHITESPACE {
+                coverage.push(format!(
+                    "{}{}{}",
+                    parsed.segments[0],
+                    " ".repeat(spaces),
+                    parsed.segments[1]
+                ));
+            }
+            coverage.push(format!("{}-{}", parsed.segments[0], parsed.segments[1]));
+            coverage.push(format!("{} - {}", parsed.segments[0], parsed.segments[1]));
+            if let Some(fw) = fullwidth_form(source) {
+                coverage.push(fw);
+            }
+            let not_covered = vec![
+                format!("{source}extra"),
+                format!("{}     {}", parsed.segments[0], parsed.segments[1]),
+                "newline_or_non_horizontal_whitespace_not_covered".to_string(),
+                "protected_paths_urls_commands_and_identifier_edges_not_covered".to_string(),
+            ];
+            coverage.sort();
+            coverage.dedup();
+            return (coverage, not_covered);
+        }
+    }
+    coverage.push(source.to_string());
+    (coverage, Vec::new())
+}
+
 pub(crate) fn forward_split_source_for(rule: &RuleRecord) -> Result<String, StorageError> {
     proposed_split_source(&rule.source).ok_or(StorageError::InvalidRule("unsupported_split_source"))
 }
@@ -1212,6 +1320,373 @@ pub(crate) fn split_blockers(
     blockers.dedup();
     let ok = blockers.is_empty();
     (blockers, ok)
+}
+
+pub(crate) fn related_rules_fingerprint(conn: &Connection) -> Result<String, StorageError> {
+    let rows = load_rule_meta_rows(conn)?;
+    let mut text = String::new();
+    for row in &rows {
+        let r = &row.record;
+        text.push_str(&format!(
+            "{}|{}|{}|{}|{}|{}|{:?}|{:?}|{:?}|{:?}\n",
+            r.id,
+            r.source,
+            r.target,
+            r.state,
+            r.revision,
+            r.match_mode.as_str(),
+            row.confirmed_revision,
+            row.auto_policy_version,
+            row.auto_revision,
+            r.updated_at
+        ));
+    }
+    Ok(crate::dictionary::hash_hex(&[text.as_str()]))
+}
+
+pub(crate) fn compute_split_preview_token(
+    conn: &Connection,
+    generation: &str,
+    operation: &str,
+    before: &SplitRuleSide,
+    after: &SplitRuleSide,
+    rule: &RuleRecord,
+) -> Result<String, StorageError> {
+    let fingerprint = related_rules_fingerprint(conn)?;
+    let revision_str = rule.revision.to_string();
+    let parts = [
+        "split-preview-v1",
+        operation,
+        generation,
+        rule.id.as_str(),
+        revision_str.as_str(),
+        before.source.as_str(),
+        before.match_mode.as_str(),
+        after.source.as_str(),
+        after.match_mode.as_str(),
+        rule.target.as_str(),
+        fingerprint.as_str(),
+    ];
+    Ok(format!("stok-{}", crate::dictionary::hash_hex(&parts)))
+}
+
+pub(crate) fn blocker_to_storage_error(blocker: &SplitBlocker) -> StorageError {
+    match blocker.code.as_str() {
+        "conflict" => StorageError::Conflict {
+            existing_id: blocker.rule_id.clone().unwrap_or_default(),
+            existing_target: blocker.existing_target.clone().unwrap_or_default(),
+        },
+        "suppressed" => StorageError::Suppressed,
+        "duplicate_rule" => StorageError::Duplicate,
+        "not_active" => StorageError::InvalidRule("rule_not_active"),
+        "invalid_scope" => StorageError::InvalidRule("invalid_scope"),
+        other => StorageError::InvalidRule(match other {
+            "no_change" => "split_no_change",
+            "invalid_source" => "unsupported_split_source",
+            "loses_original_source" => "loses_original_source",
+            _ => "split_expansion_blocked",
+        }),
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn split_preview_report(
+    conn: &Connection,
+    generation: &str,
+    operation: &str,
+    rule: &RuleRecord,
+    preserve_source: &str,
+    new_source: &str,
+    new_mode: MatchMode,
+    text: Option<&str>,
+) -> Result<SplitPreviewReport, StorageError> {
+    let all_rules = load_rule_meta_rows(conn)?;
+    let active = load_active_rules(conn)?;
+    let (blockers, applicable) = split_blockers(
+        &all_rules,
+        &active,
+        rule,
+        preserve_source,
+        new_source,
+        new_mode,
+    );
+    let (coverage_examples, not_covered_examples) = split_coverage_examples(new_source);
+    let simulated = text.is_none();
+    let sample_text = match text {
+        Some(value) => value.to_string(),
+        None => {
+            let mut examples: Vec<String> = Vec::new();
+            for candidate in std::iter::once(&rule.source).chain(coverage_examples.iter()) {
+                if !examples.contains(candidate) {
+                    examples.push(candidate.clone());
+                }
+                if examples.len() >= 3 {
+                    break;
+                }
+            }
+            format!("我在项目中使用{}。", examples.join("、"))
+        }
+    };
+    let proposed_active = proposed_rules_with_split(&active, rule, new_source, new_mode);
+    let baseline_detailed = correct_detailed(&sample_text, &active);
+    let proposed_detailed = correct_detailed(&sample_text, &proposed_active);
+    let old_form_preserved = blockers.iter().all(|b| b.code != "loses_original_source");
+    let mut conflicts: Vec<RuleConflict> = blockers
+        .iter()
+        .filter(|b| b.code == "conflict")
+        .filter_map(|b| {
+            let id = b.rule_id.as_ref()?;
+            let other = all_rules
+                .iter()
+                .find(|r| &r.record.id == id)?
+                .record
+                .clone();
+            Some(RuleConflict {
+                rule_id: other.id,
+                source: other.source,
+                target: other.target,
+                state: other.state,
+                revision: other.revision,
+                match_mode: other.match_mode,
+            })
+        })
+        .collect();
+    conflicts.sort_by(|a, b| a.rule_id.cmp(&b.rule_id));
+    let before_side = SplitRuleSide {
+        source: rule.source.clone(),
+        target: rule.target.clone(),
+        match_mode: rule.match_mode,
+    };
+    let after_side = SplitRuleSide {
+        source: new_source.to_string(),
+        target: rule.target.clone(),
+        match_mode: new_mode,
+    };
+    let preview_token = if applicable {
+        Some(compute_split_preview_token(
+            conn,
+            generation,
+            operation,
+            &before_side,
+            &after_side,
+            rule,
+        )?)
+    } else {
+        None
+    };
+    Ok(SplitPreviewReport {
+        rule_id: rule.id.clone(),
+        operation: operation.to_string(),
+        db_generation: generation.to_string(),
+        expected_revision: rule.revision,
+        baseline_rule: before_side,
+        proposed_rule: after_side,
+        coverage_examples,
+        not_covered_examples,
+        simulated,
+        sample_text,
+        baseline: PreviewSide {
+            text: baseline_detailed.text,
+            applied: baseline_detailed.applied,
+            diagnostics: baseline_detailed.diagnostics,
+        },
+        proposed: PreviewSide {
+            text: proposed_detailed.text,
+            applied: proposed_detailed.applied,
+            diagnostics: proposed_detailed.diagnostics,
+        },
+        old_form_preserved,
+        conflicts,
+        blockers,
+        applicable,
+        preview_required: true,
+        preview_token,
+    })
+}
+
+fn validate_restore_descriptor(
+    rule: &RuleRecord,
+    descriptor: &SplitDescriptor,
+) -> Result<(), StorageError> {
+    if descriptor.rule_id != rule.id {
+        return Err(StorageError::InvalidRequest("rule_id_mismatch"));
+    }
+    if descriptor.expected_revision != rule.revision {
+        return Err(StorageError::RevisionMismatch {
+            id: rule.id.clone(),
+            expected: descriptor.expected_revision,
+            actual: rule.revision,
+        });
+    }
+    if descriptor.target != rule.target {
+        return Err(StorageError::StaleSuggestion);
+    }
+    if proposed_split_source(&descriptor.source).as_deref() != Some(rule.source.as_str()) {
+        return Err(StorageError::InvalidRule("invalid_split_restore"));
+    }
+    Ok(())
+}
+
+impl ReadOnlyStore {
+    /// Read-only single-rule split expansion preview (KTD3, R4). Issues a token
+    /// only when there are no blockers.
+    pub fn preview_split_rule(
+        &self,
+        rule_id: &str,
+        text: Option<&str>,
+    ) -> Result<SplitPreviewReport, StorageError> {
+        let rule = find_rule_by_id(&self.conn, rule_id)?.ok_or(StorageError::NotFound)?;
+        let new_source = forward_split_source_for(&rule)?;
+        let preserve = rule.source.clone();
+        split_preview_report(
+            &self.conn,
+            &self.generation,
+            SPLIT_OP_EXPAND,
+            &rule,
+            &preserve,
+            &new_source,
+            MatchMode::Normalized,
+            text,
+        )
+    }
+
+    /// Read-only preview of a reverse/restore descriptor returned by an earlier
+    /// split apply (or any valid descriptor meeting the same contract).
+    pub fn preview_split_restore(
+        &self,
+        descriptor: &SplitDescriptor,
+        text: Option<&str>,
+    ) -> Result<SplitPreviewReport, StorageError> {
+        let rule =
+            find_rule_by_id(&self.conn, &descriptor.rule_id)?.ok_or(StorageError::NotFound)?;
+        validate_restore_descriptor(&rule, descriptor)?;
+        split_preview_report(
+            &self.conn,
+            &self.generation,
+            SPLIT_OP_RESTORE,
+            &rule,
+            &descriptor.source,
+            &descriptor.source,
+            descriptor.match_mode,
+            text,
+        )
+    }
+}
+
+impl Store {
+    /// Transactional single-rule split expand or restore (KTD3, KTD5).
+    /// `restore` is `None` for forward expansion, `Some(descriptor)` for restore.
+    pub fn apply_split_rule(
+        &self,
+        rule_id: &str,
+        expected_revision: u64,
+        preview_token: Option<&str>,
+        restore: Option<&SplitDescriptor>,
+        expected_generation: Option<&str>,
+    ) -> Result<SplitApplyReport, StorageError> {
+        let token = preview_token
+            .filter(|t| !t.trim().is_empty())
+            .ok_or(StorageError::PreviewRequired)?;
+        let tx = begin_immediate(&self.conn)?;
+        let generation = read_generation(&tx)?;
+        if let Some(expected) = expected_generation {
+            if generation != expected {
+                return Err(StorageError::StaleGeneration);
+            }
+        }
+        let rule = find_rule_by_id(&tx, rule_id)?.ok_or(StorageError::NotFound)?;
+        if rule.revision != expected_revision {
+            return Err(StorageError::RevisionMismatch {
+                id: rule.id.clone(),
+                expected: expected_revision,
+                actual: rule.revision,
+            });
+        }
+        let (operation, new_source, new_mode) = match restore {
+            None => (
+                SPLIT_OP_EXPAND,
+                forward_split_source_for(&rule)?,
+                MatchMode::Normalized,
+            ),
+            Some(descriptor) => {
+                validate_restore_descriptor(&rule, descriptor)?;
+                (
+                    SPLIT_OP_RESTORE,
+                    descriptor.source.clone(),
+                    descriptor.match_mode,
+                )
+            }
+        };
+        let before_side = SplitRuleSide {
+            source: rule.source.clone(),
+            target: rule.target.clone(),
+            match_mode: rule.match_mode,
+        };
+        let after_side = SplitRuleSide {
+            source: new_source.clone(),
+            target: rule.target.clone(),
+            match_mode: new_mode,
+        };
+        let expected_token = compute_split_preview_token(
+            &tx,
+            &generation,
+            operation,
+            &before_side,
+            &after_side,
+            &rule,
+        )?;
+        if expected_token != token {
+            return Err(StorageError::StaleSuggestion);
+        }
+        let all_rules = load_rule_meta_rows(&tx)?;
+        let active = load_active_rules(&tx)?;
+        let preserve_source = match restore {
+            Some(_) => new_source.as_str(),
+            None => rule.source.as_str(),
+        };
+        let (blockers, applicable) = split_blockers(
+            &all_rules,
+            &active,
+            &rule,
+            preserve_source,
+            &new_source,
+            new_mode,
+        );
+        if !applicable {
+            return Err(blocker_to_storage_error(&blockers[0]));
+        }
+
+        let previous_source = rule.source.clone();
+        let previous_match_mode = rule.match_mode;
+        let previous_revision = rule.revision;
+        let updated = crate::repository::edit_rule_in_tx(
+            &tx,
+            &self.now_str,
+            &rule.id,
+            Some(&new_source),
+            None,
+            Some(new_mode),
+            false,
+            None,
+            Some(expected_revision),
+        )?;
+        let reverse = SplitDescriptor {
+            rule_id: updated.id.clone(),
+            expected_revision: updated.revision,
+            source: previous_source,
+            match_mode: previous_match_mode,
+            target: updated.target.clone(),
+        };
+        tx.commit().map_err(map_sqlite_error)?;
+        Ok(SplitApplyReport {
+            rule: updated,
+            previous_source: reverse.source.clone(),
+            previous_match_mode: reverse.match_mode,
+            previous_revision,
+            db_generation: generation,
+            reverse,
+        })
+    }
 }
 
 // --- U2 learn linkage (shared across legacy and experiment learning paths) ---

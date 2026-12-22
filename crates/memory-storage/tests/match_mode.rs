@@ -420,7 +420,6 @@ fn normalized_revert_and_feedback_attribute_original_rule() {
     assert_eq!(confirmed.match_mode, MatchMode::Normalized);
 }
 
-
 fn learn_guarded(store: &Store, req: &LearnRequest) -> memory_storage::LearnOutcome {
     store
         .learn_with_options(
@@ -741,4 +740,440 @@ fn split_learn_rejects_unconfirmed_auto_and_reports_conflicts_suppression() {
     assert_eq!(sup.split_suggestions.len(), 1);
     assert!(!sup.split_suggestions[0].applicable);
     assert_eq!(sup.split_suggestions[0].reason, "suppressed");
+}
+
+#[test]
+fn split_preview_apply_cancel_reopen_export_import_and_restore_across_modes() {
+    for old_mode in [
+        MatchMode::Exact,
+        MatchMode::CaseInsensitive,
+        MatchMode::Normalized,
+    ] {
+        let dir = TempDir::new().unwrap();
+        let store = init_store(&dir);
+        let rule = store
+            .add_rule_with_mode("Cmax", "DemoTerm", STATE_ACTIVE, false, old_mode, None)
+            .unwrap();
+
+        let readonly = open_readonly(dir.path()).unwrap().unwrap();
+        let preview = readonly.preview_split_rule(&rule.id, None).unwrap();
+        assert!(preview.applicable, "{:?}", preview.blockers);
+        assert!(preview.preview_token.is_some());
+        assert!(preview.preview_required);
+        assert!(preview.old_form_preserved);
+        assert_eq!(preview.baseline_rule.source, "Cmax");
+        assert_eq!(preview.baseline_rule.match_mode, old_mode);
+        assert_eq!(preview.proposed_rule.source, "C max");
+        assert_eq!(preview.proposed_rule.match_mode, MatchMode::Normalized);
+        for expected in ["Cmax", "C-max", "Ｃ　ｍａｘ", "c max"] {
+            assert!(
+                preview.coverage_examples.contains(&expected.to_string()),
+                "missing {expected} in {:?}",
+                preview.coverage_examples
+            );
+        }
+
+        // Cancel: nothing written; reopen sees identical rule.
+        drop(readonly);
+        drop(store);
+        let store = open_store(dir.path(), fixed_now()).unwrap();
+        let after_cancel = store.list_rules(None).unwrap();
+        assert_eq!(after_cancel[0].source, "Cmax");
+        assert_eq!(after_cancel[0].match_mode, old_mode);
+        assert_eq!(after_cancel[0].revision, 1);
+
+        // Apply forward.
+        let readonly = open_readonly(dir.path()).unwrap().unwrap();
+        let preview = readonly.preview_split_rule(&rule.id, None).unwrap();
+        let report = store
+            .apply_split_rule(&rule.id, 1, preview.preview_token.as_deref(), None, None)
+            .unwrap();
+        assert_eq!(report.rule.id, rule.id);
+        assert_eq!(report.rule.source, "C max");
+        assert_eq!(report.rule.match_mode, MatchMode::Normalized);
+        assert_eq!(report.rule.revision, 2);
+        assert_eq!(report.reverse.source, "Cmax");
+        assert_eq!(report.reverse.match_mode, old_mode);
+        assert_eq!(report.reverse.expected_revision, 2);
+
+        // AE2 & AE3 matching with original byte ranges; AE4 preserved.
+        let active = store.active_rules().unwrap();
+        let out = memory_core::correct("Cmax、C Max、c  max", &active);
+        assert_eq!(out.text, "DemoTerm、DemoTerm、DemoTerm");
+        assert_eq!(out.applied.len(), 3);
+        assert_eq!(out.applied[1].from, "C Max");
+        for neg in ["C maximum", "ABC max", "Cm ax", "I am"] {
+            assert_eq!(memory_core::correct(neg, &active).text, neg);
+        }
+
+        // Reopen persisted state.
+        drop(readonly);
+        drop(store);
+        let store = open_store(dir.path(), fixed_now()).unwrap();
+        let persisted = store.list_rules(None).unwrap();
+        assert_eq!(persisted.len(), 1);
+        assert_eq!(persisted[0].source, "C max");
+        assert_eq!(persisted[0].match_mode, MatchMode::Normalized);
+        assert_eq!(persisted[0].revision, 2);
+
+        // Export / import preserves updated source & mode under normal export contract.
+        let doc = store.export_document().unwrap();
+        assert_eq!(doc.rules[0].source, "C max");
+        assert_eq!(doc.rules[0].match_mode, MatchMode::Normalized);
+        let dir2 = TempDir::new().unwrap();
+        let store2 = init_store(&dir2);
+        let imported = store2.import_document(&doc, true).unwrap();
+        assert_eq!(imported.imported, 1);
+        let imported_rules = store2.list_rules(None).unwrap();
+        assert_eq!(imported_rules[0].source, "C max");
+        assert_eq!(imported_rules[0].match_mode, MatchMode::Normalized);
+        assert_eq!(imported_rules[0].target, "DemoTerm");
+
+        // Restore through the same preview + apply entry points -> higher revision.
+        let readonly = open_readonly(dir.path()).unwrap().unwrap();
+        let rprev = readonly
+            .preview_split_restore(&report.reverse, Some("Cmax 与 C max"))
+            .unwrap();
+        assert!(rprev.applicable, "{:?}", rprev.blockers);
+        assert_eq!(rprev.proposed_rule.source, "Cmax");
+        assert_eq!(rprev.proposed_rule.match_mode, old_mode);
+        let rreport = store
+            .apply_split_rule(
+                &rule.id,
+                2,
+                rprev.preview_token.as_deref(),
+                Some(&report.reverse),
+                None,
+            )
+            .unwrap();
+        assert_eq!(rreport.rule.source, "Cmax");
+        assert_eq!(rreport.rule.match_mode, old_mode);
+        assert_eq!(rreport.rule.revision, 3);
+
+        // Replay of old forward token fails with zero writes.
+        let err = store
+            .apply_split_rule(&rule.id, 3, preview.preview_token.as_deref(), None, None)
+            .unwrap_err();
+        assert_eq!(err.code(), "stale_suggestion");
+        assert_eq!(store.list_rules(None).unwrap()[0].revision, 3);
+
+        // Replaying the consumed restore token again fails with revision_mismatch.
+        let err = store
+            .apply_split_rule(
+                &rule.id,
+                2,
+                rprev.preview_token.as_deref(),
+                Some(&report.reverse),
+                None,
+            )
+            .unwrap_err();
+        assert_eq!(err.code(), "revision_mismatch");
+        assert_eq!(store.list_rules(None).unwrap()[0].revision, 3);
+    }
+}
+
+#[test]
+fn split_apply_stale_conflicts_generation_target_disable_and_error_codes() {
+    for scenario in [
+        "conflict_added",
+        "generation_rotated",
+        "target_changed",
+        "disabled",
+        "content_tampered",
+    ] {
+        let dir = TempDir::new().unwrap();
+        let store = init_store(&dir);
+        let rule = store
+            .add_rule_with_mode(
+                "Cmax",
+                "DemoTerm",
+                STATE_ACTIVE,
+                false,
+                MatchMode::Exact,
+                None,
+            )
+            .unwrap();
+        let preview = open_readonly(dir.path())
+            .unwrap()
+            .unwrap()
+            .preview_split_rule(&rule.id, None)
+            .unwrap();
+        let token = preview.preview_token.clone().unwrap();
+
+        match scenario {
+            "conflict_added" => {
+                store
+                    .add_rule_with_mode(
+                        "C Max",
+                        "OtherTarget",
+                        STATE_ACTIVE,
+                        false,
+                        MatchMode::Exact,
+                        None,
+                    )
+                    .unwrap();
+            }
+            "generation_rotated" => {
+                let conn =
+                    rusqlite::Connection::open(memory_storage::db_path_in(dir.path())).unwrap();
+                conn.execute(
+                    "UPDATE meta SET value = 'g-rotated' WHERE key = 'db_generation'",
+                    [],
+                )
+                .unwrap();
+            }
+            "target_changed" => {
+                store
+                    .edit_rule(&rule.id, None, Some("OtherDemo"), false)
+                    .unwrap();
+            }
+            "disabled" => {
+                store.disable_rule(&rule.id).unwrap();
+            }
+            "content_tampered" => {
+                let conn =
+                    rusqlite::Connection::open(memory_storage::db_path_in(dir.path())).unwrap();
+                conn.execute(
+                    "UPDATE rules SET target = 'Tampered' WHERE id = ?1",
+                    [rule.id.as_str()],
+                )
+                .unwrap();
+            }
+            _ => unreachable!(),
+        }
+
+        let rules_before = store.list_rules(None).unwrap();
+        let err = store
+            .apply_split_rule(
+                &rule.id,
+                preview.expected_revision,
+                Some(&token),
+                None,
+                None,
+            )
+            .unwrap_err();
+        assert_ne!(err.code(), "ok");
+        assert_eq!(
+            store.list_rules(None).unwrap(),
+            rules_before,
+            "{scenario} must roll back zero writes"
+        );
+    }
+
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let rule = store
+        .add_rule_with_mode(
+            "Cmax",
+            "DemoTerm",
+            STATE_ACTIVE,
+            false,
+            MatchMode::Exact,
+            None,
+        )
+        .unwrap();
+    let readonly = open_readonly(dir.path()).unwrap().unwrap();
+    let preview = readonly.preview_split_rule(&rule.id, None).unwrap();
+    let token = preview.preview_token.clone().unwrap();
+
+    assert_eq!(
+        store
+            .apply_split_rule(&rule.id, 1, None, None, None)
+            .unwrap_err()
+            .code(),
+        "preview_required"
+    );
+    assert_eq!(
+        store
+            .apply_split_rule(&rule.id, 1, Some("  "), None, None)
+            .unwrap_err()
+            .code(),
+        "preview_required"
+    );
+    assert_eq!(
+        store
+            .apply_split_rule(&rule.id, 1, Some("stok-bad"), None, None)
+            .unwrap_err()
+            .code(),
+        "stale_suggestion"
+    );
+    assert_eq!(
+        store
+            .apply_split_rule(&rule.id, 99, Some(&token), None, None)
+            .unwrap_err()
+            .code(),
+        "revision_mismatch"
+    );
+    assert_eq!(store.list_rules(None).unwrap()[0].revision, 1);
+
+    let report = store
+        .apply_split_rule(&rule.id, 1, Some(&token), None, None)
+        .unwrap();
+    let applied_rev = report.rule.revision;
+
+    // Tampered restore descriptors are rejected read-only and zero-write.
+    let ro = open_readonly(dir.path()).unwrap().unwrap();
+    let base_desc = report.reverse.clone();
+    let mut bad = base_desc.clone();
+    bad.target = "Wrong".into();
+    assert_eq!(
+        ro.preview_split_restore(&bad, None).unwrap_err().code(),
+        "stale_suggestion"
+    );
+    bad = base_desc.clone();
+    bad.source = "Something".into();
+    assert_eq!(
+        ro.preview_split_restore(&bad, None).unwrap_err().code(),
+        "invalid_rule"
+    );
+    bad = base_desc.clone();
+    bad.expected_revision = 1;
+    assert_eq!(
+        ro.preview_split_restore(&bad, None).unwrap_err().code(),
+        "revision_mismatch"
+    );
+    bad = base_desc.clone();
+    bad.rule_id = "nonexistent".into();
+    assert_eq!(
+        ro.preview_split_restore(&bad, None).unwrap_err().code(),
+        "not_found"
+    );
+
+    // Rule-ID mismatch between request and descriptor inside apply -> invalid_request.
+    let other = store
+        .add_rule_with_mode(
+            "Nvim",
+            "Neovim",
+            STATE_ACTIVE,
+            false,
+            MatchMode::Exact,
+            None,
+        )
+        .unwrap();
+    let desc_with_other_id = memory_storage::SplitDescriptor {
+        rule_id: other.id.clone(),
+        ..base_desc.clone()
+    };
+    assert_eq!(
+        store
+            .apply_split_rule(
+                &rule.id,
+                applied_rev,
+                Some(&token),
+                Some(&desc_with_other_id),
+                None
+            )
+            .unwrap_err()
+            .code(),
+        "invalid_request"
+    );
+    assert_eq!(store.list_rules(None).unwrap().len(), 2);
+}
+
+#[test]
+fn split_feedback_reverts_verbatim_hit_only_once_and_old_revision_ignored() {
+    let dir = TempDir::new().unwrap();
+    let store = init_store(&dir);
+    let rule = store
+        .add_rule_with_mode(
+            "Cmax",
+            "DemoTerm",
+            STATE_ACTIVE,
+            false,
+            MatchMode::Exact,
+            None,
+        )
+        .unwrap();
+    let prev = open_readonly(dir.path())
+        .unwrap()
+        .unwrap()
+        .preview_split_rule(&rule.id, None)
+        .unwrap();
+    let report = store
+        .apply_split_rule(&rule.id, 1, prev.preview_token.as_deref(), None, None)
+        .unwrap();
+    let new_rev = report.rule.revision;
+
+    let old_ref = memory_core::AppliedRef {
+        occurrence_id: "occ-old".into(),
+        rule_id: rule.id.clone(),
+        revision: new_rev - 1,
+        from: "Cmax".into(),
+        to: "DemoTerm".into(),
+        source_bytes: memory_core::ByteRange::new(4, 8),
+        display_bytes: memory_core::ByteRange::new(4, 12),
+    };
+    let gen = store.db_generation().to_string();
+    let old_outcome = learn_guarded(
+        &store,
+        &learn_req(
+            &gen,
+            "e-old-rev",
+            "u-old-rev",
+            vec![LearnSegment {
+                stage: "asr".into(),
+                before: "用DemoTerm。".into(),
+                after: "用Cmax。".into(),
+                applied: vec![old_ref],
+            }],
+        ),
+    );
+    assert_eq!(old_outcome.paused, 0);
+
+    let active = store.active_rules().unwrap();
+    let corrected = memory_core::correct("用 C Max。", &active);
+    assert_eq!(corrected.text, "用 DemoTerm。");
+    assert_eq!(corrected.applied[0].from, "C Max");
+    assert_eq!(
+        corrected.applied[0].source_bytes,
+        memory_core::ByteRange::new(4, 9)
+    );
+    assert_eq!(
+        corrected.applied[0].display_bytes,
+        memory_core::ByteRange::new(4, 12)
+    );
+
+    let revert = LearnRequest {
+        event_id: "e-rev-now".into(),
+        created_at: "2026-12-22T02:00:00Z".into(),
+        utterance_id: "u-rev-now".into(),
+        db_generation: gen.clone(),
+        segments: vec![LearnSegment {
+            stage: "asr".into(),
+            before: corrected.text.clone(),
+            after: "用 C Max。".into(),
+            applied: corrected.applied.clone(),
+        }],
+    };
+    let out = store.learn(&revert).unwrap();
+    assert_eq!(out.paused, 1);
+    let rules = store.list_rules(None).unwrap();
+    assert_eq!(rules.len(), 1, "revert must not learn reverse rule");
+    assert_eq!(rules[0].state, memory_storage::STATE_PAUSED);
+    assert_eq!(rules[0].source, "C max");
+
+    let mut second = revert.clone();
+    second.event_id = "e-rev-now-2".into();
+    second.utterance_id = "u-rev-now-2".into();
+    second.segments[0].applied[0].occurrence_id = "occ-second".into();
+    let out2 = store.learn(&second).unwrap();
+    assert_eq!(out2.paused, 0);
+    assert_eq!(
+        store.list_rules(None).unwrap()[0].revision,
+        rules[0].revision
+    );
+
+    // Paused rule cannot be restored back to active via split restore.
+    let paused = store.list_rules(None).unwrap().pop().unwrap();
+    let ro = open_readonly(dir.path()).unwrap().unwrap();
+    let restore_desc = memory_storage::SplitDescriptor {
+        rule_id: paused.id.clone(),
+        expected_revision: paused.revision,
+        source: "Cmax".into(),
+        match_mode: MatchMode::Exact,
+        target: paused.target.clone(),
+    };
+    let p = ro.preview_split_restore(&restore_desc, None).unwrap();
+    assert!(!p.applicable);
+    assert_eq!(p.preview_token, None);
 }
