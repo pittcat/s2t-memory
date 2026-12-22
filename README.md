@@ -16,7 +16,7 @@
 | `testdata/golden/` | 合成金样（无真实语音正文） |
 | `testdata/learning/` | 合成学习序列、反馈夹具与可重放 mock 数据集/校验清单 |
 | `testdata/nlp/` | 轻量 NLP 对照实验的固定种子合成数据集与清单 |
-| `skills/s2t-memory-analyze/` | 项目级只读分析 Skill、报告模板与行为评测案例（schema 5、反馈、资格与审核边界） |
+| `skills/s2t-memory-analyze/` | 项目级分析 Skill（默认只读；两阶段明确确认后可批准 pending 规则或将 ready 观察写成 active 规则）、报告模板与行为评测案例（schema 5、反馈、资格与审核边界） |
 | `skills/s2t-memory-setup/` | 安装/升级/验证 Skill：二进制、三个 skill 的全局复制、schema 5 安全升级、热词导出与实验工具隔离 |
 | `skills/s2t-memory-dictionary/` | 按需词典 Skill：领域/项目草稿生成、私有基线增量刷新、预览令牌与授权导出边界 |
 | `testdata/dictionary/` | 冻结合成词典正/负例与合成项目，用于验收与性能/隐私自检 |
@@ -100,7 +100,7 @@ $BIN --data-dir "$DIR" memory export-hotwords --output "$DIR/hotwords.txt"
 - `correct` 只读 `active`；DB 未初始化/损坏/schema 1 或 2 旧库未显式迁移/版本更高时返回原文与 `not_ready:true`，退出码仍为 0，原流程不中断。
 - 单个汉字、英文标识符子串以及路径、URL、命令、参数、密钥、代码/邮箱样式片段不会被替换或学习；保护在候选分组之前计算，同句其他普通文字仍可处理。
 - `learn` 从完整词对提取候选；无法唯一界定边界时跳过，回放有额外命中时只送审不自动晋升；精确改回当前 `active` revision 时立即暂停并写入 `reverted` 反馈，不创建反向规则。
-- `memory review --group-by-term` 显式展示分组词形与风险，不批准/不修改规则；它属于管理命令并可能打开写库路径（迁移/清理），日常只读分析请使用 `stats`/`evaluate`/`explain`。`memory approve-batch` 需要 stdin 提交所选 ID 与 `expected_revision`，任一项过期/冲突整批回滚。
+- `memory review --group-by-term` 显式展示分组词形与风险，不批准/不修改规则；它属于管理命令并可能打开写库路径（迁移/清理），日常只读分析请使用 `stats`/`evaluate`/`explain`。`memory approve-batch` 需要 stdin 提交所选 ID 与 `expected_revision`，任一项过期/冲突整批回滚。`s2t-memory-analyze` 的规则形成流程只在用户明确请求且再次点选候选后调用 `approve-batch`/`approve`/`add`，展示候选阶段不写规则。
 - 详细协议见 `docs/protocol-v1.md`；安装、迁移、清空与回滚见 `docs/operations.md`。
 
 ## 自适应学习、反馈与类别资格（schema 5 / dynamic-v2）
@@ -129,7 +129,7 @@ $BIN --data-dir "$DIR" memory policy --mode shadow   # 关闭 auto，匹配自�
 - `stats`/`evaluate` 同时报告一致、冲突、未知、排除（applied/protected/overturned）、覆盖率、显式负反馈率，以及双侧 95% Wilson 区间。类别资格要求可判定数 `n >= 20`、一致率 Wilson 下界 `>= 0.80`、未知率 `<= 0.50`；不足时列出 blockers。
 - `memory policy --mode auto --confirm-version dynamic-v2` 要求同版本报告至少一个合格类别，且用户在类型确认后再明确执行；每次晋升重新检查本类词对条件。`case_separator` 自动需 2 票且 1 天，`term_like` 需 3 票且 2 天，`latin_near` 需 3 票且 2 天并满足目标特征/确认，`cjk_homophone` 始终人工。观察模式不改展示文本，但 auto 仍可能更新存储规则。
 - 策略版本变化会使旧自动 active 退回 pending 并把模式退出到 `shadow`；人工确认规则保留。每个拒绝晋升原因可通过 `explain`/`evaluate` 查询。
-- 可在新会话直接使用项目内 `s2t-memory-analyze` Skill（只读 CLI、默认隐藏词形、不直接访问 SQLite）回答“最近学得怎么样”“为什么 Tmax 没学会”“为什么还不能开 auto”；生成模拟案例只输出虚构草稿。
+- 可在新会话直接使用项目内 `s2t-memory-analyze` Skill（默认只读 CLI、默认隐藏词形、不直接访问 SQLite）回答“最近学得怎么样”“为什么 Tmax 没学会”“为什么还不能开 auto”；生成模拟案例只输出虚构草稿。用户明确要求“整理候选规则/形成规则”时，Skill 先展示候选清单，只有后续明确点选并确认后才通过 `approve-batch`/`approve`/`add` 写入选中的规则，高风险项需单独确认，不自动改策略。
 
 ## 独立实验工具：建议与词典包（不改变生产纠正）
 

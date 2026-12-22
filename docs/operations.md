@@ -251,7 +251,7 @@ s2t-memory --data-dir "$MEM" memory policy --mode auto --confirm-version dynamic
 - `stats`：窗口、有效录音、跳过原因、观察计数、反馈合计（`kept/reverted/competing/unknown/attributable/samples/explicit_negative_rate`）、类别资格、规则计数与当前策略。
 - `evaluate`：`fixed-1`/`fixed-2`/`fixed-3`/`dynamic-v1`/`dynamic-v2`（及历史版本）的一致、冲突、未知、覆盖率、排除、比例、双侧 95% Wilson 区间、`has_decided_samples`、`qualified_categories`、`has_qualified_category` 与每类别阻断原因；分母为零返回 `null`。
 - `observations list`：默认隐藏词形；`explain --source <词>` 仅对显式点名词返回词对、特征、反馈统计、门槛差额、类别资格字段与阻断原因、否决原因；无记录返回 `no_record`，不从全局跳过数猜测。
-- `memory review --group-by-term` 为显式审核入口，会返回目标、别名、独立票、天数、feedback 与风险理由；分组不改变规则 ID/状态独立性，批准仍需单独确认。`memory approve-batch` 要求的 ID 与预期版本任一项过期或冲突时整批回滚。
+- `memory review --group-by-term` 为显式审核入口，会返回目标、别名、独立票、天数、feedback 与风险理由；分组不改变规则 ID/状态独立性，批准仍需单独确认。`memory approve-batch` 要求的 ID 与预期版本任一项过期或冲突时整批回滚。`s2t-memory-analyze` 的规则形成流程先展示候选（pending 规则与 state=ready 的 observations），用户后续明确点选后才会调用 `approve-batch`/`approve`/`add` 写入选中的项；paused/冲突项必须单独确认，且不会修改策略或开启 `auto`。
 - 自动策略默认关闭；`dynamic-v2` 要求类别资格（`n>=20`、一致率 Wilson 下界 `>=0.80`、未知率 `<=0.50`）且每次晋升重新检查本类，`auto` 只晋升实验生成的 `learned` pending 且需新正证据，同批/窗口竞争、人工批准、拒绝/禁用/暂停优先，自动规则遇新竞争暂停并清除观察；中文同音、短语待审、普通歧义词始终人工。Observe 模式不改展示文本但 auto 仍可更新数据库规则。
 
 ### 5.5 日志、错误码与常见现象

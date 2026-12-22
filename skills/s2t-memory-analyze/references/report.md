@@ -1,6 +1,8 @@
 # s2t-memory analysis report format
 
 Use this structure for detailed analyses. Include only sections supported by CLI output.
+Analysis is read-only by default; include sections 5-6 only when the user explicitly
+enters the two-phase rule-formation workflow and then selects candidates.
 
 1. **Scope**
    - Data directory alias (never print secrets or full home paths unless the user asks).
@@ -43,10 +45,32 @@ Use this structure for detailed analyses. Include only sections supported by CLI
 5. **Grouped review boundary** (only when the user explicitly asks to inspect review)
    - Management `memory review --group-by-term` output shows target groups, aliases,
      state, independent votes, occurrences, days, risk flags/reasons, and feedback.
-   - Grouping never changes rule IDs, revisions, or independence; approving selected
-     aliases is a separate mutation requiring explicit user confirmation and expected
-     revisions. The analysis skill never approves or rejects.
-6. **Limitations**
+   - Grouping never changes rule IDs, revisions, or independence; it exposes stored
+     word forms and may open the database write path (migration/automatic retention
+     cleanup). Disclose this before running it.
+   - Approving selected aliases is a separate mutation requiring the explicit
+     two-phase rule-formation confirmation and expected revisions. The skill never
+     approves or rejects merely from a review request.
+6. **Rule-formation candidates and results** (only after explicit user request)
+   - Phase 1 candidate table columns: session ID (C1, C2, ...), action (`approve` or
+     `add active`), source→target, category, votes/occurrences/days, rule ID and
+     revision (existing rules), evidence/feedback, risk reasons, and what a conflict
+     confirmation would disable.
+   - Eligible existing rules: `pending` (normal) and `paused` (high-risk, individual
+     confirmation only). Never `rejected` or `disabled`.
+   - Eligible new rules: `observations list --show-words` pairs with `state: "ready"`
+     and no existing rule. Exclude `insufficient`, `conflict`, and existing rule states.
+     Keep excluded observations as aggregate counts only.
+   - High-risk flags (`paused`, `conflict`, `competing_target`) are never part of a
+     normal batch. Mark them clearly and require the user to name them individually.
+   - Confirmation request: ask the user to reply with the candidate numbers or rule IDs
+     to apply; state that no write happens without that selection.
+   - Phase 2 result table columns: candidate/rule ID, action, CLI result
+     (`approved`/`rule`/error code), resulting state and revision, verification via
+     read-only `explain --source`. Report rollback/error codes verbatim; never claim
+     success without verification.
+   - State that proposed candidates are not rules until the CLI confirms the write.
+7. **Limitations**
    - Empty/unknown-only reports cannot establish accuracy; small samples may remain
      below qualification even with high consistency.
    - No full sentences or contexts are stored, so occurrence-level causes cannot be
@@ -66,9 +90,10 @@ Use this structure for detailed analyses. Include only sections supported by CLI
      document and session terms are read-only candidates and are absent from
      `stats`/`explain`/export unless an explicit personal global rule was approved.
    - Any missing runtime/binary/DB blocks analysis rather than being guessed.
-7. **Next safe actions**
-   - Read-only suggestions only (inspect another named source, run `evaluate` again
-     after more shadow recordings, generate fictional sample cases).
+8. **Next safe actions**
+   - Read-only suggestions (inspect another named source, run `evaluate` again after
+     more shadow recordings, generate fictional sample cases), or, for an explicit
+     rule-formation request, present candidates and wait for the user's selection.
    - Never suggest automatic rule approval, direct SQLite edits, running the experiment
      pack installer, or enabling `auto` without human confirmation, qualified-category
      evidence, and the explicit `dynamic-v2` version.
