@@ -245,6 +245,24 @@ fn is_ws_char(c: char) -> bool {
     matches!(c, ' ' | '\t')
 }
 
+/// Canonical per-rule split expansion source: first ASCII letter, one ordinary
+/// space, and the remaining >=2 ASCII letters (e.g. `Cmax` -> `C max`).
+pub fn proposed_split_source(source: &str) -> Option<String> {
+    if !source.is_ascii() {
+        return None;
+    }
+    let mut chars = source.chars();
+    let first = chars.next()?;
+    if !first.is_ascii_alphabetic() {
+        return None;
+    }
+    let rest = chars.as_str();
+    if rest.chars().count() < 2 || !rest.chars().all(|c| c.is_ascii_alphabetic()) {
+        return None;
+    }
+    Some(format!("{first} {rest}"))
+}
+
 /// True when a source is a pure ASCII alphabetic word of two characters or
 /// fewer. Such rules default to exact matching and expose risk warnings.
 pub fn is_short_ascii_word(source: &str) -> bool {

@@ -14,14 +14,14 @@ pub use features::{
     FeatureExtraction, ReviewCandidate, FEATURE_VERSION,
 };
 pub use guard::{
-    classify_decision, format_preference_hint, guard_reason, suggest_rules_from_analysis,
-    GuardClass, GuardDecision, RuleSuggestion,
+    classify_decision, detect_split_term_edits, format_preference_hint, guard_reason,
+    suggest_rules_from_analysis, GuardClass, GuardDecision, RuleSuggestion, SplitTermEdit,
 };
 pub use learning::{analyze, analyze_detailed};
 pub use match_mode::{
     is_short_ascii_word, normalized_matches_completely, parse_normalized_source,
-    recommend_match_mode, rule_matches_completely, validate_match_mode_source, MatchMode,
-    MatchRecommendation, NormalizedSource,
+    proposed_split_source, recommend_match_mode, rule_matches_completely,
+    validate_match_mode_source, MatchMode, MatchRecommendation, NormalizedSource,
 };
 pub use matching::{
     correct, correct_detailed, rule_matches_complete, ActiveRule, Corrected, DetailedCorrected,

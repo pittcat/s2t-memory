@@ -576,3 +576,97 @@ fn exact_revert_split_by_myers_is_still_reverted() {
         .iter()
         .all(|d| d.kind != DecisionKind::Candidate));
 }
+
+#[test]
+fn split_term_edits_extract_complete_ranges() {
+    use memory_core::{analyze_detailed, detect_split_term_edits};
+
+    let detailed = analyze_detailed("用 C max。", "用 DemoTerm。", &[]).unwrap();
+    let edits = detect_split_term_edits("用 C max。", "用 DemoTerm。", &detailed);
+    assert_eq!(edits.len(), 1, "{edits:?}");
+    let edit = &edits[0];
+    assert_eq!(edit.source, "C max");
+    assert_eq!(edit.target, "DemoTerm");
+    assert_eq!(edit.joined_source, "Cmax");
+    assert_eq!(edit.proposed_source, "C max");
+    assert_eq!(edit.before_bytes, memory_core::ByteRange::new(4, 9));
+    assert_eq!(edit.after_bytes, memory_core::ByteRange::new(4, 12));
+    assert_eq!(
+        &"用 C max。".to_string()[edit.before_bytes.as_range()],
+        edit.source
+    );
+    assert_eq!(
+        &"用 DemoTerm。".to_string()[edit.after_bytes.as_range()],
+        edit.target
+    );
+
+    // Multiple horizontal spaces up to four are still one split location.
+    for source in ["C  max", "c  MAX", "C    max", "C\tmax"] {
+        let before = format!("输入{source}结束");
+        let after = "输入DemoTerm结束";
+        let detailed = analyze_detailed(&before, after, &[]).unwrap();
+        let edits = detect_split_term_edits(&before, after, &detailed);
+        assert_eq!(edits.len(), 1, "{before:?} -> {edits:?}");
+        assert!(edits[0].joined_source.eq_ignore_ascii_case("Cmax"));
+    }
+}
+
+#[test]
+fn split_term_edits_reject_negatives_and_format_only() {
+    use memory_core::{analyze_detailed, detect_split_term_edits, suggest_rules_from_analysis};
+
+    for (before, after) in [
+        ("用 C     max。", "用 DemoTerm。"), // five spaces
+        ("用 C\nmax。", "用 DemoTerm。"),    // newline
+        ("用 C_max。", "用 DemoTerm。"),     // underscore
+        ("用 ABC max。", "用 DemoTerm。"),   // multi-letter prefix before split
+        ("用 Cm ax。", "用 DemoTerm。"),     // split not after first letter
+        ("用 C a。", "用 DemoTerm。"),       // remainder shorter than 2 letters
+        ("https://example.org/C max", "https://example.org/DemoTerm"), // URL protected
+        ("路径 /tmp/C max", "路径 /tmp/DemoTerm"), // path protected
+        ("命令 --flag=C max", "命令 --flag=DemoTerm"), // parameter protected
+    ] {
+        let detailed = analyze_detailed(before, after, &[]).unwrap();
+        let edits = detect_split_term_edits(before, after, &detailed);
+        assert!(
+            edits.is_empty(),
+            "expected no split edit for {before:?} -> {after:?}, got {edits:?}"
+        );
+    }
+
+    // Mixed rewrite beyond the two-word source window is not extracted.
+    let mixed_before = "用 C max extra。";
+    let mixed_after = "用 DemoTerm。";
+    let mixed = analyze_detailed(mixed_before, mixed_after, &[]).unwrap();
+    assert!(detect_split_term_edits(mixed_before, mixed_after, &mixed)
+        .iter()
+        .all(|e| e.source != "C max"));
+
+    // C maximum only ever extracts the complete word segment, never a prefix.
+    let detailed = analyze_detailed("用 C maximum。", "用 DemoTerm。", &[]).unwrap();
+    let edits = detect_split_term_edits("用 C maximum。", "用 DemoTerm。", &detailed);
+    for edit in &edits {
+        assert_eq!(edit.source, "C maximum");
+        assert_ne!(edit.source, "C max");
+        assert_eq!(edit.joined_source, "Cmaximum");
+    }
+
+    // C max -> Cmax stays in existing format suggestions without duplicate hints.
+    let detailed = analyze_detailed("用 C max。", "用 Cmax。", &[]).unwrap();
+    assert!(detect_split_term_edits("用 C max。", "用 Cmax。", &detailed).is_empty());
+    assert!(!suggest_rules_from_analysis("用 C max。", "用 Cmax。", &detailed).is_empty());
+
+    // Exact revert of an applied rule is excluded from split discovery.
+    let rule = memory_core::ActiveRule {
+        rule_id: "r-rev".to_string(),
+        revision: 1,
+        source: "C max".to_string(),
+        target: "DemoTerm".to_string(),
+        match_mode: memory_core::MatchMode::Normalized,
+    };
+    let corrected = memory_core::correct("用 C max。", std::slice::from_ref(&rule));
+    let applied = corrected.applied.clone();
+    assert_eq!(applied.len(), 1);
+    let detailed = analyze_detailed(&corrected.text, "用 C max。", &applied).unwrap();
+    assert!(detect_split_term_edits(&corrected.text, "用 C max。", &detailed).is_empty());
+}

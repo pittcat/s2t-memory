@@ -672,3 +672,62 @@ fn ten_thousand_random_differential_rounds() {
         }
     }
 }
+
+#[test]
+fn expanded_split_rule_covers_variants_and_preserves_negatives() {
+    let expanded = ActiveRule {
+        rule_id: "cm".to_string(),
+        revision: 2,
+        source: "C max".to_string(),
+        target: "DemoTerm".to_string(),
+        match_mode: MatchMode::Normalized,
+    };
+    let original = ActiveRule {
+        rule_id: "cm".to_string(),
+        revision: 1,
+        source: "Cmax".to_string(),
+        target: "DemoTerm".to_string(),
+        match_mode: MatchMode::Exact,
+    };
+
+    // Old exact rule does not match split forms before confirmation.
+    assert_eq!(
+        correct("C max", std::slice::from_ref(&original)).text,
+        "C max"
+    );
+
+    for input in [
+        "Cmax",
+        "C Max",
+        "c  max",
+        "c\tmax",
+        "C-max",
+        "C - max",
+        "Ｃ　ｍａｘ",
+    ] {
+        let result = correct(input, std::slice::from_ref(&expanded));
+        assert_eq!(result.text, "DemoTerm", "input={input:?}");
+        assert_eq!(result.applied.len(), 1, "input={input:?}");
+        assert_eq!(result.applied[0].from, input);
+        assert_eq!(&input[result.applied[0].source_bytes.as_range()], input);
+    }
+
+    for input in [
+        "C maximum",
+        "ABC max",
+        "Cm ax",
+        "I am",
+        "C     max",
+        "C\nmax",
+        "C_max",
+        "/tmp/C max",
+        "https://example.org/C-max",
+        "`C max`",
+    ] {
+        assert_eq!(
+            correct(input, std::slice::from_ref(&expanded)).text,
+            input,
+            "negative must stay untouched: {input:?}"
+        );
+    }
+}

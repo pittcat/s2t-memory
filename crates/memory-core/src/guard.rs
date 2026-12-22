@@ -440,3 +440,236 @@ pub fn suggest_rules_from_analysis(
     });
     suggestions
 }
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct SplitTermEdit {
+    pub source: String,
+    pub target: String,
+    pub joined_source: String,
+    pub proposed_source: String,
+    pub reason: String,
+    pub before_bytes: ByteRange,
+    pub after_bytes: ByteRange,
+    pub decision_index: usize,
+}
+
+fn is_outer_identifier_char(c: char) -> bool {
+    crate::boundary::is_identifier_char(c) || crate::match_mode::is_fullwidth_alnum(c)
+}
+
+fn outer_boundaries_clear(text: &str, span: ByteRange) -> bool {
+    if let Some(prev) = text[..span.start].chars().next_back() {
+        if is_outer_identifier_char(prev) {
+            return false;
+        }
+    }
+    if let Some(next) = text[span.end..].chars().next() {
+        if is_outer_identifier_char(next) {
+            return false;
+        }
+    }
+    true
+}
+
+fn is_clean_isolated_edit(detailed: &DetailedAnalysis, bspan: ByteRange, aspan: ByteRange) -> bool {
+    detailed.analysis.raw_changes.iter().all(|change| {
+        let touches_before = change.before_bytes.overlaps(bspan)
+            || (change.before_bytes.is_empty()
+                && change.before_bytes.start >= bspan.start
+                && change.before_bytes.start <= bspan.end);
+        let touches_after = change.after_bytes.overlaps(aspan)
+            || (change.after_bytes.is_empty()
+                && change.after_bytes.start >= aspan.start
+                && change.after_bytes.start <= aspan.end);
+        if !touches_before && !touches_after {
+            return true;
+        }
+        bspan.contains_range(change.before_bytes) && aspan.contains_range(change.after_bytes)
+    })
+}
+
+/// Extract complete source/target term pairs whose source splits its first
+/// ASCII letter from at least two ASCII letters by 1..=4 horizontal whitespace
+/// characters. Pure word-form extraction after protection/revert filtering; no
+/// database access and no rule IDs. Format-only conversions (`C max` -> `Cmax`)
+/// are left to [`suggest_rules_from_analysis`].
+pub fn detect_split_term_edits(
+    before: &str,
+    after: &str,
+    detailed: &DetailedAnalysis,
+) -> Vec<SplitTermEdit> {
+    let before_spans = find_protected_spans(before);
+    let after_spans = find_protected_spans(after);
+    let mut out: Vec<SplitTermEdit> = Vec::new();
+    let mut seen: Vec<(ByteRange, ByteRange)> = Vec::new();
+
+    for (idx, decision) in detailed.analysis.decisions.iter().enumerate() {
+        if decision.kind == DecisionKind::Reverted || decision.reason == reasons::REVERTED {
+            continue;
+        }
+        if is_protected_reason(&decision.reason) {
+            continue;
+        }
+        let Some(range) = detailed.ranges.get(idx).copied() else {
+            continue;
+        };
+        if range.protected || range.before.is_empty() || range.after.is_empty() {
+            continue;
+        }
+        if spans_overlap_protected(&before_spans, range.before)
+            || spans_overlap_protected(&after_spans, range.after)
+        {
+            continue;
+        }
+        let Some(before_words) = term_words(before, range.before) else {
+            continue;
+        };
+        let Some(after_words) = term_words(after, range.after) else {
+            continue;
+        };
+
+        let mut best_b: Option<(ByteRange, String, String)> = None;
+        let mut ambiguous_b = false;
+        for i in 0..before_words.len().saturating_sub(1) {
+            if before_words[i].start > range.before.start {
+                break;
+            }
+            let first = ByteRange::new(before_words[i].start, before_words[i].end);
+            let second = ByteRange::new(before_words[i + 1].start, before_words[i + 1].end);
+            let bspan = ByteRange::new(first.start, second.end);
+            if !window_contains(bspan, range.before) || !outer_boundaries_clear(before, bspan) {
+                continue;
+            }
+            if spans_overlap_protected(&before_spans, bspan) {
+                continue;
+            }
+            let (Some(w1), Some(gap), Some(w2)) = (
+                before.get(first.as_range()),
+                before.get(first.end..second.start),
+                before.get(second.as_range()),
+            ) else {
+                continue;
+            };
+            if w1.chars().count() != 1 || !w1.chars().all(|c| c.is_ascii_alphabetic()) {
+                continue;
+            }
+            let gap_chars: Vec<char> = gap.chars().collect();
+            if gap_chars.is_empty()
+                || gap_chars.len() > crate::match_mode::MAX_HORIZONTAL_WHITESPACE
+                || !gap_chars
+                    .iter()
+                    .all(|c| matches!(c, ' ' | '\t' | '\u{3000}'))
+            {
+                continue;
+            }
+            if w2.chars().count() < 2 || !w2.chars().all(|c| c.is_ascii_alphabetic()) {
+                continue;
+            }
+            match &best_b {
+                None => {
+                    best_b = Some((bspan, w1.to_string(), w2.to_string()));
+                    ambiguous_b = false;
+                }
+                Some((existing, _, _)) if *existing == bspan => {}
+                Some((existing, _, _)) if bspan.len() < existing.len() => {
+                    best_b = Some((bspan, w1.to_string(), w2.to_string()));
+                    ambiguous_b = false;
+                }
+                Some((existing, _, _)) if bspan.len() == existing.len() => {
+                    ambiguous_b = true;
+                }
+                _ => {}
+            }
+        }
+        if ambiguous_b {
+            continue;
+        }
+        let Some((bspan, w1, w2)) = best_b else {
+            continue;
+        };
+
+        let mut best_a: Option<ByteRange> = None;
+        let mut ambiguous_a = false;
+        for a in 0..after_words.len() {
+            if after_words[a].start > range.after.start {
+                break;
+            }
+            for b in a..after_words.len() {
+                let aspan = ByteRange::new(after_words[a].start, after_words[b].end);
+                if aspan.end < range.after.end {
+                    continue;
+                }
+                if !window_contains(aspan, range.after) {
+                    continue;
+                }
+                if spans_overlap_protected(&after_spans, aspan)
+                    || before[range.before.as_range()].contains(['\n', '\r'])
+                    || after[aspan.as_range()].contains(['\n', '\r'])
+                {
+                    continue;
+                }
+                match best_a {
+                    None => {
+                        best_a = Some(aspan);
+                        ambiguous_a = false;
+                    }
+                    Some(existing) if existing == aspan => {}
+                    Some(existing) if aspan.len() < existing.len() => {
+                        best_a = Some(aspan);
+                        ambiguous_a = false;
+                    }
+                    Some(existing) if aspan.len() == existing.len() => {
+                        ambiguous_a = true;
+                    }
+                    _ => {}
+                }
+                if let Some(existing) = best_a {
+                    if existing.len() <= aspan.len() {
+                        break;
+                    }
+                }
+            }
+        }
+        if ambiguous_a {
+            continue;
+        }
+        let Some(aspan) = best_a else {
+            continue;
+        };
+        let (Some(source), Some(target)) =
+            (before.get(bspan.as_range()), after.get(aspan.as_range()))
+        else {
+            continue;
+        };
+        if source == target || classify_term_conversion(source, target).is_some() {
+            continue;
+        }
+        if !is_clean_isolated_edit(detailed, bspan, aspan) {
+            continue;
+        }
+        let proposed_source = format!("{w1} {w2}");
+        let joined_source = format!("{w1}{w2}");
+        let key = (bspan, aspan);
+        if seen.contains(&key) {
+            continue;
+        }
+        seen.push(key);
+        out.push(SplitTermEdit {
+            source: source.to_string(),
+            target: target.to_string(),
+            joined_source,
+            proposed_source,
+            reason: "split_first_letter".to_string(),
+            before_bytes: bspan,
+            after_bytes: aspan,
+            decision_index: idx,
+        });
+    }
+    out.sort_by(|a, b| {
+        (a.before_bytes, a.after_bytes)
+            .cmp(&(b.before_bytes, b.after_bytes))
+            .then_with(|| a.source.cmp(&b.source))
+            .then_with(|| a.target.cmp(&b.target))
+    });
+    out
+}
