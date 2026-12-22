@@ -6,7 +6,9 @@ use serde_json::Value;
 
 use memory_core::model::PROTOCOL_VERSION;
 use memory_core::{AppliedRef, CoreError, MatchMode};
-use memory_storage::{LearnSegment, ProjectPackInput, RuleRevisionRef, StorageError};
+use memory_storage::{
+    LearnSegment, ProjectPackInput, RuleRevisionRef, SplitDescriptor, StorageError,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, serde::Serialize, Default)]
 #[serde(rename_all = "snake_case")]
@@ -435,4 +437,16 @@ fn validate_term_field(value: &str) -> Result<(), CliError> {
         return Err(CliError::Protocol("invalid_request"));
     }
     Ok(())
+}
+
+pub fn parse_split_descriptor(raw: &str) -> Result<SplitDescriptor, CliError> {
+    let descriptor: SplitDescriptor =
+        serde_json::from_str(raw).map_err(|_| CliError::Protocol("invalid_request"))?;
+    if descriptor.rule_id.trim().is_empty()
+        || descriptor.source.trim().is_empty()
+        || descriptor.target.trim().is_empty()
+    {
+        return Err(CliError::Protocol("invalid_request"));
+    }
+    Ok(descriptor)
 }

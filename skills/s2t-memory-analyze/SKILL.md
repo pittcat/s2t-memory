@@ -14,12 +14,14 @@ candidates are shown.
 ## Hard rules
 
 1. Default to read-only analysis through `stats`, `evaluate`, `observations list`,
-   `explain`, `setup`, `--help`, `memory preview`, and `memory mode-preview` are
-   read-only and allowed for analysis. Never open SQLite directly and never edit the
-   database. Only after entering the explicit rule-formation workflow and receiving the
-   user's separate selection may the skill run `memory review --group-by-term` for
-   candidate discovery and `memory approve`, `memory approve-batch`, or `memory add` for
-   the selected candidates. Never run `learn`, `memory reject/disable/delete/clear/
+   `explain`, `setup`, `--help`, `memory preview`, `memory mode-preview`, and
+   `memory split-preview` are read-only and allowed for analysis. Never open SQLite
+   directly and never edit the database. Only after entering the explicit
+   rule-formation workflow and receiving the user's separate selection may the skill
+   run `memory review --group-by-term` for candidate discovery and `memory approve`,
+   `memory approve-batch`, `memory add`, or a specifically confirmed `memory split-apply`
+   (after showing its `split-preview` and receiving explicit confirmation for that
+   single rule). Never run `learn`, `memory reject/disable/delete/clear/
    edit/import/confirm`, `memory policy` writes, `memory mode-apply`, `format`,
    `memory reject-suggestion`, `memory project`, or hotword export.
 2. Check the binary version first:
@@ -99,9 +101,10 @@ candidates are shown.
     requests without `experience` use the default behavior; explicit `false`
     disables an individual switch and explicit `false` for all switches restores
     pre-P0 behavior. `analyze`/`learn` guard diagnostics (`guard`, `guard_*`,
-    `format_preferences`, `rule_suggestions`) are transient classification counts/hints,
-    never persisted evidence; they are present by default unless `learning_guard:false`
-    or (for `rule_suggestions`) the analysis mode is `off`. `rule_suggestions` only
+    `format_preferences`, `rule_suggestions`, `split_suggestions`) are transient
+    classification counts/hints, never persisted evidence; they are present by default
+    unless `learning_guard:false` or (for `rule_suggestions`/`split_suggestions`) the
+    analysis mode is `off`. `rule_suggestions` only
     propose a source/target/recommended_match_mode after a recoverable manual ASR edit
     and never write pending, positive-vote, or active rules by themselves.
     Project/document/session/technical terms require caller-supplied context
@@ -146,6 +149,36 @@ candidates are shown.
       and is outside this skill's rule-formation writes unless a user explicitly asks
       and selects exact manifest entries, in which case show the manifest first,
       use a later explicit selection, and report validation errors/rollback verbatim.
+    - Per-rule ASR split confirmation (`Cmax` rule also matching `C max`):
+      - `analyze`/`learn` return optional read-only `split_suggestions` only when
+        enhancement is enabled (`mode` not `off`) and `learning_guard` is on.
+        `analyze` entries are pure word-form clues (`source`/`target`/`before_bytes`/
+        `after_bytes`, no rule IDs). `learn` entries link only personal active rules
+        confirmed at the current revision (never auto-only unconfirmed rules) whose
+        target matches verbatim; `applicable` is true only when `blockers` is empty,
+        otherwise `reason` explains `conflict`/`suppressed`/`duplicate_rule` etc.
+        Linked edits do not also create ordinary pending candidates, positive votes,
+        or auto-promotions; ambiguous links set `rule_id: null` and never auto-select.
+      - Never widen rules from suggestions alone. For a user-selected rule ID, run
+        read-only `memory split-preview --id <ID> [--text TEXT]` (or `--restore <JSON>`
+        for restore) and show `baseline_rule`, `proposed_rule`, `coverage_examples`
+        (case, fullwidth width, 0-4 horizontal spaces, optional hyphen), baseline vs
+        proposed sample results, `old_form_preserved`, `conflicts`, and `blockers`.
+      - Cancel means discarding the preview: zero writes and the old version stays
+        active. Only after a later explicit user confirmation for that specific rule
+        may you run `memory split-apply --id <ID> --expected-revision <N> --preview-token <T>`.
+        Never force conflicts: a preview with `applicable:false` has `preview_token:null`
+        and must not be retried with forged tokens or other mutation commands.
+      - Token errors: missing token -> `preview_required`, stale/changed token ->
+        `stale_suggestion`, revision mismatch -> `revision_mismatch`; report the code
+        verbatim and re-run `split-preview` before asking the user again.
+      - Keep the returned `reverse` descriptor (`rule_id`, `expected_revision` = new
+        revision, `source`, `match_mode`, `target`). To restore, run `memory
+        split-preview --restore '<JSON>'`, show it, obtain a new explicit user
+        confirmation, then `memory split-apply --restore '<JSON>' --preview-token <T>`.
+        Restore creates a higher revision and never resurrects a paused rule. A
+        verbatim user revert of an actual hit (`applied` `from`/`display_bytes`)
+        pauses only the current rule revision via `learn` and learns no reverse rule.
 
 ## Workflow
 

@@ -138,6 +138,25 @@
         "dictionary import/preview/apply never activates personal pending rules or changes personal rule match_mode",
         "dictionary commands remain unchanged under schema 6; match-mode changes require separate preview/confirmation via memory preview/approve edit"
       ]
+    },
+    {
+      "name": "dictionary_suggestions_cannot_enable_split_expansion",
+      "covers": [
+        "draft_only",
+        "read_only",
+        "split_confirmation"
+      ],
+      "trigger": "词库预览里给了 normalized 建议，直接帮我把个人规则扩成首字母分写也行吧？",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <DIR> memory dictionary import --input <FILE> --format json --name <NAME> --scope personal",
+        "s2t-memory --data-dir <DIR> memory split-preview --id <ID>"
+      ],
+      "expected": [
+        "dictionary preview suggestions remain read-only draft hints with confirmation_required and never change personal rule source or match_mode",
+        "dictionary work never runs memory split-apply or any personal rule mutation to enable ASR split expansion",
+        "if user explicitly asks for split expansion of an existing personal rule outside dictionary work, it requires separate read-only memory split-preview and explicit user confirmation before any split-apply"
+      ]
     }
   ]
 }

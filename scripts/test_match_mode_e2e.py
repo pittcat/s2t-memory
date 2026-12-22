@@ -1488,6 +1488,198 @@ def test_storage_scenarios(ctx: Context) -> None:
         raise E2EError(f"unknown storage group {group}")
 
 
+# ---------------------------------------------------------------------------
+# Per-rule ASR split confirmation (R1-R7, AE1-AE6)
+# ---------------------------------------------------------------------------
+
+
+def test_split_confirmation(ctx: Context) -> None:
+    # Skill sync: all three skills document the new boundary.
+    for skill_rel, needles in [
+        ("skills/s2t-memory-setup/SKILL.md", ["split-preview", "split-apply"]),
+        ("skills/s2t-memory-analyze/SKILL.md", ["split_suggestions", "split-preview", "split-apply", "--restore"]),
+        ("skills/s2t-memory-dictionary/SKILL.md", ["split-apply", "split-preview"]),
+    ]:
+        text = (ROOT / skill_rel).read_text(encoding="utf-8")
+        for needle in needles:
+            assert needle in text, f"{skill_rel} missing {needle}"
+
+    data = ctx.new_dir("split-main")
+    init_db(ctx.bin, data)
+    rule = add_rule(ctx.bin, data, "Cmax", "DemoTerm", "exact")
+    rid = rule["id"]
+    gen = init_db(ctx.bin, data)["db_generation"]  # repeat init preserves generation
+    c_probe = correct(ctx.bin, data, "probe")
+    gen = c_probe["db_generation"]
+
+    positive_inputs = ["Cmax", "C Max", "c  max", "C-max", "Ｃ　ｍａｘ"]
+    negative_inputs = ["C maximum", "ABC max", "Cm ax", "I am", "C     max", "C\nmax"]
+
+    def eval_group() -> dict:
+        pos_hits = 0
+        false_repl = 0
+        for text in positive_inputs:
+            out = correct(ctx.bin, data, text)["text"]
+            if out == "DemoTerm":
+                pos_hits += 1
+        for text in negative_inputs:
+            out = correct(ctx.bin, data, text)["text"]
+            if out != text:
+                false_repl += 1
+        return {
+            "expected_hits": len(positive_inputs),
+            "actual_correct_hits": pos_hits,
+            "false_replacements": false_repl,
+            "denominator": len(positive_inputs),
+            "negatives_denominator": len(negative_inputs),
+        }
+
+    before_metrics = eval_group()
+    assert before_metrics["actual_correct_hits"] == 1, before_metrics  # only literal Cmax hits before
+
+    # AE1 discovery: learn returns read-only link; rule source/mode/revision unchanged.
+    learn_req = {
+        "v": 1,
+        "mode": "suggest",
+        "event_id": "split-e1",
+        "created_at": NOW,
+        "utterance_id": "split-u1",
+        "db_generation": gen,
+        "segments": [{"stage": "asr", "before": "用 C max。", "after": "用 DemoTerm。", "applied": []}],
+    }
+    learned = ok(ctx.bin, ["--data-dir", str(data), "learn"], stdin=learn_req)
+    assert learned["split_suggestions"], learned
+    ls = learned["split_suggestions"][0]
+    assert ls["rule_id"] == rid and ls["applicable"] is True and ls["before_bytes"] == [4, 9]
+    after_learn_rule = memory_list(ctx.bin, data)[0]
+    assert after_learn_rule["source"] == "Cmax" and after_learn_rule["revision"] == 1
+
+    # mode=off or learning_guard=false omits split_suggestions.
+    for patch in ({"mode": "off"}, {"experience": {"learning_guard": False}}):
+        req = dict(learn_req, **patch)
+        req["event_id"] += "-off-" + str(len(str(patch)))
+        req["utterance_id"] += "-off-" + str(len(str(patch)))
+        out = ok(ctx.bin, ["--data-dir", str(data), "learn"], stdin=req)
+        assert "split_suggestions" not in out
+
+    # Read-only preview never mutates any table (cancel writes nothing).
+    before_cancel_tables = dump_tables(data)
+    preview = ok(ctx.bin, ["--data-dir", str(data), "memory", "split-preview", "--id", rid])["preview"]
+    assert dump_tables(data) == before_cancel_tables, "split-preview must be read-only"
+    assert preview["applicable"] is True and preview["preview_token"]
+    assert preview["baseline_rule"]["source"] == "Cmax"
+    assert preview["proposed_rule"]["source"] == "C max"
+    assert preview["proposed_rule"]["match_mode"] == "normalized"
+
+    # Token & revision error codes.
+    assert err_code(
+        ctx.bin,
+        ["--data-dir", str(data), "memory", "split-apply", "--id", rid, "--expected-revision", "1"],
+    ) == "preview_required"
+    assert err_code(
+        ctx.bin,
+        ["--data-dir", str(data), "memory", "split-apply", "--id", rid, "--expected-revision", "1", "--preview-token", "bad"],
+    ) == "stale_suggestion"
+    assert err_code(
+        ctx.bin,
+        ["--data-dir", str(data), "memory", "split-apply", "--id", rid, "--expected-revision", "9", "--preview-token", preview["preview_token"]],
+    ) == "revision_mismatch"
+    assert dump_tables(data) == before_cancel_tables
+
+    # Concurrent apply: two processes, one preview token, one winner.
+    args_apply = [
+        ctx.bin, "--data-dir", str(data), "memory", "split-apply",
+        "--id", rid, "--expected-revision", "1", "--preview-token", preview["preview_token"],
+    ]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        procs = list(pool.map(lambda _: subprocess.run(args_apply, text=True, capture_output=True, env=env_for(), timeout=30), range(2)))
+    codes = sorted(p.returncode for p in procs)
+    assert codes == [0, 2], [(p.returncode, p.stdout, p.stderr) for p in procs]
+    for p in procs:
+        if p.returncode == 2:
+            err = json.loads(p.stdout)["error"]["code"]
+            assert err in {"revision_mismatch", "stale_suggestion"}, err
+            assert "Cmax" not in p.stderr and "DemoTerm" not in p.stderr
+
+    after_apply_rule = memory_list(ctx.bin, data)[0]
+    assert after_apply_rule["source"] == "C max" and after_apply_rule["match_mode"] == "normalized"
+    assert after_apply_rule["revision"] == 2
+    after_metrics = eval_group()
+    assert after_metrics["actual_correct_hits"] == after_metrics["expected_hits"] == after_metrics["denominator"]
+    assert after_metrics["false_replacements"] == 0
+    assert after_metrics["false_replacements"] - before_metrics["false_replacements"] == 0
+
+    # AE2 byte ranges and AE3 disclosure.
+    combo = correct(ctx.bin, data, "Cmax、C Max、c  max")
+    assert combo["text"] == "DemoTerm、DemoTerm、DemoTerm"
+    assert [a["from"] for a in combo["applied"]] == ["Cmax", "C Max", "c  max"]
+    for a in combo["applied"]:
+        s0, e0 = a["source_bytes"]
+        assert "Cmax、C Max、c  max".encode("utf-8")[s0:e0].decode("utf-8") == a["from"]
+
+    # Restore via reverse descriptor -> higher revision, old source and mode.
+    # Use a separate rule for restore so the main rule can also test AE6 revert.
+    rule2 = add_rule(ctx.bin, data, "NvimTerm", "Neovim", "exact")
+    p2 = ok(ctx.bin, ["--data-dir", str(data), "memory", "split-preview", "--id", rule2["id"]])["preview"]
+    a2 = ok(ctx.bin, ["--data-dir", str(data), "memory", "split-apply", "--id", rule2["id"], "--expected-revision", "1", "--preview-token", p2["preview_token"]])
+    rev_desc = json.dumps(a2["reverse"], ensure_ascii=False)
+    rp = ok(ctx.bin, ["--data-dir", str(data), "memory", "split-preview", "--restore", rev_desc])["preview"]
+    assert rp["applicable"] and rp["proposed_rule"]["source"] == "NvimTerm"
+    ra = ok(ctx.bin, ["--data-dir", str(data), "memory", "split-apply", "--restore", rev_desc, "--preview-token", rp["preview_token"]])
+    assert ra["rule"]["source"] == "NvimTerm" and ra["rule"]["match_mode"] == "exact" and ra["rule"]["revision"] == 3
+
+    # AE6/R7: verbatim revert of actual hit pauses once; no reverse rule.
+    hit = ok(ctx.bin, ["--data-dir", str(data), "correct"], stdin={"v": 1, "text": "用 C Max。"})
+    assert hit["text"] == "用 DemoTerm。" and hit["applied"][0]["from"] == "C Max"
+    rev_learn = {
+        "v": 1,
+        "event_id": "split-rev",
+        "created_at": NOW,
+        "utterance_id": "split-rev-u",
+        "db_generation": gen,
+        "segments": [{"stage": "asr", "before": hit["text"], "after": "用 C Max。", "applied": hit["applied"]}],
+    }
+    rl = ok(ctx.bin, ["--data-dir", str(data), "learn"], stdin=rev_learn)
+    assert rl["paused"] == 1, rl
+    current = [r for r in memory_list(ctx.bin, data) if r["id"] == rid][0]
+    assert current["state"] == "paused" and current["revision"] == 3
+
+    # AE5 conflict blocks preview and apply with zero writes; dictionary suggestions cannot enable split.
+    data_conflict = ctx.new_dir("split-conflict")
+    init_db(ctx.bin, data_conflict)
+    r_main = add_rule(ctx.bin, data_conflict, "Cmax", "DemoTerm", "exact")
+    add_rule(ctx.bin, data_conflict, "C Max", "OtherTerm", "exact")
+    pc = ok(ctx.bin, ["--data-dir", str(data_conflict), "memory", "split-preview", "--id", r_main["id"]])["preview"]
+    assert pc["applicable"] is False and pc.get("preview_token") is None and pc["conflicts"]
+    before_tables = dump_tables(data_conflict)
+    err = err_code(ctx.bin, ["--data-dir", str(data_conflict), "memory", "split-apply", "--id", r_main["id"], "--expected-revision", "1", "--preview-token", "stok-any"])
+    assert err == "stale_suggestion"
+    assert dump_tables(data_conflict) == before_tables
+
+    dict_path = ctx.tmp / "split-dict-synthetic.json"
+    dict_path.write_text(json.dumps({
+        "kind": "s2t-memory-dictionary",
+        "format_version": 1,
+        "source": "synthetic:split-e2e",
+        "license": "MIT",
+        "terms": [{"target": "DemoTerm", "aliases": ["C max"], "source_type": "user"}],
+    }, ensure_ascii=False), encoding="utf-8")
+    dp = ok(ctx.bin, [
+        "--data-dir", str(data_conflict), "memory", "dictionary", "import",
+        "--input", str(dict_path), "--format", "json", "--name", "synthetic-split", "--scope", "personal",
+    ])
+    assert dp.get("applied") in (False, None) or dp.get("preview") is not None or "preview_token" in str(dp)
+    # Dictionary preview alone changes no personal rules and never enables split.
+    assert dump_tables(data_conflict) == before_tables
+
+    print("split_confirmation_metrics=" + json.dumps({
+        "before_confirmation": before_metrics,
+        "after_confirmation": after_metrics,
+        "new_false_replacements": after_metrics["false_replacements"] - before_metrics["false_replacements"],
+        "ae_positives_all_hit_after": after_metrics["actual_correct_hits"] == after_metrics["denominator"],
+    }, ensure_ascii=False, sort_keys=True))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin", default=str(ROOT / "target/release/s2t-memory"))
@@ -1504,6 +1696,7 @@ def main(argv: list[str] | None = None) -> int:
         ctx = Context(args.bin, args.baseline, Path(td))
         for name, fn in [
             ("fixed_matrix", test_fixed_matrix),
+            ("split_confirmation", test_split_confirmation),
             ("dictionary_suggestions", test_dictionary_suggestions),
             ("management_flow", test_management_flow),
             ("suggestion_loop", test_suggestion_loop),

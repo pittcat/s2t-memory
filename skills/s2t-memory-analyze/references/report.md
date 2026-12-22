@@ -96,6 +96,15 @@ enters the two-phase rule-formation workflow and then selects candidates.
      `shadowed_by_exact` winners/conflicts and any short-word `preview_token`
      requirement. Existing rules remain `exact` unless the user explicitly confirms a
      mode change; never describe match-mode suggestions or previews as active rules.
+   - Split-term reports: `analyze`/`learn` `split_suggestions` are read-only hints
+     (in `learn` they carry `rule_id`/`expected_revision` only when linked to a
+     confirmed active non-auto rule, plus `applicable` and `reason`). When explaining
+     a per-rule split expansion, quote `memory split-preview` fields: `baseline_rule`
+     vs `proposed_rule` (`source`/`target`/`match_mode`), `coverage_examples` vs
+     `not_covered_examples`, `old_form_preserved`, `conflicts` and `blockers`. State
+     explicitly that `applicable:false` cannot be applied, that cancelling writes
+     nothing, and that restoration uses `reverse` via `split-preview --restore` plus
+     a separate confirmed `split-apply --restore` at a new higher revision.
    - Any missing runtime/binary/DB blocks analysis rather than being guessed.
 8. **Next safe actions**
    - Read-only suggestions (inspect another named source, run `evaluate` again after

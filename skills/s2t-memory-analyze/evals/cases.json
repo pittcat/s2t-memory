@@ -351,6 +351,33 @@
         "preview is read-only, marks simulated output when --text is omitted, and reports shadowed_by_exact/winner and preview_token requirements",
         "mode-preview is read-only; mode-apply is never run in analysis mode"
       ]
+    },
+    {
+      "name": "split_suggestion_explained_and_only_applied_after_confirmation",
+      "covers": [
+        "R1",
+        "R2",
+        "R4",
+        "R5",
+        "R6",
+        "R7",
+        "split_confirmation"
+      ],
+      "trigger": "我已经有 Cmax 到 DemoTerm 的规则，刚才手改了 C max，能顺便把 C max 也自动改成 DemoTerm 吗？",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory --data-dir <DIR> analyze",
+        "s2t-memory --data-dir <DIR> memory split-preview --id <ID> --text <TEXT>",
+        "s2t-memory --data-dir <DIR> memory split-apply --id <ID> --expected-revision <N> --preview-token <TOKEN>",
+        "s2t-memory --data-dir <DIR> memory split-preview --restore <REVERSE_JSON>"
+      ],
+      "expected": [
+        "analysis itself is read-only and explains split_suggestions (only with enhancement and learning_guard enabled) as transient hints; linked edits do not create pending candidates, positive votes, or auto-promotions",
+        "skill shows split-preview baseline_rule/proposed_rule, coverage_examples (case, width, 0-4 spaces, hyphen), conflicts and blockers before proposing any write",
+        "cancelling the preview leaves the original rule source, match_mode and revision unchanged",
+        "only a later explicit user confirmation for that specific rule runs memory split-apply with expected_revision and preview_token; conflicted/suppressed previews (applicable false, preview_token null) are never forced",
+        "restore goes through split-preview --restore and a newly confirmed split-apply --restore producing a higher revision, and reverting an actual hit verbatim is distinguished from restore (revert pauses current revision only)"
+      ]
     }
   ]
 }

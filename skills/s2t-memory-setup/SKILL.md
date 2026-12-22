@@ -127,7 +127,10 @@ global agent skill directories, and prepare an explicit data directory safely.
      (`0600`) before migration to schema 6. Schema 3 adds feedback attribution tables
      (`feedback_occurrences`, `feedback_daily`); schema 5 adds project-scoped tables
      and dictionaries; schema 6 adds `rules.match_mode` (`exact`,
-     `case_insensitive`, `normalized`, default `exact`).
+     `case_insensitive`, `normalized`, default `exact`). Per-rule ASR split
+     expansion is an explicit user-confirmed workflow (`memory split-preview`
+     read-only, then `memory split-apply` with `--expected-revision` and
+     `--preview-token`); upgrades never widen any rule automatically.
    - Default learning policy after init/upgrade is `legacy`.
 
 4. **Prepare the experimental policy (optional, read-only safe)**
@@ -225,7 +228,12 @@ global agent skill directories, and prepare an explicit data directory safely.
   `mode:"off"` per request (skips lexicon loading and uses exact/core behavior),
   install the baseline/old binary without enhancement features, or remove any
   `--resources-dir`/`S2T_MEMORY_RESOURCES_DIR` override. Schema 6, `match_mode` values,
-  rules and generation stay unchanged; no backup restore or clear is needed. Experimental `index` is not
+  rules and generation stay unchanged; no backup restore or clear is needed.
+  Per-rule split expansions (`source` like `C max` with `match_mode:"normalized"`)
+  remain active on any schema-6 binary after a binary-only downgrade; to undo one,
+  use its saved `reverse` descriptor (`memory split-preview --restore` then confirmed
+  `memory split-apply --restore`) at a higher revision, or `memory edit` back to the
+  original source/mode, while keeping schema 6 and the database backup intact. Experimental `index` is not
   compiled into the qualified build; `--enhance index` on that build returns
   `bad_arguments` without side effects. Confirmations via `memory confirm` require the
   user's explicit approval and carry `db_generation` plus related rule revisions;

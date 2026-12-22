@@ -281,6 +281,9 @@ s2t-memory --data-dir "$MEM" memory policy --mode auto --confirm-version dynamic
 - 冲突与保护：同区间按 exact > case_insensitive > normalized；同层异目标保留原文并报告 `ambiguous`；保护区/标识符及全角邻接边界始终优先；精确短规则压制长宽松规则时在预览中显示 `shadowed_by_exact` 和获胜 ID。
 - 撤销/反馈：合法变体（如 `OPEN-CODE`）整段匹配原规则后暂停一次并增加 reverted 证据，反馈归因原规则/revision，不生成大小写别名；非法来源、额外前后缀、错误目标、断开 UTF-8 范围不暂停。
 - 回滚：单个误改可用 `mode-apply` 输出的 `reverse_manifest` 恢复变更前模式（版本再次递增，不会覆盖后续编辑）；若需回退旧二进制，先停写并保留当前库副本，再在独立目录恢复迁移前备份 `memory.sqlite3.bak.v5`（0600）并用旧二进制验证；旧版不得直接打开 schema 6 库，恢复备份会丢失升级后变更，保留新版副本以便对账。
+- 逐条确认首字母拆分（例如已有 `Cmax -> DemoTerm`）：确认前 `C max` 保持原文。先用只读 `memory split-preview --id <ID> [--text "文本"]` 查看 `baseline_rule`/`proposed_rule`、覆盖样例（大小写、全角宽度、0–4 空格、可选短横线）、冲突与阻碍原因；`applicable:false` 时不发 `preview_token`，不可提交。用户确认后执行 `memory split-apply --id <ID> --expected-revision <N> --preview-token <T>`，规则变为来源 `C max`、`match_mode:"normalized"`，`revision+1`。确认后 `Cmax`、`C Max`、`c  max`、`C-max`、`Ｃ　ｍａｘ` 均替换为 `DemoTerm`（`applied.from` 为实际命中原文、字节范围保留），而 `C maximum`、`ABC max`、`Cm ax`、`I am` 不变。
+- 取消与恢复：取消只需丢弃预览，零写入。提交响应中的 `reverse` 字段（仅规则字段和变更后版本）用于恢复：先 `memory split-preview --restore '<JSON>'` 取得新令牌，再经用户确认执行 `memory split-apply --restore '<JSON>' --preview-token <T>`；恢复以更高 `revision` 写回原来源和原模式，不回退版本号，也不会复活已暂停规则。丢失 `reverse` 时可用 `memory edit <ID> --source Cmax --match-mode exact` 手动恢复。
+- 仅通过二进制回滚不会撤销已确认的拆分扩展（schema 6 仍按 `normalized` 匹配 `"C max"`）；回滚行为用上述反向描述恢复，或恢复迁移前备份。
 - 合成分层评测与性能验证：`python3 scripts/generate_match_mode.py --check --out testdata/match-mode`、`python3 scripts/test_replay_match_mode.py -v`、`python3 scripts/test_match_mode_e2e.py --bin target/release/s2t-memory --baseline "$BASELINE_BIN"`、`python3 scripts/replay_match_mode.py --baseline "$BASELINE_BIN" --bin target/release/s2t-memory --data testdata/match-mode --split holdout`、`python3 scripts/bench_match_mode.py --baseline "$BASELINE_BIN" --bin target/release/s2t-memory`。
 
 ## P0/P1 经验增强操作与回滚

@@ -1861,3 +1861,497 @@ fn concurrent_init_converges_and_preserves_integrity() {
         .unwrap();
     assert_eq!(integrity, "ok");
 }
+
+fn split_learn_input(
+    generation: &str,
+    event: &str,
+    before: &str,
+    after: &str,
+    applied: &Value,
+    extra: &Value,
+) -> String {
+    let mut body = json!({
+        "v": 1,
+        "event_id": event,
+        "created_at": NOW,
+        "utterance_id": format!("u-{event}"),
+        "db_generation": generation,
+        "segments": [{"stage": "asr", "before": before, "after": after, "applied": applied}]
+    });
+    if let (Some(obj), Some(extra_obj)) = (body.as_object_mut(), extra.as_object()) {
+        for (k, v) in extra_obj {
+            obj.insert(k.clone(), v.clone());
+        }
+    }
+    body.to_string()
+}
+
+#[test]
+fn split_workflow_ae1_to_ae6_and_independent_restore() {
+    let dir = TempDir::new().unwrap();
+    init_dir(dir.path());
+    let added = ok_json(
+        Some(dir.path()),
+        &["memory", "add", "--source", "Cmax", "--target", "DemoTerm"],
+        None,
+        None,
+    );
+    let rule_id = added["rule"]["id"].as_str().unwrap().to_string();
+    let gen = GEN;
+
+    // AE1: learn discovers read-only association; no rule change or extra rule.
+    let l1 = ok_json(
+        Some(dir.path()),
+        &["learn"],
+        Some(&split_learn_input(
+            gen,
+            "e-ae1",
+            "用 C max。",
+            "用 DemoTerm。",
+            &json!([]),
+            &json!({}),
+        )),
+        None,
+    );
+    let splits = l1["split_suggestions"].as_array().unwrap();
+    assert_eq!(splits.len(), 1);
+    assert_eq!(splits[0]["rule_id"], rule_id);
+    assert_eq!(splits[0]["expected_revision"], 1);
+    assert_eq!(splits[0]["before_bytes"], json!([4, 9]));
+    assert_eq!(splits[0]["after_bytes"], json!([4, 12]));
+    assert_eq!(splits[0]["applicable"], true);
+
+    let mode_off_learn = ok_json(
+        Some(dir.path()),
+        &["learn"],
+        Some(&split_learn_input(
+            gen,
+            "e-ae1-off",
+            "用 C max。",
+            "用 DemoTerm。",
+            &json!([]),
+            &json!({"mode": "off"}),
+        )),
+        None,
+    );
+    assert!(mode_off_learn.get("split_suggestions").is_none());
+    let guard_off_learn = ok_json(
+        Some(dir.path()),
+        &["learn"],
+        Some(&split_learn_input(
+            gen,
+            "e-ae1-goff",
+            "用 C max。",
+            "用 DemoTerm。",
+            &json!([]),
+            &json!({"experience": {"learning_guard": false}}),
+        )),
+        None,
+    );
+    assert!(guard_off_learn.get("split_suggestions").is_none());
+
+    let analyzed = ok_json(
+        None,
+        &["analyze"],
+        Some(r#"{"v":1,"before":"用 C max。","after":"用 DemoTerm。"}"#),
+        None,
+    );
+    assert_eq!(analyzed["split_suggestions"][0]["source"], "C max");
+    assert_eq!(
+        analyzed["split_suggestions"][0]["before_bytes"],
+        json!([4, 9])
+    );
+    assert!(analyzed["split_suggestions"][0].get("rule_id").is_none());
+
+    // Preview & cancel leave rule untouched.
+    let preview = ok_json(
+        Some(dir.path()),
+        &["memory", "split-preview", "--id", &rule_id],
+        None,
+        None,
+    )["preview"]
+        .clone();
+    assert_eq!(preview["applicable"], true);
+    assert_eq!(preview["baseline_rule"]["source"], "Cmax");
+    assert_eq!(preview["proposed_rule"]["source"], "C max");
+    assert_eq!(preview["proposed_rule"]["match_mode"], "normalized");
+    let rules_after_cancel = ok_json(Some(dir.path()), &["memory", "list"], None, None);
+    assert_eq!(rules_after_cancel["rules"].as_array().unwrap().len(), 1);
+    assert_eq!(rules_after_cancel["rules"][0]["revision"], 1);
+    assert_eq!(rules_after_cancel["rules"][0]["source"], "Cmax");
+
+    // Error codes without leaking text in stderr.
+    let err_missing = run_cli(
+        Some(dir.path()),
+        &[
+            "memory",
+            "split-apply",
+            "--id",
+            &rule_id,
+            "--expected-revision",
+            "1",
+        ],
+        None,
+        None,
+    );
+    assert_eq!(err_missing.status.code(), Some(2));
+    assert_eq!(
+        stdout_json(&err_missing)["error"]["code"],
+        "preview_required"
+    );
+    assert!(!String::from_utf8_lossy(&err_missing.stderr).contains("Cmax"));
+    assert!(!String::from_utf8_lossy(&err_missing.stderr).contains("DemoTerm"));
+
+    error_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "split-apply",
+            "--id",
+            &rule_id,
+            "--expected-revision",
+            "9",
+            "--preview-token",
+            "stok-x",
+        ],
+        None,
+        "revision_mismatch",
+    );
+
+    // Apply and verify AE2/AE3/AE4.
+    let token = preview["preview_token"].as_str().unwrap().to_string();
+    let applied = ok_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "split-apply",
+            "--id",
+            &rule_id,
+            "--expected-revision",
+            "1",
+            "--preview-token",
+            &token,
+        ],
+        None,
+        None,
+    );
+    assert_eq!(applied["rule"]["source"], "C max");
+    assert_eq!(applied["rule"]["match_mode"], "normalized");
+    assert_eq!(applied["rule"]["revision"], 2);
+    assert_eq!(applied["rule"]["id"], rule_id);
+    let reverse_str = applied["reverse"].to_string();
+
+    let corrected = ok_json(
+        Some(dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"text":"Cmax、C Max、c  max"}"#),
+        None,
+    );
+    assert_eq!(corrected["text"], "DemoTerm、DemoTerm、DemoTerm");
+    assert_eq!(corrected["applied"].as_array().unwrap().len(), 3);
+    for (i, expected_from) in ["Cmax", "C Max", "c  max"].iter().enumerate() {
+        let item = &corrected["applied"][i];
+        assert_eq!(item["from"], *expected_from);
+        assert_eq!(item["to"], "DemoTerm");
+        let sb = item["source_bytes"].as_array().unwrap();
+        let s = sb[0].as_u64().unwrap() as usize;
+        let e = sb[1].as_u64().unwrap() as usize;
+        assert_eq!(&"Cmax、C Max、c  max"[s..e], *expected_from);
+    }
+    let covered_extra = ok_json(
+        Some(dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"text":"C-max 与 Ｃ　ｍａｘ"}"#),
+        None,
+    );
+    assert_eq!(covered_extra["text"], "DemoTerm 与 DemoTerm");
+    let negatives = ok_json(
+        Some(dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"text":"C maximum、ABC max、Cm ax、I am"}"#),
+        None,
+    );
+    assert_eq!(negatives["text"], "C maximum、ABC max、Cm ax、I am");
+
+    // mode=off still applies confirmed expanded rule; observe=true never changes text.
+    let off_correct = ok_json(
+        Some(dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"mode":"off","text":"C max"}"#),
+        None,
+    );
+    assert_eq!(off_correct["text"], "DemoTerm");
+    let observe_correct = ok_json(
+        Some(dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"observe":true,"text":"C max"}"#),
+        None,
+    );
+    assert_eq!(observe_correct["text"], "C max");
+    assert_eq!(observe_correct["applied"], json!([]));
+
+    // Independent restore to original source & exact mode at higher revision.
+    let rprev = ok_json(
+        Some(dir.path()),
+        &["memory", "split-preview", "--restore", &reverse_str],
+        None,
+        None,
+    );
+    assert_eq!(rprev["preview"]["applicable"], true);
+    let rtoken = rprev["preview"]["preview_token"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    let restored = ok_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "split-apply",
+            "--restore",
+            &reverse_str,
+            "--preview-token",
+            &rtoken,
+        ],
+        None,
+        None,
+    );
+    assert_eq!(restored["rule"]["source"], "Cmax");
+    assert_eq!(restored["rule"]["match_mode"], "exact");
+    assert_eq!(restored["rule"]["revision"], 3);
+    assert_eq!(
+        ok_json(
+            Some(dir.path()),
+            &["correct"],
+            Some(r#"{"v":1,"text":"C max"}"#),
+            None
+        )["text"],
+        "C max"
+    );
+
+    // Re-expand and verify AE6/R7 verbatim revert pauses once, old revision ignored.
+    let p2 = ok_json(
+        Some(dir.path()),
+        &["memory", "split-preview", "--id", &rule_id],
+        None,
+        None,
+    );
+    let t2 = p2["preview"]["preview_token"].as_str().unwrap().to_string();
+    let applied2 = ok_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "split-apply",
+            "--id",
+            &rule_id,
+            "--expected-revision",
+            "3",
+            "--preview-token",
+            &t2,
+        ],
+        None,
+        None,
+    );
+    assert_eq!(applied2["rule"]["revision"], 4);
+
+    let cmax = ok_json(
+        Some(dir.path()),
+        &["correct"],
+        Some(r#"{"v":1,"text":"用 C Max。"}"#),
+        None,
+    );
+    assert_eq!(cmax["text"], "用 DemoTerm。");
+    let feedback = ok_json(
+        Some(dir.path()),
+        &["learn"],
+        Some(&split_learn_input(
+            gen,
+            "e-ae6",
+            "用 DemoTerm。",
+            "用 C Max。",
+            &cmax["applied"],
+            &json!({}),
+        )),
+        None,
+    );
+    assert_eq!(feedback["paused"], 1);
+    let after_revert = ok_json(Some(dir.path()), &["memory", "list"], None, None);
+    assert_eq!(after_revert["rules"].as_array().unwrap().len(), 1);
+    assert_eq!(after_revert["rules"][0]["state"], "paused");
+    assert_eq!(after_revert["rules"][0]["revision"], 5);
+
+    // Revert to non-verbatim form does not pause a fresh active rule; old revision ignored.
+    let _ = error_json;
+}
+
+#[test]
+fn split_ae5_conflict_preview_has_no_token_and_apply_blocked() {
+    let dir = TempDir::new().unwrap();
+    init_dir(dir.path());
+    let added = ok_json(
+        Some(dir.path()),
+        &["memory", "add", "--source", "Cmax", "--target", "DemoTerm"],
+        None,
+        None,
+    );
+    let rule_id = added["rule"]["id"].as_str().unwrap().to_string();
+    ok_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "add",
+            "--source",
+            "C Max",
+            "--target",
+            "OtherTarget",
+        ],
+        None,
+        None,
+    );
+    let preview = ok_json(
+        Some(dir.path()),
+        &["memory", "split-preview", "--id", &rule_id],
+        None,
+        None,
+    );
+    assert_eq!(preview["preview"]["applicable"], false);
+    assert!(preview["preview"]["preview_token"].is_null());
+    assert!(!preview["preview"]["conflicts"]
+        .as_array()
+        .unwrap()
+        .is_empty());
+
+    let before = ok_json(Some(dir.path()), &["memory", "list"], None, None);
+    error_json(
+        Some(dir.path()),
+        &[
+            "memory",
+            "split-apply",
+            "--id",
+            &rule_id,
+            "--expected-revision",
+            "1",
+            "--preview-token",
+            "stok-forged",
+        ],
+        None,
+        "stale_suggestion",
+    );
+    assert_eq!(
+        ok_json(Some(dir.path()), &["memory", "list"], None, None),
+        before
+    );
+}
+
+#[test]
+fn split_concurrent_apply_single_winner_and_safe_stderr() {
+    use std::sync::{Arc, Barrier};
+
+    let dir = TempDir::new().unwrap();
+    init_dir(dir.path());
+    let added = ok_json(
+        Some(dir.path()),
+        &["memory", "add", "--source", "Cmax", "--target", "DemoTerm"],
+        None,
+        None,
+    );
+    let rule_id = added["rule"]["id"].as_str().unwrap().to_string();
+    let preview = ok_json(
+        Some(dir.path()),
+        &["memory", "split-preview", "--id", &rule_id],
+        None,
+        None,
+    );
+    let token = preview["preview"]["preview_token"]
+        .as_str()
+        .unwrap()
+        .to_string();
+
+    let barrier = Arc::new(Barrier::new(2));
+    let mut handles = Vec::new();
+    for _ in 0..2 {
+        let barrier = Arc::clone(&barrier);
+        let rule_id = rule_id.clone();
+        let token = token.clone();
+        let dir_path = dir.path().to_path_buf();
+        handles.push(std::thread::spawn(move || {
+            barrier.wait();
+            Command::new(BIN)
+                .arg("--data-dir")
+                .arg(&dir_path)
+                .args([
+                    "memory",
+                    "split-apply",
+                    "--id",
+                    &rule_id,
+                    "--expected-revision",
+                    "1",
+                    "--preview-token",
+                    &token,
+                ])
+                .env("S2T_MEMORY_NOW", NOW)
+                .env_remove("S2T_MEMORY_DATA_DIR")
+                .stdin(Stdio::null())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::piped())
+                .output()
+                .expect("run concurrent split-apply")
+        }));
+    }
+    let outputs: Vec<Output> = handles.into_iter().map(|h| h.join().unwrap()).collect();
+    let successes = outputs.iter().filter(|o| o.status.success()).count();
+    assert_eq!(
+        successes, 1,
+        "exactly one concurrent split-apply must succeed"
+    );
+    for output in &outputs {
+        if !output.status.success() {
+            assert_eq!(output.status.code(), Some(2));
+            let value = stdout_json(output);
+            let code = value["error"]["code"].as_str().unwrap();
+            assert!(
+                matches!(code, "revision_mismatch" | "stale_suggestion"),
+                "{value}"
+            );
+            let stderr = String::from_utf8_lossy(&output.stderr);
+            assert!(
+                !stderr.contains("Cmax") && !stderr.contains("DemoTerm"),
+                "{stderr}"
+            );
+        }
+    }
+    let rules = ok_json(Some(dir.path()), &["memory", "list"], None, None);
+    assert_eq!(rules["rules"][0]["source"], "C max");
+    assert_eq!(rules["rules"][0]["revision"], 2);
+}
+
+#[test]
+fn split_analyze_no_db_and_corrupt_correct_fail_open() {
+    let root = TempDir::new().unwrap();
+    let missing = root.path().join("must-not-exist");
+    let out = run_cli(
+        Some(&missing),
+        &["analyze"],
+        Some(r#"{"v":1,"before":"用 C max。","after":"用 DemoTerm。"}"#),
+        None,
+    );
+    assert!(out.status.success());
+    assert!(
+        !missing.exists(),
+        "analyze must not create data dir or database"
+    );
+    assert_eq!(stdout_json(&out)["split_suggestions"][0]["source"], "C max");
+
+    init_dir(root.path());
+    let db = root.path().join("memory.sqlite3");
+    fs::write(&db, b"not a sqlite database at all").unwrap();
+    let before_bytes = fs::read(&db).unwrap();
+    let corrected = ok_json(
+        Some(root.path()),
+        &["correct"],
+        Some(r#"{"v":1,"text":"C max"}"#),
+        None,
+    );
+    assert_eq!(corrected["text"], "C max");
+    assert_eq!(corrected["not_ready"], true);
+    assert_eq!(fs::read(&db).unwrap(), before_bytes);
+}

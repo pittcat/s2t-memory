@@ -310,6 +310,28 @@
         "memory mode-preview is a read-only manifest with db_generation, rule IDs, expected revisions, old/new modes, conflicts, and optional sample summary",
         "old binary must not write schema 6; rollback uses reverse manifest or pre-upgrade backup with the matching old binary"
       ]
+    },
+    {
+      "name": "split_confirmation_commands_and_rollback",
+      "covers": [
+        "schema6",
+        "match_modes",
+        "split_confirmation"
+      ],
+      "trigger": "升级后怎么确认 Cmax 也能识别 C max？取消和恢复会不会自动写入？",
+      "commands": [
+        "s2t-memory --version",
+        "s2t-memory setup",
+        "s2t-memory --data-dir <DIR> memory split-preview --id <ID>",
+        "s2t-memory --data-dir <DIR> memory split-apply --id <ID> --expected-revision <N> --preview-token <TOKEN>"
+      ],
+      "expected": [
+        "binary reports protocol 1 and schema 6 and setup match_modes lists memory split-preview and memory split-apply",
+        "upgrade or memory init never widens an existing rule automatically",
+        "memory split-preview is read-only and issues preview_token only when blockers is empty and applicable is true",
+        "cancelling after preview writes nothing; split-apply requires preview_token (missing preview_required, stale stale_suggestion, revision mismatch revision_mismatch)",
+        "restore uses the saved reverse descriptor via split-preview --restore then confirmed split-apply --restore at a higher revision; binary-only rollback alone does not undo a confirmed schema-6 split expansion"
+      ]
     }
   ]
 }

@@ -8,8 +8,9 @@ use serde_json::{json, Value};
 use memory_core::model::PROTOCOL_VERSION;
 use memory_core::policy::CURRENT_POLICY_VERSION;
 use memory_core::{
-    analyze, analyze_detailed, classify_decision, correct, correct_detailed, recommend_match_mode,
-    suggest_rules_from_analysis, DecisionKind, MatchMode,
+    analyze, analyze_detailed, classify_decision, correct, correct_detailed,
+    detect_split_term_edits, recommend_match_mode, suggest_rules_from_analysis, DecisionKind,
+    MatchMode,
 };
 use memory_storage::{
     env_clock, env_generation_override, format_time, init, open_readonly, open_store,
@@ -29,17 +30,18 @@ use crate::nlp::ranking::suggest_with_technical;
 use crate::nlp::segment::{Lexicon, LightweightSegmenter};
 use crate::nlp::technical::TechnicalDictionary;
 use crate::protocol::{
-    parse_protocol_stdin, validate_correct_experience, validate_learn_experience, AnalyzeRequest,
-    ApproveBatchRequest, CliError, ConfirmRequestJson, CorrectExperience, CorrectRequest,
-    FormatRequest, LearnRequestJson, Mode, ProjectAllowExportRequestJson, ProjectImportRequestJson,
-    ProjectPairRequestJson, ProjectRollbackRequestJson, ProjectSaveRequestJson,
-    ProjectToggleRequestJson, RejectSuggestionRequest,
+    parse_protocol_stdin, parse_split_descriptor, validate_correct_experience,
+    validate_learn_experience, AnalyzeRequest, ApproveBatchRequest, CliError, ConfirmRequestJson,
+    CorrectExperience, CorrectRequest, FormatRequest, LearnRequestJson, Mode,
+    ProjectAllowExportRequestJson, ProjectImportRequestJson, ProjectPairRequestJson,
+    ProjectRollbackRequestJson, ProjectSaveRequestJson, ProjectToggleRequestJson,
+    RejectSuggestionRequest,
 };
 
 pub const BINARY_VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const VERSION_STRING: &str = concat!(env!("CARGO_PKG_VERSION"), " (protocol 1, schema 6)");
 
-pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install all three project skills (s2t-memory-analyze, s2t-memory-setup,\n     s2t-memory-dictionary) at global or project level:\n     s2t-memory install-skills --scope global\n     s2t-memory install-skills --scope project --project-dir <PROJECT>\n     Global targets: ~/.agents/skills/ and ~/.claude/skills/; project targets:\n     <PROJECT>/.agents/skills/ and <PROJECT>/.claude/skills/.\n     Source resolution: --skills-dir > S2T_MEMORY_SKILLS_DIR > ./skills >\n     <binary dir>/skills (see `s2t-memory setup` for manual commands and verify).\n  3. Verify `s2t-memory --version` reports protocol 1, schema 6.\n  4. Configure the data directory (precedence: --data-dir <PATH> >\n     S2T_MEMORY_DATA_DIR > platform default; optional --resources-dir or\n     S2T_MEMORY_RESOURCES_DIR overrides the embedded lexicon).\n     Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. Configure S2T.nvim in <stdpath(data)>/s2t/config.json under \"memory\" (see\n     `s2t-memory setup` for setup.config with an example): bin is the installed\n     binary, data_dir matches --data-dir, mode starts \"off\" then \"observe\" then\n     \"active\" only after review, cli_mode is off|suggest|protect (default suggest),\n     enhance passes compiled options to correct --enhance, plus resources_dir,\n     timeout_ms/learn_timeout_ms/manage_timeout_ms and highlight.\n  6. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).\n  7. Experience switches default on. Set individual `experience` switches\n     (context_v2, aliases_v2, technical, learning_guard, project_enabled,\n     document_enabled, session_enabled) to false to disable them. Project, document\n     and session suggestions require caller-supplied context (project_id,\n     document_terms, session_terms). `format` previews spacing edits, `memory\n     reject-suggestion` transactionally rejects unsaved personal/project pairs,\n     and `memory project` manages project-scoped candidate packs and Markdown\n     previews; cross-language transliteration remains an independent experiment.";
+pub const BASE_AFTER_HELP: &str = "Setup help for users and agents:\n  s2t-memory setup          Print machine-readable install/upgrade instructions\n  s2t-memory help setup     Show detailed setup command help\n\nAgent install quick start:\n  1. Build and install this binary:\n     cargo build --release --locked -p memory-cli --bin s2t-memory\n     install -m 0755 target/release/s2t-memory ~/.local/bin/s2t-memory\n  2. Install all three project skills (s2t-memory-analyze, s2t-memory-setup,\n     s2t-memory-dictionary) at global or project level:\n     s2t-memory install-skills --scope global\n     s2t-memory install-skills --scope project --project-dir <PROJECT>\n     Global targets: ~/.agents/skills/ and ~/.claude/skills/; project targets:\n     <PROJECT>/.agents/skills/ and <PROJECT>/.claude/skills/.\n     Source resolution: --skills-dir > S2T_MEMORY_SKILLS_DIR > ./skills >\n     <binary dir>/skills (see `s2t-memory setup` for manual commands and verify).\n  3. Verify `s2t-memory --version` reports protocol 1, schema 6.\n  4. Configure the data directory (precedence: --data-dir <PATH> >\n     S2T_MEMORY_DATA_DIR > platform default; optional --resources-dir or\n     S2T_MEMORY_RESOURCES_DIR overrides the embedded lexicon).\n     Initialize only the chosen data dir: `s2t-memory --data-dir <DIR> memory init`.\n     Never initialize the default data dir during tests; default policy is legacy.\n  5. Configure S2T.nvim in <stdpath(data)>/s2t/config.json under \"memory\" (see\n     `s2t-memory setup` for setup.config with an example): bin is the installed\n     binary, data_dir matches --data-dir, mode starts \"off\" then \"observe\" then\n     \"active\" only after review, cli_mode is off|suggest|protect (default suggest),\n     enhance passes compiled options to correct --enhance, plus resources_dir,\n     timeout_ms/learn_timeout_ms/manage_timeout_ms and highlight.\n  6. analyze/correct/learn requests accept optional mode off|suggest|protect\n     (default suggest; suggestions are read-only and separate from applied;\n     protect filters risky current-revision auto rule hits).\n  7. Experience switches default on. Set individual `experience` switches\n     (context_v2, aliases_v2, technical, learning_guard, project_enabled,\n     document_enabled, session_enabled) to false to disable them. Project, document\n     and session suggestions require caller-supplied context (project_id,\n     document_terms, session_terms). `format` previews spacing edits, `memory\n     reject-suggestion` transactionally rejects unsaved personal/project pairs,\n     and `memory project` manages project-scoped candidate packs and Markdown\n     previews; per-rule split scope requires `memory split-preview` and confirmed\n     `memory split-apply` (reverse descriptor restores at a new revision); cross-language transliteration remains an independent experiment.";
 
 fn parse_match_mode_arg(value: &str) -> Result<String, String> {
     match MatchMode::parse(value) {
@@ -241,6 +243,36 @@ pub enum MemoryCommand {
         text: Option<String>,
         #[arg(long)]
         rule_id: Option<String>,
+    },
+    /// Preview per-rule ASR split expansion or restore for one rule (read-only)
+    SplitPreview {
+        /// Target personal rule ID (forward split expansion)
+        #[arg(long, conflicts_with = "restore", required_unless_present = "restore")]
+        id: Option<String>,
+        /// Reverse/restore SplitDescriptor JSON from an earlier split-apply
+        #[arg(long)]
+        restore: Option<String>,
+        /// Optional sample text to simulate before/after correction
+        #[arg(long)]
+        text: Option<String>,
+    },
+    /// Apply one confirmed per-rule split expansion or restore in one transaction
+    SplitApply {
+        /// Target personal rule ID (default: restore descriptor rule_id)
+        #[arg(long, conflicts_with = "restore")]
+        id: Option<String>,
+        /// Expected current rule revision (default: restore descriptor expected_revision)
+        #[arg(long, conflicts_with = "restore")]
+        expected_revision: Option<u64>,
+        /// Bound preview token from `memory split-preview` (always required)
+        #[arg(long)]
+        preview_token: Option<String>,
+        /// Reverse/restore SplitDescriptor JSON from an earlier split-apply
+        #[arg(long)]
+        restore: Option<String>,
+        /// Optional expected db_generation guard
+        #[arg(long)]
+        db_generation: Option<String>,
     },
     /// Build a reviewable batch match-mode change manifest (read-only)
     ModePreview {
@@ -625,6 +657,8 @@ fn core_analyze_response(
             let detailed = analyze_detailed(before, after, applied)?;
             let suggestions = suggest_rules_from_analysis(before, after, &detailed);
             response["rule_suggestions"] = json!(suggestions);
+            let splits = detect_split_term_edits(before, after, &detailed);
+            response["split_suggestions"] = json!(splits);
         }
     }
     Ok(response)
@@ -721,6 +755,8 @@ fn analyze_command(cli: &Cli) -> Result<Value, CliError> {
         let detailed = analyze_detailed(&request.before, &request.after, &request.applied)?;
         let suggestions = suggest_rules_from_analysis(&request.before, &request.after, &detailed);
         response["rule_suggestions"] = json!(suggestions);
+        let splits = detect_split_term_edits(&request.before, &request.after, &detailed);
+        response["split_suggestions"] = json!(splits);
     }
     Ok(response)
 }
@@ -1677,13 +1713,20 @@ fn setup_command() -> Result<Value, CliError> {
                     "memory approve-batch (items include match_mode/preview_token)",
                     "memory confirm (action add|approve accepts match_mode/preview_token)",
                     "memory mode-preview --ids IDS [--samples FILE.jsonl]",
-                    "memory mode-apply --manifest FILE"
+                    "memory mode-apply --manifest FILE",
+                    "memory split-preview --id ID [--text TEXT]",
+                    "memory split-preview --restore JSON [--text TEXT]",
+                    "memory split-apply --id ID --expected-revision N --preview-token T [--db-generation G]",
+                    "memory split-apply --restore JSON --preview-token T"
                 ],
                 "notes": [
                     "Old rules default to exact after schema 6 migration; no rule is auto-upgraded.",
                     "normalized accepts ASCII alphanumeric segments with allowed connectors (0-4 horizontal whitespace or one hyphen with optional single whitespace each side); invalid sources are rejected.",
                     "Two-character or shorter pure English sources stay exact by default and require a bound preview_token for relaxed modes.",
-                    "Preview and mode-preview are read-only; apply validates generation, revisions, old modes and tokens transactionally."
+                    "Preview and mode-preview are read-only; apply validates generation, revisions, old modes and tokens transactionally.",
+                    "Per-rule split expansion turns Cmax -> DemoTerm into source 'C max' with match_mode normalized only after explicit user confirmation; Cmax, C-max, C Max, width and 0-4 space variants match while C maximum / Cm ax / I am stay untouched.",
+                    "analyze/learn optionally return read-only split_suggestions when learning_guard and enhancement are enabled; only learn links confirmed active non-auto personal rules and never creates pending/votes for linked edits.",
+                    "split-apply always requires preview_token (missing -> preview_required, stale -> stale_suggestion, revision mismatch -> revision_mismatch); keep the returned reverse descriptor to restore old source/mode via split-preview --restore and split-apply --restore at a higher revision."
                 ]
             },
             "experience_capabilities": {
@@ -1968,6 +2011,7 @@ fn learn_command(cli: &Cli) -> Result<Value, CliError> {
         response["format_preferences"] = json!(preferences);
         if request.mode.enhancement_requested() {
             response["rule_suggestions"] = json!(outcome.rule_suggestions);
+            response["split_suggestions"] = json!(outcome.split_suggestions);
         }
     }
     Ok(response)
@@ -2286,6 +2330,68 @@ fn memory_command(cli: &Cli, command: &MemoryCommand) -> Result<Value, CliError>
                 "v": PROTOCOL_VERSION,
                 "ok": true,
                 "preview": preview,
+            }))
+        }
+        MemoryCommand::SplitPreview { id, restore, text } => {
+            let data_dir = resolve_data_dir(cli.data_dir.clone())?;
+            let Some(store) = open_readonly(&data_dir)? else {
+                return Err(CliError::Storage(
+                    memory_storage::StorageError::NotInitialized,
+                ));
+            };
+            let preview = if let Some(raw) = restore {
+                let descriptor = parse_split_descriptor(raw)?;
+                store.preview_split_restore(&descriptor, text.as_deref())?
+            } else {
+                let rule_id = id.as_deref().ok_or(CliError::Protocol("invalid_request"))?;
+                store.preview_split_rule(rule_id, text.as_deref())?
+            };
+            Ok(json!({
+                "v": PROTOCOL_VERSION,
+                "ok": true,
+                "preview": preview,
+            }))
+        }
+        MemoryCommand::SplitApply {
+            id,
+            expected_revision,
+            preview_token,
+            restore,
+            db_generation,
+        } => {
+            let parsed_restore = match restore {
+                Some(raw) => Some(parse_split_descriptor(raw)?),
+                None => None,
+            };
+            let rule_id = match (id.as_deref(), parsed_restore.as_ref()) {
+                (Some(value), _) => value.to_string(),
+                (None, Some(descriptor)) => descriptor.rule_id.clone(),
+                (None, None) => return Err(CliError::Protocol("invalid_request")),
+            };
+            let revision = match (expected_revision, parsed_restore.as_ref()) {
+                (Some(value), _) => *value,
+                (None, Some(descriptor)) => descriptor.expected_revision,
+                (None, None) => return Err(CliError::Protocol("invalid_request")),
+            };
+            let now = env_clock()?;
+            let data_dir = resolve_data_dir(cli.data_dir.clone())?;
+            let store = open_store_without_cleanup(&data_dir, now)?;
+            let report = store.apply_split_rule(
+                &rule_id,
+                revision,
+                preview_token.as_deref(),
+                parsed_restore.as_ref(),
+                db_generation.as_deref(),
+            )?;
+            Ok(json!({
+                "v": PROTOCOL_VERSION,
+                "ok": true,
+                "rule": report.rule,
+                "previous_source": report.previous_source,
+                "previous_match_mode": report.previous_match_mode,
+                "previous_revision": report.previous_revision,
+                "db_generation": report.db_generation,
+                "reverse": report.reverse,
             }))
         }
         MemoryCommand::ModePreview {

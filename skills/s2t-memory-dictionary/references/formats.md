@@ -195,3 +195,8 @@ different) and explicit user-supplied aliases:
   explicit user confirmation (`memory add`/`confirm` with `match_mode` and short-word
   `preview_token`). Two-character-or-shorter pure English terms default to `exact`
   with risk; do not broaden them automatically.
+- Dictionary suggestions can never enable per-rule ASR split expansion (`C max`
+  normalized for an existing `Cmax` rule). `memory split-apply` is a personal rule
+  mutation requiring its own `memory split-preview` token and explicit user
+  confirmation outside dictionary work; never call it from dictionary refresh,
+  preview, or apply flows.

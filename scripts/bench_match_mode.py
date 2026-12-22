@@ -59,6 +59,13 @@ def rule_for(index: int) -> tuple[str, str]:
     return f"Rule Term {index:04d}", f"Target{index:04d}"
 
 
+def split_rule_for(index: int, baseline: bool) -> tuple[str, str]:
+    letters = "".join(chr(97 + (index // (26 ** k)) % 26) for k in range(3))
+    joined = f"Q{letters}"
+    source = joined if baseline else f"{joined[0]} {joined[1:]}"
+    return source, f"Target{index:04d}"
+
+
 def seed_rules(
     binary: str,
     data_dir: Path,
@@ -73,9 +80,14 @@ def seed_rules(
     has_mode = "match_mode" in columns
     rows = []
     for index in range(rule_count):
-        source, target = rule_for(index)
+        if composition == "split":
+            source, target = split_rule_for(index, baseline)
+        else:
+            source, target = rule_for(index)
         if baseline:
             mode = "exact"
+        elif composition == "split":
+            mode = "normalized"
         elif composition == "exact":
             mode = "exact"
         elif composition == "normalized":
@@ -164,7 +176,13 @@ def build_inputs(rule_count: int) -> dict[str, str]:
         for c in source
     )
     fullwidth = fill_ascii("start " + source + " " + fw_source + " end", 256)
+    split_parts = []
+    for i in range(min(40, rule_count)):
+        joined, _ = split_rule_for(i, True)
+        split_parts.extend([joined, f"{joined[0]} {joined[1:]}", f"{joined[0]}-{joined[1:]}", f"{joined[0]}  {joined[1:]}"])
+    split_variants = fill_ascii("split " + " ".join(split_parts) + " end", 512)
     return {
+        "split_variants": split_variants,
         "short_zero": short_zero,
         "short_one": short_one,
         "long_paragraph": long_paragraph,
@@ -285,17 +303,27 @@ def main(argv: list[str] | None = None) -> int:
         for count in rule_counts:
             inputs = build_inputs(count)
             for comp in compositions:
-                for label, binary, baseline, cname in [
-                    ("baseline_exact" if comp == "exact" else None, args.baseline, True, "exact"),
-                    ("current", args.bin, False, comp),
-                ]:
+                if comp == "split":
+                    label_specs = [
+                        ("pre_confirm", args.bin, True, "split"),
+                        ("confirmed_split", args.bin, False, "split"),
+                    ]
+                else:
+                    label_specs = [
+                        ("baseline_exact", args.baseline, True, "exact") if comp == "exact" else (None, args.baseline, True, comp),
+                        ("current", args.bin, False, comp),
+                    ]
+                for label, binary, baseline, cname in label_specs:
                     if label is None:
                         continue
                     data_dir = base / f"{count}-{comp}-{label}"
                     seed_rules(binary, data_dir, count, cname, baseline)
                     key = f"{count}|{comp}|{label}"
                     group = {}
-                    for input_name in input_names:
+                    loop_inputs = list(input_names)
+                    if comp == "split" and "split_variants" not in loop_inputs:
+                        loop_inputs.append("split_variants")
+                    for input_name in loop_inputs:
                         text = inputs[input_name]
                         timed = benchmark_group(binary, data_dir, text, WARMUP, FORMAL, ROUNDS)
                         timed["candidates"] = (
@@ -334,6 +362,17 @@ def main(argv: list[str] | None = None) -> int:
                     hard_failures.append(
                         f"p95:{comp}/{input_name}/round{idx}={rnd['p95']:.2f}ms>50ms"
                     )
+    if FORCED_RULE_COUNT in rule_counts and "split" in compositions:
+        for input_name in input_names if "split_variants" in input_names else [*input_names, "split_variants"]:
+            entry = results.get(f"{FORCED_RULE_COUNT}|split|confirmed_split", {}).get(input_name)
+            if not entry:
+                hard_failures.append(f"missing_group:split/confirmed_split/{input_name}")
+                continue
+            for idx, rnd in enumerate(entry["rounds"]):
+                if rnd["timeouts"] > 0:
+                    hard_failures.append(f"timeout:split/{input_name}/round{idx}")
+                if rnd["p95"] > 50.0:
+                    hard_failures.append(f"p95:split/{input_name}/round{idx}={rnd['p95']:.2f}ms>50ms")
     # All-exact regression vs baseline for 1000 rules short inputs.
     if FORCED_RULE_COUNT in rule_counts and "exact" in compositions:
         for input_name in FORCED_INPUTS:

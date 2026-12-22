@@ -90,6 +90,95 @@ def binary_version(binary: str) -> str:
     return out.strip()
 
 
+SPLIT_CONFIRM_SOURCES = [
+    "Cmax", "Dmax", "Fmax", "Gmax", "Hmax", "Jmax",
+    "Kmax", "Lmax", "Mmax", "Nmax", "Pmax", "Rmax",
+]
+
+
+def to_fullwidth(text: str) -> str:
+    out = []
+    for ch in text:
+        if ch.isalnum() and ch.isascii():
+            out.append(chr(ord(ch) + 0xFEE0))
+        elif ch == " ":
+            out.append("\u3000")
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def evaluate_split_confirmation(
+    binary: str, tmp_root: Path, records: list[dict], timeout: float
+) -> dict:
+    pre_dir = tmp_root / "split-pre-confirm"
+    post_dir = tmp_root / "split-post-confirm"
+    init_db(binary, pre_dir)
+    init_db(binary, post_dir)
+    positives = []
+    negatives = []
+    for idx, src in enumerate(SPLIT_CONFIRM_SOURCES):
+        target = "DemoTerm" if idx == 0 else f"SplitTarget{idx:02d}"
+        head, tail = src[0], src[1:]
+        pre_rule = {"source": src, "target": target}
+        post_rule = {"source": f"{head} {tail}", "target": target}
+        add_rule(binary, pre_dir, pre_rule, "exact", False)
+        add_rule(binary, post_dir, post_rule, "normalized", False)
+        positives.extend([
+            (src, target),
+            (f"{head} {tail.upper()}" if idx % 2 == 0 else f"{head} {tail}", target),
+            (f"{head.lower()}  {tail}", target),
+            (f"{head}-{tail}", target),
+            (to_fullwidth(f"{head}\u3000{tail}"), target),
+        ])
+        negatives.extend([
+            f"{head} maximum",
+            f"ABC {tail}",
+            f"{head}{tail[0]} ax",
+            "I am",
+            f"{head}     {tail}",
+        ])
+
+    before = {"expected_hits": len(positives), "actual_correct_hits": 0, "false_replacements": 0,
+              "denominator": len(positives), "negatives_denominator": len(negatives)}
+    after = {"expected_hits": len(positives), "actual_correct_hits": 0, "false_replacements": 0,
+             "denominator": len(positives), "negatives_denominator": len(negatives)}
+    for text, target in positives:
+        b, err_b = correct_text(binary, pre_dir, text, timeout, False)
+        a, err_a = correct_text(binary, post_dir, text, timeout, False)
+        if not err_b and b is not None and b["text"] == target:
+            before["actual_correct_hits"] += 1
+        if not err_a and a is not None and a["text"] == target:
+            after["actual_correct_hits"] += 1
+    for text in negatives:
+        b, err_b = correct_text(binary, pre_dir, text, timeout, False)
+        a, err_a = correct_text(binary, post_dir, text, timeout, False)
+        if not err_b and b is not None and b["text"] != text:
+            before["false_replacements"] += 1
+        if not err_a and a is not None and a["text"] != text:
+            after["false_replacements"] += 1
+
+    def check_one(text: str) -> bool:
+        b, err_b = correct_text(binary, pre_dir, text, timeout, False)
+        a, err_a = correct_text(binary, post_dir, text, timeout, False)
+        if err_b or err_a or b is None or a is None:
+            return False
+        return a["text"] != b["text"]
+
+    texts = [r["text"] for r in records]
+    with concurrent.futures.ThreadPoolExecutor(max_workers=12) as pool:
+        corpus_new_false = sum(pool.map(check_one, texts))
+    corpus_samples = len(texts)
+
+    return {
+        "before_confirmation": before,
+        "after_confirmation": after,
+        "new_false_replacements_on_negatives": after["false_replacements"] - before["false_replacements"],
+        "original_corpus_samples": corpus_samples,
+        "original_corpus_new_changes": corpus_new_false,
+    }
+
+
 def init_db(binary: str, data_dir: Path) -> None:
     code, out, err, timeout = run_proc(
         [binary, "--data-dir", str(data_dir), "memory", "init"]
@@ -553,6 +642,20 @@ def evaluate(args) -> dict:
             if "A" in results and "B" in results:
                 if results["A"]["contract_failed"] or results["B"]["contract_failed"]:
                     hard_failures.append("A_B_regression")
+    split_confirmation = None
+    if args.group is None:
+        with tempfile.TemporaryDirectory(prefix="s2t-split-confirm-replay-") as split_tmp:
+            split_confirmation = evaluate_split_confirmation(
+                args.bin, Path(split_tmp), records, args.timeout
+            )
+        after_sc = split_confirmation["after_confirmation"]
+        if after_sc["actual_correct_hits"] != after_sc["expected_hits"]:
+            hard_failures.append("split_confirm_ae_positives_not_all_hit")
+        if after_sc["false_replacements"] != 0 or split_confirmation["new_false_replacements_on_negatives"] != 0:
+            hard_failures.append("split_confirm_negative_false_replacements")
+        if split_confirmation["original_corpus_new_changes"] != 0:
+            hard_failures.append("split_confirm_corpus_new_changes")
+
     report = {
         "split": split,
         "limited": args.limit is not None,
@@ -567,6 +670,7 @@ def evaluate(args) -> dict:
         "counts": manifest.get("counts", {}).get(split),
         "results": results,
         "net_gain": net_gain,
+        "split_confirmation": split_confirmation,
         "hard_failures": hard_failures,
     }
     return report
@@ -676,6 +780,26 @@ def render_report(report: dict) -> str:
     lines.append("")
     lines.append("## Hard gate")
     lines.append("")
+    if report.get("split_confirmation"):
+        sc = report["split_confirmation"]
+        lines.append("## Per-rule split confirmation control group")
+        lines.append("")
+        lines.append("| Group | expected hits | actual correct hits | false replacements | denominator | negatives denominator |")
+        lines.append("|---|---:|---:|---:|---:|---:|")
+        for label, key in [("Before confirmation", "before_confirmation"), ("After confirmation", "after_confirmation")]:
+            m = sc[key]
+            lines.append(
+                f"| {label} | {m['expected_hits']} | {m['actual_correct_hits']} | {m['false_replacements']} | "
+                f"{m['denominator']} | {m['negatives_denominator']} |"
+            )
+        lines.append("")
+        lines.append(
+            f"- New false replacements on negatives: `{sc['new_false_replacements_on_negatives']}`; "
+            f"original corpus samples checked: `{sc['original_corpus_samples']}`, "
+            f"new changes on original corpus sentences: `{sc['original_corpus_new_changes']}`."
+        )
+        lines.append("")
+
     if report["hard_failures"]:
         for failure in report["hard_failures"]:
             lines.append(f"- FAIL: `{failure}`")
@@ -736,6 +860,7 @@ def main(argv: list[str] | None = None) -> int:
             for group, res in report["results"].items()
         },
         "net_gain": {k: v for k, v in (report["net_gain"] or {}).items() if k != "regression_ids"},
+        "split_confirmation": report.get("split_confirmation"),
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2, sort_keys=True))
     return 0 if not report["hard_failures"] else 2
